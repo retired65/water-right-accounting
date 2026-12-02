@@ -239,9 +239,20 @@ class TraceReachesAlongNhd(object):
 
         node_pts = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
         xs = [p.X for p in node_pts.values()]; ys = [p.Y for p in node_pts.values()]
-        search_ext = arcpy.Extent(min(xs)-5000, min(ys)-5000, max(xs)+5000, max(ys)+5000, spatial_reference=target_sr) if xs else None
+        nhd_lyr = "nhd_clip_tmp"
+        if arcpy.Exists(nhd_lyr):
+            arcpy.Delete_management(nhd_lyr)
+        arcpy.MakeFeatureLayer_management(nhd_fc, nhd_lyr)
+        if xs:
+            ext_poly = arcpy.Polygon(arcpy.Array([
+                arcpy.Point(min(xs)-5000, min(ys)-5000),
+                arcpy.Point(max(xs)+5000, min(ys)-5000),
+                arcpy.Point(max(xs)+5000, max(ys)+5000),
+                arcpy.Point(min(xs)-5000, max(ys)+5000)
+            ]), target_sr)
+            arcpy.SelectLayerByLocation_management(nhd_lyr, "INTERSECT", ext_poly)
 
-        # 1. Build spatial-extent-filtered NHD graph + 1km grid index
+        # 1. Build spatial-extent-filtered NHD graph
         adj = {}
         nhd_verts = []
         seen_v = set()
@@ -249,7 +260,7 @@ class TraceReachesAlongNhd(object):
         def vkey(pt):
             return (round(pt.X, 1), round(pt.Y, 1))
 
-        with arcpy.da.SearchCursor(nhd_fc, ["SHAPE@"], spatial_reference=target_sr, extent=search_ext) as cur:
+        with arcpy.da.SearchCursor(nhd_lyr, ["SHAPE@"], spatial_reference=target_sr) as cur:
             for (geom,) in cur:
                 if geom is None:
                     continue
@@ -266,7 +277,7 @@ class TraceReachesAlongNhd(object):
                     adj.setdefault(k1, []).append((k2, length, pts))
                     adj.setdefault(k2, []).append((k1, length * 3.0, list(reversed(pts))))
 
-        arcpy.AddMessage(f"Indexed {len(nhd_verts)} NHD flowline junctions.")
+        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(nhd_verts)} NHD flowline junctions.")
 
         def snap_to_nhd(pt):
             best_k, best_d = None, snap_tol
@@ -332,6 +343,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 
