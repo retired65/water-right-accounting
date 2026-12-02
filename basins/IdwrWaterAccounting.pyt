@@ -4,7 +4,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -129,3 +129,64 @@ class SyncAndRunWaterAccounting(object):
             arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
 
 
+
+class ApplyBasinMapSymbology(object):
+    def __init__(self):
+        self.label = "2. Symbolize Network & Repair Polylines on Active Map"
+        self.description = "Repairs missing reach polylines and color-codes AccountingNodes and AccountingReaches on the active map."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        return [p_gdb]
+
+    def execute(self, parameters, messages):
+        gdb_path = parameters[0].valueAsText
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        sr = arcpy.Describe(nodes_fc).spatialReference
+        coords = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"]) if xy and xy[0] is not None}
+        repaired = 0
+        with arcpy.da.UpdateCursor(edges_fc, ["FromNodeId", "ToNodeId", "SHAPE@"]) as cur:
+            for f_id, t_id, geom in cur:
+                if geom is None and f_id in coords and t_id in coords:
+                    cur.updateRow([f_id, t_id, arcpy.Polyline(arcpy.Array([coords[f_id], coords[t_id]]), sr)])
+                    repaired += 1
+        arcpy.AddMessage(f"Repaired {repaired} AccountingReaches polyline geometries.")
+        m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+        if m is None:
+            arcpy.AddWarning("Open a Map tab first (Insert -> New Map), then re-run.")
+            return
+        for fc in (edges_fc, nodes_fc):
+            if not any(l.supports("DATASOURCE") and l.dataSource == fc for l in m.listLayers()):
+                m.addDataFromPath(fc)
+        nc = {1: list((46, 204, 113, 100)), 2: list((52, 152, 219, 100)), 3: list((243, 156, 18, 100)), 4: list((26, 188, 156, 100)), 5: list((149, 165, 166, 100)), 6: list((155, 89, 182, 100))}
+        rc = {1: list((41, 128, 185, 100)), 2: list((39, 174, 96, 100)), 3: list((230, 126, 34, 100)), 4: list((0, 188, 212, 100))}
+        for lyr in m.listLayers():
+            if not lyr.supports("DATASOURCE"):
+                continue
+            if lyr.dataSource == nodes_fc and hasattr(lyr.symbology, "updateRenderer"):
+                sym = lyr.symbology
+                sym.updateRenderer("UniqueValueRenderer")
+                sym.renderer.fields = ["NodeSubtype"]
+                for g in sym.renderer.groups:
+                    for it in g.items:
+                        k = int(it.values[0][0])
+                        if k in nc:
+                            it.symbol.color = {"RGB": nc[k]}
+                            it.symbol.size = 11 if k == 2 else 8
+                lyr.symbology = sym
+                lyr.showLabels = True
+            elif lyr.dataSource == edges_fc and hasattr(lyr.symbology, "updateRenderer"):
+                sym = lyr.symbology
+                sym.updateRenderer("UniqueValueRenderer")
+                sym.renderer.fields = ["ReachSubtype"]
+                for g in sym.renderer.groups:
+                    for it in g.items:
+                        k = int(it.values[0][0])
+                        if k in rc:
+                            it.symbol.color = {"RGB": rc[k]}
+                            it.symbol.width = 2.5 if k == 1 else 1.5
+                lyr.symbology = sym
+        arcpy.AddMessage("Symbolized AccountingNodes and AccountingReaches on active map.")
