@@ -58,7 +58,7 @@ class SyncAndRunWaterAccounting(object):
                 read_fields += ["UnmeasuredMode","IndexStationId","IndexMultiplier"]
             with arcpy.da.SearchCursor(nodes_fc, read_fields, where) as cur:
                 for row in cur:
-                    x, y = row[8]
+                    x, y = (row[8][0] or 0.0, row[8][1] or 0.0) if row[8] else (0.0, 0.0)
                     um = (row[9] or "Measured") if has_unmeas else "Measured"
                     idx_s = (row[10] if row[10] is not None else "") if has_unmeas else ""
                     idx_m = f"{row[11]:.4f}" if (has_unmeas and row[11] is not None) else "1.0000"
@@ -72,8 +72,8 @@ class SyncAndRunWaterAccounting(object):
             with arcpy.da.SearchCursor(edges_fc, ["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","ReachIndex","LagDays","Efficiency","SHAPE@"], where) as cur:
                 for row in cur:
                     geom = row[8]
-                    p1, p2 = geom.firstPoint, geom.lastPoint
-                    w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}", f"{p1.Y:.2f}", f"{p2.X:.2f}", f"{p2.Y:.2f}"])
+                    p1 = geom.firstPoint if geom else None; p2 = geom.lastPoint if geom else None
+                    w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}" if p1 else "0.00", f"{p1.Y:.2f}" if p1 else "0.00", f"{p2.X:.2f}" if p2 else "0.00", f"{p2.Y:.2f}" if p2 else "0.00"])
 
         cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries", "--export-report"]
         if basin_id != "boise_wd63":
@@ -113,3 +113,4 @@ class SyncAndRunWaterAccounting(object):
                 arcpy.Delete_management(edge_rel)
             arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId")
             arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
+
