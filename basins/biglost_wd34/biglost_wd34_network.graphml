@@ -1,0 +1,1150 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns:y="http://www.yworks.com/xml/graphml"
+         xsi:schemaLocation="http://graphdrawing.org/xmlns http://www.yworks.com/xml/schema/graphml/1.1/ygraphml.xsd">
+  <key id="d_label" for="node" attr.name="label" attr.type="string"/>
+  <key id="d_type" for="node" attr.name="node_type" attr.type="string"/>
+  <key id="d_reach" for="node" attr.name="reach_index" attr.type="int"/>
+  <key id="d_id" for="node" attr.name="station_or_gage_id" attr.type="int"/>
+  <key id="d_cap" for="node" attr.name="capacity_af" attr.type="double"/>
+  <key id="d_outlet" for="node" attr.name="is_outlet" attr.type="boolean"/>
+  <key id="d_x" for="node" attr.name="x" attr.type="double"/>
+  <key id="d_y" for="node" attr.name="y" attr.type="double"/>
+  <key id="d_nodegraphics" for="node" yfiles.type="nodegraphics"/>
+  <key id="e_label" for="edge" attr.name="label" attr.type="string"/>
+  <key id="e_lag" for="edge" attr.name="lag_days" attr.type="int"/>
+  <key id="e_eff" for="edge" attr.name="efficiency" attr.type="double"/>
+  <key id="e_edgegraphics" for="edge" yfiles.type="edgegraphics"/>
+  <graph id="IdwrRiverNetwork" edgedefault="directed">
+    <node id="HW_13127000">
+      <data key="d_label">Reach_1_13127000_to_13130500 Headwater</data>
+      <data key="d_type">HeadwaterInflowNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127000</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2491044.30</data>
+      <data key="d_y">1421913.88</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="100.00" y="100.00"/>
+          <y:Fill color="#7ED321" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_1_13127000_to_13130500 Headwater</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RES_T1">
+      <data key="d_label">Mackay Reservoir (Primary Decree)</data>
+      <data key="d_type">ReservoirNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">44370.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2527017.11</data>
+      <data key="d_y">1415973.53</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="840.26" y="222.24"/>
+          <y:Fill color="#4A90E2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Mackay Reservoir (Primary Decree)</y:NodeLabel>
+          <y:Shape type="trapezoid2"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RES_T2">
+      <data key="d_label">Mackay Reservoir (Supplemental Enlargement)</data>
+      <data key="d_type">ReservoirNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">5000.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2529760.86</data>
+      <data key="d_y">1413441.46</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="896.72" y="274.35"/>
+          <y:Fill color="#4A90E2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Mackay Reservoir (Supplemental Enlargement)</y:NodeLabel>
+          <y:Shape type="trapezoid2"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13126500">
+      <data key="d_label">MUNSEY (13126500)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13126500</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="953.18" y="326.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">MUNSEY (13126500)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127500">
+      <data key="d_label">BURNETT (13127500)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127500</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="963.18" y="336.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">BURNETT (13127500)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127600">
+      <data key="d_label">BURNETT (13127600)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127600</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="973.18" y="346.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">BURNETT (13127600)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127610">
+      <data key="d_label">MARINAC (13127610)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127610</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2530223.43</data>
+      <data key="d_y">1411783.49</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="906.24" y="308.47"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">MARINAC (13127610)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127735">
+      <data key="d_label">Darlington Ditch (13127735)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127735</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="983.18" y="356.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Darlington Ditch (13127735)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127750">
+      <data key="d_label">BURNETT (13127750)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127750</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="993.18" y="366.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">BURNETT (13127750)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127770">
+      <data key="d_label">USER_13127770 (13127770)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127770</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2531985.14</data>
+      <data key="d_y">1410819.66</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1002.49" y="388.30"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">USER_13127770 (13127770)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13127800">
+      <data key="d_label">Moore Canal (13127800)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13127800</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2531465.67</data>
+      <data key="d_y">1410729.93</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="931.80" y="330.15"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Moore Canal (13127800)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13128105">
+      <data key="d_label">Darlington Ditch (13128105)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13128105</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1023.18" y="396.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Darlington Ditch (13128105)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13129005">
+      <data key="d_label">ANGELO (13129005)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13129005</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2532504.62</data>
+      <data key="d_y">1410909.38</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1033.18" y="406.45"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">ANGELO (13129005)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RET_R1">
+      <data key="d_label">Reach_1_13127000_to_13130500 Return Inflow</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2529760.86</data>
+      <data key="d_y">1413441.46</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="906.72" y="284.35"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_1_13127000_to_13130500 Return Inflow</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13130500">
+      <data key="d_label">Reach_1_13127000_to_13130500 Outlet Gage</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">1</data>
+      <data key="d_id">13130500</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2527017.11</data>
+      <data key="d_y">1415973.53</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="850.26" y="232.24"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_1_13127000_to_13130500 Outlet Gage</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13130525">
+      <data key="d_label">Beck (13130525)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13130525</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544147.13</data>
+      <data key="d_y">1406424.49</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1192.77" y="418.75"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Beck (13130525)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13130550">
+      <data key="d_label">Beck (13130550)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13130550</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1205.68" y="442.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Beck (13130550)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13130605">
+      <data key="d_label">3IN1 (13130605)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13130605</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1215.68" y="452.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">3IN1 (13130605)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13130700">
+      <data key="d_label">Island/East Side Ditch (13130700)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13130700</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1225.68" y="462.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Island/East Side Ditch (13130700)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13130800">
+      <data key="d_label">USER_13130800 (13130800)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13130800</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1235.68" y="472.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">USER_13130800 (13130800)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132050">
+      <data key="d_label">Moore Canal (13132050)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13132050</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1245.68" y="482.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Moore Canal (13132050)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132060">
+      <data key="d_label">Island/East Side Ditch (13132060)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13132060</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544774.51</data>
+      <data key="d_y">1405271.91</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1255.68" y="492.46"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Island/East Side Ditch (13132060)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RET_R2">
+      <data key="d_label">Reach_2_13130500_to_13132100 Return Inflow</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2541841.15</data>
+      <data key="d_y">1404222.79</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1145.31" y="464.05"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_2_13130500_to_13132100 Return Inflow</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13132100">
+      <data key="d_label">Reach_2_13130500_to_13132100 Outlet Gage</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">2</data>
+      <data key="d_id">13132100</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2538907.78</data>
+      <data key="d_y">1403173.67</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1084.95" y="485.64"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_2_13130500_to_13132100 Outlet Gage</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RET_R3">
+      <data key="d_label">Reach_3_13132100_to_13132350 Return Inflow</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">3</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2541906.02</data>
+      <data key="d_y">1399829.13</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1146.65" y="554.47"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_3_13132100_to_13132350 Return Inflow</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13132350">
+      <data key="d_label">Reach_3_13132100_to_13132350 Outlet Gage</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">3</data>
+      <data key="d_id">13132350</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544904.26</data>
+      <data key="d_y">1396484.59</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1208.35" y="623.29"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_3_13132100_to_13132350 Outlet Gage</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132365">
+      <data key="d_label">ARCO (13132365)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">4</data>
+      <data key="d_id">13132365</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2544147.13</data>
+      <data key="d_y">1406424.49</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1202.77" y="428.75"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">ARCO (13132365)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132375">
+      <data key="d_label">MUNSEY (13132375)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">4</data>
+      <data key="d_id">13132375</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2551565.45</data>
+      <data key="d_y">1398552.22</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1345.42" y="580.74"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">MUNSEY (13132375)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RET_R4">
+      <data key="d_label">Reach_4_13132350_to_13132390 Return Inflow</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">4</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2551569.25</data>
+      <data key="d_y">1395516.44</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1345.50" y="643.22"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_4_13132350_to_13132390 Return Inflow</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13132390">
+      <data key="d_label">Reach_4_13132350_to_13132390 Outlet Gage</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">4</data>
+      <data key="d_id">13132390</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2551573.05</data>
+      <data key="d_y">1392480.66</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1345.58" y="705.69"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_4_13132350_to_13132390 Outlet Gage</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132400">
+      <data key="d_label">Moore Canal (13132400)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132400</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2555763.40</data>
+      <data key="d_y">1379733.85</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1431.81" y="967.99"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Moore Canal (13132400)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132410">
+      <data key="d_label">MCLAUGHLIN (13132410)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132410</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2557719.48</data>
+      <data key="d_y">1377038.09</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1472.06" y="1023.47"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">MCLAUGHLIN (13132410)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132430">
+      <data key="d_label">FOLKMAN PUMP (13132430)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132430</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2556927.18</data>
+      <data key="d_y">1377512.79</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1455.76" y="1013.70"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">FOLKMAN PUMP (13132430)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132440">
+      <data key="d_label">CHARLES D HUGGINS (13132440)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132440</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2558592.42</data>
+      <data key="d_y">1376211.66</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1490.03" y="1040.48"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">CHARLES D HUGGINS (13132440)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132450">
+      <data key="d_label">QUIST PUMP #1 (13132450)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132450</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2558801.76</data>
+      <data key="d_y">1376503.17</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1504.34" y="1044.48"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">QUIST PUMP #1 (13132450)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13132600">
+      <data key="d_label">QUIST PUMP #2 (13132600)</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132600</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2559077.01</data>
+      <data key="d_y">1375680.74</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1510.00" y="1061.40"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">QUIST PUMP #2 (13132600)</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="RET_R5">
+      <data key="d_label">Reach_5_13132390_to_13132500 Return Inflow</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2557228.31</data>
+      <data key="d_y">1378382.10</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1461.96" y="995.81"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_5_13132390_to_13132500 Return Inflow</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13132500">
+      <data key="d_label">Reach_5_13132390_to_13132500 Outlet Gage</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">5</data>
+      <data key="d_id">13132500</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">true</data>
+      <data key="d_x">2555379.61</data>
+      <data key="d_y">1381083.46</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1423.91" y="940.22"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Reach_5_13132390_to_13132500 Outlet Gage</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <edge id="HW_13127000-&gt;RES_T1" source="HW_13127000" target="RES_T1">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RES_T1-&gt;RES_T2" source="RES_T1" target="RES_T2">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RES_T2-&gt;DIV_13126500" source="RES_T2" target="DIV_13126500">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13126500-&gt;DIV_13127500" source="DIV_13126500" target="DIV_13127500">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127500-&gt;DIV_13127600" source="DIV_13127500" target="DIV_13127600">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127600-&gt;DIV_13127610" source="DIV_13127600" target="DIV_13127610">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127610-&gt;DIV_13127735" source="DIV_13127610" target="DIV_13127735">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127735-&gt;DIV_13127750" source="DIV_13127735" target="DIV_13127750">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127750-&gt;DIV_13127770" source="DIV_13127750" target="DIV_13127770">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127770-&gt;DIV_13127800" source="DIV_13127770" target="DIV_13127800">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13127800-&gt;DIV_13128105" source="DIV_13127800" target="DIV_13128105">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13128105-&gt;DIV_13129005" source="DIV_13128105" target="DIV_13129005">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13129005-&gt;RET_R1" source="DIV_13129005" target="RET_R1">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RET_R1-&gt;GAGE_13130500" source="RET_R1" target="GAGE_13130500">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="GAGE_13130500-&gt;DIV_13130525" source="GAGE_13130500" target="DIV_13130525">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13130525-&gt;DIV_13130550" source="DIV_13130525" target="DIV_13130550">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13130550-&gt;DIV_13130605" source="DIV_13130550" target="DIV_13130605">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13130605-&gt;DIV_13130700" source="DIV_13130605" target="DIV_13130700">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13130700-&gt;DIV_13130800" source="DIV_13130700" target="DIV_13130800">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13130800-&gt;DIV_13132050" source="DIV_13130800" target="DIV_13132050">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132050-&gt;DIV_13132060" source="DIV_13132050" target="DIV_13132060">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132060-&gt;RET_R2" source="DIV_13132060" target="RET_R2">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RET_R2-&gt;GAGE_13132100" source="RET_R2" target="GAGE_13132100">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="GAGE_13132100-&gt;RET_R3" source="GAGE_13132100" target="RET_R3">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RET_R3-&gt;GAGE_13132350" source="RET_R3" target="GAGE_13132350">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="GAGE_13132350-&gt;DIV_13132365" source="GAGE_13132350" target="DIV_13132365">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132365-&gt;DIV_13132375" source="DIV_13132365" target="DIV_13132375">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132375-&gt;RET_R4" source="DIV_13132375" target="RET_R4">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RET_R4-&gt;GAGE_13132390" source="RET_R4" target="GAGE_13132390">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="GAGE_13132390-&gt;DIV_13132400" source="GAGE_13132390" target="DIV_13132400">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132400-&gt;DIV_13132410" source="DIV_13132400" target="DIV_13132410">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132410-&gt;DIV_13132430" source="DIV_13132410" target="DIV_13132430">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132430-&gt;DIV_13132440" source="DIV_13132430" target="DIV_13132440">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132440-&gt;DIV_13132450" source="DIV_13132440" target="DIV_13132450">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132450-&gt;DIV_13132600" source="DIV_13132450" target="DIV_13132600">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="DIV_13132600-&gt;RET_R5" source="DIV_13132600" target="RET_R5">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="RET_R5-&gt;GAGE_13132500" source="RET_R5" target="GAGE_13132500">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#336699" type="line" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+  </graph>
+</graphml>

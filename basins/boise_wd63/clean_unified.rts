@@ -1,0 +1,325 @@
+  18500101          3.675  13203000         0
+  18500101          1.800  13203760         0
+  18500101          1.027  13203760         0
+  18500101          1.125  13204005         0
+  18500101          0.150  13204020         0
+  18500101          0.750  13204060         0
+  18500101          3.010  13204190         0
+  18500101         11.420  13205622         0
+  18500101         22.790  13205640         0
+  18500101         10.030  13205641         0
+  18500101          9.470  13206090         0
+  18500101          1.210  13206092         0
+  18500101          2.554  13206220         0
+  18500101          3.040  13206265         0
+  18500101          4.460  13209630         0
+  18640601          0.200  13203760         0  ! SS_UNIFIED WR=63-124B; 63-124D; 63-24557; 63-24559 (EMMA M FOWLER; JOHN F GROOME; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          0.213  13205515         0  ! SS_UNIFIED WR=63-124B; 63-124D; 63-24557; 63-24559 (EMMA M FOWLER; JOHN F GROOME; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          0.407  13205515         0  ! SS_UNIFIED WR=63-124D; 63-30181; 63-127D; 63-132K (JOHN F GROOME; SURPRISE VY/MICRN; Andrew Ditch; Seven Suckers Ditch)
+  18640601          3.300  13205622         0  ! SS_UNIFIED WR=63-123G; 63-135; 63-134 (Farmers Union Ditch; Thurman Mill Ditch; Hart-Davis Ditch)
+  18640601          1.800  13205640         0  ! SS_UNIFIED WR=63-120G; 63-132H (Farmers Union Ditch; STATE OF IDAHO)
+  18640601         13.000  13205640         0
+  18640601          0.059  13205640         0  ! WR=63-124B; 63-24557; 63-24559; 63-24558 (EMMA M FOWLER; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          0.015  13205640         0  ! WR=63-124B; 63-24557; 63-24559; 63-24558 (EMMA M FOWLER; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          0.025  13205640         0  ! WR=63-124B; 63-24557; 63-24559; 63-24558 (EMMA M FOWLER; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          7.000  13205643         0  ! WR=63-123E (Farmers Union Ditch)
+  18640601          0.380  13206090         0  ! SS_UNIFIED WR=63-124D; 63-30181; 63-127D; 63-132K (JOHN F GROOME; SURPRISE VY/MICRN; Andrew Ditch; Seven Suckers Ditch)
+  18640601          2.692  13206292         0  ! SS_UNIFIED WR=63-127C (Andrew Ditch)
+  18640601          3.300  13208450         0  ! SS_UNIFIED WR=63-123G; 63-135; 63-134 (Farmers Union Ditch; Thurman Mill Ditch; Hart-Davis Ditch)
+  18640601         11.901  13208710         0  ! SS_UNIFIED WR=63-124N (Middleton Irrigation Association and Middleton Mill Ditch)
+  18640601          0.168  13208740         0  ! SS_UNIFIED WR=63-124B; 63-124D; 63-24557; 63-24559 (EMMA M FOWLER; JOHN F GROOME; UNITED STATES OF AMERICA ACTING THROUGH)
+  18640601          3.300  13212832         0  ! SS_UNIFIED WR=63-123G; 63-135; 63-134 (Farmers Union Ditch; Thurman Mill Ditch; Hart-Davis Ditch)
+  18640901         20.000  13203000         0  ! SS_UNIFIED WR=63-136 (Penitentiary Canal)
+  18650401          0.800  13203760         0  ! SS_UNIFIED WR=63-278 (Ridenbaugh Canal)
+  18650401          1.800  13204005         0  ! SS_UNIFIED WR=63-280 (Bubb Canal)
+  18650401          0.500  13204005         0  ! SS_UNIFIED WR=63-281 (Bubb Canal)
+  18650401          6.000  13206205         0  ! SS_UNIFIED
+  18650601          3.970  13203527         0  ! SS_UNIFIED WR=63-33406; 63-147B; 63-157 (Andrew Ditch; McCurry Pump; BOISE VALLEY IRRIGATION DITCH CO; Eureka #2/Upper Center Point Feeder)
+  18650601          0.310  13203715         0  ! SS_UNIFIED WR=63-156C; 63-156F; 63-138A; 63-151 (RAYMOND T BRASHEARS; J C BRUCE; HARRY MEEK; Bowman Swisher Ditch)
+  18650601          5.880  13204060         0  ! SS_UNIFIED WR=63-20563 (Lower Center Point Ditch)
+  18650601          0.790  13204200         0  ! SS_UNIFIED WR=63-156A; 63-156E; 63-147D; 63-128D (J D ROLAND; UPPER CENTER POINT DITCH CO; UNITED WATER IDAHO INC MARDEN WTP; Andrew Ditch)
+  18650601          4.000  13204200         0  ! SS_UNIFIED WR=63-33406; 63-147B; 63-157 (Andrew Ditch; McCurry Pump; BOISE VALLEY IRRIGATION DITCH CO; Eureka #2/Upper Center Point Feeder)
+  18650601          1.200  13205622         0  ! SS_UNIFIED WR=63-156E; 63-139; 63-21362 (UPPER CENTER POINT DITCH CO; ALLEN V WEBSTER; Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation)
+  18650601          0.660  13205622         0  ! SS_UNIFIED WR=63-156F; 63-156A; 63-138A; 63-147D (J C BRUCE; J D ROLAND; HARRY MEEK; UNITED WATER IDAHO INC MARDEN WTP)
+  18650601         49.510  13205641         0  ! SS_UNIFIED WR=63-31832 (Farmers Union Ditch)
+  18650601         13.760  13206092         0  ! SS_UNIFIED WR=63-146 (New Dry Creek Canal (PD from River))
+  18650601          4.400  13206260         0  ! SS_UNIFIED WR=63-152A (Bowman Swisher Ditch)
+  18650601         33.320  13209482         0  ! SS_UNIFIED WR=63-145 (EUREKA WATER CO)
+  18650601          0.640  13210992         0  ! SS_UNIFIED WR=63-156F; 63-156A; 63-138A; 63-147D (J C BRUCE; J D ROLAND; HARRY MEEK; UNITED WATER IDAHO INC MARDEN WTP)
+  18650601          0.500  13210993         0  ! SS_UNIFIED WR=63-156F; 63-138A; 63-128D; 63-151 (J C BRUCE; HARRY MEEK; Andrew Ditch; Bowman Swisher Ditch)
+  18650601         12.280  13210994         0  ! SS_UNIFIED WR=63-138D (Siebenberg Canal; West Canyon and Seibenberg Canals; SIEBENBERG COOPERATIVE DITCH CO LTD)
+  18650601          1.400  13211725         0  ! SS_UNIFIED WR=63-139; 63-21362 (ALLEN V WEBSTER; Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Eureka #2/Upper Center Point Feeder)
+  18650601          3.200  13211735         0  ! SS_UNIFIED WR=63-154; 63-33511; 63-155 (ROBERT MC GUIRE; Andrew Ditch; Eureka #2/Upper Center Point Feeder; GREG OBENDORF)
+  18650601          0.990  13211735         0  ! SS_UNIFIED WR=63-156A; 63-156E; 63-139; 63-147D (J D ROLAND; UPPER CENTER POINT DITCH CO; ALLEN V WEBSTER; UNITED WATER IDAHO INC MARDEN WTP)
+  18650601          3.915  13211735         0  ! SS_UNIFIED WR=63-33406; 63-147B; 63-157 (Andrew Ditch; McCurry Pump; BOISE VALLEY IRRIGATION DITCH CO; Eureka #2/Upper Center Point Feeder)
+  18650601          1.585  13211735         0  ! SS_UNIFIED WR=63-21362; 63-158 (Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Eureka #2/Upper Center Point Feeder)
+  18650601          1.630  13211735         0  ! SS_UNIFIED WR=63-21362; 63-30125 (Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Thurman Mill Ditch; Eureka #2/Upper Center Point Feeder)
+  18650601          2.900  13211825         0  ! SS_UNIFIED WR=63-153; 63-4529 (G W GESS; ROY A SEBREE)
+  18650601          3.200  13211825         0  ! SS_UNIFIED WR=63-154; 63-33511; 63-155 (ROBERT MC GUIRE; Andrew Ditch; Eureka #2/Upper Center Point Feeder; GREG OBENDORF)
+  18650601          2.880  13212548         0  ! SS_UNIFIED WR=63-153; 63-4529 (G W GESS; ROY A SEBREE)
+  18650601          5.600  13212548         0  ! SS_UNIFIED
+  18650601          0.800  13212645         0  ! SS_UNIFIED WR=63-156A; 63-156E; 63-147D; 63-128D (J D ROLAND; UPPER CENTER POINT DITCH CO; UNITED WATER IDAHO INC MARDEN WTP; Andrew Ditch)
+  18650601          6.000  13212832         0  ! SS_UNIFIED WR=63-20563 (Lower Center Point Ditch)
+  18660501         15.100  13203000         0
+  18660501          2.820  13203527         0  ! WR=63-161BN (SURPRISE VY/MICRN)
+  18660501          9.250  13205515         0
+  18660501          0.540  13206090         0  ! WR=63-2539; 63-161X; 63-161L; 63-32948 (GREENE TREE INC; Middleton Irrigation Association and Middleton Mill Ditch; New Dry Creek Canal (PD from River); Settlers Irrigation District Ditch)
+  18660501          0.400  13208710         0  ! WR=63-2539; 63-161X; 63-161L; 63-32948 (GREENE TREE INC; Middleton Irrigation Association and Middleton Mill Ditch; New Dry Creek Canal (PD from River); Settlers Irrigation District Ditch)
+  18660501         21.715  13209480         0  ! WR=63-161BU (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  18660601         34.349  13204190         0  ! SS_UNIFIED
+  18660601          0.680  13204200         0  ! SS_UNIFIED WR=63-164D; 63-255; 63-164A; 63-164C (Farmers Union Ditch; Middleton Irrigation Association and Middleton Mill Ditch; ALBERTSON PARK; CITY OF BOISE)
+  18660601          1.700  13205613         0  ! SS_UNIFIED WR=63-165M (Farmers Union Ditch)
+  18660601          1.800  13205640         0  ! SS_UNIFIED WR=63-165M (Farmers Union Ditch)
+  18660601          1.686  13205640         0  ! SS_UNIFIED WR=63-165M (Farmers Union Ditch)
+  18660601          2.315  13208710         0  ! SS_UNIFIED WR=63-254 (Middleton Irrigation Association and Middleton Mill Ditch)
+  18660601          0.585  13208710         0  ! SS_UNIFIED WR=63-164D; 63-255; 63-164A (Farmers Union Ditch; Middleton Irrigation Association and Middleton Mill Ditch; ALBERTSON PARK; Boise City Parks 2 (K Albertsons))
+  18660601          1.100  13209630         0  ! SS_UNIFIED WR=63-164C (CITY OF BOISE)
+  18660601          2.600  13209990         0  ! SS_UNIFIED WR=63-163 (CANYON COUNTY WATER CO LTD; Canyon Canal)
+  18660703         15.400  13210005         0  ! SS_UNIFIED WR=63-166B (Pioneer Irrigation District Highline Canal)
+  18670601          0.410  13208710         0  ! SS_UNIFIED WR=63-168D; 63-168B (Middleton Irrigation Association and Middleton Mill Ditch)
+  18670601          0.380  13208710         0  ! SS_UNIFIED WR=63-168D; 63-168B (Middleton Irrigation Association and Middleton Mill Ditch)
+  18670601         75.010  13209990         0  ! SS_UNIFIED WR=63-21761 (CANYON COUNTY WATER CO LTD; Canyon Canal)
+  18670601          1.760  13209990         0  ! SS_UNIFIED
+  18680601          0.810  13204200         0  ! SS_UNIFIED WR=63-169F; 63-33431 (UNITED WATER IDAHO INC MARDEN WTP; Settlers Irrigation District Ditch)
+  18680601          0.508  13205515         0  ! SS_UNIFIED WR=63-169A; 63-170D; 63-33431 (Settlers Irrigation District Ditch)
+  18680601          1.000  13205515         0  ! SS_UNIFIED WR=63-169F (UNITED WATER IDAHO INC MARDEN WTP)
+  18680601         12.778  13205622         0  ! SS_UNIFIED WR=63-169E (MARTHA E MC CARTHY)
+  18680601          2.700  13205622         0  ! SS_UNIFIED WR=63-170B (H D GOODMAN)
+  18680601          1.400  13208710         0  ! SS_UNIFIED WR=63-173 (Middleton Irrigation Association and Middleton Mill Ditch)
+  18680601          3.200  13211825         0  ! SS_UNIFIED WR=63-171 (Lower Center Point Ditch)
+  18680601          8.540  13212938         0  ! SS_UNIFIED WR=63-172B (Haas Ditch)
+  18690601          0.340  13203000         0  ! SS_UNIFIED WR=63-178D; 63-178E; 63-178B; 63-137B (Andrew Ditch; Penitentiary Canal)
+  18690601          1.600  13205622         0  ! SS_UNIFIED WR=63-176; 63-174 (Thurman Mill Ditch; THE TINA IEST FAMILY LLLP)
+  18690601          1.000  13209990         0  ! SS_UNIFIED WR=63-179B (CANYON COUNTY WATER CO LTD; Canyon Canal)
+  18690601         36.200  13210005         0  ! SS_UNIFIED WR=63-179C (Pioneer Irrigation District Highline Canal)
+  18690601          2.000  13210984         0  ! SS_UNIFIED WR=63-184; 63-174 (HARRIS RANCH OWNERS ASSN; THE TINA IEST FAMILY LLLP)
+  18690601         33.100  13210989         0  ! SS_UNIFIED
+  18690601          3.600  13211825         0  ! SS_UNIFIED WR=63-180; 63-177 (Andrew Ditch; Lower Center Point Ditch)
+  18690601          8.500  13212832         0  ! SS_UNIFIED
+  18690601          1.800  13212896         0  ! SS_UNIFIED WR=63-176; 63-174 (Thurman Mill Ditch; THE TINA IEST FAMILY LLLP)
+  18700401          0.800  13203760         0  ! SS_UNIFIED WR=63-283A (Bubb Canal)
+  18700601          2.240  13202995         0  ! SS_UNIFIED
+  18700601          1.000  13204005         0  ! SS_UNIFIED WR=63-129C (Andrew Ditch)
+  18700601          2.600  13206270         0  ! SS_UNIFIED WR=63-182 (Conway-Hamming Ditch)
+  18700601         25.720  13209630         0  ! SS_UNIFIED WR=63-183 (Pioneer Ditch)
+  18700601          1.300  13212832         0  ! SS_UNIFIED WR=63-129C (Andrew Ditch)
+  18710601          1.800  13204020         0  ! SS_UNIFIED
+  18710601          0.262  13205640         0  ! SS_UNIFIED WR=63-125B; 63-125J; 63-133L (EMMA M FOWLER; Farmers Union Ditch; Seven Suckers Ditch)
+  18710601          1.004  13206090         0  ! SS_UNIFIED WR=63-125D; 63-125K; 63-185B (JOHN F GROOME; New Dry Creek Canal (PD from River); Meeves Canal; Rossi Mill/Chatburn Ditch (South Boise Water/River Run HOA))
+  18710601          7.788  13206292         0  ! SS_UNIFIED
+  18710601         32.434  13208710         0  ! SS_UNIFIED WR=63-125G (Middleton Irrigation Association and Middleton Mill Ditch)
+  18710601          0.043  13208740         0  ! WR=63-125B; 63-125J; 63-133L (EMMA M FOWLER; Farmers Union Ditch; Seven Suckers Ditch)
+  18710601          0.011  13208740         0  ! WR=63-125B; 63-125J; 63-133L (EMMA M FOWLER; Farmers Union Ditch; Seven Suckers Ditch)
+  18710601          0.018  13208740         0  ! WR=63-125B; 63-125J; 63-133L (EMMA M FOWLER; Farmers Union Ditch; Seven Suckers Ditch)
+  18720601          0.700  13205622         0  ! SS_UNIFIED WR=63-142; 63-30136 (JAMES F YARYAN; Seven Suckers Ditch)
+  18720601          1.400  13205622         0  ! SS_UNIFIED WR=63-143 (JAMES F YARYAN)
+  18720601          3.860  13208450         0  ! SS_UNIFIED
+  18720601          2.800  13208450         0  ! SS_UNIFIED
+  18720601          0.540  13208740         0  ! SS_UNIFIED WR=63-142; 63-30136 (JAMES F YARYAN; Seven Suckers Ditch)
+  18720601          0.500  13208740         0  ! SS_UNIFIED WR=63-142; 63-30136 (JAMES F YARYAN; Seven Suckers Ditch)
+  18750601         10.000  13210992         0  ! SS_UNIFIED WR=63-188 (Farmers Cooperative Seebree Canal)
+  18760601          0.440  13205622         0  ! SS_UNIFIED WR=63-193 (Thurman Mill Ditch)
+  18760601          2.300  13206220         0  ! SS_UNIFIED WR=63-192 (Warm Springs Ditch; Thurman Mill Ditch)
+  18770601          0.400  13203760         0  ! SS_UNIFIED WR=63-32594; 63-32593; 63-198AJ; 63-198A (ISLAND WOODS HOMEOWNERS ASSN INC; B W INC; SURPRISE VY/MICRN; Settlers Irrigation District Ditch)
+  18770601          0.450  13205515         0  ! SS_UNIFIED WR=63-32594; 63-32593; 63-198AJ; 63-198A (ISLAND WOODS HOMEOWNERS ASSN INC; B W INC; SURPRISE VY/MICRN; Settlers Irrigation District Ditch)
+  18770601          3.116  13205640         0  ! SS_UNIFIED WR=63-198AG (Farmers Union Ditch)
+  18770601          0.600  13206265         0  ! SS_UNIFIED WR=63-32593; 63-198AJ (B W INC; SURPRISE VY/MICRN; Ridenbaugh Canal; Green Ranch Pump)
+  18770601          0.900  13206270         0  ! SS_UNIFIED
+  18770601          5.200  13206290         0  ! SS_UNIFIED WR=63-194 (Aiken Ditch)
+  18770601        109.513  13208710         0  ! SS_UNIFIED WR=63-198AC (Middleton Irrigation Association and Middleton Mill Ditch)
+  18780401          0.810  13206265         0  ! SS_UNIFIED
+  18780401          1.390  13206265         0  ! SS_UNIFIED
+  18780401          0.800  13206265         0  ! SS_UNIFIED
+  18780501          3.200  13203527         0  ! SS_UNIFIED
+  18780501        166.400  13203760         0  ! SS_UNIFIED WR=63-199B (SURPRISE VY/MICRN; Ridenbaugh Canal; Green Ranch Pump)
+  18780501          0.400  13205515         0  ! SS_UNIFIED WR=63-199A (Settlers Irrigation District Ditch)
+  18780601          4.200  13212896         0  ! SS_UNIFIED WR=63-203; 63-175 (Diversion from Parma Canal; THE TINA IEST FAMILY LLLP)
+  18780601          3.360  13212896         0  ! SS_UNIFIED WR=63-201 (Mammon Pump #4)
+  18780601          8.800  13212938         0  ! SS_UNIFIED WR=63-202B (Haas Ditch)
+  18780601          4.400  13212954         0  ! SS_UNIFIED WR=63-203; 63-175 (Diversion from Parma Canal; THE TINA IEST FAMILY LLLP)
+  18790401          3.000  13212966         0  ! SS_UNIFIED WR=63-291 (ISLAND HIGHLINE DITCH CO)
+  18790601         31.320  13206090         0  ! SS_UNIFIED WR=63-205 (New Dry Creek Canal (PD from River))
+  18790601          4.000  13211825         0  ! SS_UNIFIED WR=63-208 (Lower Center Point Ditch)
+  18800401          0.440  13206090         0  ! SS_UNIFIED WR=63-288B (New Dry Creek Canal (PD from River))
+  18800401          0.060  13206290         0
+  18800401          0.015  13206290         0
+  18800401          0.025  13206290         0
+  18800401          3.200  13212645         0  ! SS_UNIFIED
+  18800601          2.400  13205622         0  ! SS_UNIFIED WR=63-210 (Thurman Mill Ditch)
+  18800601          1.816  13206090         0  ! SS_UNIFIED WR=63-263 (New Dry Creek Canal (PD from River))
+  18800601          1.760  13212954         0  ! SS_UNIFIED WR=63-263 (New Dry Creek Canal (PD from River))
+  18801020          0.900  13205622         0  ! SS_UNIFIED WR=63-211 (Thurman Mill Ditch)
+  18801028         27.600  13210005         0  ! SS_UNIFIED WR=63-167B (Pioneer Irrigation District Highline Canal)
+  18810601          1.600  13212954         0  ! SS_UNIFIED WR=63-272 (Parma Ditch)
+  18810601          0.340  13212954         0  ! SS_UNIFIED
+  18810601          0.795  13212954         0  ! SS_UNIFIED WR=63-275 (Parma Ditch; NORM E RUDOLPH)
+  18810601          1.305  13212954         0  ! SS_UNIFIED WR=63-273 (DALE W PIERCY)
+  18820415          3.674  13210984         0  ! SS_UNIFIED
+  18820601          0.408  13205515         0  ! SS_UNIFIED WR=63-212; 63-214A (SUSIE CAMPBELL; Settlers Irrigation District Ditch)
+  18820601          0.712  13205515         0  ! SS_UNIFIED WR=63-212; 63-140; 63-287B; 63-213 (SUSIE CAMPBELL; ALLEN V WEBSTER; Settlers Irrigation District Ditch; CARLENE CANFIELD)
+  18820601          0.900  13205622         0  ! SS_UNIFIED WR=63-140; 63-287B; 63-213 (ALLEN V WEBSTER; Settlers Irrigation District Ditch; CARLENE CANFIELD)
+  18820601          0.600  13205622         0  ! SS_UNIFIED WR=63-212; 63-287B; 63-214A; 63-213 (SUSIE CAMPBELL; Settlers Irrigation District Ditch; CARLENE CANFIELD)
+  18820601          2.200  13205622         0  ! SS_UNIFIED
+  18820601          1.500  13205622         0  ! SS_UNIFIED
+  18820601          0.804  13206220         0  ! SS_UNIFIED WR=63-212; 63-140; 63-287B; 63-213 (SUSIE CAMPBELL; ALLEN V WEBSTER; Settlers Irrigation District Ditch; CARLENE CANFIELD)
+  18820601          0.440  13206220         0  ! SS_UNIFIED WR=63-212; 63-214A (SUSIE CAMPBELL; Settlers Irrigation District Ditch)
+  18820601          0.440  13206220         0  ! SS_UNIFIED WR=63-212; 63-214A (SUSIE CAMPBELL; Settlers Irrigation District Ditch)
+  18820601          1.346  13206220         0  ! SS_UNIFIED
+  18820601          2.210  13206220         0  ! SS_UNIFIED
+  18820601          1.600  13208738         0  ! SS_UNIFIED
+  18820612          3.850  13212994         0
+  18830401          1.000  13205515         0  ! SS_UNIFIED WR=63-257 (Settlers Irrigation District Ditch)
+  18830501          0.234  13206090         0  ! SS_UNIFIED WR=63-260A (CHARLES H SCHMELZER)
+  18830501          0.383  13206090         0  ! SS_UNIFIED
+  18830501          0.033  13206090         0  ! WR=63-260A (CHARLES H SCHMELZER)
+  18830501          0.011  13206090         0  ! WR=63-260A (CHARLES H SCHMELZER)
+  18830501          0.018  13206090         0  ! WR=63-260A (CHARLES H SCHMELZER)
+  18830501          0.756  13206265         0  ! SS_UNIFIED WR=63-260B; 63-31806 (Ballentyne Ditch; New Dry Creek Canal (PD from River))
+  18830521          0.060  13212994         0  ! WR=63-4632B (McConnell Island Ditch)
+  18830601          0.900  13205622         0  ! SS_UNIFIED WR=63-222M; 63-222N; 63-221 (Riverside Canal; Thurman Mill Ditch)
+  18830601          8.000  13210984         0  ! SS_UNIFIED WR=63-222J (Riverside Canal)
+  18830601          2.300  13210989         0  ! SS_UNIFIED
+  18830601         20.000  13210992         0  ! SS_UNIFIED WR=63-189 (Farmers Cooperative Seebree Canal)
+  18830601          1.700  13211725         0  ! SS_UNIFIED WR=63-222D (Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Eureka #2/Upper Center Point Feeder)
+  18831109         18.300  13211725         0  ! SS_UNIFIED WR=63-223K (Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Eureka #2/Upper Center Point Feeder)
+  18831109          0.500  13211735         0  ! SS_UNIFIED WR=63-223B; 63-223G (JE EKBERG; Upper Center Point Ditch; Eureka #2/Upper Center Point Feeder)
+  18831109          2.700  13211825         0  ! SS_UNIFIED WR=63-20566 (Lower Center Point Ditch)
+  18831109          0.200  13212548         0  ! SS_UNIFIED WR=63-223C (Bowman Swisher Ditch)
+  18840601         53.100  13209480         0  ! SS_UNIFIED WR=63-371 (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  18840601         20.000  13210984         0  ! SS_UNIFIED WR=63-226 (Riverside Canal)
+  18841017         99.060  13205515         0  ! SS_UNIFIED WR=63-230L (Settlers Irrigation District Ditch)
+  18860501          1.540  13212994         0  ! WR=63-4632C (McConnell Island Ditch)
+  18860601         13.400  13205517         0  ! SS_UNIFIED WR=63-121 (Settlers Irrigation District Ditch)
+  18860601         15.220  13206090         0  ! SS_UNIFIED WR=63-206 (New Dry Creek Canal (PD from River))
+  18870123          4.000  13210984         0  ! SS_UNIFIED WR=63-232 (GOLDEN GATE IRRIGATION DISTRICT)
+  18870221          6.690  13212994         0  ! WR=63-4632D (McConnell Island Ditch)
+  18871001          1.200  13203000         0  ! SS_UNIFIED WR=63-233C; 63-233L; 63-233K (Riverside Canal; New York Canal)
+  18871001          0.550  13210984         0  ! WR=63-233P (Bowman Swisher Ditch)
+  18871001          1.320  13210989         0  ! WR=63-233L; 63-233K (Riverside Canal; New York Canal)
+  18871001          0.330  13210989         0
+  18871001         12.100  13210993         0  ! SS_UNIFIED
+  18871001         28.600  13211725         0  ! SS_UNIFIED WR=63-21361 (Eureka Ditch No 2 Headgate; Eureka Ditch No 2 River Bifurcation; Eureka #2/Upper Center Point Feeder)
+  18871001          3.000  13211735         0  ! SS_UNIFIED WR=63-233M (Upper Center Point Ditch; Eureka #2/Upper Center Point Feeder)
+  18871001          0.700  13212548         0  ! SS_UNIFIED WR=63-233P (Bowman Swisher Ditch)
+  18880601          7.860  13206090         0  ! SS_UNIFIED WR=63-207 (NEW DRY CREEK DITCH CO)
+  18880601          0.200  13206090         0  ! SS_UNIFIED WR=63-130D (Andrew Ditch; GREG OBENDORF)
+  18880601          0.890  13206090         0  ! SS_UNIFIED WR=63-130C; 63-31776 (Andrew Ditch; CASA DEL NORTE LP)
+  18880601          4.000  13206265         0  ! SS_UNIFIED
+  18880601          1.281  13206265         0  ! SS_UNIFIED WR=63-238 (LIZZIE EVERETT)
+  18880601          1.400  13206265         0  ! SS_UNIFIED WR=63-238 (LIZZIE EVERETT)
+  18880601          1.460  13206265         0  ! SS_UNIFIED
+  18880601          1.000  13206265         0  ! SS_UNIFIED WR=63-238; 63-130C; 63-31776 (LIZZIE EVERETT; Andrew Ditch; CASA DEL NORTE LP)
+  18880601          0.528  13206265         0  ! SS_UNIFIED
+  18880601          0.900  13212832         0  ! SS_UNIFIED WR=63-130C; 63-31776 (Andrew Ditch; CASA DEL NORTE LP)
+  18880701         50.000  13210992         0  ! SS_UNIFIED WR=63-190 (Farmers Cooperative Seebree Canal)
+  18880820          6.800  13203527         0  ! SS_UNIFIED
+  18880820        355.140  13203760         0  ! SS_UNIFIED WR=63-200B (SURPRISE VY/MICRN; Ridenbaugh Canal; Green Ranch Pump)
+  18890301          8.900  13203000         0  ! SS_UNIFIED
+  18890301          0.840  13204005         0  ! SS_UNIFIED WR=63-284A (Bubb Canal)
+  18890501          0.036  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.012  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          2.400  13204005         0  ! SS_UNIFIED
+  18890501          1.769  13204005         0  ! SS_UNIFIED
+  18890501          2.942  13204005         0  ! SS_UNIFIED
+  18890501          0.030  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.060  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.018  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.009  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.003  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.008  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.015  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.005  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.015  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.005  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.013  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.025  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.007  13204005         0  ! WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          0.180  13204015         0  ! SS_UNIFIED WR=63-276C; 63-243F; 63-243D; 63-276A (RYAN R STEELE; Bubb Canal; J B SCOTT; STUTHEIT PUMP)
+  18890501          4.230  13204200         0  ! SS_UNIFIED
+  18890501          0.800  13212954         0  ! SS_UNIFIED WR=63-243H; 63-242B; 63-271A (UNITED WATER IDAHO INC MARDEN WTP; Bubb Canal; Parma Ditch)
+  18890501          1.600  13212992         0  ! SS_UNIFIED
+  18890601          0.036  13206220         0
+  18890601          1.200  13206220         0  ! SS_UNIFIED
+  18890601          0.009  13206220         0
+  18890601          0.015  13206220         0
+  18900601          0.720  13210984         0  ! SS_UNIFIED WR=63-266 (Riverside Canal)
+  18900601          0.400  13210984         0  ! SS_UNIFIED WR=63-268 (Riverside Canal)
+  18900601          0.015  13210984         0  ! WR=63-24720; 63-30686; 63-30687; 63-30688 (UNITED STATES OF AMERICA ACTING THROUGH)
+  18900601          0.060  13210984         0  ! WR=63-24720; 63-30686; 63-30687; 63-30688 (UNITED STATES OF AMERICA ACTING THROUGH)
+  18900601          0.025  13210984         0  ! WR=63-24720; 63-30686; 63-30687; 63-30688 (UNITED STATES OF AMERICA ACTING THROUGH)
+  18900901        200.000  13209480         0  ! SS_UNIFIED WR=63-224 (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  18910601         73.440  13205515         0  ! SS_UNIFIED WR=63-231D (Settlers Irrigation District Ditch)
+  18910601          0.540  13205517         0  ! SS_UNIFIED WR=63-32596; 63-126D; 63-131D; 63-126G (ISLAND WOODS HOMEOWNERS ASSN INC; JOHN F GROOME; Andrew Ditch; New Dry Creek Canal (PD from River))
+  18910601          0.046  13205640         0  ! WR=63-126B; 63-126F; 63-231B; 63-231C (EMMA M FLOWLER; Farmers Union Ditch; Settlers Irrigation District Ditch)
+  18910601          0.012  13205640         0  ! WR=63-126B; 63-126F; 63-231B; 63-231C (EMMA M FLOWLER; Farmers Union Ditch; Settlers Irrigation District Ditch)
+  18910601          0.019  13205640         0  ! WR=63-126B; 63-126F; 63-231B; 63-231C (EMMA M FLOWLER; Farmers Union Ditch; Settlers Irrigation District Ditch)
+  18910601          0.506  13206090         0  ! SS_UNIFIED WR=63-32596; 63-126D; 63-131D; 63-126G (ISLAND WOODS HOMEOWNERS ASSN INC; JOHN F GROOME; Andrew Ditch; New Dry Creek Canal (PD from River))
+  18910601          0.800  13206265         0  ! SS_UNIFIED WR=63-32596; 63-32595; 63-195 (ISLAND WOODS HOMEOWNERS ASSN INC; B W INC; Ballentyne Ditch)
+  18910601          2.200  13206270         0  ! SS_UNIFIED WR=63-197 (W H CONWAY)
+  18910601         16.417  13208710         0  ! SS_UNIFIED WR=63-126E (Middleton Irrigation Association and Middleton Mill Ditch)
+  18910601          3.500  13212832         0  ! SS_UNIFIED
+  18921022          2.680  13212994         0  ! WR=63-4632E (McConnell Island Ditch)
+  18930415          1.600  13208710         0  ! SS_UNIFIED WR=63-370 (Middleton Irrigation Association and Middleton Mill Ditch)
+  18930501          0.690  13206090         0  ! SS_UNIFIED WR=63-258B (New Dry Creek Canal (PD from River))
+  18930501          0.081  13206265         0  ! WR=63-258A (Ballentyne Ditch)
+  18930501          0.020  13206265         0  ! WR=63-258A (Ballentyne Ditch)
+  18930501          0.034  13206265         0  ! WR=63-258A (Ballentyne Ditch)
+  18930501         80.000  13210984         0  ! SS_UNIFIED WR=63-227 (Riverside Canal)
+  18940315          0.180  13212994         0  ! WR=63-4632F (MC CONNEL ISLAND DITCH CO LTD)
+  18940601          1.760  13212954         0  ! SS_UNIFIED WR=63-204 (Diversion from Parma Canal)
+  18940702        110.000  13205640         0  ! SS_UNIFIED WR=63-248 (Farmers Union Ditch)
+  18940702         54.460  13205640         0  ! SS_UNIFIED WR=63-297 (Farmers Union Ditch)
+  18950501          1.000  13203760         0  ! SS_UNIFIED
+  18950701          0.660  13205622         0  ! SS_UNIFIED WR=63-250 (Thurman Mill Ditch)
+  18960701         83.500  13210992         0  ! SS_UNIFIED WR=63-191 (Farmers Cooperative Seebree Canal)
+  18970401          0.540  13206090         0  ! SS_UNIFIED WR=63-4225; 63-286 (DANSKIN CATTLE LLC; New Dry Creek Canal (PD from River))
+  18991001         20.000  13210984         0  ! SS_UNIFIED WR=63-228 (Riverside Canal)
+  19000323        219.100  13203000         0  ! SS_UNIFIED WR=63-251A (New York Canal)
+  19000323         58.860  13203000         0  ! SS_UNIFIED WR=63-372 (New York Canal)
+  19000517         10.000  13210993         0  ! SS_UNIFIED WR=63-369 (West Canyon and Seibenberg Canals)
+  19010601         70.000  13210984         0  ! SS_UNIFIED WR=63-229 (Riverside Canal)
+  19011025          5.540  13210993         0  ! SS_UNIFIED WR=63-252 (West Canyon and Seibenberg Canals)
+  19020915          2.750  13212994         0
+  19031214          5.000  13202995         0  ! SS_UNIFIED
+  19031214       1349.580  13203000         0  ! SS_UNIFIED WR=63-301A (New York Canal)
+  19040401         56.340  13209480         0  ! SS_UNIFIED WR=63-225 (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  19050401          5.400  13204005         0  ! SS_UNIFIED
+  19050401        306.560  13209480         0  ! SS_UNIFIED WR=63-294 (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  19050401        154.449  13210992         0  ! SS_UNIFIED WR=63-296 (Farmers Cooperative Seebree Canal)
+  19060410          1.850  13212994         0
+  19060501          0.392  13206265         0  ! SS_UNIFIED WR=63-285 (Ballentyne Ditch)
+  19080401         54.500  13209480         0  ! SS_UNIFIED WR=63-295 (Pioneer Irrigation District Highline Canal; Pioneer Irrigation District Eagle Island Checks; Phyllis Canal)
+  19090401        292.500  13203000         0  ! SS_UNIFIED WR=63-373A (UNITED STATES OF AMERICA ACTING THROUGH)
+  19090616        634.000  13203000         0  ! SS_UNIFIED WR=63-302A (UNITED STATES OF AMERICA ACTING THROUGH)
+  19100315          1.100  13212994         0  ! WR=63-4632N (McConnell Island Ditch)
+  19100401          1.760  13206295         0  ! SS_UNIFIED WR=63-33515; 63-33516; 63-32536 (Eureka #2/Upper Center Point Feeder; McManus and Teater Canal; Atwell Ditch; LORD 2 LLC)
+  19100401         63.780  13210984         0  ! SS_UNIFIED WR=63-299 (Riverside Canal)
+  19100401          3.360  13211745         0  ! SS_UNIFIED
+  19100401          7.000  13212966         0  ! SS_UNIFIED WR=63-292 (ISLAND HIGHLINE DITCH CO)
+  19100601          2.200  13212994         0  ! WR=63-4275; 63-4632J (GENE BRUMBAUGH; McConnell Island Ditch)
+  19110113       4800.000         0         1
+  19110113       1200.000         0         1
+  19110113       2000.000         0         1
+  19110113       8000.000         0         1
+  19120614          0.440  13206292         0  ! SS_UNIFIED WR=63-382B (Mace Catlin Ditch)
+  19120614         10.000  13212966         0  ! SS_UNIFIED
+  19140404         17.700  13210984         0  ! SS_UNIFIED
+  19140709         20.900  13210989         0  ! SS_UNIFIED WR=63-374 (Riverside Canal)
+  19151002          0.580  13208740         0  ! WR=63-2268 (Seven Suckers Ditch)
+  19160315          3.540  13212994         0  ! WR=63-4632K (McConnell Island Ditch)
+  19210719          1.200  13205641         0  ! WR=63-2360 (Farmers Union Ditch)
+  19380625       7562.390         0         2
+  19400315          0.730  13212994         0  ! WR=63-4632L (McConnell Island Ditch)
+  19401209     226886.816         0         3
+  19500515          1.600  13211825         0
+  19630412     133284.600         0         4
+  19650315          0.220  13211001         0  ! WR=63-26847 (RANDY D HETRICK)
+  19670221          0.560  13212896         0  ! WR=63-3585 (McCurry Pump)
+  19800219          0.640  13210993         0  ! WR=63-9346 (West Canyon and Seibenberg Canals)
+  19800721          0.720  13206292         0  ! WR=63-31312 (Mace Catlin Ditch)
+  19820708          0.440  13206274         0
+  19930908         24.800  13204200         0
+  19970606         15.000  13203527         0
+  20000101     226886.816         0         5
+  20000102     133284.600         0         6
+  20011116         20.000  13204200         0

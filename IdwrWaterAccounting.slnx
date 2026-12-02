@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Idwr.WaterAccounting.Cli/Idwr.WaterAccounting.Cli.csproj" />
+    <Project Path="src/Idwr.WaterAccounting.Core/Idwr.WaterAccounting.Core.csproj" />
+    <Project Path="src/Idwr.WaterAccounting.Desktop/Idwr.WaterAccounting.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Idwr.WaterAccounting.Tests/Idwr.WaterAccounting.Tests.csproj" />
+  </Folder>
+</Solution>

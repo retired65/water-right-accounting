@@ -1,0 +1,256 @@
+﻿using System.IO.Compression;
+using System.Text.RegularExpressions;
+
+namespace Idwr.WaterAccounting.Core;
+
+public static partial class LegacyFortranParser
+{
+    public const double CfsToAf = 1.9834710743801653;
+
+    [GeneratedRegex(@"(\d{8})([FDWRX])(\d{7})(.*?)(?=\d{8}[FDWRX]\d{7}|$)", RegexOptions.Singleline)]
+    private static partial Regex HstRecordRegex();
+
+    public static readonly Dictionary<int, (int Up, int Dn)> MainstemGages = new()
+    {
+        { 1, (13185000, 13186000) }, { 2, (13186000, 13190500) }, { 3, (13190500, 13194100) },
+        { 4, (13194100, 13200000) }, { 5, (13200000, 13202000) }, { 6, (13202000, 13203600) },
+        { 7, (13203600, 13205500) }, { 8, (13205500, 13206000) }, { 9, (13206000, 13210050) },
+        { 10, (13210050, 13211000) }, { 11, (13211000, 13212500) }, { 12, (13212500, 13213000) }
+    };
+
+    public static readonly Dictionary<int, int> Section38_1ParentMap = new()
+    {
+        { 13202995, 13203000 }, // Penitentiary -> New York
+        { 13210989, 13209480 }  // Caldwell Highline -> Phyllis
+    };
+
+    public static readonly Dictionary<int, int> StationToReach = new()
+    {
+        { 13190000, 2 }, { 13194000, 3 }, { 13201500, 5 }, { 13202995, 6 }, { 13203000, 6 },
+        { 13203527, 7 }, { 13203760, 7 }, { 13204005, 7 }, { 13204060, 7 }, { 13204190, 7 },
+        { 13204200, 7 }, { 13205515, 8 }, { 13205517, 8 }, { 13205622, 8 }, { 13205640, 8 },
+        { 13205641, 8 }, { 13205643, 8 }, { 13206090, 9 }, { 13206092, 9 }, { 13206265, 9 },
+        { 13208710, 9 }, { 13209480, 10 }, { 13209482, 10 }, { 13209630, 10 }, { 13209990, 10 },
+        { 13210984, 11 }, { 13210989, 11 }, { 13210992, 11 }, { 13210993, 11 }, { 13211725, 11 },
+        { 13211735, 11 }, { 13211825, 11 }, { 13212548, 12 }, { 13212832, 12 }, { 13212954, 12 }
+    };
+
+    public static readonly (int Stn, string Name, double Arr, double And, double Lp, int Reach)[] OfficialUsers =
+    {
+        (13189600, "TRINITY_SPRINGS", 0, 800, 0, 2),
+        (13201050, "LUCKY_PEAK_NURSERY", 200, 0, 0, 6),
+        (13201990, "FISH_AND_GAME_FLOW", 0, 0, 50000, 6),
+        (13201991, "USBR_FLOW", 0, 0, 143352, 6),
+        (13203000, "NEW_YORK", 254571, 359662, 0, 6),
+        (13203527, "SURPRIS_VY_MICRON", 0, 3000, 0, 7),
+        (13203760, "RIDENBAUGH", 3832, 15137, 0, 7),
+        (13204005, "BUBB", 0, 543, 500, 7),
+        (13204060, "ROSSI_MILL", 0, 0, 700, 7),
+        (13204190, "BOISE_CITY", 0, 0, 1000, 7),
+        (13204200, "BOISE_WATER_CORP", 0, 1000, 0, 7),
+        (13205515, "SETTLERS", 2878, 6082, 10000, 8),
+        (13205517, "DAVIS", 0, 0, 1500, 8),
+        (13205622, "THURMAN_MILL", 0, 0, 800, 8),
+        (13205640, "FARMERS_UNION", 2874, 5727, 10000, 8),
+        (13205641, "BOISE_VALLEY", 0, 961, 2500, 8),
+        (13205643, "CAPITOL_VIEW", 0, 460, 300, 8),
+        (13206090, "NEW_DRY_CREEK", 0, 1296, 3000, 9),
+        (13206092, "NEW_UNION", 0, 0, 1400, 9),
+        (13206265, "BALLENTYNE", 0, 376, 1300, 9),
+        (13208710, "MIDDLETON", 0, 0, 11000, 9),
+        (13209480, "PHYLLIS", 21018, 25582, 16000, 10),
+        (13209482, "EUREKA_1", 0, 0, 2800, 10),
+        (13209630, "LITTLE_PIONEER", 0, 2174, 500, 10),
+        (13209990, "CANYON_COUNTY", 0, 0, 6000, 10),
+        (13210992, "SEBREE", 1227, 0, 0, 11),
+        (99999050, "ANDERSON_DAM_POWER", 0, 400, 0, 2),
+        (99999080, "ANDSN_UNCONTRACTED", 0, 41000, 0, 2),
+        (99999100, "EAGLE_IS_CANALS", 0, 0, 1718, 8)
+    };
+    public static DateOnly JulianToDate(int yyyyddd)
+    {
+        int yr = yyyyddd / 1000;
+        int doy = Math.Clamp(yyyyddd % 1000, 1, 366);
+        return new DateOnly(yr, 1, 1).AddDays(doy - 1);
+    }
+
+    public static string? ReadYearText(string baseDir, int year, string ext)
+    {
+        var yearFolder = Path.Combine(baseDir, year.ToString("D4"));
+        if (!Directory.Exists(yearFolder)) return null;
+        string yy = (year % 100).ToString("D2"), yyyy = year.ToString("D4"), e = ext.TrimStart('.').ToLowerInvariant();
+        string[] targets = { $"boia{yy}.{e}", $"boia{yyyy}.{e}", $"boiwra.{e}" };
+        foreach (var file in Directory.EnumerateFiles(yearFolder, "*", SearchOption.AllDirectories))
+        {
+            string name = Path.GetFileName(file).ToLowerInvariant();
+            if (!name.Contains("dupe") && !name.Contains("ben") && targets.Contains(name)) return File.ReadAllText(file);
+        }
+        foreach (var zip in Directory.EnumerateFiles(yearFolder, "*.zip", SearchOption.AllDirectories))
+        {
+            using var archive = ZipFile.OpenRead(zip);
+            foreach (var entry in archive.Entries.Where(en => targets.Contains(en.Name.ToLowerInvariant())))
+            {
+                using var sr = new StreamReader(entry.Open());
+                return sr.ReadToEnd();
+            }
+        }
+        return null;
+    }
+
+    public static string? FindRtsWithFallback(string baseDir, int year)
+    {
+        var txt = ReadYearText(baseDir, year, "rts");
+        if (txt is not null) return txt;
+        for (int offset = 1; offset <= 10; offset++)
+        {
+            txt = ReadYearText(baseDir, year - offset, "rts") ?? ReadYearText(baseDir, year + offset, "rts");
+            if (txt is not null) return txt;
+        }
+        return null;
+    }
+
+    public static List<WaterRight> ParseRts(string text)
+    {
+        var list = new List<WaterRight>();
+        double[] caps = { 275000.0, 11600.0, 464200.0, 257402.0 };
+        int idx = 0;
+        foreach (var raw in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            idx++;
+            if (raw.Length < 25) continue;
+            if (!int.TryParse(raw.AsSpan(0, 6), out int iy) || !int.TryParse(raw.AsSpan(6, 2), out int im) ||
+                !int.TryParse(raw.AsSpan(8, 2), out int id) || !double.TryParse(raw.AsSpan(15, 10), out double cfs)) continue; if (!raw.AsSpan(15, 10).Contains('.')) cfs /= 1000.0;
+            int.TryParse(raw.Length >= 35 ? raw.AsSpan(25, 10) : ReadOnlySpan<char>.Empty, out int stn);
+            int.TryParse(raw.Length >= 45 ? raw.AsSpan(40, 5) : ReadOnlySpan<char>.Empty, out int jr);
+            if (jr < 0) continue;
+            bool isStor = jr >= 1;
+            double maxVol = (isStor && jr is >= 1 and <= 4) ? caps.ElementAt(jr - 1) : double.PositiveInfinity;
+            list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
+                new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)),
+                StationToReach.GetValueOrDefault(stn, 6), cfs, maxVol, isStor, isStor && iy >= 1965, "01-01", "12-31"));
+        }
+        return list;
+    }
+
+    public static (Dictionary<DateOnly, List<DailyReachObservation>> Obs, Dictionary<DateOnly, double> Phys, Dictionary<DateOnly, double> Fish)
+        ParseHst(string combinedText, int targetYear, BasinConfiguration? basin = null)
+    {
+        var flows = new Dictionary<DateOnly, Dictionary<int, double>>();
+        var divs = new Dictionary<DateOnly, Dictionary<int, double>>();
+        var res = new Dictionary<DateOnly, Dictionary<int, double>>();
+        var evap = new Dictionary<DateOnly, Dictionary<int, double>>();
+        var startCutoff = new DateOnly(targetYear - 1, 10, 1);
+        var cutoff = new DateOnly(targetYear, 10, 31);
+
+        foreach (Match m in HstRecordRegex().Matches(combinedText))
+        {
+            int stn = int.Parse(m.Groups.Cast<Group>().ElementAt(1).ValueSpan);
+            char typ = char.ToUpperInvariant(m.Groups.Cast<Group>().ElementAt(2).Value.First());
+            var date = JulianToDate(int.Parse(m.Groups.Cast<Group>().ElementAt(3).ValueSpan));
+            if (date < startCutoff || date > cutoff) continue;
+
+            string rawPayload = m.Groups.Cast<Group>().ElementAt(4).Value.Trim();
+            double val = 0.0;
+            if (typ == 'R' && !rawPayload.Contains(' ') && rawPayload.Length > 8 && rawPayload.Contains('.'))
+            {
+                // Fixed-width FORTRAN F7.0 contents + F7.2 elevation concatenated (e.g. "6646006761.67" -> 664600 AF)
+                string afPart = rawPayload.Substring(0, rawPayload.Length - 7);
+                double.TryParse(afPart, out val);
+            }
+            else
+            {
+                var nums = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => double.TryParse(s, out var v) ? v : double.NaN).Where(v => !double.IsNaN(v)).ToList();
+                val = (typ == 'R' && nums.Count >= 5) ? nums.Last() : nums.FirstOrDefault();
+            }
+            // Do not clamp Palisades (1.4M AF) or American Falls (1.67M AF); only filter sentinel 999999 / 9999999
+            if (val < 0.0 || Math.Abs(val - 999999.0) < 0.5 || val >= 9999999.0) val = 0.0;
+
+            var bucket = typ == 'F' ? flows : (typ == 'R' ? res : (typ == 'E' ? evap : divs));
+            if (!bucket.TryGetValue(date, out var map)) bucket.Add(date, map = new());
+            map.Remove(stn); map.Add(stn, val);
+        }
+
+        var obsByDate = new Dictionary<DateOnly, List<DailyReachObservation>>();
+        var physByDate = new Dictionary<DateOnly, double>();
+        var fishByDate = new Dictionary<DateOnly, double>();
+        var prevRes = new Dictionary<int, double>();
+
+        bool hasBasin = basin is not null && basin.Reaches.Count > 0;
+        var stnReachMap = new Dictionary<int, int>(StationToReach);
+        if (hasBasin)
+        {
+            foreach (var sh in basin!.Spaceholders.Where(s => s.StationId > 0))
+                stnReachMap[sh.StationId] = sh.ReachIndex;
+            foreach (var resDef in basin.Reservoirs)
+                stnReachMap[resDef.StationId] = resDef.ReachIndex;
+        }
+
+        var resPairs = (hasBasin && basin!.Reservoirs.Count > 0)
+            ? basin.Reservoirs.Select(x => (x.StationId, x.ReachIndex)).ToArray()
+            : new[] { (13190000, 2), (13194000, 3), (13201500, 5) };
+
+        int maxReachNum = hasBasin ? basin!.Reaches.Max(r => r.ReachIndex) : 12;
+
+        foreach (var d in flows.Keys.Order())
+        {
+            var df = flows.GetValueOrDefault(d, new());
+            var dd = divs.GetValueOrDefault(d, new());
+            var dr = res.GetValueOrDefault(d, new());
+            physByDate.Add(d, resPairs.Sum(p => dr.GetValueOrDefault(p.Item1)));
+            fishByDate.Add(d, (dd.GetValueOrDefault(13201990) + dd.GetValueOrDefault(13201991)) * CfsToAf);
+
+            var reachDivs = Enumerable.Range(1, maxReachNum).ToDictionary(r => r, _ => new Dictionary<string, double>());
+            foreach (var (stn, cfs) in dd)
+            {
+                if (stn is 13201990 or 13201991 or 13210049) continue;
+                int r = stnReachMap.GetValueOrDefault(stn, hasBasin ? 1 : 8);
+                if (r >= 1 && r <= maxReachNum) reachDivs[r][$"STN_{stn}"] = cfs * CfsToAf;
+            }
+
+            var deltaS = new Dictionary<int, double>();
+            var de = evap.GetValueOrDefault(d, new());
+            foreach (var (rstn, reach) in resPairs)
+            {
+                double cur = dr.TryGetValue(rstn, out var c) ? c : prevRes.GetValueOrDefault(rstn, 0.0);
+                double prv = prevRes.GetValueOrDefault(rstn, cur);
+                double evAf = de.GetValueOrDefault(rstn, 0.0) * CfsToAf;
+                deltaS[reach] = deltaS.GetValueOrDefault(reach) + (cur - prv) + evAf;
+                prevRes[rstn] = cur;
+            }
+
+            var list = new List<DailyReachObservation>();
+            if (hasBasin)
+            {
+                foreach (var rDef in basin!.Reaches.OrderBy(x => x.ReachIndex))
+                {
+                    int r = rDef.ReachIndex;
+                    list.Add(new DailyReachObservation(d, r, df.GetValueOrDefault(rDef.UpstreamGageStn) * CfsToAf, df.GetValueOrDefault(rDef.DownstreamGageStn) * CfsToAf,
+                        reachDivs[r], 0.0, deltaS.GetValueOrDefault(r), 0.0));
+                }
+            }
+            else
+            {
+                for (int r = 1; r <= 12; r++)
+                {
+                    var (up, dn) = MainstemGages.GetValueOrDefault(r);
+                    double ret = r == 4 ? df.GetValueOrDefault(13200000) * CfsToAf : 0.0;
+                    list.Add(new DailyReachObservation(d, r, df.GetValueOrDefault(up) * CfsToAf, df.GetValueOrDefault(dn) * CfsToAf,
+                        reachDivs[r], ret, deltaS.GetValueOrDefault(r), 0.0));
+                }
+            }
+            obsByDate.Add(d, list);
+        }
+        return (obsByDate, physByDate, fishByDate);
+    }
+}
+
+
+
+
+
+
+
+
+
+

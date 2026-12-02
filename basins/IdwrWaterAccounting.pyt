@@ -1,0 +1,97 @@
+﻿import arcpy, csv, os, subprocess
+
+class Toolbox(object):
+    def __init__(self):
+        self.label = "IDWR Water Accounting Suite"
+        self.alias = "idwr_water_accounting"
+        self.tools = [SyncAndRunWaterAccounting]
+
+class SyncAndRunWaterAccounting(object):
+    def __init__(self):
+        self.label = "Sync Edited Network & Run IDWR Water Accounting"
+        self.description = "Exports edited AccountingNodes and AccountingReaches from IdwrWaterAccounting.gdb, runs the standalone .NET 8 accounting engine, and loads daily results for ArcGIS Pro charting."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "boise_wd63"
+
+        p_data = arcpy.Parameter(displayName="Legacy Basin Data Folder (.RTS / .HST)", name="data_dir", datatype="DEFolder", parameterType="Required", direction="Input")
+        p_data.value = r"D:\Data\BoiseRiver"
+
+        p_solver = arcpy.Parameter(displayName="Natural Flow Solver Mode", name="solver_mode", datatype="GPString", parameterType="Required", direction="Input")
+        p_solver.filter.type = "ValueList"
+        p_solver.filter.list = ["DirectPass", "Iterative"]
+        p_solver.value = "DirectPass"
+
+        return [p_gdb, p_basin, p_data, p_solver]
+
+    def execute(self, parameters, messages):
+        gdb_path = parameters[0].valueAsText
+        basin_id = parameters[1].valueAsText
+        data_dir = parameters[2].valueAsText
+        solver_mode = parameters[3].valueAsText
+
+        repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
+        gis_dir = os.path.join(repo_root, "basins", "gis_export")
+        os.makedirs(gis_dir, exist_ok=True)
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        where = f"BasinId = '{basin_id}'"
+
+        node_csv = os.path.join(gis_dir, f"{basin_id}_nodes.csv")
+        with open(node_csv, "w", newline="", encoding="utf-8") as fp:
+            w = csv.writer(fp)
+            w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","UtmX","UtmY"])
+            sub_map = {1:"HeadwaterInflow",2:"Reservoir",3:"Diversion",4:"ReturnFlowInflow",5:"Confluence",6:"StreamGage"}
+            with arcpy.da.SearchCursor(nodes_fc, ["NodeId","NodeName","BasinId","NodeSubtype","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","SHAPE@XY"], where) as cur:
+                for row in cur:
+                    x, y = row[8]
+                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}"])
+
+        edge_csv = os.path.join(gis_dir, f"{basin_id}_edges.csv")
+        with open(edge_csv, "w", newline="", encoding="utf-8") as fp:
+            w = csv.writer(fp)
+            w.writerow(["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","SubtypeName","ReachIndex","LagDays","Efficiency","X1","Y1","X2","Y2"])
+            rsub_map = {1:"MainstemReach",2:"TributaryReach",3:"BranchDiversionChannel",4:"ReturnFlowPath"}
+            with arcpy.da.SearchCursor(edges_fc, ["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","ReachIndex","LagDays","Efficiency","SHAPE@"], where) as cur:
+                for row in cur:
+                    geom = row[8]
+                    p1, p2 = geom.firstPoint, geom.lastPoint
+                    w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}", f"{p1.Y:.2f}", f"{p2.X:.2f}", f"{p2.Y:.2f}"])
+
+        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries"]
+        if solver_mode == "Iterative":
+            cmd.append("--iterative")
+
+        proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
+        for line in proc.stdout.splitlines():
+            arcpy.AddMessage(line)
+        if proc.returncode != 0:
+            arcpy.AddError(proc.stderr)
+            return
+
+        for suffix, prefix in [("storage_timeseries.csv", "StorageDaily"), ("station_timeseries.csv", "StationDaily"), ("edge_timeseries.csv", "EdgeDaily")]:
+            csv_path = os.path.join(gis_dir, f"{basin_id}_{suffix}")
+            tbl_name = f"{prefix}_{basin_id}"
+            tbl_path = os.path.join(gdb_path, tbl_name)
+            if os.path.exists(csv_path):
+                if arcpy.Exists(tbl_path):
+                    arcpy.Delete_management(tbl_path)
+                arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name)
+                arcpy.AddMessage(f"Loaded .gdb table: {tbl_path}")
+
+        stn_tbl = os.path.join(gdb_path, f"StationDaily_{basin_id}")
+        rel_path = os.path.join(gdb_path, f"NodesToStationDaily_{basin_id}")
+        if arcpy.Exists(stn_tbl):
+            if arcpy.Exists(rel_path):
+                arcpy.Delete_management(rel_path)
+            arcpy.CreateRelationshipClass_management(nodes_fc, stn_tbl, rel_path, "SIMPLE", f"Daily Diversions & Flow ({basin_id})", "Accounting Node", "NONE", "ONE_TO_MANY", "NONE", "NodeId", "NodeId")
+            arcpy.AddMessage(f"Linked Relationship Class: {rel_path}"); edge_tbl = os.path.join(gdb_path, f"EdgeDaily_{basin_id}"); edge_rel = os.path.join(gdb_path, f"ReachesToEdgeDaily_{basin_id}"); (arcpy.Delete_management(edge_rel) if arcpy.Exists(edge_rel) else None); (arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId") if arcpy.Exists(edge_tbl) else None)
+

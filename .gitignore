@@ -1,0 +1,14 @@
+﻿bin/
+obj/
+.vs/
+*.zip
+*.gdb/
+basins/nhd_cache/
+basins/gis_export/*.csv
+
+publish/
+**/bin_modular/
+
+
+**/bin_*/
+

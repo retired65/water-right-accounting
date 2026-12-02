@@ -1,0 +1,186 @@
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using Idwr.WaterAccounting.Core;
+
+string dir = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault() ?? (args.FirstOrDefault() is string f && !f.StartsWith("--") ? f : @"D:\Data\BoiseRiver");
+string? explicitBasin = args.SkipWhile(a => a != "--basin").Skip(1).FirstOrDefault();
+string basinId = explicitBasin ?? Path.GetFileName(dir.TrimEnd('\\', '/')).ToLowerInvariant();
+string? connStr = args.SkipWhile(a => a != "--sql").Skip(1).FirstOrDefault();
+bool useLags = !args.Contains("--no-lags");
+bool useSlidingScale = !args.Contains("--no-sliding-scale");
+var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass;
+string? rtsOverride = args.SkipWhile(a => a != "--rts-file").Skip(1).FirstOrDefault();
+string? rentalLeases = args.SkipWhile(a => a != "--rental-leases").Skip(1).FirstOrDefault();
+string basinJsonPath = Path.Combine("basins", basinId, "basin.json");
+var jsonOpts = new JsonSerializerOptions { WriteIndented = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
+
+if (args.Contains("--export-graphml"))
+{
+    string wrpodDbf = args.SkipWhile(a => a != "--wrpod-dbf").Skip(1).FirstOrDefault() ?? @"D:\Data\wrpod\wrpod.dbf";
+    var targetBasins = explicitBasin is not null
+        ? new[] { explicitBasin }
+        : Directory.GetDirectories("basins").Select(Path.GetFileName).Where(b => File.Exists(Path.Combine("basins", b!, "basin.json"))).ToArray();
+
+    foreach (var b in targetBasins)
+    {
+        string bJson = Path.Combine("basins", b!, "basin.json");
+        var bCfg = BasinConfiguration.LoadFromFile(bJson);
+        var net = RiverNetwork.FromBasinConfiguration(bCfg);
+        string gmlOut = Path.Combine("basins", b!, $"{b}_network.graphml");
+        string uJsonGml = Path.Combine("basins", b!, "unified_rights.json");
+
+        int utmHits = IdwrDbfVerifier.AttachUtmCoordinatesToNetwork(net, wrpodDbf, uJsonGml);
+        net.ExportToGraphMl(gmlOut); if (args.Contains("--export-gis")) net.ExportToGisCsvs(Path.Combine("basins", "gis_export"), b!);
+        Console.WriteLine($"[{b}] Exported {net.Nodes.Count} nodes ({utmHits} .SHP UTM matches) and {net.Edges.Count} edges -> {gmlOut}");
+    }
+    return;
+}
+
+if (args.Contains("--verify-storpt"))
+{
+    var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
+    var rows = LegacyStorptValidator.ValidateAgainstStorpt(bCfg, dir);
+    foreach (var r in rows.Take(25))
+        Console.WriteLine($"  {r.Year} | {r.SpaceholderName,-22} | STORPT={r.LegacyStorptEndAf,10:N1} AF | Engine={r.EngineEndAf,10:N1} AF | Diff={r.VarianceAf,+9:N1} AF");
+    return;
+}
+
+if (args.Contains("--benchmark-rts"))
+{
+    var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
+    var rows = LegacyStorptValidator.CompareLegacyVsCleanRts(bCfg, dir, Path.Combine("basins", basinId, "clean_unified.rts"));
+    foreach (var r in rows)
+        Console.WriteLine($"  {r.Year} | PassThru Legacy={r.LegacyPassThroughAf,10:N1} vs Clean={r.CleanPassThroughAf,10:N1} (Delta={r.PassThroughDeltaAf,+9:N1} AF) | End={r.CleanEndStorageAf,9:N1} AF");
+    return;
+}
+
+if (args.Contains("--detect-rts-errors"))
+{
+    var rtsSample = LegacyBasinBuilder.EnumerateLegacyFiles(dir, "rts").OrderByDescending(x => x.Content.Length).FirstOrDefault();
+    if (!string.IsNullOrEmpty(rtsSample.Content))
+    {
+        var errs = SlidingScaleWaterRightSplitter.DetectLegacyRtsSlidingScaleErrors(LegacyFortranParser.ParseRts(rtsSample.Content));
+        foreach (var e in errs)
+            Console.WriteLine($"  {FormatStn(basinJsonPath, e.StationId),-38} | {e.PriorityDate} | {e.ErrorType,-22} | {e.Details}");
+    }
+    return;
+}
+
+if (args.Contains("--audit-rts"))
+{
+    Console.WriteLine($"=== ANNUAL .RTS WATER RIGHT CHANGE AUDIT ({dir}) ===");
+    var changes = RtsHistoryTracker.AnalyzeAnnualChanges(dir);
+    Console.WriteLine($"Detected {changes.Count} water-right change events across archive years:\n");
+    foreach (var c in changes)
+        Console.WriteLine($"  {c.Year} | {c.EventType,-17} | {FormatStationsInText(basinJsonPath, c.Details)}");
+    return;
+}
+
+if (args.Contains("--export-clean-rts"))
+{
+    string uJson = Path.Combine("basins", basinId, "unified_rights.json");
+    if (File.Exists(uJson))
+    {
+        var unified = JsonSerializer.Deserialize<List<WaterRight>>(File.ReadAllText(uJson), jsonOpts)!;
+        SlidingScaleWaterRightSplitter.GenerateCleanRtsFile(unified, Path.Combine("basins", basinId, "clean_unified.rts"), false);
+        SlidingScaleWaterRightSplitter.GenerateCleanRtsFile(unified, Path.Combine("basins", basinId, "clean_presplit_60_15_25.rts"), true);
+        Console.WriteLine($"Exported clean .RTS files to basins\\{basinId}\\");
+    }
+    return;
+}
+
+BasinConfiguration basin = (args.Contains("--build-from") || !File.Exists(basinJsonPath))
+    ? LegacyBasinBuilder.BuildFromFolder(dir, basinId)
+    : BasinConfiguration.LoadFromFile(basinJsonPath);
+if (args.Contains("--build-from") || !File.Exists(basinJsonPath)) basin.SaveToFile(basinJsonPath);
+
+Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode}) ===");
+if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);
+
+bool exportTs = args.Contains("--export-timeseries"); bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
+var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,AccountName,BalanceAf" };
+var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf" };
+var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
+
+RiverNetwork? activeNetwork = null;
+if (args.Contains("--use-gis-network"))
+{
+    activeNetwork = RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), basinId);
+    if (activeNetwork is not null)
+        Console.WriteLine($"[Directed GIS Network Routing: {activeNetwork.Nodes.Count} nodes, {activeNetwork.Edges.Count} edges]");
+}
+else if (args.Contains("--node-routing"))
+{
+    activeNetwork = RiverNetwork.FromBasinConfiguration(basin);
+    Console.WriteLine($"[Directed Basin Network Routing: {activeNetwork.Nodes.Count} nodes, {activeNetwork.Edges.Count} edges]");
+}
+
+for (int yr = 1986; yr <= 2025; yr++)
+{
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, activeNetwork);
+    if (res is null) continue; runSummaries.Add(res);
+    if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
+    if (exportTs)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        foreach (var entry in res.Ledger)
+        {
+            foreach (var (acct, bal) in entry.Balances)
+                storLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
+
+            if (entry.StationDiversionsAf is not null)
+            {
+                foreach (var (stn, divAf) in entry.StationDiversionsAf)
+                {
+                    double nfAf = entry.StationNaturalFlowAf?.GetValueOrDefault(stn) ?? 0.0;
+                    double stDraw = Math.Max(0.0, divAf - nfAf);
+                    stnLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},DIV_{stn},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{stDraw.ToString("F1", inv)},0.0");
+                }
+            }
+            if (entry.EdgeNaturalFlowAf is not null) { foreach (var (eid, nfRouted) in entry.EdgeNaturalFlowAf) edgeLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)}"); } if (entry.ReachStreamflowAf is not null)
+            {
+                foreach (var (rIdx, qAf) in entry.ReachStreamflowAf)
+                {
+                    int gage = reachGageMap.GetValueOrDefault(rIdx);
+                    if (gage > 0)
+                        stnLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},GAGE_{gage},{gage},0.0,0.0,0.0,{qAf.ToString("F1", inv)}");
+                }
+            }
+        }
+    }
+    Console.WriteLine($"  {yr} | Days: {res.DaysSimulated,3} | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf,9:N1} AF) | End: {res.EndingPhysStorageAf,9:N1} AF");
+}
+if (exportRep && runSummaries.Count > 0) { string repPath = Path.Combine("basins", "reports", $"{basinId}_watermaster_report.md"); WatermasterReportWriter.WriteMarkdownReport(basin, runSummaries, repPath, activeNetwork is not null, dir); Console.WriteLine($"Exported Watermaster Markdown report -> {repPath}"); } if (exportTs && storLines.Count > 1)
+{
+    Directory.CreateDirectory(Path.Combine("basins", "gis_export"));
+    string storOut = Path.Combine("basins", "gis_export", $"{basinId}_storage_timeseries.csv");
+    string stnOut = Path.Combine("basins", "gis_export", $"{basinId}_station_timeseries.csv");
+    File.WriteAllLines(storOut, storLines, System.Text.Encoding.UTF8);
+    File.WriteAllLines(stnOut, stnLines, System.Text.Encoding.UTF8);
+    Console.WriteLine($"Exported {storLines.Count - 1:N0} storage rows -> {storOut}");
+    Console.WriteLine($"Exported {stnLines.Count - 1:N0} station/gage flow rows -> {stnOut}"); if (edgeLines.Count > 1) { string edgeOut = Path.Combine("basins", "gis_export", $"{basinId}_edge_timeseries.csv"); File.WriteAllLines(edgeOut, edgeLines, System.Text.Encoding.UTF8); Console.WriteLine($"Exported {edgeLines.Count - 1:N0} edge natural-flow rows -> {edgeOut}"); }
+}
+
+static string FormatStn(string bJsonPath, string stnToken)
+{
+    if (!File.Exists(bJsonPath)) return stnToken;
+    var cfg = BasinConfiguration.LoadFromFile(bJsonPath);
+    return int.TryParse(stnToken.Replace("STN_", ""), out int id) ? cfg.GetStationDisplayName(id) : stnToken;
+}
+
+static string FormatStationsInText(string bJsonPath, string text)
+{
+    if (!File.Exists(bJsonPath)) return text;
+    var cfg = BasinConfiguration.LoadFromFile(bJsonPath);
+    foreach (var kv in cfg.StationNames)
+        text = text.Replace($"STN_{kv.Key}", $"{kv.Value} ({kv.Key})");
+    return text;
+}
+
+
+
+
+
+
+
+

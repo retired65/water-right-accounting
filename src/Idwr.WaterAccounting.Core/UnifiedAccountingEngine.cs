@@ -1,0 +1,140 @@
+﻿namespace Idwr.WaterAccounting.Core;
+
+public static class UnifiedAccountingEngine
+{
+    public static YearlyRunSummary? RunYear(
+        BasinConfiguration basin,
+        string dataDir,
+        int year,
+        ReconciliationMode mode = ReconciliationMode.NestedDownstream,
+        int windowDays = 5,
+        bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null, RiverNetwork? network = null)
+    {
+        var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
+        var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
+        if (rtsTxt is null || hstTxt is null) return null;
+
+        var alcTxt = (!hstTxt.Contains("R19") && !hstTxt.Contains("R20")) ? FindAnyExtForYear(dataDir, year, "alc") : null;
+        if (alcTxt is not null) hstTxt += "\n" + alcTxt;
+
+        var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt));
+        var rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true));
+        var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
+        var dates = obsByDate.Keys.Order().ToList();
+        if (dates.Count == 0) return null;
+
+        double initPhys = physByDate.GetValueOrDefault(dates.First());
+        var accounts = StorageAllocator.InitializeAccounts(basin, initPhys);
+        var stnToSub = basin.Spaceholders.ToDictionary(
+            sh => sh.StationId,
+            sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
+
+        var rentalMgr = RentalPoolManager.LoadFromFile(rentalLeasesPath);
+        var rentalPools = new List<ReservoirStoragePool>();
+        foreach (var tierGrp in accounts.GroupBy(a => a.Tier))
+        {
+            var pool = new ContractReservoirPool { Tier = tierGrp.Key, FillOrderRank = tierGrp.Key, PoolName = $"Tier_{tierGrp.Key}", PriorityDate = "Decreed" };
+            foreach (var a in tierGrp)
+                pool.SubAccounts.Add(new UserStorageSubAccount { SubAccountId = a.Name, UserName = a.Name.Split("__")[0], ReachIndex = a.ReachIndex, ContractSpace = a.ContractSpace, Balance = a.Balance, IsStreamflowAcct = a.IsStreamflowAcct, ParentPool = pool });
+            rentalPools.Add(pool);
+        }
+
+        var router = new ChannelRouter(basin.Reaches, useLags);
+        var returnCalc = new ReturnFlowCalculator(basin.ReturnFlowRules);
+        var ledger = new List<DailyLedgerEntry>();
+        var lossHistory = new Queue<Dictionary<int, double>>();
+        double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
+        int maxReach = Math.Max(1, basin.Reaches.Count);
+
+        foreach (var d in dates)
+        {
+            var obsList = obsByDate.GetValueOrDefault(d, new());
+            double curPhys = physByDate.GetValueOrDefault(d);
+            double deltaS = curPhys - prevPhys;
+            prevPhys = curPhys;
+
+            var returnsByReach = returnCalc.ComputeDailyReturnFlows(obsList);
+            var adjustedObs = obsList.Select(o => o with { ReturnFlowsAf = returnsByReach.GetValueOrDefault(o.ReachIndex, o.ReturnFlowsAf) }).ToList();
+            var reachBalances = ReachGainCalculator.ComputeAllReaches(basin.Reaches, adjustedObs, router);
+            var reachGains = reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+
+            var nfResult = solverMode == SolverMode.Iterative
+                ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network)
+                : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network);
+            totNfAccrual += nfResult.ReservoirNaturalFlowAccrualAf;
+
+            lossHistory.Enqueue(reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.ConveyanceLossAf));
+            if (lossHistory.Count > windowDays) lossHistory.Dequeue();
+
+            if (!string.IsNullOrWhiteSpace(rentalLeasesPath))
+            {
+                foreach (var a in accounts)
+                    if (rentalPools.SelectMany(p => p.SubAccounts).FirstOrDefault(s => s.SubAccountId == a.Name) is { } sub) sub.Balance = a.Balance;
+                rentalMgr.ApplyDailyLeases(d, rentalPools);
+                rentalMgr.CloseExpiredLeases(d, rentalPools);
+                foreach (var a in accounts)
+                    if (rentalPools.SelectMany(p => p.SubAccounts).FirstOrDefault(s => s.SubAccountId == a.Name) is { } sub) a.Balance = sub.Balance;
+                if (rentalPools.OfType<RentalPoolStorageAccount>().FirstOrDefault() is { } rp)
+                {
+                    foreach (var rSub in rp.SubAccounts)
+                    {
+                        var ex = accounts.FirstOrDefault(a => a.Name == rSub.SubAccountId);
+                        if (ex is null)
+                        {
+                            accounts.Add(new SpaceholderAccount { Name = rSub.SubAccountId, Tier = 4, ContractSpace = rSub.ContractSpace, Balance = rSub.Balance, ReachIndex = rSub.ReachIndex, IsStreamflowAcct = rSub.IsStreamflowAcct });
+                            if (!stnToSub.TryGetValue(rSub.StationId, out var l)) stnToSub[rSub.StationId] = l = new();
+                            l.Add(rSub.SubAccountId);
+                        }
+                        else ex.Balance = rSub.Balance;
+                    }
+                }
+            }
+
+            totNfAccrual += StorageAllocator.StepDailyStorage(
+                basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode);
+
+            double netPass = Math.Max(0.0, nfResult.PassThroughAtOutletAf);
+            totPassThrough += netPass;
+
+            var dayDivs = new Dictionary<int, double>();
+            var dayFlows = new Dictionary<int, double>();
+            foreach (var o in obsList)
+            {
+                dayFlows[o.ReachIndex] = Math.Round(o.DownstreamGageAf, 1);
+                foreach (var (cname, val) in o.MeasuredDiversionsAf)
+                    if (cname.StartsWith("STN_") && int.TryParse(cname.AsSpan(4), out int stn))
+                        dayDivs[stn] = Math.Round(dayDivs.GetValueOrDefault(stn) + val, 1);
+            }
+            var dayNf = nfResult.AllocatedByStationAf.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1));
+            ledger.Add(new DailyLedgerEntry(d, curPhys, netPass, 0.0,
+                accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
+                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1))));
+        }
+
+        var peak = ledger.MaxBy(x => x.PhysStorageAf)!;
+        var end = ledger.Last();
+        var userEnd = end.Balances.GroupBy(kv => kv.Key.Split("__").First())
+            .ToDictionary(g => g.Key, g => Math.Round(g.Sum(x => x.Value), 1));
+
+        return new YearlyRunSummary(
+            year, dates.Count, dates.First(), end.Date, peak.Date,
+            Math.Round(peak.PhysStorageAf, 1), Math.Round(totNfAccrual, 1),
+            Math.Round(totPassThrough, 1), Math.Round(end.PhysStorageAf, 1), userEnd, ledger);
+    }
+
+    private static string? FindAnyExtForYear(string baseDir, int year, string ext)
+    {
+        var yf = Path.Combine(baseDir, year.ToString("D4"));
+        return Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, ext).Select(x => x.Content).FirstOrDefault() : null;
+    }
+
+    private static string? FindAnyExtFallback(string baseDir, int year, string ext)
+    {
+        for (int off = 1; off <= 10; off++)
+        {
+            var t = FindAnyExtForYear(baseDir, year - off, ext) ?? FindAnyExtForYear(baseDir, year + off, ext);
+            if (t is not null) return t;
+        }
+        return null;
+    }
+}
