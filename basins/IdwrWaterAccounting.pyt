@@ -252,7 +252,7 @@ class TraceReachesAlongNhd(object):
             ]), target_sr)
             arcpy.SelectLayerByLocation_management(nhd_lyr, "INTERSECT", ext_poly)
 
-        # 1. Build spatial-extent-filtered NHD graph
+        # 1. Build spatial-extent-filtered NHD graph indexing ALL interior vertices so mid-segment diversions snap cleanly
         adj = {}
         nhd_verts = []
         seen_v = set()
@@ -260,22 +260,28 @@ class TraceReachesAlongNhd(object):
         def vkey(pt):
             return (round(pt.X, 1), round(pt.Y, 1))
 
+        def add_chain(pts):
+            for i in range(len(pts) - 1):
+                p1, p2 = pts[i], pts[i+1]
+                k1, k2 = vkey(p1), vkey(p2)
+                if k1 == k2:
+                    continue
+                if k1 not in seen_v:
+                    seen_v.add(k1); nhd_verts.append(k1)
+                if k2 not in seen_v:
+                    seen_v.add(k2); nhd_verts.append(k2)
+                seg_len = math.hypot(k2[0] - k1[0], k2[1] - k1[1])
+                adj.setdefault(k1, []).append((k2, seg_len, [p1, p2]))
+                adj.setdefault(k2, []).append((k1, seg_len * 3.0, [p2, p1]))
+
         with arcpy.da.SearchCursor(nhd_lyr, ["SHAPE@"], spatial_reference=target_sr) as cur:
             for (geom,) in cur:
                 if geom is None:
                     continue
                 for part in geom:
                     pts = [p for p in part if p is not None]
-                    if len(pts) < 2:
-                        continue
-                    k1, k2 = vkey(pts[0]), vkey(pts[-1])
-                    if k1 not in seen_v:
-                        seen_v.add(k1); nhd_verts.append(k1)
-                    if k2 not in seen_v:
-                        seen_v.add(k2); nhd_verts.append(k2)
-                    length = geom.length if geom.length > 0 else math.hypot(k2[0]-k1[0], k2[1]-k1[1])
-                    adj.setdefault(k1, []).append((k2, length, pts))
-                    adj.setdefault(k2, []).append((k1, length * 3.0, list(reversed(pts))))
+                    if len(pts) >= 2:
+                        add_chain(pts)
 
         arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(nhd_verts)} NHD flowline junctions.")
 
@@ -343,6 +349,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 
