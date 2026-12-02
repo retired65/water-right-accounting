@@ -12,3 +12,7 @@ publish/
 
 **/bin_*/
 
+
+*.pyt.xml
+**/__pycache__/
+
