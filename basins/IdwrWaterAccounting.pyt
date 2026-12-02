@@ -67,13 +67,13 @@ class SyncAndRunWaterAccounting(object):
         edge_csv = os.path.join(gis_dir, f"{basin_id}_edges.csv")
         with open(edge_csv, "w", newline="", encoding="utf-8") as fp:
             w = csv.writer(fp)
-            w.writerow(["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","SubtypeName","ReachIndex","LagDays","Efficiency","X1","Y1","X2","Y2"])
+            w.writerow(["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","SubtypeName","ReachIndex","LagDays","Efficiency","X1","Y1","X2","Y2","ReturnFraction"])
             rsub_map = {1:"MainstemReach",2:"TributaryReach",3:"BranchDiversionChannel",4:"ReturnFlowPath"}
-            with arcpy.da.SearchCursor(edges_fc, ["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","ReachIndex","LagDays","Efficiency","SHAPE@"], where) as cur:
+            edge_fields = ["EdgeId","FromNodeId","ToNodeId","BasinId","ReachSubtype","ReachIndex","LagDays","Efficiency","SHAPE@"]; has_rf = "ReturnFraction" in {f.name for f in arcpy.ListFields(edges_fc)}; (edge_fields.append("ReturnFraction") if has_rf else None); with arcpy.da.SearchCursor(edges_fc, edge_fields, where) as cur:
                 for row in cur:
                     geom = row[8]
                     p1 = geom.firstPoint if geom else None; p2 = geom.lastPoint if geom else None
-                    w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}" if p1 else "0.00", f"{p1.Y:.2f}" if p1 else "0.00", f"{p2.X:.2f}" if p2 else "0.00", f"{p2.Y:.2f}" if p2 else "0.00"])
+                    rf_val = (row[9] if (has_rf and row[4] == 4 and row[9] is not None) else (0.45 if row[4] == 4 else 0.0)); w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}" if p1 else "0.00", f"{p1.Y:.2f}" if p1 else "0.00", f"{p2.X:.2f}" if p2 else "0.00", f"{p2.Y:.2f}" if p2 else "0.00", f"{rf_val:.4f}"])
 
         cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries", "--export-report"]
         if basin_id != "boise_wd63":
@@ -113,4 +113,5 @@ class SyncAndRunWaterAccounting(object):
                 arcpy.Delete_management(edge_rel)
             arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId")
             arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
+
 
