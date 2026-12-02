@@ -237,7 +237,7 @@ class TraceReachesAlongNhd(object):
         target_sr = arcpy.Describe(edges_fc).spatialReference
         where = f"BasinId = '{basin_id}'" if (basin_id and basin_id != "ALL") else None
 
-        # node_pts preloaded above
+        node_pts = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
         xs = [p.X for p in node_pts.values()]; ys = [p.Y for p in node_pts.values()]
         search_ext = arcpy.Extent(min(xs)-5000, min(ys)-5000, max(xs)+5000, max(ys)+5000, spatial_reference=target_sr) if xs else None
 
@@ -332,5 +332,6 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
