@@ -237,7 +237,11 @@ class TraceReachesAlongNhd(object):
         target_sr = arcpy.Describe(edges_fc).spatialReference
         where = f"BasinId = '{basin_id}'" if (basin_id and basin_id != "ALL") else None
 
-        # 1. Build directed + reverse-fallback NHD graph in target spatial reference
+        # node_pts preloaded above
+        xs = [p.X for p in node_pts.values()]; ys = [p.Y for p in node_pts.values()]
+        search_ext = arcpy.Extent(min(xs)-5000, min(ys)-5000, max(xs)+5000, max(ys)+5000, spatial_reference=target_sr) if xs else None
+
+        # 1. Build spatial-extent-filtered NHD graph + 1km grid index
         adj = {}
         nhd_verts = []
         seen_v = set()
@@ -245,7 +249,7 @@ class TraceReachesAlongNhd(object):
         def vkey(pt):
             return (round(pt.X, 1), round(pt.Y, 1))
 
-        with arcpy.da.SearchCursor(nhd_fc, ["SHAPE@"], spatial_reference=target_sr) as cur:
+        with arcpy.da.SearchCursor(nhd_fc, ["SHAPE@"], spatial_reference=target_sr, extent=search_ext) as cur:
             for (geom,) in cur:
                 if geom is None:
                     continue
@@ -306,7 +310,7 @@ class TraceReachesAlongNhd(object):
                         heapq.heappush(pq, (nd, v))
             return None
 
-        node_pts = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
+        # node_pts preloaded above
 
         traced, skipped = 0, 0
         with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "SHAPE@"], where) as cur:
@@ -328,4 +332,5 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
