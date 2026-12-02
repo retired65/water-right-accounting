@@ -100,7 +100,40 @@ public class WaterAccountingSuiteTests
         mgr.CloseExpiredLeases(new DateOnly(2003, 9, 30), pools);
         Assert.Equal(4350.0, lessor.Balance, 1);
     }
+
+    [Fact]
+    public void UnmeasuredDiversions_SupportFullDecreedRateAndIndexStationModes()
+    {
+        var net = new RiverNetwork();
+        net.AddNode(new HeadwaterInflowNode { NodeId = "HW", Name = "Headwater", ReachIndex = 1, GageId = 100 });
+        net.AddNode(new DiversionNode { NodeId = "DIV_IDX", Name = "Measured Index Canal", ReachIndex = 1, StationId = 101 });
+        net.AddNode(new DiversionNode { NodeId = "DIV_DEC", Name = "Unmeasured Decreed Lateral", ReachIndex = 1, StationId = 102, UnmeasuredMode = UnmeasuredDemandMode.FullDecreedRate });
+        net.AddNode(new DiversionNode { NodeId = "DIV_PRP", Name = "Unmeasured Proportional Lateral", ReachIndex = 1, StationId = 103, UnmeasuredMode = UnmeasuredDemandMode.ProportionalToIndexStation, IndexStationId = 101, IndexMultiplier = 0.25 });
+        net.AddNode(new StreamGageNode { NodeId = "OUT", Name = "Outlet", ReachIndex = 1, GageId = 200, IsOutlet = true });
+
+        net.Connect("HW", "DIV_IDX");
+        net.Connect("DIV_IDX", "DIV_DEC");
+        net.Connect("DIV_DEC", "DIV_PRP");
+        net.Connect("DIV_PRP", "OUT");
+
+        var gains = new Dictionary<int, double> { [1] = 500.0 };
+        // Only STN_101 (40 AF) is measured in .HST; STN_102 and STN_103 have no .HST records
+        var obs = new List<DailyReachObservation>
+        {
+            new(new DateOnly(2003, 7, 15), 1, 0, 0, new Dictionary<string, double> { ["STN_101"] = 40.0 }, 0, 0, 0)
+        };
+
+        var rights = new List<WaterRight>
+        {
+            new("WR_101", "STN_101", new DateOnly(1900, 5, 1), 1, 50.0, 0.0, false, false, "01/01", "12/31"),
+            new("WR_102", "STN_102", new DateOnly(1905, 5, 1), 1, 10.0, 0.0, false, false, "01/01", "12/31"), // 10 cfs * 1.98347 = 19.83 AF
+            new("WR_103", "STN_103", new DateOnly(1910, 5, 1), 1, 20.0, 0.0, false, false, "01/01", "12/31"), // 25% of 40 AF = 10.0 AF
+        };
+
+        var res = WaterRightAllocator.AllocateDailyNaturalFlow(rights, obs, gains, 1, net);
+
+        Assert.Equal(40.0, res.AllocatedByStationAf[101], 2);
+        Assert.Equal(10.0 * LegacyFortranParser.CfsToAf, res.AllocatedByStationAf[102], 2);
+        Assert.Equal(10.0, res.AllocatedByStationAf[103], 2);
+    }
 }
-
-
-

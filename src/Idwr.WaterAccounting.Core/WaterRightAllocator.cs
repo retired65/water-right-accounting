@@ -65,7 +65,12 @@ public static class WaterRightAllocator
         foreach (var node in topo)
             remNat[node.NodeId] = node.IncomingEdges.Sum(e => remNat.GetValueOrDefault(e.FromNode.NodeId) * e.ConveyanceEfficiency) + localGain.GetValueOrDefault(node.NodeId);
 
-        var stnNodeMap = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First().NodeId);
+        var divNodeByStn = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First());
+        var stnNodeMap = divNodeByStn.ToDictionary(kv => kv.Key, kv => kv.Value.NodeId);
+        var measuredByStn = obsList.SelectMany(o => o.MeasuredDiversionsAf)
+            .Where(kv => kv.Key.StartsWith("STN_") && int.TryParse(kv.Key.AsSpan(4), out _))
+            .GroupBy(kv => int.Parse(kv.Key.AsSpan(4)))
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Value));
         var reachStartMap = nodesByReach.ToDictionary(kv => kv.Key, kv => kv.Value[0].NodeId);
         var downCache = new Dictionary<string, List<RiverNode>>(StringComparer.OrdinalIgnoreCase);
         var upCache = new Dictionary<string, List<RiverEdge>>(StringComparer.OrdinalIgnoreCase);
@@ -106,8 +111,19 @@ public static class WaterRightAllocator
                 if (wr.IsStorageRight) { take = Math.Min(wr.MaxRateCfs * LegacyFortranParser.CfsToAf, avail); resAccrual += take; }
                 else if (stn > 0)
                 {
-                    double req = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{stn}").Sum(kv => kv.Value);
-                    take = Math.Min(Math.Min(wr.MaxRateCfs * LegacyFortranParser.CfsToAf, Math.Max(0.0, req - nfAllocByStn.GetValueOrDefault(stn))), avail);
+                    double rightCapAf = wr.MaxRateCfs * LegacyFortranParser.CfsToAf;
+                    double req = measuredByStn.GetValueOrDefault(stn, 0.0);
+                    if (req <= 0.0 && divNodeByStn.TryGetValue(stn, out var dNode))
+                    {
+                        req = dNode.UnmeasuredMode switch
+                        {
+                            UnmeasuredDemandMode.FullDecreedRate => nfAllocByStn.GetValueOrDefault(stn) + rightCapAf,
+                            UnmeasuredDemandMode.ProportionalToIndexStation when dNode.IndexStationId is int idxStn =>
+                                measuredByStn.GetValueOrDefault(idxStn, 0.0) * dNode.IndexMultiplier,
+                            _ => 0.0
+                        };
+                    }
+                    take = Math.Min(Math.Min(rightCapAf, Math.Max(0.0, req - nfAllocByStn.GetValueOrDefault(stn))), avail);
                     if (take > 0) nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take;
                 }
 
@@ -144,5 +160,6 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
 
 

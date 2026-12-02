@@ -95,3 +95,4 @@ class SyncAndRunWaterAccounting(object):
             arcpy.CreateRelationshipClass_management(nodes_fc, stn_tbl, rel_path, "SIMPLE", f"Daily Diversions & Flow ({basin_id})", "Accounting Node", "NONE", "ONE_TO_MANY", "NONE", "NodeId", "NodeId")
             arcpy.AddMessage(f"Linked Relationship Class: {rel_path}"); edge_tbl = os.path.join(gdb_path, f"EdgeDaily_{basin_id}"); edge_rel = os.path.join(gdb_path, f"ReachesToEdgeDaily_{basin_id}"); (arcpy.Delete_management(edge_rel) if arcpy.Exists(edge_rel) else None); (arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId") if arcpy.Exists(edge_tbl) else None)
 
+

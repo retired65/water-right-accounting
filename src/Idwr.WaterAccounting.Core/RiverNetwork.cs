@@ -76,9 +76,14 @@ public sealed class ReservoirNode : RiverNode
     }
 }
 
+public enum UnmeasuredDemandMode { Measured = 0, Zero = 1, FullDecreedRate = 2, ProportionalToIndexStation = 3 }
+
 public sealed class DiversionNode : RiverNode
 {
     public int StationId { get; init; }
+    public UnmeasuredDemandMode UnmeasuredMode { get; init; } = UnmeasuredDemandMode.Measured;
+    public int? IndexStationId { get; init; }
+    public double IndexMultiplier { get; init; } = 1.0;
     public double DailyDiversionAf { get; private set; }
 
     public override double EvaluateDailyStep(double riverInflowAf, double measuredDiversionAf = 0.0)
@@ -499,6 +504,8 @@ public sealed class RiverNetwork
         File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
     }
 }
+
+
 
 
 
