@@ -45,15 +45,24 @@ class SyncAndRunWaterAccounting(object):
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         where = f"BasinId = '{basin_id}'"
 
+        existing_fields = {f.name for f in arcpy.ListFields(nodes_fc)}
+        has_unmeas = "UnmeasuredMode" in existing_fields and "IndexStationId" in existing_fields and "IndexMultiplier" in existing_fields
+
         node_csv = os.path.join(gis_dir, f"{basin_id}_nodes.csv")
         with open(node_csv, "w", newline="", encoding="utf-8") as fp:
             w = csv.writer(fp)
-            w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","UtmX","UtmY"])
+            w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","LonX","LatY","UnmeasuredMode","IndexStationId","IndexMultiplier"])
             sub_map = {1:"HeadwaterInflow",2:"Reservoir",3:"Diversion",4:"ReturnFlowInflow",5:"Confluence",6:"StreamGage"}
-            with arcpy.da.SearchCursor(nodes_fc, ["NodeId","NodeName","BasinId","NodeSubtype","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","SHAPE@XY"], where) as cur:
+            read_fields = ["NodeId","NodeName","BasinId","NodeSubtype","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","SHAPE@XY"]
+            if has_unmeas:
+                read_fields += ["UnmeasuredMode","IndexStationId","IndexMultiplier"]
+            with arcpy.da.SearchCursor(nodes_fc, read_fields, where) as cur:
                 for row in cur:
                     x, y = row[8]
-                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}"])
+                    um = (row[9] or "Measured") if has_unmeas else "Measured"
+                    idx_s = (row[10] if row[10] is not None else "") if has_unmeas else ""
+                    idx_m = f"{row[11]:.4f}" if (has_unmeas and row[11] is not None) else "1.0000"
+                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}", um, idx_s, idx_m])
 
         edge_csv = os.path.join(gis_dir, f"{basin_id}_edges.csv")
         with open(edge_csv, "w", newline="", encoding="utf-8") as fp:
@@ -66,7 +75,9 @@ class SyncAndRunWaterAccounting(object):
                     p1, p2 = geom.firstPoint, geom.lastPoint
                     w.writerow([row[0], row[1], row[2], row[3], row[4], rsub_map.get(row[4], "MainstemReach"), row[5], row[6], f"{row[7]:.4f}", f"{p1.X:.2f}", f"{p1.Y:.2f}", f"{p2.X:.2f}", f"{p2.Y:.2f}"])
 
-        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries"]
+        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries", "--export-report"]
+        if basin_id != "boise_wd63":
+            cmd.append("--no-sliding-scale")
         if solver_mode == "Iterative":
             cmd.append("--iterative")
 
@@ -93,6 +104,12 @@ class SyncAndRunWaterAccounting(object):
             if arcpy.Exists(rel_path):
                 arcpy.Delete_management(rel_path)
             arcpy.CreateRelationshipClass_management(nodes_fc, stn_tbl, rel_path, "SIMPLE", f"Daily Diversions & Flow ({basin_id})", "Accounting Node", "NONE", "ONE_TO_MANY", "NONE", "NodeId", "NodeId")
-            arcpy.AddMessage(f"Linked Relationship Class: {rel_path}"); edge_tbl = os.path.join(gdb_path, f"EdgeDaily_{basin_id}"); edge_rel = os.path.join(gdb_path, f"ReachesToEdgeDaily_{basin_id}"); (arcpy.Delete_management(edge_rel) if arcpy.Exists(edge_rel) else None); (arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId") if arcpy.Exists(edge_tbl) else None)
+            arcpy.AddMessage(f"Linked Relationship Class: {rel_path}")
 
-
+        edge_tbl = os.path.join(gdb_path, f"EdgeDaily_{basin_id}")
+        edge_rel = os.path.join(gdb_path, f"ReachesToEdgeDaily_{basin_id}")
+        if arcpy.Exists(edge_tbl):
+            if arcpy.Exists(edge_rel):
+                arcpy.Delete_management(edge_rel)
+            arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId")
+            arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
