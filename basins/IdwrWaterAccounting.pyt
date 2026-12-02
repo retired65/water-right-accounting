@@ -4,7 +4,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -202,3 +202,129 @@ class ApplyBasinMapSymbology(object):
         arcpy.AddMessage("Symbolized AccountingNodes and AccountingReaches on active map.")
 
 
+
+class TraceReachesAlongNhd(object):
+    def __init__(self):
+        self.label = "3. Snap & Trace Accounting Reaches Along NHD Flowlines"
+        self.description = "Snaps reach endpoints to NHDFlowline, traces the stream path between FromNodeId and ToNodeId, and replaces straight reach lines with multi-vertex NHD stream polylines while keeping all reach attributes."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+
+        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Feature Class or Layer (NHDFlowline)", name="nhd_flowlines", datatype="GPFeatureLayer", parameterType="Required", direction="Input")
+
+        p_basin = arcpy.Parameter(displayName="Basin ID Filter (Optional - Leave Blank for All)", name="basin_id", datatype="GPString", parameterType="Optional", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["", "boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = ""
+
+        p_tol = arcpy.Parameter(displayName="Endpoint Snap Tolerance (Meters)", name="snap_tol_m", datatype="GPDouble", parameterType="Required", direction="Input")
+        p_tol.value = 750.0
+
+        return [p_gdb, p_nhd, p_basin, p_tol]
+
+    def execute(self, parameters, messages):
+        import heapq, math
+        gdb_path = parameters[0].valueAsText
+        nhd_fc = parameters[1].valueAsText
+        basin_id = (parameters[2].valueAsText or "").strip()
+        snap_tol = float(parameters[3].value)
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        target_sr = arcpy.Describe(edges_fc).spatialReference
+        where = f"BasinId = '{basin_id}'" if basin_id else None
+
+        # 1. Build directed + reverse-fallback NHD graph in target spatial reference
+        adj = {}
+        nhd_verts = []
+        seen_v = set()
+
+        def vkey(pt):
+            return (round(pt.X, 1), round(pt.Y, 1))
+
+        with arcpy.da.SearchCursor(nhd_fc, ["SHAPE@"], spatial_reference=target_sr) as cur:
+            for (geom,) in cur:
+                if geom is None:
+                    continue
+                for part in geom:
+                    pts = [p for p in part if p is not None]
+                    if len(pts) < 2:
+                        continue
+                    k1, k2 = vkey(pts[0]), vkey(pts[-1])
+                    if k1 not in seen_v:
+                        seen_v.add(k1); nhd_verts.append(k1)
+                    if k2 not in seen_v:
+                        seen_v.add(k2); nhd_verts.append(k2)
+                    length = geom.length if geom.length > 0 else math.hypot(k2[0]-k1[0], k2[1]-k1[1])
+                    adj.setdefault(k1, []).append((k2, length, pts))
+                    adj.setdefault(k2, []).append((k1, length * 3.0, list(reversed(pts))))
+
+        arcpy.AddMessage(f"Indexed {len(nhd_verts)} NHD flowline junctions.")
+
+        def snap_to_nhd(pt):
+            best_k, best_d = None, snap_tol
+            for vx, vy in nhd_verts:
+                d = math.hypot(vx - pt.X, vy - pt.Y)
+                if d <= best_d:
+                    best_d = d
+                    best_k = (vx, vy)
+            return best_k
+
+        def shortest_nhd_pts(start_k, goal_k):
+            if start_k == goal_k:
+                return None
+            pq = [(0.0, start_k)]
+            dist = {start_k: 0.0}
+            prev = {}
+            while pq:
+                d, u = heapq.heappop(pq)
+                if u == goal_k:
+                    segs = []
+                    cur = goal_k
+                    while cur in prev:
+                        p_node, seg_pts = prev[cur]
+                        segs.append(seg_pts)
+                        cur = p_node
+                    segs.reverse()
+                    merged = []
+                    for s in segs:
+                        if merged and vkey(merged[-1]) == vkey(s[0]):
+                            merged.extend(s[1:])
+                        else:
+                            merged.extend(s)
+                    return merged
+                if d > dist.get(u, float("inf")):
+                    continue
+                for v, w, seg_pts in adj.get(u, []):
+                    nd = d + w
+                    if nd < dist.get(v, float("inf")):
+                        dist[v] = nd
+                        prev[v] = (u, seg_pts)
+                        heapq.heappush(pq, (nd, v))
+            return None
+
+        node_pts = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
+
+        traced, skipped = 0, 0
+        with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "SHAPE@"], where) as cur:
+            for eid, f_id, t_id, rsub, geom in cur:
+                # Keep ReturnFlowPath (4) as direct service-area connectors unless snapped
+                if rsub == 4 or f_id not in node_pts or t_id not in node_pts:
+                    skipped += 1
+                    continue
+                p_start, p_end = node_pts[f_id], node_pts[t_id]
+                k_start, k_end = snap_to_nhd(p_start), snap_to_nhd(p_end)
+                if k_start and k_end:
+                    path_pts = shortest_nhd_pts(k_start, k_end)
+                    if path_pts and len(path_pts) >= 2:
+                        full_pts = [p_start] + path_pts + [p_end]
+                        new_poly = arcpy.Polyline(arcpy.Array(full_pts), target_sr)
+                        cur.updateRow([eid, f_id, t_id, rsub, new_poly])
+                        traced += 1
+                        continue
+                skipped += 1
+
+        arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
