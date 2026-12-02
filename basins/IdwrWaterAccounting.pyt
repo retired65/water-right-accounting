@@ -217,8 +217,8 @@ class TraceReachesAlongNhd(object):
 
         p_basin = arcpy.Parameter(displayName="Basin ID Filter (Optional - Leave Blank for All)", name="basin_id", datatype="GPString", parameterType="Optional", direction="Input")
         p_basin.filter.type = "ValueList"
-        p_basin.filter.list = ["", "boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
-        p_basin.value = ""
+        p_basin.filter.list = ["ALL", "boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "ALL"
 
         p_tol = arcpy.Parameter(displayName="Endpoint Snap Tolerance (Meters)", name="snap_tol_m", datatype="GPDouble", parameterType="Required", direction="Input")
         p_tol.value = 750.0
@@ -235,7 +235,7 @@ class TraceReachesAlongNhd(object):
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         target_sr = arcpy.Describe(edges_fc).spatialReference
-        where = f"BasinId = '{basin_id}'" if basin_id else None
+        where = f"BasinId = '{basin_id}'" if (basin_id and basin_id != "ALL") else None
 
         # 1. Build directed + reverse-fallback NHD graph in target spatial reference
         adj = {}
@@ -328,3 +328,4 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
