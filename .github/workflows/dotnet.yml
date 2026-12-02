@@ -1,0 +1,29 @@
+﻿name: .NET Build & Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup .NET 8
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore tests/Idwr.WaterAccounting.Tests/Idwr.WaterAccounting.Tests.csproj
+
+    - name: Build CLI and Core
+      run: dotnet build src/Idwr.WaterAccounting.Cli/Idwr.WaterAccounting.Cli.csproj --configuration Release --no-restore
+
+    - name: Run xUnit regression and unit tests
+      run: dotnet test tests/Idwr.WaterAccounting.Tests/Idwr.WaterAccounting.Tests.csproj --configuration Release --verbosity normal
