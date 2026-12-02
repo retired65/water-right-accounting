@@ -136,4 +136,31 @@ public class WaterAccountingSuiteTests
         Assert.Equal(10.0 * LegacyFortranParser.CfsToAf, res.AllocatedByStationAf[102], 2);
         Assert.Equal(10.0, res.AllocatedByStationAf[103], 2);
     }
+
+    [Fact]
+    public void RiverNetwork_GisCsvRoundTrip_PreservesUnmeasuredNodeSettings()
+    {
+        var net = new RiverNetwork();
+        net.AddNode(new HeadwaterInflowNode { NodeId = "HW", Name = "Headwater", ReachIndex = 1, GageId = 100 });
+        net.AddNode(new DiversionNode { NodeId = "DIV_P", Name = "Proportional Div", ReachIndex = 1, StationId = 103, UnmeasuredMode = UnmeasuredDemandMode.ProportionalToIndexStation, IndexStationId = 101, IndexMultiplier = 0.35 });
+        net.Connect("HW", "DIV_P");
+
+        string tmpDir = Path.Combine(Path.GetTempPath(), "idwr_csv_rt_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            net.ExportToGisCsvs(tmpDir, "test_basin");
+            var loaded = RiverNetwork.LoadFromGisCsvs(tmpDir, "test_basin")!;
+
+            var div = Assert.IsType<DiversionNode>(loaded.GetNode("DIV_P"));
+            Assert.Equal(UnmeasuredDemandMode.ProportionalToIndexStation, div.UnmeasuredMode);
+            Assert.Equal(101, div.IndexStationId);
+            Assert.Equal(0.35, div.IndexMultiplier, 4);
+        }
+        finally
+        {
+            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
+        }
+    }
 }
+
+

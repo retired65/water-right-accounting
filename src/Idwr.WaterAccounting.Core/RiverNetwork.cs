@@ -433,7 +433,7 @@ public sealed class RiverNetwork
                 4 => new ReturnFlowInflowNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y },
                 5 => new ConfluenceNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y },
                 6 => new StreamGageNode { NodeId = id, Name = name, ReachIndex = reach, GageId = stnOrGage, IsOutlet = isOut, X = x, Y = y },
-                _ => new DiversionNode { NodeId = id, Name = name, ReachIndex = reach, StationId = stnOrGage, X = x, Y = y }
+                _ => new DiversionNode { NodeId = id, Name = name, ReachIndex = reach, StationId = stnOrGage, X = x, Y = y, UnmeasuredMode = (cols.Length > 11 && Enum.TryParse<UnmeasuredDemandMode>(cols[11], true, out var um)) ? um : UnmeasuredDemandMode.Measured, IndexStationId = (cols.Length > 12 && int.TryParse(cols[12], out var idxS)) ? idxS : null, IndexMultiplier = (cols.Length > 13 && double.TryParse(cols[13], inv, out var idxM)) ? idxM : 1.0 }
             };
             net.AddNode(node);
         }
@@ -476,7 +476,7 @@ public sealed class RiverNetwork
             string safeName = "\"" + n.Name.Replace("\"", "\"\"") + "\"";
             string xStr = n.X.HasValue ? n.X.Value.ToString("F2", inv) : "";
             string yStr = n.Y.HasValue ? n.Y.Value.ToString("F2", inv) : "";
-            nodeLines.Add($"{n.NodeId},{safeName},{basinId},{code},{subName},{n.ReachIndex},{stnOrGage},{cap.ToString("F1", inv)},{isOut},{xStr},{yStr}");
+            var dNode = n as DiversionNode; string umStr = dNode?.UnmeasuredMode.ToString() ?? "Measured"; string idxStnStr = dNode?.IndexStationId?.ToString() ?? ""; string idxMultStr = (dNode?.IndexMultiplier ?? 1.0).ToString("F4", inv); nodeLines.Add($"{n.NodeId},{safeName},{basinId},{code},{subName},{n.ReachIndex},{stnOrGage},{cap.ToString("F1", inv)},{isOut},{xStr},{yStr},{umStr},{idxStnStr},{idxMultStr}");
         }
         File.WriteAllLines(Path.Combine(outDir, $"{basinId}_nodes.csv"), nodeLines, System.Text.Encoding.UTF8);
 
@@ -504,6 +504,7 @@ public sealed class RiverNetwork
         File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
     }
 }
+
 
 
 
