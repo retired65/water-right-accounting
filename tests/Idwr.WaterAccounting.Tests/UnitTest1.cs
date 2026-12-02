@@ -190,4 +190,20 @@ public class WaterAccountingSuiteTests
         var retDay2 = calc.ComputeDailyReturnFlows(obsDay2);
         Assert.Equal(90.0, retDay2[4], 2); // 200 AF on Day 1 * 0.45 lagged 1 day = 90 AF on Day 2
     }
+
+    [Fact]
+    public void ReturnFlowInflowNode_GeneratesReturnRuleWithoutReturnPathEdge()
+    {
+        var net = new RiverNetwork();
+        net.AddNode(new ReturnFlowInflowNode { NodeId = "RET_R5", Name = "Mason Creek Inflow", ReachIndex = 5, SourceStationId = 101, ReturnFraction = 0.40, ReturnLagDays = 2 });
+
+        var basin = new BasinConfiguration { BasinId = "test_node_rf", BasinName = "Test Node RF" };
+        var rules = UnifiedAccountingEngine.BuildEffectiveReturnFlowRules(basin, net);
+
+        var rule = Assert.Single(rules);
+        Assert.Equal(101, rule.SourceDiversionStn);
+        Assert.Equal(5, rule.TargetReachIndex);
+        Assert.Equal(0.40, rule.Fraction, 4);
+        Assert.Equal(2, rule.LagDays);
+    }
 }

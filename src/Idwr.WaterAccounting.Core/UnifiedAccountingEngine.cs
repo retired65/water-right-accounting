@@ -7,6 +7,14 @@ public static class UnifiedAccountingEngine
         var rules = new List<ReturnFlowRule>(basin.ReturnFlowRules);
         if (network is null) return rules;
 
+        foreach (var rfNode in network.Nodes.OfType<ReturnFlowInflowNode>().Where(n => n.SourceStationId is > 0 && n.ReturnFraction > 0.0))
+        {
+            int srcStn = rfNode.SourceStationId!.Value;
+            int targetReach = rfNode.ReachIndex > 0 ? rfNode.ReachIndex : 1;
+            rules.RemoveAll(r => r.SourceDiversionStn == srcStn && r.TargetReachIndex == targetReach);
+            rules.Add(new ReturnFlowRule(srcStn, targetReach, rfNode.ReturnFraction, rfNode.ReturnLagDays));
+        }
+
         foreach (var edge in network.Edges.Where(e => e.IsReturnFlowPath && e.ReturnFraction > 0.0))
         {
             if (edge.FromNode is DiversionNode srcDiv && srcDiv.StationId > 0)
@@ -155,5 +163,6 @@ public static class UnifiedAccountingEngine
         return null;
     }
 }
+
 
 

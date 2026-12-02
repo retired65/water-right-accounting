@@ -51,18 +51,25 @@ class SyncAndRunWaterAccounting(object):
         node_csv = os.path.join(gis_dir, f"{basin_id}_nodes.csv")
         with open(node_csv, "w", newline="", encoding="utf-8") as fp:
             w = csv.writer(fp)
-            w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","LonX","LatY","UnmeasuredMode","IndexStationId","IndexMultiplier"])
+            w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","LonX","LatY","UnmeasuredMode","IndexStationId","IndexMultiplier","SourceStationId","ReturnFraction","ReturnLagDays"])
             sub_map = {1:"HeadwaterInflow",2:"Reservoir",3:"Diversion",4:"ReturnFlowInflow",5:"Confluence",6:"StreamGage"}
             read_fields = ["NodeId","NodeName","BasinId","NodeSubtype","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","SHAPE@XY"]
             if has_unmeas:
                 read_fields += ["UnmeasuredMode","IndexStationId","IndexMultiplier"]
+            has_node_rf = {"SourceStationId", "ReturnFraction", "ReturnLagDays"}.issubset(node_fields_avail)
+            if has_node_rf:
+                read_fields += ["SourceStationId", "ReturnFraction", "ReturnLagDays"]
             with arcpy.da.SearchCursor(nodes_fc, read_fields, where) as cur:
                 for row in cur:
                     x, y = (row[8][0] or 0.0, row[8][1] or 0.0) if row[8] else (0.0, 0.0)
                     um = (row[9] or "Measured") if has_unmeas else "Measured"
                     idx_s = (row[10] if row[10] is not None else "") if has_unmeas else ""
                     idx_m = f"{row[11]:.4f}" if (has_unmeas and row[11] is not None) else "1.0000"
-                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}", um, idx_s, idx_m])
+                    rf_off = 12 if has_unmeas else 9
+                    src_s = (row[rf_off] if (has_node_rf and row[rf_off] is not None) else "")
+                    n_rf = f"{row[rf_off+1]:.4f}" if (has_node_rf and row[rf_off+1] is not None) else "0.0000"
+                    n_lag = (row[rf_off+2] if (has_node_rf and row[rf_off+2] is not None) else 0)
+                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}", um, idx_s, idx_m, src_s, n_rf, n_lag])
 
         edge_fields_avail = {f.name for f in arcpy.ListFields(edges_fc)}
         has_rf = "ReturnFraction" in edge_fields_avail
@@ -349,6 +356,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 

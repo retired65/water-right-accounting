@@ -99,6 +99,9 @@ public sealed class DiversionNode : RiverNode
 
 public sealed class ReturnFlowInflowNode : RiverNode
 {
+    public int? SourceStationId { get; init; }
+    public double ReturnFraction { get; init; }
+    public int ReturnLagDays { get; init; }
     public override double EvaluateDailyStep(double laggedReturnAf, double diversionOrAccrualAf = 0.0)
     {
         double mainstemIn = IncomingEdges.Sum(e => e.FromNode.DailyOutflowAf);
@@ -432,7 +435,7 @@ public sealed class RiverNetwork
             {
                 1 => new HeadwaterInflowNode { NodeId = id, Name = name, ReachIndex = reach, GageId = stnOrGage, X = x, Y = y },
                 2 => new ReservoirNode { NodeId = id, Name = name, ReachIndex = reach, CapacityAf = cap, X = x, Y = y },
-                4 => new ReturnFlowInflowNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y },
+                4 => new ReturnFlowInflowNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y, SourceStationId = (cols.Length > 14 && int.TryParse(cols[14], out var srcS)) ? srcS : null, ReturnFraction = (cols.Length > 15 && double.TryParse(cols[15], inv, out var rFrac)) ? rFrac : 0.0, ReturnLagDays = (cols.Length > 16 && int.TryParse(cols[16], out var rLag)) ? rLag : 0 },
                 5 => new ConfluenceNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y },
                 6 => new StreamGageNode { NodeId = id, Name = name, ReachIndex = reach, GageId = stnOrGage, IsOutlet = isOut, X = x, Y = y },
                 _ => new DiversionNode { NodeId = id, Name = name, ReachIndex = reach, StationId = stnOrGage, X = x, Y = y, UnmeasuredMode = (cols.Length > 11 && Enum.TryParse<UnmeasuredDemandMode>(cols[11], true, out var um)) ? um : UnmeasuredDemandMode.Measured, IndexStationId = (cols.Length > 12 && int.TryParse(cols[12], out var idxS)) ? idxS : null, IndexMultiplier = (cols.Length > 13 && double.TryParse(cols[13], inv, out var idxM)) ? idxM : 1.0 }
@@ -478,7 +481,7 @@ public sealed class RiverNetwork
             string safeName = "\"" + n.Name.Replace("\"", "\"\"") + "\"";
             string xStr = n.X.HasValue ? n.X.Value.ToString("F2", inv) : "";
             string yStr = n.Y.HasValue ? n.Y.Value.ToString("F2", inv) : "";
-            var dNode = n as DiversionNode; string umStr = dNode?.UnmeasuredMode.ToString() ?? "Measured"; string idxStnStr = dNode?.IndexStationId?.ToString() ?? ""; string idxMultStr = (dNode?.IndexMultiplier ?? 1.0).ToString("F4", inv); nodeLines.Add($"{n.NodeId},{safeName},{basinId},{code},{subName},{n.ReachIndex},{stnOrGage},{cap.ToString("F1", inv)},{isOut},{xStr},{yStr},{umStr},{idxStnStr},{idxMultStr}");
+            var dNode = n as DiversionNode; string umStr = dNode?.UnmeasuredMode.ToString() ?? "Measured"; string idxStnStr = dNode?.IndexStationId?.ToString() ?? ""; string idxMultStr = (dNode?.IndexMultiplier ?? 1.0).ToString("F4", inv); var rfNode = n as ReturnFlowInflowNode; string srcStnStr = rfNode?.SourceStationId?.ToString() ?? ""; string nRfStr = (rfNode?.ReturnFraction ?? 0.0).ToString("F4", inv); string nLagStr = (rfNode?.ReturnLagDays ?? 0).ToString(); nodeLines.Add($"{n.NodeId},{safeName},{basinId},{code},{subName},{n.ReachIndex},{stnOrGage},{cap.ToString("F1", inv)},{isOut},{xStr},{yStr},{umStr},{idxStnStr},{idxMultStr},{srcStnStr},{nRfStr},{nLagStr}");
         }
         File.WriteAllLines(Path.Combine(outDir, $"{basinId}_nodes.csv"), nodeLines, System.Text.Encoding.UTF8);
 
@@ -506,6 +509,7 @@ public sealed class RiverNetwork
         File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
     }
 }
+
 
 
 
