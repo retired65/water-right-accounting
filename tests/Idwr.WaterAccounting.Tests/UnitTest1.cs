@@ -206,4 +206,19 @@ public class WaterAccountingSuiteTests
         Assert.Equal(0.40, rule.Fraction, 4);
         Assert.Equal(2, rule.LagDays);
     }
+
+    [Fact]
+    public void ClimateEvaporationCalculator_ComputesNetEvapFromPanAndTemperature()
+    {
+        // Case 1: Pan evaporation = 0.50 in, panCoeff = 0.70 -> 0.35 in gross; Precip = 0.11 in -> 0.24 in (0.02 ft) net * 10,000 ac = 200 AF
+        var panObs = new DailyClimateObservation(new DateOnly(2003, 7, 15), 13190000, null, null, 0.11, 0.50, 10000.0);
+        double netPanAf = ClimateEvaporationCalculator.ComputeDailyNetEvapAf(panObs, 300000.0, 413000.0);
+        Assert.Equal(200.0, netPanAf, 2);
+
+        // Case 2: Hargreaves temperature-only ET0 (Tmax = 95F, Tmin = 59F, Precip = 0.0 in, 10,000 ac) -> positive net evap AF
+        var tempObs = new DailyClimateObservation(new DateOnly(2003, 7, 15), 13190000, 95.0, 59.0, 0.0, null, 10000.0);
+        double netTempAf = ClimateEvaporationCalculator.ComputeDailyNetEvapAf(tempObs, 300000.0, 413000.0);
+        Assert.InRange(netTempAf, 500.0, 650.0);
+    }
 }
+

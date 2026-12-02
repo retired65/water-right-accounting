@@ -33,7 +33,8 @@ public static class UnifiedAccountingEngine
         int year,
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
-        bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null, RiverNetwork? network = null)
+        bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
+        string? climateCsvPath = null, RiverNetwork? network = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -163,6 +164,7 @@ public static class UnifiedAccountingEngine
         return null;
     }
 }
+
 
 
 
