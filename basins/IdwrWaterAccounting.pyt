@@ -109,7 +109,17 @@ class SyncAndRunWaterAccounting(object):
             if os.path.exists(csv_path):
                 if arcpy.Exists(tbl_path):
                     arcpy.Delete_management(tbl_path)
-                arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name); arcpy.AddField_management(tbl_path, "ChartDate", "DATE"); arcpy.CalculateField_management(tbl_path, "ChartDate", "!Date!", "PYTHON3")
+                arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name)
+                arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
+                arcpy.CalculateField_management(tbl_path, "ChartDate", "!Date!", "PYTHON3")
+                f_map = {f.name: f.type for f in arcpy.ListFields(tbl_path)}
+                for cname, ftype in f_map.items():
+                    if ftype == "String" and cname.endswith("Af"):
+                        tcol = cname + "_num"
+                        arcpy.AddField_management(tbl_path, tcol, "DOUBLE")
+                        arcpy.CalculateField_management(tbl_path, tcol, f"float(!{cname}!) if !{cname}! else 0.0", "PYTHON3")
+                        arcpy.DeleteField_management(tbl_path, cname)
+                        arcpy.AlterField_management(tbl_path, tcol, cname, cname)
                 arcpy.AddMessage(f"Loaded .gdb table: {tbl_path}")
 
         stn_tbl = os.path.join(gdb_path, f"StationDaily_{basin_id}")
@@ -190,4 +200,5 @@ class ApplyBasinMapSymbology(object):
                             it.symbol.width = 2.5 if k == 1 else 1.5
                 lyr.symbology = sym
         arcpy.AddMessage("Symbolized AccountingNodes and AccountingReaches on active map.")
+
 
