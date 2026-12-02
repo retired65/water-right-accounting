@@ -117,9 +117,11 @@ class SyncAndRunWaterAccounting(object):
                 if arcpy.Exists(tbl_path):
                     arcpy.Delete_management(tbl_path)
                 arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name)
-                arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
-                arcpy.CalculateField_management(tbl_path, "ChartDate", "!Date!", "PYTHON3")
                 f_map = {f.name: f.type for f in arcpy.ListFields(tbl_path)}
+                date_src = next((c for c in ("Date", "Date_") if c in f_map), None)
+                if date_src:
+                    arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
+                    arcpy.CalculateField_management(tbl_path, "ChartDate", f"!{date_src}!", "PYTHON3")
                 for cname, ftype in f_map.items():
                     if ftype == "String" and cname.endswith("Af"):
                         tcol = cname + "_num"
@@ -356,6 +358,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 
