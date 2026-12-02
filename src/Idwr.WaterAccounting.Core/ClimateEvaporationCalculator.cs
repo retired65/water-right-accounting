@@ -18,13 +18,14 @@ public static class ClimateEvaporationCalculator
     public const double DefaultIdahoLatitudeDeg = 43.6;
 
     /// <summary>
-    /// Computes daily net evaporation (AF) from either PanEvapInches * panCoeff or Hargreaves temperature ET0,
-    /// minus PrecipInches, multiplied by SurfaceAreaAcres (or estimated from physical storage if omitted).
+    /// Computes daily net evaporation (AF) from PanEvapInches * panCoeff or Hargreaves temperature ET0,
+    /// minus PrecipInches, multiplied by SurfaceAreaAcres (tabulated piecewise-linear curve or power-law fallback).
     /// </summary>
     public static double ComputeDailyNetEvapAf(
         DailyClimateObservation obs,
         double currentStorageAf,
         double maxCapacityAf,
+        IReadOnlyList<AreaCapacityPoint>? areaCapacityCurve = null,
         double panCoefficient = DefaultPanCoefficient,
         double latitudeDeg = DefaultIdahoLatitudeDeg)
     {
@@ -40,7 +41,6 @@ public static class ClimateEvaporationCalculator
             double tmeanC = 0.5 * (tmaxC + tminC);
             double td = Math.Max(0.0, tmaxC - tminC);
 
-            // Extraterrestrial radiation Ra (mm/day) for Julian day & latitude
             int doy = obs.Date.DayOfYear;
             double phi = latitudeDeg * Math.PI / 180.0;
             double dr = 1.0 + 0.033 * Math.Cos(2.0 * Math.PI * doy / 365.0);
@@ -49,7 +49,6 @@ public static class ClimateEvaporationCalculator
             double raMm = (24.0 * 60.0 / Math.PI) * 0.0820 * dr *
                           (ws * Math.Sin(phi) * Math.Sin(delta) + Math.Cos(phi) * Math.Cos(delta) * Math.Sin(ws));
 
-            // Hargreaves ET0 (mm/day -> inches/day)
             double et0Mm = 0.0023 * (tmeanC + 17.8) * Math.Sqrt(td) * raMm;
             grossEvapInches = Math.Max(0.0, et0Mm / 25.4);
         }
@@ -59,15 +58,46 @@ public static class ClimateEvaporationCalculator
         }
 
         double netDepthFt = (grossEvapInches - obs.PrecipInches) / 12.0;
-        double areaAcres = obs.SurfaceAreaAcres ?? EstimateSurfaceAreaAcres(currentStorageAf, maxCapacityAf);
+        double areaAcres = obs.SurfaceAreaAcres
+            ?? InterpolateSurfaceAreaAcres(currentStorageAf, maxCapacityAf, areaCapacityCurve);
         return netDepthFt * areaAcres;
+    }
+
+    public static double InterpolateSurfaceAreaAcres(
+        double storageAf,
+        double capacityAf,
+        IReadOnlyList<AreaCapacityPoint>? curve)
+    {
+        if (storageAf <= 0.0) return 0.0;
+        if (curve is { Count: >= 2 })
+        {
+            var pts = curve.OrderBy(p => p.StorageAf).ToList();
+            if (storageAf <= pts[0].StorageAf)
+            {
+                if (pts[0].StorageAf <= 0.0) return Math.Max(0.0, pts[0].SurfaceAreaAcres);
+                return pts[0].SurfaceAreaAcres * (storageAf / pts[0].StorageAf);
+            }
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                var p0 = pts[i];
+                var p1 = pts[i + 1];
+                if (storageAf <= p1.StorageAf)
+                {
+                    double span = p1.StorageAf - p0.StorageAf;
+                    if (span <= 0.0) return p0.SurfaceAreaAcres;
+                    double t = (storageAf - p0.StorageAf) / span;
+                    return p0.SurfaceAreaAcres + t * (p1.SurfaceAreaAcres - p0.SurfaceAreaAcres);
+                }
+            }
+            return pts[^1].SurfaceAreaAcres;
+        }
+        return EstimateSurfaceAreaAcres(storageAf, capacityAf);
     }
 
     public static double EstimateSurfaceAreaAcres(double storageAf, double capacityAf)
     {
         if (storageAf <= 0.0) return 0.0;
         double cap = Math.Max(capacityAf, storageAf);
-        // Typical Idaho canyon-reservoir power-law area-storage approximation (~45 ft mean depth at full pool)
         double fullPoolAcres = cap / 45.0;
         return fullPoolAcres * Math.Pow(storageAf / cap, 0.67);
     }
@@ -99,20 +129,34 @@ public static class ClimateEvaporationCalculator
     public static Dictionary<DateOnly, double> BuildDailyEvapOverrides(
         IEnumerable<DailyClimateObservation> climateRows,
         IReadOnlyDictionary<DateOnly, double> physStorageByDate,
-        double totalBasinCapacityAf,
+        IReadOnlyList<ReservoirDefinition> reservoirs,
         double panCoefficient = DefaultPanCoefficient)
     {
+        double totalCap = reservoirs.Sum(r => r.ContractCapacityAf);
+        var resById = reservoirs.ToDictionary(r => r.StationId);
         var result = new Dictionary<DateOnly, double>();
+
         foreach (var grp in climateRows.GroupBy(c => c.Date))
         {
-            double stor = physStorageByDate.GetValueOrDefault(grp.Key, totalBasinCapacityAf * 0.6);
+            double basinStor = physStorageByDate.GetValueOrDefault(grp.Key, totalCap * 0.6);
             double sumAf = 0.0;
             foreach (var row in grp)
             {
-                sumAf += ComputeDailyNetEvapAf(row, stor, totalBasinCapacityAf, panCoefficient);
+                if (resById.TryGetValue(row.ReservoirId, out var res) && totalCap > 0.0)
+                {
+                    double resStor = basinStor * (res.ContractCapacityAf / totalCap);
+                    sumAf += ComputeDailyNetEvapAf(row, resStor, res.ContractCapacityAf, res.AreaCapacityCurve, panCoefficient);
+                }
+                else
+                {
+                    var fallbackCurve = reservoirs.Count == 1 ? reservoirs[0].AreaCapacityCurve : null;
+                    sumAf += ComputeDailyNetEvapAf(row, basinStor, totalCap, fallbackCurve, panCoefficient);
+                }
             }
             result[grp.Key] = sumAf;
         }
         return result;
     }
 }
+
+

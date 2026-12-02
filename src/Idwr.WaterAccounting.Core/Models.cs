@@ -1,5 +1,7 @@
 ﻿namespace Idwr.WaterAccounting.Core;
 
+public record AreaCapacityPoint(double StorageAf, double SurfaceAreaAcres);
+
 public enum ReconciliationMode
 {
     StaticShrinkage,
@@ -85,6 +87,8 @@ public record YearlyRunSummary(
 
 
 public enum SolverMode { DirectPass, Iterative }
+
+
 
 
 

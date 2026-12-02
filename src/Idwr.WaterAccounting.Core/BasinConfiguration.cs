@@ -28,7 +28,7 @@ public record ReservoirDefinition(
     string Name,
     int PriorityTier,
     int ReachIndex,
-    double ContractCapacityAf
+    double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null
 );
 
 public record SpaceholderDefinition(
@@ -76,6 +76,7 @@ public class BasinConfiguration
     public static BasinConfiguration LoadFromFile(string path) =>
         JsonSerializer.Deserialize<BasinConfiguration>(File.ReadAllText(path), new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals })!;
 }
+
 
 
 

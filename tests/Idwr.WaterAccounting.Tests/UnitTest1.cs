@@ -220,5 +220,24 @@ public class WaterAccountingSuiteTests
         double netTempAf = ClimateEvaporationCalculator.ComputeDailyNetEvapAf(tempObs, 300000.0, 413000.0);
         Assert.InRange(netTempAf, 500.0, 650.0);
     }
-}
 
+    [Fact]
+    public void ClimateEvaporationCalculator_InterpolatesPiecewiseAreaCapacityCurve()
+    {
+        var curve = new List<AreaCapacityPoint>
+        {
+            new(0.0, 0.0),
+            new(100000.0, 2000.0),
+            new(400000.0, 5000.0)
+        };
+
+        // Midpoint between 100,000 AF (2,000 ac) and 400,000 AF (5,000 ac) at 250,000 AF -> exactly 3,500 ac
+        double interpAcres = ClimateEvaporationCalculator.InterpolateSurfaceAreaAcres(250000.0, 400000.0, curve);
+        Assert.Equal(3500.0, interpAcres, 2);
+
+        // With 0.50 in pan evap * 0.70 = 0.35 in gross, 0.11 in precip -> 0.24 in (0.02 ft) net * 3,500 ac = 70.0 AF
+        var obs = new DailyClimateObservation(new DateOnly(2003, 7, 15), 13190000, null, null, 0.11, 0.50, null);
+        double netAf = ClimateEvaporationCalculator.ComputeDailyNetEvapAf(obs, 250000.0, 400000.0, curve);
+        Assert.Equal(70.0, netAf, 2);
+    }
+}
