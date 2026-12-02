@@ -7,6 +7,8 @@ public sealed class RiverEdge
     public required RiverNode ToNode { get; init; }
     public int LagDays { get; init; }
     public double ConveyanceEfficiency { get; init; } = 1.0;
+    public bool IsReturnFlowPath { get; init; }
+    public double ReturnFraction { get; init; }
 
     private readonly Queue<double> _lagBuffer = new();
 
@@ -134,7 +136,7 @@ public sealed class RiverNetwork
 
     public RiverNode? GetNode(string nodeId) => _nodes.GetValueOrDefault(nodeId);
 
-    public RiverEdge Connect(string fromNodeId, string toNodeId, int lagDays = 0, double efficiency = 1.0)
+    public RiverEdge Connect(string fromNodeId, string toNodeId, int lagDays = 0, double efficiency = 1.0, bool isReturnFlowPath = false, double returnFraction = 0.0)
     {
         var from = _nodes[fromNodeId];
         var to = _nodes[toNodeId];
@@ -144,7 +146,7 @@ public sealed class RiverNetwork
             FromNode = from,
             ToNode = to,
             LagDays = lagDays,
-            ConveyanceEfficiency = efficiency
+            ConveyanceEfficiency = efficiency, IsReturnFlowPath = isReturnFlowPath, ReturnFraction = isReturnFlowPath ? returnFraction : 0.0
         };
         from.OutgoingEdges.Add(edge);
         to.IncomingEdges.Add(edge);
@@ -447,7 +449,7 @@ public sealed class RiverNetwork
             int lag = int.Parse(cols[7], inv);
             double eff = double.Parse(cols[8], inv);
             if (net.GetNode(fromId) is not null && net.GetNode(toId) is not null)
-                net.Connect(fromId, toId, lag, eff);
+                { int subCode = (cols.Length > 4 && int.TryParse(cols[4], out var sc)) ? sc : 1; bool isRf = subCode == 4; double rf = (isRf && cols.Length > 13 && double.TryParse(cols[13], inv, out var prf)) ? prf : 0.0; net.Connect(fromId, toId, lag, eff, isRf, rf); }
         }
         return net;
     }
@@ -504,6 +506,9 @@ public sealed class RiverNetwork
         File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
     }
 }
+
+
+
 
 
 

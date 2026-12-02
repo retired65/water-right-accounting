@@ -2,6 +2,23 @@
 
 public static class UnifiedAccountingEngine
 {
+        public static List<ReturnFlowRule> BuildEffectiveReturnFlowRules(BasinConfiguration basin, RiverNetwork? network)
+    {
+        var rules = new List<ReturnFlowRule>(basin.ReturnFlowRules);
+        if (network is null) return rules;
+
+        foreach (var edge in network.Edges.Where(e => e.IsReturnFlowPath && e.ReturnFraction > 0.0))
+        {
+            if (edge.FromNode is DiversionNode srcDiv && srcDiv.StationId > 0)
+            {
+                int targetReach = edge.ToNode.ReachIndex > 0 ? edge.ToNode.ReachIndex : 1;
+                rules.RemoveAll(r => r.SourceDiversionStn == srcDiv.StationId && r.TargetReachIndex == targetReach);
+                rules.Add(new ReturnFlowRule(srcDiv.StationId, targetReach, edge.ReturnFraction, edge.LagDays));
+            }
+        }
+        return rules;
+    }
+
     public static YearlyRunSummary? RunYear(
         BasinConfiguration basin,
         string dataDir,
@@ -40,7 +57,7 @@ public static class UnifiedAccountingEngine
         }
 
         var router = new ChannelRouter(basin.Reaches, useLags);
-        var returnCalc = new ReturnFlowCalculator(basin.ReturnFlowRules);
+        var returnCalc = new ReturnFlowCalculator(BuildEffectiveReturnFlowRules(basin, network));
         var ledger = new List<DailyLedgerEntry>();
         var lossHistory = new Queue<Dictionary<int, double>>();
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
@@ -138,3 +155,5 @@ public static class UnifiedAccountingEngine
         return null;
     }
 }
+
+

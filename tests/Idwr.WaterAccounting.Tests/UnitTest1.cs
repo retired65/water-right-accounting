@@ -161,6 +161,33 @@ public class WaterAccountingSuiteTests
             if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void ReturnFlowPathEdge_OverridesAndFeedsReturnFlowCalculator()
+    {
+        var net = new RiverNetwork();
+        net.AddNode(new DiversionNode { NodeId = "DIV_101", Name = "Canal 101", ReachIndex = 1, StationId = 101 });
+        net.AddNode(new ReturnFlowInflowNode { NodeId = "RET_R4", Name = "Drain Reach 4", ReachIndex = 4 });
+        net.Connect("DIV_101", "RET_R4", lagDays: 1, efficiency: 1.0, isReturnFlowPath: true, returnFraction: 0.45);
+
+        var basin = new BasinConfiguration
+        {
+            BasinId = "test_rf",
+            BasinName = "Test Return Flow",
+            ReturnFlowRules = new List<ReturnFlowRule> { new(101, 4, 0.20, 0) }
+        };
+
+        var rules = UnifiedAccountingEngine.BuildEffectiveReturnFlowRules(basin, net);
+        var rule = Assert.Single(rules);
+        Assert.Equal(0.45, rule.Fraction, 4);
+        Assert.Equal(1, rule.LagDays);
+
+        var calc = new ReturnFlowCalculator(rules);
+        var obsDay1 = new[] { new DailyReachObservation(new DateOnly(2003, 7, 10), 1, 0, 0, new Dictionary<string, double> { ["STN_101"] = 200.0 }, 0, 0, 0) };
+        var obsDay2 = new[] { new DailyReachObservation(new DateOnly(2003, 7, 11), 4, 0, 0, new Dictionary<string, double>(), 0, 0, 0) };
+
+        _ = calc.ComputeDailyReturnFlows(obsDay1);
+        var retDay2 = calc.ComputeDailyReturnFlows(obsDay2);
+        Assert.Equal(90.0, retDay2[4], 2); // 200 AF on Day 1 * 0.45 lagged 1 day = 90 AF on Day 2
+    }
 }
-
-
