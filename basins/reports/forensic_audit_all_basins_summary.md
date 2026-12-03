@@ -6,7 +6,7 @@
 | `biglost_wd34` | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0.0 |
 | `boise_wd63` | 23 | 472 | 12 | 5 | 28 | 1 | 426 | 1,086,721.0 |
 | `payette_wd65` | 21 | 730 | 163 | 94 | 0 | 4 | 469 | 485,133.0 |
-| `snake_wd01` | 15 | 2178 | 124 | 0 | 0 | 0 | 2054 | 1,045,195.5 |
+| `snake_wd01` | 15 | 2168 | 124 | 0 | 0 | 0 | 2044 | 1,045,195.5 |
 
 ## Top 30 Largest Anomalies
 | Basin | WY | Transition / Date | Station | Spaceholder | Check Type | Expected (AF) | Actual (AF) | Delta (AF) |

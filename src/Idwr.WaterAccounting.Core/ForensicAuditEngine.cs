@@ -12,7 +12,7 @@ public static partial class ForensicAuditEngine
     [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,28}?)\s+(-?\d+\.\d)\s+(-?\d+\.\d)\s+(-?\d+\.\d)", RegexOptions.Multiline)]
     private static partial Regex StorptTable5Regex();
 
-    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+\.\d+(?:\s+[a-z]{1,2}\))?\s+){7,14}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
+    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+(?:\.\d+)?(?:\s+[a-z]{1,2}\))?\s+){7,18}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
     private static partial Regex SnkstoCarryoverRegex();
 
     [GeneratedRegex(@"^\s*(\d{8}).{22}\s*(-?\d+\.\d)\s*(-?\d+\.\d)\s*(-?\d+\.\d)\s*(-?\d+\.\d)\s*(-?\d+\.\d)")]
@@ -161,6 +161,9 @@ public static partial class ForensicAuditEngine
         return map;
     }
 }
+
+
+
 
 
 
