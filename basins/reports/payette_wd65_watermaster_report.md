@@ -1,6 +1,6 @@
 ﻿# IDWR Watermaster Accounting Report — payette_wd65 Accounting Model (`payette_wd65`)
 
-* **Generated:** 2026-12-02 13:53
+* **Generated:** 2026-12-03 09:15
 * **Routing Engine:** Directed Recursive Branch Network
 * **Reaches:** 15 | **Reservoirs:** 5 | **Spaceholders:** 111
 

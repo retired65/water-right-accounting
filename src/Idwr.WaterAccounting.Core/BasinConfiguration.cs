@@ -3,42 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Idwr.WaterAccounting.Core;
 
-public record ReservoirFillTierDefinition(
-    int FillOrderRank,
-    int Tier,
-    string ReservoirName,
-    string PriorityDate,
-    double CapacityAf,
-    string OfficialWaterRight = ""
-);
-
-public record ReachDefinition(
-    int ReachIndex,
-    string Name,
-    int UpstreamGageStn,
-    int DownstreamGageStn,
-    List<int> TributaryInflowStns,
-    int? ReservoirStn,
-    int LagDays = 0,
-    double MaxReconcilableLossAf = double.PositiveInfinity
-);
-
-public record ReservoirDefinition(
-    int StationId,
-    string Name,
-    int PriorityTier,
-    int ReachIndex,
-    double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null
-);
-
-public record SpaceholderDefinition(
-    int StationId,
-    string Name,
-    int ReachIndex,
-    Dictionary<int, double> TierCapacitiesAf,
-    double StaticShrinkageRate = 0.0,
-    bool IsStreamflowAcct = false
-);
+public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string ReservoirName, string PriorityDate, double CapacityAf, string OfficialWaterRight = "");
+public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity);
+public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
+public record SpaceholderDefinition(int StationId, string Name, int ReachIndex, Dictionary<int, double> TierCapacitiesAf, double StaticShrinkageRate = 0.0, bool IsStreamflowAcct = false);
 
 public class BasinConfiguration
 {
@@ -52,16 +20,34 @@ public class BasinConfiguration
     public List<ReturnFlowRule> ReturnFlowRules { get; set; } = new();
     public Dictionary<int, string> StationNames { get; set; } = new();
     public List<ReservoirFillTierDefinition> ReservoirFillOrder { get; set; } = new();
+    public List<CombinedGroupMember> CombinedGroups { get; set; } = new();
+
+    public void ApplyCombinedGroups(IEnumerable<CombinedGroupMember> members)
+    {
+        CombinedGroups = members.ToList();
+        foreach (var grp in CombinedGroups.GroupBy(m => m.GroupNum))
+        {
+            var primary = grp.FirstOrDefault(m => string.Equals(m.Member, "A", StringComparison.OrdinalIgnoreCase)) ?? grp.First();
+            foreach (var m in grp.Where(x => x.StationId != primary.StationId))
+                CanalRollups[m.StationId] = primary.StationId;
+        }
+    }
+
+    public IReadOnlyList<int> GetCombinedGroupStations(int stationId)
+    {
+        var entry = CombinedGroups.FirstOrDefault(m => m.StationId == stationId);
+        if (entry is null) return new[] { stationId };
+        return CombinedGroups.Where(m => m.GroupNum == entry.GroupNum).OrderBy(m => m.Member, StringComparer.OrdinalIgnoreCase).Select(m => m.StationId).Distinct().ToList();
+    }
 
     public string GetStationDisplayName(int stn)
     {
-        if (StationNames.TryGetValue(stn, out var n) && !string.IsNullOrWhiteSpace(n))
-            return $"{n} ({stn})";
+        if (StationNames.TryGetValue(stn, out var n) && !string.IsNullOrWhiteSpace(n)) return $"{n} ({stn})";
         var sh = Spaceholders.FirstOrDefault(s => s.StationId == stn);
-        if (sh is not null && !string.IsNullOrWhiteSpace(sh.Name))
-            return $"{sh.Name} ({stn})";
+        if (sh is not null && !string.IsNullOrWhiteSpace(sh.Name)) return $"{sh.Name} ({stn})";
         return $"STN_{stn}";
     }
+
     public double WinterWaterSavingsCapAf { get; set; } = 0.0;
     public int WinterWaterStartMonth { get; set; } = 11;
     public int WinterWaterEndMonth { get; set; } = 3;
@@ -69,17 +55,20 @@ public class BasinConfiguration
     public void SaveToFile(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals });
-        File.WriteAllText(path, json);
+        File.WriteAllText(path, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals }));
     }
 
-    public static BasinConfiguration LoadFromFile(string path) =>
-        JsonSerializer.Deserialize<BasinConfiguration>(File.ReadAllText(path), new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals })!;
+    public static BasinConfiguration LoadFromFile(string path)
+    {
+        var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals, PropertyNameCaseInsensitive = true };
+        var cfg = JsonSerializer.Deserialize<BasinConfiguration>(File.ReadAllText(path), opts)!;
+        string sidecar = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "combined_groups.json");
+        if (cfg.CombinedGroups.Count == 0 && File.Exists(sidecar))
+        {
+            var groups = JsonSerializer.Deserialize<List<CombinedGroupMember>>(File.ReadAllText(sidecar), opts);
+            if (groups is { Count: > 0 }) cfg.ApplyCombinedGroups(groups);
+        }
+        else if (cfg.CombinedGroups.Count > 0) cfg.ApplyCombinedGroups(cfg.CombinedGroups);
+        return cfg;
+    }
 }
-
-
-
-
-
-
-

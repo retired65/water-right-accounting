@@ -1,6 +1,6 @@
 ﻿# IDWR Watermaster Accounting Report — bear_wd11 Accounting Model (`bear_wd11`)
 
-* **Generated:** 2026-12-02 13:54
+* **Generated:** 2026-12-03 09:16
 * **Routing Engine:** Directed Recursive Branch Network
 * **Reaches:** 16 | **Reservoirs:** 4 | **Spaceholders:** 192
 
@@ -8,7 +8,7 @@
 
 | Water Year | Days | Allocation Peak Date | Peak Physical Storage (AF) | Reservoir NF Accrual (AF) | Outlet Pass-Through (AF) | Ending Storage (AF) |
 |---:|---:|:---:|---:|---:|---:|---:|
-| 2007 | 396 | 2007-05-17 | 694,074.0 | 8,266.1 | 2,787,161.7 | 32,831.0 |
+| 2007 | 396 | 2007-05-17 | 694,074.0 | 8,272.7 | 2,787,161.7 | 32,831.0 |
 | 2008 | 397 | 2008-07-01 | 559,864.0 | 0.0 | 2,390,090.1 | 375,786.0 |
 | 2009 | 396 | 2009-07-09 | 676,110.0 | 0.0 | 2,840,462.2 | 545,854.0 |
 | 2010 | 396 | 2010-06-29 | 730,610.0 | 0.0 | 2,469,183.1 | 523,809.0 |

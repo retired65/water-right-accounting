@@ -71,6 +71,7 @@ public static class UnifiedAccountingEngine
         var lossHistory = new Queue<Dictionary<int, double>>();
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
         int maxReach = Math.Max(1, basin.Reaches.Count);
+        var cumulativeRightVolAf = new Dictionary<string, double>();
 
         foreach (var d in dates)
         {
@@ -85,8 +86,8 @@ public static class UnifiedAccountingEngine
             var reachGains = reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
 
             var nfResult = solverMode == SolverMode.Iterative
-                ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network)
-                : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network);
+                ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin)
+                : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin);
             totNfAccrual += nfResult.ReservoirNaturalFlowAccrualAf;
 
             lossHistory.Enqueue(reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.ConveyanceLossAf));
@@ -164,6 +165,7 @@ public static class UnifiedAccountingEngine
         return null;
     }
 }
+
 
 
 

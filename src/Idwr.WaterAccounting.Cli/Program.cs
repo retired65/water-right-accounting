@@ -117,7 +117,7 @@ else if (args.Contains("--node-routing"))
 
 for (int yr = 1986; yr <= 2025; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, activeNetwork);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -176,6 +176,7 @@ static string FormatStationsInText(string bJsonPath, string text)
         text = text.Replace($"STN_{kv.Key}", $"{kv.Value} ({kv.Key})");
     return text;
 }
+
 
 
 

@@ -1,6 +1,6 @@
 ﻿# IDWR Watermaster Accounting Report — boise_wd63 Accounting Model (`boise_wd63`)
 
-* **Generated:** 2026-12-02 13:46
+* **Generated:** 2026-12-03 09:16
 * **Routing Engine:** Directed Recursive Branch Network
 * **Reaches:** 23 | **Reservoirs:** 4 | **Spaceholders:** 68
 

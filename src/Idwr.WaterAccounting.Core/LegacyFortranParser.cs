@@ -109,6 +109,9 @@ public static partial class LegacyFortranParser
         return null;
     }
 
+    private static int ParseFixedInt(string s, int start, int len, int fb = 0) => (s.Length > start && int.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), out int v)) ? v : fb;
+    private static double ParseFixedDbl(string s, int start, int len, double fb = 0.0) => (s.Length > start && double.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) ? v : fb;
+
     public static List<WaterRight> ParseRts(string text)
     {
         var list = new List<WaterRight>();
@@ -119,15 +122,21 @@ public static partial class LegacyFortranParser
             idx++;
             if (raw.Length < 25) continue;
             if (!int.TryParse(raw.AsSpan(0, 6), out int iy) || !int.TryParse(raw.AsSpan(6, 2), out int im) ||
-                !int.TryParse(raw.AsSpan(8, 2), out int id) || !double.TryParse(raw.AsSpan(15, 10), out double cfs)) continue; if (!raw.AsSpan(15, 10).Contains('.')) cfs /= 1000.0;
-            int.TryParse(raw.Length >= 35 ? raw.AsSpan(25, 10) : ReadOnlySpan<char>.Empty, out int stn);
-            int.TryParse(raw.Length >= 45 ? raw.AsSpan(40, 5) : ReadOnlySpan<char>.Empty, out int jr);
-            if (jr < 0) continue;
+                !int.TryParse(raw.AsSpan(8, 2), out int id) || !double.TryParse(raw.AsSpan(15, 10), out double cfs)) continue;
+            if (!raw.AsSpan(15, 10).Contains('.')) cfs /= 1000.0;
+            int stn = ParseFixedInt(raw, 25, 10), iv = ParseFixedInt(raw, 35, 5), jr = ParseFixedInt(raw, 40, 5);
+            double svl = ParseFixedDbl(raw, 45, 6);
+            int kbg = ParseFixedInt(raw, 51, 5, 1), ken = ParseFixedInt(raw, 56, 5, 366);
+            if (kbg is < 1 or > 366) kbg = 1;
+            if (ken is < 1 or > 366) ken = 366;
             bool isStor = jr >= 1;
             double maxVol = (isStor && jr is >= 1 and <= 4) ? caps.ElementAt(jr - 1) : double.PositiveInfinity;
+            string sStart = new DateOnly(2001, 1, 1).AddDays(Math.Min(kbg, 365) - 1).ToString("MM-dd");
+            string sEnd = new DateOnly(2001, 1, 1).AddDays(Math.Min(ken, 365) - 1).ToString("MM-dd");
             list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
                 new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)),
-                StationToReach.GetValueOrDefault(stn, 6), cfs, maxVol, isStor, isStor && iy >= 1965, "01-01", "12-31"));
+                StationToReach.GetValueOrDefault(stn, 6), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
+                SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: jr, SpecialRuleCode: iv));
         }
         return list;
     }
@@ -244,6 +253,7 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
 
 
 
