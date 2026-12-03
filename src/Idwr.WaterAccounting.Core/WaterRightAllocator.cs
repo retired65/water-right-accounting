@@ -107,7 +107,17 @@ public static class WaterRightAllocator
 
                 if (wr.IsStorageRight)
                 {
-                    string targetId = reachStartMap.GetValueOrDefault(wr.ReachIndex) ?? topo[0].NodeId;
+                    var resDef = basin?.Reservoirs.FirstOrDefault(r => r.PriorityTier == wr.RightTypeCode)
+                              ?? basin?.Reservoirs.FirstOrDefault();
+                    int storReach = resDef?.ReachIndex ?? wr.ReachIndex;
+                    if (!reachStartMap.ContainsKey(storReach) || reachGains.GetValueOrDefault(storReach) <= 0.0)
+                    {
+                        int firstGainReach = reachGains.Where(kv => kv.Value > 0.0 && reachStartMap.ContainsKey(kv.Key)).Select(kv => kv.Key).DefaultIfEmpty(storReach).Min();
+                        if (firstGainReach > 0) storReach = firstGainReach;
+                    }
+                    string targetId = reachStartMap.GetValueOrDefault(storReach)
+                                   ?? topo.OfType<ReservoirNode>().FirstOrDefault(r => r.ReservoirTier == wr.RightTypeCode)?.NodeId
+                                   ?? topo[0].NodeId;
                     double take = Math.Min(remRightAf, GetPathAvail(targetId));
                     if (take > 0) { resAccrual += take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted); }
                 }
@@ -135,6 +145,7 @@ public static class WaterRightAllocator
             }
         }
         var outletNodes = topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
+        if (outletNodes.Count == 0) outletNodes = topo.OfType<StreamGageNode>().Where(n => n.OutgoingEdges.Count == 0).Cast<RiverNode>().ToList();
         if (outletNodes.Count == 0) outletNodes = topo.Where(n => n.OutgoingEdges.Count == 0 && n is not DiversionNode).ToList();
         return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn);
     }
@@ -164,4 +175,8 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
+
+
+
 

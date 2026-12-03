@@ -15,14 +15,14 @@ public static partial class LegacyBasinBuilder
 
         foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
         {
-            string name = Path.GetFileName(file).ToLowerInvariant();
+            string name = Path.GetFileName(file).Split(';')[0].ToLowerInvariant();
             if (!name.Contains("dupe") && !name.Contains("ben") && Path.GetExtension(name) == targetExt)
                 yield return (Path.GetFileName(file), File.ReadAllText(file));
         }
         foreach (var zip in Directory.EnumerateFiles(folder, "*.zip", SearchOption.AllDirectories))
         {
             using var archive = ZipFile.OpenRead(zip);
-            foreach (var entry in archive.Entries.Where(e => Path.GetExtension(e.Name).ToLowerInvariant() == targetExt))
+            foreach (var entry in archive.Entries.Where(e => Path.GetExtension(e.Name.Split(';')[0]).ToLowerInvariant() == targetExt))
             {
                 using var sr = new StreamReader(entry.Open());
                 yield return (entry.Name, sr.ReadToEnd());
@@ -123,3 +123,4 @@ public static partial class LegacyBasinBuilder
         return 0;
     }
 }
+

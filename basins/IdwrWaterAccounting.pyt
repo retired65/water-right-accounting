@@ -280,11 +280,16 @@ class TraceReachesAlongNhd(object):
                 gx, gy = int(k[0] // 1000), int(k[1] // 1000)
                 grid_verts.setdefault((gx, gy), []).append(k)
 
+        if "REACHNAME" not in {f.name.upper() for f in arcpy.ListFields(edges_fc)}:
+            arcpy.AddField_management(edges_fc, "ReachName", "TEXT", field_length=120, field_alias="Reach Name (NHD)")
+        node_names = {nid: (nm or nid) for nid, nm in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeName"], where)}
+
         nhd_fnames = {fld.name.upper(): fld.name for fld in arcpy.ListFields(nhd_lyr)}
         ftype_fld = nhd_fnames.get("FTYPE") or nhd_fnames.get("FCODE")
-        read_cols = ["SHAPE@", ftype_fld] if ftype_fld else ["SHAPE@"]
+        gnis_fld = nhd_fnames.get("GNIS_NAME")
+        read_cols = ["SHAPE@"] + ([ftype_fld] if ftype_fld else []) + ([gnis_fld] if gnis_fld else [])
 
-        def add_poly_edge(pts, seg_len=None, is_canal=False):
+        def add_poly_edge(pts, seg_len=None, is_canal=False, gnis_name=""):
             k1, k2 = vkey(pts[0]), vkey(pts[-1])
             if k1 == k2:
                 return
@@ -292,27 +297,28 @@ class TraceReachesAlongNhd(object):
             reg_vertex(k2)
             if seg_len is None:
                 seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
-            # Penalize CanalDitch (336) 15x so mainstem river reaches never jump onto parallel canals like Great Western Canal
             w_fwd = seg_len * (15.0 if is_canal else 1.0)
-            adj.setdefault(k1, []).append((k2, w_fwd, pts))
-            adj.setdefault(k2, []).append((k1, w_fwd * 3.0, list(reversed(pts))))
+            adj.setdefault(k1, []).append((k2, w_fwd, seg_len, gnis_name, pts))
+            adj.setdefault(k2, []).append((k1, w_fwd * 3.0, seg_len, gnis_name, list(reversed(pts))))
 
         with arcpy.da.SearchCursor(nhd_lyr, read_cols, spatial_reference=target_sr) as cur:
             for row in cur:
                 geom = row[0]
                 if geom is None:
                     continue
-                ft_val = str(row[1]).lower() if (ftype_fld and row[1] is not None) else ""
+                c_idx = 1
+                ft_val = str(row[c_idx]).lower() if (ftype_fld and row[c_idx] is not None) else ""
+                if ftype_fld: c_idx += 1
+                gnis_name = str(row[c_idx]).strip() if (gnis_fld and row[c_idx] is not None) else ""
                 is_canal = ("canal" in ft_val or "ditch" in ft_val or ft_val.startswith("336"))
                 for part in geom:
                     pts = [p for p in part if p is not None]
                     if len(pts) >= 2:
-                        polylines.append((pts, is_canal))
-                        add_poly_edge(pts, geom.length if geom.length > 0 else None, is_canal)
+                        polylines.append((pts, is_canal, gnis_name))
+                        add_poly_edge(pts, geom.length if geom.length > 0 else None, is_canal, gnis_name)
 
-        # Split only NHD polylines near accounting nodes so mid-segment diversions snap cleanly without graph bloat
         grid_polys = {}
-        for idx, (pts, is_canal) in enumerate(polylines):
+        for idx, (pts, is_canal, gnis_name) in enumerate(polylines):
             xs_p = [p.X for p in pts]; ys_p = [p.Y for p in pts]
             for gx in range(int((min(xs_p) - snap_tol) // 1000), int((max(xs_p) + snap_tol) // 1000) + 1):
                 for gy in range(int((min(ys_p) - snap_tol) // 1000), int((max(ys_p) + snap_tol) // 1000) + 1):
@@ -324,7 +330,7 @@ class TraceReachesAlongNhd(object):
             for idx in grid_polys.get((gx, gy), []):
                 if idx in split_done:
                     continue
-                pts, is_canal = polylines[idx]
+                pts, is_canal, gnis_name = polylines[idx]
                 best_i, best_d = -1, snap_tol
                 for i in range(1, len(pts) - 1):
                     d = math.hypot(pts[i].X - pt.X, pts[i].Y - pt.Y)
@@ -332,8 +338,8 @@ class TraceReachesAlongNhd(object):
                         best_d = d; best_i = i
                 if best_i > 0:
                     split_done.add(idx)
-                    add_poly_edge(pts[:best_i + 1], None, is_canal)
-                    add_poly_edge(pts[best_i:], None, is_canal)
+                    add_poly_edge(pts[:best_i + 1], None, is_canal, gnis_name)
+                    add_poly_edge(pts[best_i:], None, is_canal, gnis_name)
 
         arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_v)} NHD junctions ({len(split_done)} mid-segment splits).")
 
@@ -352,7 +358,7 @@ class TraceReachesAlongNhd(object):
 
         def shortest_nhd_pts(start_k, goal_k):
             if start_k == goal_k:
-                return None
+                return None, None
             pq = [(0.0, start_k)]
             dist = {start_k: 0.0}
             prev = {}
@@ -360,10 +366,13 @@ class TraceReachesAlongNhd(object):
                 d, u = heapq.heappop(pq)
                 if u == goal_k:
                     segs = []
+                    name_votes = {}
                     cur = goal_k
                     while cur in prev:
-                        p_node, seg_pts = prev[cur]
+                        p_node, seg_len, g_name, seg_pts = prev[cur]
                         segs.append(seg_pts)
+                        if g_name:
+                            name_votes[g_name] = name_votes.get(g_name, 0.0) + seg_len
                         cur = p_node
                     segs.reverse()
                     merged = []
@@ -372,39 +381,45 @@ class TraceReachesAlongNhd(object):
                             merged.extend(s[1:])
                         else:
                             merged.extend(s)
-                    return merged
+                    best_name = max(name_votes.items(), key=lambda kv: kv[1])[0] if name_votes else None
+                    return merged, best_name
                 if d > dist.get(u, float("inf")):
                     continue
-                for v, w, seg_pts in adj.get(u, []):
+                for v, w, seg_len, g_name, seg_pts in adj.get(u, []):
                     nd = d + w
                     if nd < dist.get(v, float("inf")):
                         dist[v] = nd
-                        prev[v] = (u, seg_pts)
+                        prev[v] = (u, seg_len, g_name, seg_pts)
                         heapq.heappush(pq, (nd, v))
-            return None
+            return None, None
 
-        # node_pts preloaded above
-
-        traced, skipped = 0, 0
-        with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "SHAPE@"], where) as cur:
-            for eid, f_id, t_id, rsub, geom in cur:
-                # Keep ReturnFlowPath (4) as direct service-area connectors unless snapped
+        traced, skipped, nhd_named = 0, 0, 0
+        with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "ReachName", "SHAPE@"], where) as cur:
+            for eid, f_id, t_id, rsub, cur_name, geom in cur:
+                fallback_name = f"{node_names.get(f_id, f_id)} -> {node_names.get(t_id, t_id)}"[:120]
                 if rsub == 4 or f_id not in node_pts or t_id not in node_pts:
                     skipped += 1
+                    cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
                     continue
                 p_start, p_end = node_pts[f_id], node_pts[t_id]
                 k_start, k_end = snap_to_nhd(p_start), snap_to_nhd(p_end)
                 if k_start and k_end:
-                    path_pts = shortest_nhd_pts(k_start, k_end)
+                    path_pts, gnis_best = shortest_nhd_pts(k_start, k_end)
                     if path_pts and len(path_pts) >= 2:
                         full_pts = [p_start] + path_pts + [p_end]
                         new_poly = arcpy.Polyline(arcpy.Array(full_pts), target_sr)
-                        cur.updateRow([eid, f_id, t_id, rsub, new_poly])
+                        rname = (gnis_best or cur_name or fallback_name)[:120]
+                        if gnis_best:
+                            nhd_named += 1
+                        cur.updateRow([eid, f_id, t_id, rsub, rname, new_poly])
                         traced += 1
                         continue
                 skipped += 1
+                cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
 
-        arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+        arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
+
+
 
 
 
