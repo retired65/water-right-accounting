@@ -112,7 +112,7 @@ public static partial class LegacyFortranParser
     private static int ParseFixedInt(string s, int start, int len, int fb = 0) => (s.Length > start && int.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), out int v)) ? v : fb;
     private static double ParseFixedDbl(string s, int start, int len, double fb = 0.0) => (s.Length > start && double.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) ? v : fb;
 
-    public static List<WaterRight> ParseRts(string text)
+    public static List<WaterRight> ParseRts(string text, IReadOnlyDictionary<int, int>? stationToReach = null)
     {
         var list = new List<WaterRight>();
         double[] caps = { 275000.0, 11600.0, 464200.0, 257402.0 };
@@ -135,7 +135,7 @@ public static partial class LegacyFortranParser
             string sEnd = new DateOnly(2001, 1, 1).AddDays(Math.Min(ken, 365) - 1).ToString("MM-dd");
             list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
                 new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)),
-                StationToReach.GetValueOrDefault(stn, 6), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
+                (stationToReach is not null && stationToReach.TryGetValue(stn, out int mappedR) ? mappedR : StationToReach.GetValueOrDefault(stn, 6)), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
                 SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: jr, SpecialRuleCode: iv));
         }
         return list;
@@ -253,6 +253,7 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
 
 
 

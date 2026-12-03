@@ -98,21 +98,31 @@ public static class WaterRightAllocator
             foreach (var e in cur.IncomingEdges)
                 if (canReachGage.Add(e.FromNode.NodeId)) revQ.Enqueue(e.FromNode);
         }
-        bool IsCanalNode(RiverNode n) => (n is DiversionNode || IsSinkOrCanalLabel(n)) && !canReachGage.Contains(n.NodeId);
+        bool IsTerminalSpur(RiverNode n) => (n is DiversionNode || IsSinkOrCanalLabel(n)) && !canReachGage.Contains(n.NodeId);
 
-        // At any bifurcation (OutgoingEdges.Count > 1), designate ONE primary mainstem outgoing edge
-        // so split-and-rejoin loops (Dry Bed, Crosscut, Spillbacks) never double-count mainstem water
+        // Designate ONE primary mainstem outgoing edge at every bifurcation
         var primaryOutEdge = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
         foreach (var node in topo)
         {
             var mainOut = node.OutgoingEdges
-                .Where(e => !IsCanalNode(e.ToNode))
+                .Where(e => !IsTerminalSpur(e.ToNode))
                 .OrderBy(e => e.IsReturnFlowPath ? 1 : 0)
                 .ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
                 .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
                 .FirstOrDefault();
             if (mainOut is not null) primaryOutEdge[node.NodeId] = mainOut;
         }
+
+        // Propagate river flow ONLY along primaryOutEdge chains; any DiversionNode off the primary spine
+        // (whether dead-end or reconnecting spillback like Great Western / Eagle Rock / Idaho Canal) is demand-driven
+        var onPrimarySpine = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var node in topo)
+        {
+            if (node is HeadwaterInflowNode || localGain.ContainsKey(node.NodeId)) onPrimarySpine.Add(node.NodeId);
+            if (onPrimarySpine.Contains(node.NodeId) && primaryOutEdge.TryGetValue(node.NodeId, out var pe))
+                onPrimarySpine.Add(pe.ToNode.NodeId);
+        }
+        bool IsCanalNode(RiverNode n) => IsTerminalSpur(n) || (n is DiversionNode && !onPrimarySpine.Contains(n.NodeId));
 
         var remNat = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var node in topo)
@@ -260,6 +270,7 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
 
 
 
