@@ -487,28 +487,92 @@
       "Name": "Reservoir_13039000",
       "PriorityTier": 3,
       "ReachIndex": 10,
-      "ContractCapacityAf": 250000
+      "ContractCapacityAf": 250000,
+      "AreaCapacityCurve": [
+        {
+          "StorageAf": 0.0,
+          "SurfaceAreaAcres": 4800.0
+        },
+        {
+          "StorageAf": 45000.0,
+          "SurfaceAreaAcres": 5700.0
+        },
+        {
+          "StorageAf": 90000.0,
+          "SurfaceAreaAcres": 6500.0
+        }
+      ]
     },
     {
       "StationId": 13042000,
       "Name": "Reservoir_13042000",
       "PriorityTier": 4,
       "ReachIndex": 11,
-      "ContractCapacityAf": 250000
+      "ContractCapacityAf": 250000,
+      "AreaCapacityCurve": [
+        {
+          "StorageAf": 0.0,
+          "SurfaceAreaAcres": 1200.0
+        },
+        {
+          "StorageAf": 45000.0,
+          "SurfaceAreaAcres": 3850.0
+        },
+        {
+          "StorageAf": 90000.0,
+          "SurfaceAreaAcres": 5950.0
+        },
+        {
+          "StorageAf": 135205.0,
+          "SurfaceAreaAcres": 7790.0
+        }
+      ]
     },
     {
       "StationId": 13046500,
       "Name": "Reservoir_13046500",
       "PriorityTier": 5,
       "ReachIndex": 14,
-      "ContractCapacityAf": 250000
+      "ContractCapacityAf": 250000,
+      "AreaCapacityCurve": [
+        {
+          "StorageAf": 0.0,
+          "SurfaceAreaAcres": 80.0
+        },
+        {
+          "StorageAf": 7500.0,
+          "SurfaceAreaAcres": 205.0
+        },
+        {
+          "StorageAf": 15180.0,
+          "SurfaceAreaAcres": 310.0
+        }
+      ]
     },
     {
       "StationId": 13057950,
       "Name": "Reservoir_13057950",
       "PriorityTier": 6,
       "ReachIndex": 31,
-      "ContractCapacityAf": 250000
+      "ContractCapacityAf": 250000,
+      "AreaCapacityCurve": [
+        {
+          "StorageAf": 0.0,
+          "SurfaceAreaAcres": 0.0
+        },
+        {
+          "StorageAf": 87500.0,
+          "SurfaceAreaAcres": 2749.5
+        },
+        {
+          "StorageAf": 175000.0,
+          "SurfaceAreaAcres": 4374.6
+        },
+        {
+          "StorageAf": 250000.0,
+          "SurfaceAreaAcres": 5555.6
+        }
+      ]
     },
     {
       "StationId": 13076500,
@@ -565,7 +629,25 @@
       "Name": "Reservoir_13087900",
       "PriorityTier": 9,
       "ReachIndex": 42,
-      "ContractCapacityAf": 250000
+      "ContractCapacityAf": 250000,
+      "AreaCapacityCurve": [
+        {
+          "StorageAf": 0.0,
+          "SurfaceAreaAcres": 0.0
+        },
+        {
+          "StorageAf": 87500.0,
+          "SurfaceAreaAcres": 2749.5
+        },
+        {
+          "StorageAf": 175000.0,
+          "SurfaceAreaAcres": 4374.6
+        },
+        {
+          "StorageAf": 250000.0,
+          "SurfaceAreaAcres": 5555.6
+        }
+      ]
     }
   ],
   "StationToReach": {
