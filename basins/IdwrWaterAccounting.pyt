@@ -156,18 +156,30 @@ class SyncAndRunWaterAccounting(object):
 class ApplyBasinMapSymbology(object):
     def __init__(self):
         self.label = "2. Symbolize Network & Repair Polylines on Active Map"
-        self.description = "Repairs missing reach polylines and color-codes AccountingNodes and AccountingReaches on the active map."
+        self.description = "Repairs missing reach polylines and applies subtype symbology and legend labels to existing AccountingNodes and AccountingReaches layers on the active map."
         self.canRunInBackground = False
 
     def getParameterInfo(self):
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
         p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
-        return [p_gdb]
+
+        p_basin = arcpy.Parameter(displayName="Basin Filter (Optional - ALL for all basins)", name="basin_id", datatype="GPString", parameterType="Optional", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["ALL", "boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "ALL"
+
+        p_lyrx = arcpy.Parameter(displayName="Export Reusable .lyrx Layer Files", name="export_lyrx", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_lyrx.value = True
+        return [p_gdb, p_basin, p_lyrx]
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
-        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
-        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        basin_filter = (parameters[1].valueAsText or "ALL").strip()
+        export_lyrx = bool(parameters[2].value) if parameters[2].value is not None else False
+
+        nodes_fc = os.path.normcase(os.path.abspath(os.path.join(gdb_path, "AccountingNodes")))
+        edges_fc = os.path.normcase(os.path.abspath(os.path.join(gdb_path, "AccountingReaches")))
+
         sr = arcpy.Describe(nodes_fc).spatialReference
         coords = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"]) if xy and xy[0] is not None}
         repaired = 0
@@ -177,42 +189,80 @@ class ApplyBasinMapSymbology(object):
                     cur.updateRow([f_id, t_id, arcpy.Polyline(arcpy.Array([coords[f_id], coords[t_id]]), sr)])
                     repaired += 1
         arcpy.AddMessage(f"Repaired {repaired} AccountingReaches polyline geometries.")
-        m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+
+        try:
+            m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+        except OSError:
+            m = None
         if m is None:
             arcpy.AddWarning("Open a Map tab first (Insert -> New Map), then re-run.")
             return
+
+        existing_sources = {os.path.normcase(os.path.abspath(l.dataSource)) for l in m.listLayers() if l.supports("DATASOURCE")}
         for fc in (edges_fc, nodes_fc):
-            if not any(l.supports("DATASOURCE") and l.dataSource == fc for l in m.listLayers()):
+            if fc not in existing_sources and arcpy.Exists(fc):
                 m.addDataFromPath(fc)
-        nc = {1: list((46, 204, 113, 100)), 2: list((52, 152, 219, 100)), 3: list((243, 156, 18, 100)), 4: list((26, 188, 156, 100)), 5: list((149, 165, 166, 100)), 6: list((155, 89, 182, 100))}
-        rc = {1: list((41, 128, 185, 100)), 2: list((39, 174, 96, 100)), 3: list((230, 126, 34, 100)), 4: list((0, 188, 212, 100))}
+
+        node_styles = {
+            1: ([46, 204, 113, 100], 9,  "1 - Headwater Inflow"),
+            2: ([52, 152, 219, 100], 12, "2 - Reservoir"),
+            3: ([243, 156, 18, 100], 8,  "3 - Diversion"),
+            4: ([26, 188, 156, 100], 7,  "4 - Return Flow Inflow"),
+            5: ([149, 165, 166, 100], 8, "5 - Confluence"),
+            6: ([155, 89, 182, 100], 9,  "6 - Stream Gage"),
+        }
+        reach_styles = {
+            1: ([41, 128, 185, 100], 2.5, "1 - Mainstem"),
+            2: ([39, 174, 96, 100],  1.8, "2 - Tributary"),
+            3: ([230, 126, 34, 100], 1.5, "3 - Canal Diversion"),
+            4: ([0, 188, 212, 100],  1.2, "4 - Return Flow Path"),
+        }
+
+        styled_count = 0
+        out_dir = os.path.dirname(os.path.abspath(gdb_path))
         for lyr in m.listLayers():
             if not lyr.supports("DATASOURCE"):
                 continue
-            if lyr.dataSource == nodes_fc and hasattr(lyr.symbology, "updateRenderer"):
+            ds = os.path.normcase(os.path.abspath(lyr.dataSource))
+            is_node = (ds == nodes_fc) or (lyr.name.lower() in ("accountingnodes", "networknodes"))
+            is_edge = (ds == edges_fc) or (lyr.name.lower() in ("accountingreaches", "networkedges"))
+            if not (is_node or is_edge):
+                continue
+
+            if lyr.supports("DEFINITIONQUERY"):
+                lyr.definitionQuery = "" if basin_filter.upper() == "ALL" else f"BasinId = '{basin_filter}'"
+
+            if hasattr(lyr.symbology, "updateRenderer"):
                 sym = lyr.symbology
                 sym.updateRenderer("UniqueValueRenderer")
-                sym.renderer.fields = ["NodeSubtype"]
+                sym.renderer.fields = ["NodeSubtype" if is_node else "ReachSubtype"]
+                style_map = node_styles if is_node else reach_styles
                 for g in sym.renderer.groups:
                     for it in g.items:
-                        k = int(it.values[0][0])
-                        if k in nc:
-                            it.symbol.color = {"RGB": nc[k]}
-                            it.symbol.size = 11 if k == 2 else 8
+                        raw_val = str(it.values[0][0]).strip()
+                        if not raw_val.isdigit():
+                            continue
+                        k = int(raw_val)
+                        if k in style_map:
+                            rgba, sz, lbl = style_map[k]
+                            it.symbol.color = {"RGB": rgba}
+                            if is_node:
+                                it.symbol.size = sz
+                            else:
+                                it.symbol.width = sz
+                            it.label = lbl
                 lyr.symbology = sym
-                lyr.showLabels = True
-            elif lyr.dataSource == edges_fc and hasattr(lyr.symbology, "updateRenderer"):
-                sym = lyr.symbology
-                sym.updateRenderer("UniqueValueRenderer")
-                sym.renderer.fields = ["ReachSubtype"]
-                for g in sym.renderer.groups:
-                    for it in g.items:
-                        k = int(it.values[0][0])
-                        if k in rc:
-                            it.symbol.color = {"RGB": rc[k]}
-                            it.symbol.width = 2.5 if k == 1 else 1.5
-                lyr.symbology = sym
-        arcpy.AddMessage("Symbolized AccountingNodes and AccountingReaches on active map.")
+                if is_node:
+                    lyr.showLabels = True
+                styled_count += 1
+                if export_lyrx:
+                    lyrx_path = os.path.join(out_dir, f"{'AccountingNodes' if is_node else 'AccountingReaches'}.lyrx")
+                    lyr.saveACopy(lyrx_path)
+                    arcpy.AddMessage(f"Saved layer file -> {lyrx_path}")
+
+        arcpy.AddMessage(f"Symbolized {styled_count} layer(s) on active map (BasinFilter={basin_filter}).")
+
+
 
 
 
@@ -418,6 +468,8 @@ class TraceReachesAlongNhd(object):
                 cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
+
+
 
 
 

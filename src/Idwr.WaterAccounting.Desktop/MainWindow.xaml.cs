@@ -121,17 +121,20 @@ public partial class MainWindow : Window
 
     private void ExportGraphMl_Click(object sender, RoutedEventArgs e)
     {
-        if (BasinCombo.SelectedItem is not BasinOption opt) return;
-        string bJson = Path.Combine("basins", opt.Id, "basin.json");
-        if (!File.Exists(bJson)) { StatusText.Text = $"Missing {bJson}"; return; }
+        string id = BasinBox.Text.Trim().ToLowerInvariant().Replace(' ', '_');
+        if (string.IsNullOrWhiteSpace(id)) { SummaryText.Text = "Select or enter a Basin ID first."; return; }
+        string bJson = Path.Combine("basins", id, "basin.json");
+        if (!File.Exists(bJson)) { SummaryText.Text = $"Missing {bJson}"; return; }
         var cfg = BasinConfiguration.LoadFromFile(bJson);
         var net = RiverNetwork.FromBasinConfiguration(cfg);
-        var dlg = new Microsoft.Win32.SaveFileDialog { FileName = $"{opt.Id}_network.graphml", Filter = "GraphML Files (*.graphml)|*.graphml" };
+        var dlg = new SaveFileDialog { FileName = $"{id}_network.graphml", Filter = "GraphML Files (*.graphml)|*.graphml" };
         if (dlg.ShowDialog() == true)
         {
-            IdwrDbfVerifier.AttachUtmCoordinatesToNetwork(net, @"D:\Data\wrpod\wrpod.dbf", Path.Combine("basins", opt.Id, "unified_rights.json")); net.ExportToGraphMl(dlg.FileName);
-            StatusText.Text = $"Exported {net.Nodes.Count} nodes & {net.Edges.Count} edges to {dlg.FileName}";
+            IdwrDbfVerifier.AttachUtmCoordinatesToNetwork(net, @"D:\Data\wrpod\wrpod.dbf", Path.Combine("basins", id, "unified_rights.json"));
+            net.ExportToGraphMl(dlg.FileName);
+            SummaryText.Text = $"Exported {net.Nodes.Count} nodes & {net.Edges.Count} edges to {dlg.FileName}";
         }
     }
 }
+
 

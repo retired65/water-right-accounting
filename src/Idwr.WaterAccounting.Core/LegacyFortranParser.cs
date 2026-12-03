@@ -160,12 +160,12 @@ public static partial class LegacyFortranParser
 
             string rawPayload = m.Groups.Cast<Group>().ElementAt(4).Value.Trim();
             double val = 0.0;
-            if (typ == 'R' && !rawPayload.Contains(' ') && rawPayload.Length > 8 && rawPayload.Contains('.'))
-            {
-                // Fixed-width FORTRAN F7.0 contents + F7.2 elevation concatenated (e.g. "6646006761.67" -> 664600 AF)
-                string afPart = rawPayload.Substring(0, rawPayload.Length - 7);
-                double.TryParse(afPart, out val);
-            }
+            string firstTok = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+              if (typ == 'R' && firstTok.Length > 8 && firstTok.Contains('.'))
+              {
+                  string afPart = firstTok.Substring(0, firstTok.Length - 7);
+                  double.TryParse(afPart, out val);
+              }
             else
             {
                 var nums = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries)
@@ -253,6 +253,8 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
+
 
 
 

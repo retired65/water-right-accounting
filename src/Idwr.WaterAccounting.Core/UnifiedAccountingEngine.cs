@@ -34,7 +34,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -50,7 +50,7 @@ public static class UnifiedAccountingEngine
         if (dates.Count == 0) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
-        var accounts = StorageAllocator.InitializeAccounts(basin, initPhys);
+        var initCarryover = LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); var accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover);
         var stnToSub = basin.Spaceholders.ToDictionary(
             sh => sh.StationId,
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
@@ -72,6 +72,8 @@ public static class UnifiedAccountingEngine
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
         int maxReach = Math.Max(1, basin.Reaches.Count);
         var cumulativeRightVolAf = new Dictionary<string, double>();
+        var wmAudit = adjustmentAuditOut ?? new List<WatermasterAuditEntry>();
+        var wmLeases = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in dates)
         {
@@ -119,6 +121,7 @@ public static class UnifiedAccountingEngine
 
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode);
+            if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.ApplyTransactionsForDate(accounts, adjustments, d, wmAudit, wmLeases);
 
             double netPass = Math.Max(0.0, nfResult.PassThroughAtOutletAf);
             totPassThrough += netPass;
@@ -138,6 +141,7 @@ public static class UnifiedAccountingEngine
                 dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1))));
         }
 
+        if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.RevertUnusedLeasesAtSeasonEnd(accounts, dates.Last(), wmLeases, wmAudit);
         var peak = ledger.MaxBy(x => x.PhysStorageAf)!;
         var end = ledger.Last();
         var userEnd = end.Balances.GroupBy(kv => kv.Key.Split("__").First())
@@ -165,6 +169,9 @@ public static class UnifiedAccountingEngine
         return null;
     }
 }
+
+
+
 
 
 

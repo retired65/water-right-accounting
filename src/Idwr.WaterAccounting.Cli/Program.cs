@@ -11,6 +11,9 @@ bool useSlidingScale = !args.Contains("--no-sliding-scale");
 var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass;
 string? rtsOverride = args.SkipWhile(a => a != "--rts-file").Skip(1).FirstOrDefault();
 string? rentalLeases = args.SkipWhile(a => a != "--rental-leases").Skip(1).FirstOrDefault();
+string? adjustmentsPath = args.SkipWhile(a => a != "--adjustments").Skip(1).FirstOrDefault();
+var wmTransactions = !string.IsNullOrWhiteSpace(adjustmentsPath) ? WatermasterLedgerEngine.LoadTransactions(adjustmentsPath) : null;
+var wmAuditLog = new List<WatermasterAuditEntry>();
 string basinJsonPath = Path.Combine("basins", basinId, "basin.json");
 var jsonOpts = new JsonSerializerOptions { WriteIndented = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
 
@@ -36,12 +39,26 @@ if (args.Contains("--export-graphml"))
     return;
 }
 
-if (args.Contains("--verify-storpt"))
+if (args.Contains("--import-storpt-space"))
 {
     var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
-    var rows = LegacyStorptValidator.ValidateAgainstStorpt(bCfg, dir);
-    foreach (var r in rows.Take(25))
-        Console.WriteLine($"  {r.Year} | {r.SpaceholderName,-22} | STORPT={r.LegacyStorptEndAf,10:N1} AF | Engine={r.EngineEndAf,10:N1} AF | Diff={r.VarianceAf,+9:N1} AF");
+    int cnt = LegacySpaceholderLoader.ImportContractSpaceFromStorpt(bCfg, dir, 2005);
+    bCfg.SaveToFile(basinJsonPath);
+    Console.WriteLine($"[{basinId}] Imported {cnt} contract spaceholders from STORPT -> {basinJsonPath}");
+    return;
+}
+
+if (args.Contains("--verify-storpt"))
+{
+    string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
+    int sYr = int.TryParse(yrArg, out int yParsed) ? yParsed : 1986;
+    int eYr = int.TryParse(yrArg, out yParsed) ? yParsed : 2015;
+    var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
+    var rows = LegacyStorptValidator.ValidateAgainstStorpt(bCfg, dir, sYr, eYr, wmTransactions, wmAuditLog);
+    if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+    var displayRows = int.TryParse(yrArg, out _) ? rows : rows.Take(40);
+    foreach (var r in displayRows)
+        Console.WriteLine($"  {r.Year} | {r.SpaceholderName,-26} | STORPT={r.LegacyStorptEndAf,10:N1} AF | Engine={r.EngineEndAf,10:N1} AF | Diff={r.VarianceAf,+9:N1} AF");
     return;
 }
 
@@ -117,7 +134,7 @@ else if (args.Contains("--node-routing"))
 
 for (int yr = 1986; yr <= 2025; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -182,6 +199,17 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 
+
+
+
+
+
+
+
+
+
+
+if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
 
 
 

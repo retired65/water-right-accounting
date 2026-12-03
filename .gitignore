@@ -16,3 +16,7 @@ publish/
 *.pyt.xml
 **/__pycache__/
 
+
+# Ignore large generated daily time-series CSV exports
+basins/reports/carryover_2005/*_storage.csv
+basins/gis_export/*.csv

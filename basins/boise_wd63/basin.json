@@ -242,24 +242,24 @@
       "ContractCapacityAf": 28000,
       "AreaCapacityCurve": [
         {
-          "StorageAf": 0.0,
-          "SurfaceAreaAcres": 0.0
+          "StorageAf": 0,
+          "SurfaceAreaAcres": 0
         },
         {
-          "StorageAf": 50000.0,
-          "SurfaceAreaAcres": 1150.0
+          "StorageAf": 50000,
+          "SurfaceAreaAcres": 1150
         },
         {
-          "StorageAf": 150000.0,
-          "SurfaceAreaAcres": 2350.0
+          "StorageAf": 150000,
+          "SurfaceAreaAcres": 2350
         },
         {
-          "StorageAf": 280000.0,
-          "SurfaceAreaAcres": 3620.0
+          "StorageAf": 280000,
+          "SurfaceAreaAcres": 3620
         },
         {
-          "StorageAf": 413074.0,
-          "SurfaceAreaAcres": 4740.0
+          "StorageAf": 413074,
+          "SurfaceAreaAcres": 4740
         }
       ]
     },
@@ -271,24 +271,24 @@
       "ContractCapacityAf": 26740,
       "AreaCapacityCurve": [
         {
-          "StorageAf": 0.0,
-          "SurfaceAreaAcres": 0.0
+          "StorageAf": 0,
+          "SurfaceAreaAcres": 0
         },
         {
-          "StorageAf": 40000.0,
-          "SurfaceAreaAcres": 780.0
+          "StorageAf": 40000,
+          "SurfaceAreaAcres": 780
         },
         {
-          "StorageAf": 120000.0,
-          "SurfaceAreaAcres": 1720.0
+          "StorageAf": 120000,
+          "SurfaceAreaAcres": 1720
         },
         {
-          "StorageAf": 200000.0,
-          "SurfaceAreaAcres": 2480.0
+          "StorageAf": 200000,
+          "SurfaceAreaAcres": 2480
         },
         {
-          "StorageAf": 272224.0,
-          "SurfaceAreaAcres": 3100.0
+          "StorageAf": 272224,
+          "SurfaceAreaAcres": 3100
         }
       ]
     },
@@ -300,24 +300,24 @@
       "ContractCapacityAf": 60000,
       "AreaCapacityCurve": [
         {
-          "StorageAf": 0.0,
-          "SurfaceAreaAcres": 0.0
+          "StorageAf": 0,
+          "SurfaceAreaAcres": 0
         },
         {
-          "StorageAf": 50000.0,
-          "SurfaceAreaAcres": 820.0
+          "StorageAf": 50000,
+          "SurfaceAreaAcres": 820
         },
         {
-          "StorageAf": 130000.0,
-          "SurfaceAreaAcres": 1680.0
+          "StorageAf": 130000,
+          "SurfaceAreaAcres": 1680
         },
         {
-          "StorageAf": 200000.0,
-          "SurfaceAreaAcres": 2310.0
+          "StorageAf": 200000,
+          "SurfaceAreaAcres": 2310
         },
         {
-          "StorageAf": 264370.0,
-          "SurfaceAreaAcres": 2850.0
+          "StorageAf": 264370,
+          "SurfaceAreaAcres": 2850
         }
       ]
     },
@@ -326,7 +326,8 @@
       "Name": "Reservoir_13203500",
       "PriorityTier": 4,
       "ReachIndex": 6,
-      "ContractCapacityAf": 12270
+      "ContractCapacityAf": 12270,
+      "AreaCapacityCurve": null
     }
   ],
   "StationToReach": {
@@ -404,11 +405,21 @@
   },
   "Spaceholders": [
     {
+      "StationId": 13189600,
+      "Name": "USER_13189600",
+      "ReachIndex": 1,
+      "TierCapacitiesAf": {
+        "2": 800
+      },
+      "StaticShrinkageRate": 0,
+      "IsStreamflowAcct": false
+    },
+    {
       "StationId": 13201050,
       "Name": "USER_13201050",
       "ReachIndex": 5,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 190
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -418,37 +429,29 @@
       "Name": "USER_13201990",
       "ReachIndex": 5,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 50000
       },
       "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
+      "IsStreamflowAcct": true
     },
     {
       "StationId": 13201991,
       "Name": "USER_13201991",
       "ReachIndex": 5,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 107151,
+        "5": 36201
       },
       "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13202995,
-      "Name": "USER_13202995",
-      "ReachIndex": 6,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
+      "IsStreamflowAcct": true
     },
     {
       "StationId": 13203000,
       "Name": "USER_13203000",
       "ReachIndex": 6,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 241321,
+        "2": 351554
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -458,7 +461,7 @@
       "Name": "USER_13203527",
       "ReachIndex": 6,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 3000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -468,7 +471,8 @@
       "Name": "USER_13203760",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 3794,
+        "2": 14785
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -478,17 +482,7 @@
       "Name": "USER_13204005",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13204020,
-      "Name": "USER_13204020",
-      "ReachIndex": 7,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 531
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -498,7 +492,7 @@
       "Name": "USER_13204060",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 700
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -508,7 +502,18 @@
       "Name": "USER_13204190",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 1000
+      },
+      "StaticShrinkageRate": 0,
+      "IsStreamflowAcct": false
+    },
+    {
+      "StationId": 13204200,
+      "Name": "USER_13204200",
+      "ReachIndex": 1,
+      "TierCapacitiesAf": {
+        "2": 1000,
+        "3": 800
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -518,7 +523,9 @@
       "Name": "USER_13205515",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 2668,
+        "2": 5675,
+        "3": 10000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -528,27 +535,7 @@
       "Name": "USER_13205517",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13205613,
-      "Name": "USER_13205613",
-      "ReachIndex": 7,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13205617,
-      "Name": "USER_13205617",
-      "ReachIndex": 7,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 1500
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -558,17 +545,7 @@
       "Name": "USER_13205622",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13205638,
-      "Name": "USER_13205638",
-      "ReachIndex": 7,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 800
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -578,7 +555,9 @@
       "Name": "USER_13205640",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 2779,
+        "2": 5593,
+        "3": 10000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -588,17 +567,8 @@
       "Name": "USER_13205641",
       "ReachIndex": 7,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13205642,
-      "Name": "USER_13205642",
-      "ReachIndex": 8,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 939,
+        "3": 2500
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -608,7 +578,7 @@
       "Name": "USER_13205643",
       "ReachIndex": 8,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 449
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -618,7 +588,8 @@
       "Name": "USER_13206090",
       "ReachIndex": 9,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 1266,
+        "3": 3000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -628,47 +599,7 @@
       "Name": "USER_13206092",
       "ReachIndex": 9,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206205,
-      "Name": "USER_13206205",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206220,
-      "Name": "USER_13206220",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206250,
-      "Name": "USER_13206250",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206260,
-      "Name": "USER_13206260",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 1400
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -678,87 +609,8 @@
       "Name": "USER_13206265",
       "ReachIndex": 9,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206270,
-      "Name": "USER_13206270",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206274,
-      "Name": "USER_13206274",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206290,
-      "Name": "USER_13206290",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206292,
-      "Name": "USER_13206292",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206295,
-      "Name": "USER_13206295",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206308,
-      "Name": "USER_13206308",
-      "ReachIndex": 9,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13206400,
-      "Name": "USER_13206400",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13208450,
-      "Name": "USER_13208450",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 367,
+        "3": 1300
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -768,37 +620,7 @@
       "Name": "USER_13208710",
       "ReachIndex": 10,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13208738,
-      "Name": "USER_13208738",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13208740,
-      "Name": "USER_13208740",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13209450,
-      "Name": "USER_13209450",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 11000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -808,7 +630,9 @@
       "Name": "USER_13209480",
       "ReachIndex": 10,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 20326,
+        "2": 24986,
+        "3": 16000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -818,7 +642,7 @@
       "Name": "USER_13209482",
       "ReachIndex": 10,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 2800
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -828,7 +652,8 @@
       "Name": "USER_13209630",
       "ReachIndex": 10,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 2123,
+        "3": 500
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -838,57 +663,7 @@
       "Name": "USER_13209990",
       "ReachIndex": 10,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13210005,
-      "Name": "USER_13210005",
-      "ReachIndex": 10,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13210826,
-      "Name": "USER_13210826",
-      "ReachIndex": 13,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13210828,
-      "Name": "USER_13210828",
-      "ReachIndex": 13,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13210829,
-      "Name": "USER_13210829",
-      "ReachIndex": 14,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13210984,
-      "Name": "USER_13210984",
-      "ReachIndex": 18,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 6000
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
@@ -898,192 +673,44 @@
       "Name": "USER_13210992",
       "ReachIndex": 20,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "1": 1146
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
     },
     {
-      "StationId": 13210993,
-      "Name": "USER_13210993",
-      "ReachIndex": 20,
+      "StationId": 99999050,
+      "Name": "USER_99999050",
+      "ReachIndex": 1,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 6
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
     },
     {
-      "StationId": 13210994,
-      "Name": "USER_13210994",
-      "ReachIndex": 20,
+      "StationId": 99999080,
+      "Name": "USER_99999080",
+      "ReachIndex": 1,
       "TierCapacitiesAf": {
-        "1": 1867.8
+        "2": 696.4,
+        "4": 36259.6
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
     },
     {
-      "StationId": 13211001,
-      "Name": "USER_13211001",
-      "ReachIndex": 20,
+      "StationId": 99999100,
+      "Name": "USER_99999100",
+      "ReachIndex": 1,
       "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211003,
-      "Name": "USER_13211003",
-      "ReachIndex": 20,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211603,
-      "Name": "USER_13211603",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211725,
-      "Name": "USER_13211725",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211735,
-      "Name": "USER_13211735",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211745,
-      "Name": "USER_13211745",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13211825,
-      "Name": "USER_13211825",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212548,
-      "Name": "USER_13212548",
-      "ReachIndex": 21,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212645,
-      "Name": "USER_13212645",
-      "ReachIndex": 22,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212832,
-      "Name": "USER_13212832",
-      "ReachIndex": 22,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212896,
-      "Name": "USER_13212896",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212938,
-      "Name": "USER_13212938",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212954,
-      "Name": "USER_13212954",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212966,
-      "Name": "USER_13212966",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212992,
-      "Name": "USER_13212992",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
-      },
-      "StaticShrinkageRate": 0,
-      "IsStreamflowAcct": false
-    },
-    {
-      "StationId": 13212994,
-      "Name": "USER_13212994",
-      "ReachIndex": 23,
-      "TierCapacitiesAf": {
-        "1": 1867.8
+        "3": 1718
       },
       "StaticShrinkageRate": 0,
       "IsStreamflowAcct": false
     }
   ],
+  "ReturnFlowRules": [],
   "StationNames": {
     "13209630": "Pioneer Ditch",
     "13212966": "ISLAND HIGHLINE DITCH CO",
@@ -1156,40 +783,48 @@
     "13209450": "USER_13209450",
     "13205642": "USER_13205642",
     "13211725": "Eureka Ditch No 2 Headgate",
-    "13210993": "West Canyon and Seibenberg Canals"
+    "13210993": "West Canyon and Seibenberg Canals",
+    "13189600": "TRINITY SPRINGS",
+    "99999050": "ANDERSON DAM POWER",
+    "99999080": "ANDSN UNCONTRACTED",
+    "99999100": "EAGLE IS CANALS"
   },
   "ReservoirFillOrder": [
     {
-      "ReservoirName": "Arrowrock & Lake Lowell (Deer Flat)",
-      "PriorityDate": "1911-01-13",
+      "FillOrderRank": 1,
       "Tier": 1,
-      "OfficialWaterRight": "63-3618; 63-303",
+      "ReservoirName": "Arrowrock \u0026 Lake Lowell (Deer Flat)",
+      "PriorityDate": "1911-01-13",
       "CapacityAf": 444000,
-      "FillOrderRank": 1
+      "OfficialWaterRight": "63-3618; 63-303"
     },
     {
+      "FillOrderRank": 2,
+      "Tier": 2,
       "ReservoirName": "Anderson Ranch Reservoir",
       "PriorityDate": "1940-12-09",
-      "Tier": 2,
-      "OfficialWaterRight": "63-3613",
       "CapacityAf": 464200,
-      "FillOrderRank": 2
+      "OfficialWaterRight": "63-3613"
     },
     {
+      "FillOrderRank": 3,
+      "Tier": 3,
       "ReservoirName": "Lucky Peak Reservoir",
       "PriorityDate": "1963-04-12",
-      "Tier": 3,
-      "OfficialWaterRight": "63-3614",
       "CapacityAf": 257402,
-      "FillOrderRank": 3
+      "OfficialWaterRight": "63-3614"
     },
     {
+      "FillOrderRank": 4,
+      "Tier": 4,
       "ReservoirName": "WD 63 Rental Pool (Ephemeral Leases)",
       "PriorityDate": "Seasonal",
-      "Tier": 4,
-      "OfficialWaterRight": "Rental Pool",
       "CapacityAf": 0,
-      "FillOrderRank": 4
+      "OfficialWaterRight": "Rental Pool"
     }
-  ]
+  ],
+  "CombinedGroups": [],
+  "WinterWaterSavingsCapAf": 0,
+  "WinterWaterStartMonth": 11,
+  "WinterWaterEndMonth": 3
 }
