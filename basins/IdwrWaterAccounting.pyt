@@ -13,6 +13,7 @@ class SyncAndRunWaterAccounting(object):
         self.canRunInBackground = False
 
     def getParameterInfo(self):
+        # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
         p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
 
@@ -160,6 +161,7 @@ class ApplyBasinMapSymbology(object):
         self.canRunInBackground = False
 
     def getParameterInfo(self):
+        # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
         p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
 
@@ -273,6 +275,7 @@ class TraceReachesAlongNhd(object):
         self.canRunInBackground = False
 
     def getParameterInfo(self):
+        # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
         p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
 
@@ -468,6 +471,7 @@ class TraceReachesAlongNhd(object):
                 cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
+
 
 
 

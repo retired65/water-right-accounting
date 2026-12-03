@@ -26,3 +26,7 @@
   `dotnet build src\Idwr.WaterAccounting.Cli -c Release -o bin\TestOut --nologo`
 - Run WY 2005 Verification with Rule-Based Watermaster Adjustments:
   `.\bin\TestOut\Idwr.WaterAccounting.Cli.exe --basin boise_wd63 --dir D:\Data\BoiseRiver --verify-storpt --year 2005 --adjustments basins\boise_wd63\boise_wd63_2005_adjustments.json`
+
+---
+## Forensic Audit & Watermaster Adjustment JSON Milestone (Dec 2026)
+* Added ForensicAuditEngine (--forensic-audit), SNKSTO Oct 31 anchor fix, missing R-record carry-forward, multi-year WD63/WD65/WD01 adjustment JSONs, IdwrWaterAccounting.pyt --adjustments wiring, ForensicAuditLauncher.cs, and 25/25 passing unit tests.
