@@ -38,8 +38,9 @@ public static partial class LegacyStorptValidator
             var legacyByStn = new Dictionary<int, (string Name, double Oct31Af)>();
             if (content.Contains("STORED WATER ACCOUNTS -", StringComparison.OrdinalIgnoreCase))
             {
-                int swIdx = content.LastIndexOf("STORED WATER ACCOUNTS -", StringComparison.OrdinalIgnoreCase);
-                string sect = swIdx >= 0 ? content[swIdx..] : content;
+                int octIdx = content.IndexOf("OCTOBER 31", StringComparison.OrdinalIgnoreCase);
+                if (octIdx < 0) octIdx = content.IndexOf("CARRYOVER", StringComparison.OrdinalIgnoreCase);
+                string sect = octIdx >= 0 ? content[octIdx..] : content;
                 foreach (var rawLine in sect.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     var m = SnkstoCarryoverRegex().Match(rawLine);
@@ -83,6 +84,7 @@ public static partial class LegacyStorptValidator
         return rows;
     }
 }
+
 
 
 
