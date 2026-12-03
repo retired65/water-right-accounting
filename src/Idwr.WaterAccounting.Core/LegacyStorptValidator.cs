@@ -11,7 +11,7 @@ public static partial class LegacyStorptValidator
     [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,28}?)\s+(-?\d+\.\d)\s+(-?\d+\.\d)\s+(-?\d+\.\d)", RegexOptions.Multiline)]
     private static partial Regex StorptTable5StationRegex();
 
-    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+\.\d+(?:\s+[a-z]{1,2}\))?\s+){7,9}(-?\d+\.\d+)\s*$")]
+    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+\.\d+(?:\s+[a-z]{1,2}\))?\s+){7,14}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
     private static partial Regex SnkstoCarryoverRegex();
 
     public static List<StorptComparisonRow> ValidateAgainstStorpt(BasinConfiguration basin, string dataDir, int startYear = 1986, int endYear = 2015, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? auditOut = null)
@@ -38,9 +38,17 @@ public static partial class LegacyStorptValidator
             var legacyByStn = new Dictionary<int, (string Name, double Oct31Af)>();
             if (content.Contains("STORED WATER ACCOUNTS -", StringComparison.OrdinalIgnoreCase))
             {
-                int t21Idx = content.IndexOf("TABLE 21", StringComparison.OrdinalIgnoreCase);
-                int t29Idx = content.IndexOf("TABLE 29", StringComparison.OrdinalIgnoreCase);
-                string sect = (t21Idx >= 0 && t29Idx > t21Idx) ? content[t21Idx..t29Idx] : content;
+                int swIdx = content.IndexOf("STORED WATER ACCOUNTS -", StringComparison.OrdinalIgnoreCase);
+                string sect = swIdx >= 0 ? content[swIdx..] : content;
+                int nextTbl = sect.IndexOf("TABLE ", 30, StringComparison.OrdinalIgnoreCase);
+                while (nextTbl > 0)
+                {
+                    string hdr = sect.Substring(nextTbl, Math.Min(140, sect.Length - nextTbl));
+                    if (!hdr.Contains("STORED WATER", StringComparison.OrdinalIgnoreCase) &&
+                        (hdr.Contains("RESERVOIR", StringComparison.OrdinalIgnoreCase) || hdr.Contains("SUMMARY", StringComparison.OrdinalIgnoreCase) || hdr.Contains("NATURAL FLOW", StringComparison.OrdinalIgnoreCase)))
+                    { sect = sect[..nextTbl]; break; }
+                    nextTbl = sect.IndexOf("TABLE ", nextTbl + 10, StringComparison.OrdinalIgnoreCase);
+                }
                 foreach (var rawLine in sect.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     var m = SnkstoCarryoverRegex().Match(rawLine);
@@ -84,4 +92,7 @@ public static partial class LegacyStorptValidator
         return rows;
     }
 }
+
+
+
 

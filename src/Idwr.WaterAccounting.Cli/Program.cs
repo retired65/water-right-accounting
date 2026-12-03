@@ -62,6 +62,24 @@ if (args.Contains("--verify-storpt"))
     return;
 }
 
+if (args.Contains("--forensic-audit"))
+{
+    string dataRoot = args.SkipWhile(a => a != "--data-root").Skip(1).FirstOrDefault() ?? @"D:\Data";
+    var aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["boise_wd63"]="BoiseRiver", ["payette_wd65"]="PayetteRiver", ["snake_wd01"]="SnakeRiver", ["bear_wd11"]="BearRiver", ["biglost_wd34"]="BigLostRiver" };
+    var allBasins = new List<(BasinConfiguration, string)>();
+    foreach (var bDir in Directory.GetDirectories("basins").OrderBy(d => d))
+    {
+        string bId = Path.GetFileName(bDir), bJson = Path.Combine(bDir, "basin.json");
+        if (!File.Exists(bJson)) continue;
+        var bCfg = BasinConfiguration.LoadFromFile(bJson);
+        string dDir = Directory.EnumerateDirectories(bDir, "19*").Concat(Directory.EnumerateDirectories(bDir, "20*")).Any() ? bDir : Path.Combine(dataRoot, aliases.GetValueOrDefault(bId, bId));
+        if (Directory.Exists(dDir)) LegacySpaceholderLoader.ImportContractSpaceFromStorpt(bCfg, dDir, 2005);
+        allBasins.Add((bCfg, dDir));
+    }
+    ForensicAuditEngine.RunAllBasins(allBasins, 1985, 2025, 1.0);
+    return;
+}
+
 if (args.Contains("--benchmark-rts"))
 {
     var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
@@ -210,6 +228,7 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
 
 
 

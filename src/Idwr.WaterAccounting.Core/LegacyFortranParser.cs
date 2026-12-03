@@ -161,7 +161,7 @@ public static partial class LegacyFortranParser
             string rawPayload = m.Groups.Cast<Group>().ElementAt(4).Value.Trim();
             double val = 0.0;
             string firstTok = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
-              if (typ == 'R' && firstTok.Length > 8 && firstTok.Contains('.'))
+              if (typ == 'R' && firstTok.Contains('.') && firstTok.Length >= 11)
               {
                   string afPart = firstTok.Substring(0, firstTok.Length - 7);
                   double.TryParse(afPart, out val);
@@ -206,7 +206,7 @@ public static partial class LegacyFortranParser
             var df = flows.GetValueOrDefault(d, new());
             var dd = divs.GetValueOrDefault(d, new());
             var dr = res.GetValueOrDefault(d, new());
-            physByDate.Add(d, resPairs.Sum(p => dr.GetValueOrDefault(p.Item1)));
+            physByDate.Add(d, resPairs.Sum(p => dr.TryGetValue(p.Item1, out var rv) ? rv : prevRes.GetValueOrDefault(p.Item1, 0.0)));
             fishByDate.Add(d, (dd.GetValueOrDefault(13201990) + dd.GetValueOrDefault(13201991)) * CfsToAf);
 
             var reachDivs = Enumerable.Range(1, maxReachNum).ToDictionary(r => r, _ => new Dictionary<string, double>());
@@ -253,6 +253,9 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
+
+
 
 
 
