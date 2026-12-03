@@ -265,27 +265,31 @@ class TraceReachesAlongNhd(object):
             ]), target_sr)
             arcpy.SelectLayerByLocation_management(nhd_lyr, "INTERSECT", ext_poly)
 
-        # 1. Build spatial-extent-filtered NHD graph indexing ALL interior vertices so mid-segment diversions snap cleanly
+        # 1. Build compact whole-polyline NHD graph + 1km spatial bucket for O(1) snapping
         adj = {}
-        nhd_verts = []
+        grid_verts = {}
         seen_v = set()
+        polylines = []
 
         def vkey(pt):
             return (round(pt.X, 1), round(pt.Y, 1))
 
-        def add_chain(pts):
-            for i in range(len(pts) - 1):
-                p1, p2 = pts[i], pts[i+1]
-                k1, k2 = vkey(p1), vkey(p2)
-                if k1 == k2:
-                    continue
-                if k1 not in seen_v:
-                    seen_v.add(k1); nhd_verts.append(k1)
-                if k2 not in seen_v:
-                    seen_v.add(k2); nhd_verts.append(k2)
-                seg_len = math.hypot(k2[0] - k1[0], k2[1] - k1[1])
-                adj.setdefault(k1, []).append((k2, seg_len, [p1, p2]))
-                adj.setdefault(k2, []).append((k1, seg_len * 3.0, [p2, p1]))
+        def reg_vertex(k):
+            if k not in seen_v:
+                seen_v.add(k)
+                gx, gy = int(k[0] // 1000), int(k[1] // 1000)
+                grid_verts.setdefault((gx, gy), []).append(k)
+
+        def add_poly_edge(pts, seg_len=None):
+            k1, k2 = vkey(pts[0]), vkey(pts[-1])
+            if k1 == k2:
+                return
+            reg_vertex(k1)
+            reg_vertex(k2)
+            if seg_len is None:
+                seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
+            adj.setdefault(k1, []).append((k2, seg_len, pts))
+            adj.setdefault(k2, []).append((k1, seg_len * 3.0, list(reversed(pts))))
 
         with arcpy.da.SearchCursor(nhd_lyr, ["SHAPE@"], spatial_reference=target_sr) as cur:
             for (geom,) in cur:
@@ -294,17 +298,47 @@ class TraceReachesAlongNhd(object):
                 for part in geom:
                     pts = [p for p in part if p is not None]
                     if len(pts) >= 2:
-                        add_chain(pts)
+                        polylines.append(pts)
+                        add_poly_edge(pts, geom.length if geom.length > 0 else None)
 
-        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(nhd_verts)} NHD flowline junctions.")
+        # Split only NHD polylines near accounting nodes so mid-segment diversions snap cleanly without graph bloat
+        grid_polys = {}
+        for idx, pts in enumerate(polylines):
+            xs_p = [p.X for p in pts]; ys_p = [p.Y for p in pts]
+            for gx in range(int((min(xs_p) - snap_tol) // 1000), int((max(xs_p) + snap_tol) // 1000) + 1):
+                for gy in range(int((min(ys_p) - snap_tol) // 1000), int((max(ys_p) + snap_tol) // 1000) + 1):
+                    grid_polys.setdefault((gx, gy), []).append(idx)
+
+        split_done = set()
+        for pt in node_pts.values():
+            gx, gy = int(pt.X // 1000), int(pt.Y // 1000)
+            for idx in grid_polys.get((gx, gy), []):
+                if idx in split_done:
+                    continue
+                pts = polylines[idx]
+                best_i, best_d = -1, snap_tol
+                for i in range(1, len(pts) - 1):
+                    d = math.hypot(pts[i].X - pt.X, pts[i].Y - pt.Y)
+                    if d < best_d:
+                        best_d = d; best_i = i
+                if best_i > 0:
+                    split_done.add(idx)
+                    add_poly_edge(pts[:best_i + 1])
+                    add_poly_edge(pts[best_i:])
+
+        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_v)} NHD junctions ({len(split_done)} mid-segment splits).")
 
         def snap_to_nhd(pt):
             best_k, best_d = None, snap_tol
-            for vx, vy in nhd_verts:
-                d = math.hypot(vx - pt.X, vy - pt.Y)
-                if d <= best_d:
-                    best_d = d
-                    best_k = (vx, vy)
+            gx0, gy0 = int(pt.X // 1000), int(pt.Y // 1000)
+            rad = int(snap_tol // 1000) + 1
+            for gx in range(gx0 - rad, gx0 + rad + 1):
+                for gy in range(gy0 - rad, gy0 + rad + 1):
+                    for vx, vy in grid_verts.get((gx, gy), []):
+                        d = math.hypot(vx - pt.X, vy - pt.Y)
+                        if d <= best_d:
+                            best_d = d
+                            best_k = (vx, vy)
             return best_k
 
         def shortest_nhd_pts(start_k, goal_k):
@@ -362,6 +396,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 
