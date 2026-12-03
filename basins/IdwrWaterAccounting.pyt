@@ -280,7 +280,11 @@ class TraceReachesAlongNhd(object):
                 gx, gy = int(k[0] // 1000), int(k[1] // 1000)
                 grid_verts.setdefault((gx, gy), []).append(k)
 
-        def add_poly_edge(pts, seg_len=None):
+        nhd_fnames = {fld.name.upper(): fld.name for fld in arcpy.ListFields(nhd_lyr)}
+        ftype_fld = nhd_fnames.get("FTYPE") or nhd_fnames.get("FCODE")
+        read_cols = ["SHAPE@", ftype_fld] if ftype_fld else ["SHAPE@"]
+
+        def add_poly_edge(pts, seg_len=None, is_canal=False):
             k1, k2 = vkey(pts[0]), vkey(pts[-1])
             if k1 == k2:
                 return
@@ -288,22 +292,27 @@ class TraceReachesAlongNhd(object):
             reg_vertex(k2)
             if seg_len is None:
                 seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
-            adj.setdefault(k1, []).append((k2, seg_len, pts))
-            adj.setdefault(k2, []).append((k1, seg_len * 3.0, list(reversed(pts))))
+            # Penalize CanalDitch (336) 15x so mainstem river reaches never jump onto parallel canals like Great Western Canal
+            w_fwd = seg_len * (15.0 if is_canal else 1.0)
+            adj.setdefault(k1, []).append((k2, w_fwd, pts))
+            adj.setdefault(k2, []).append((k1, w_fwd * 3.0, list(reversed(pts))))
 
-        with arcpy.da.SearchCursor(nhd_lyr, ["SHAPE@"], spatial_reference=target_sr) as cur:
-            for (geom,) in cur:
+        with arcpy.da.SearchCursor(nhd_lyr, read_cols, spatial_reference=target_sr) as cur:
+            for row in cur:
+                geom = row[0]
                 if geom is None:
                     continue
+                ft_val = str(row[1]).lower() if (ftype_fld and row[1] is not None) else ""
+                is_canal = ("canal" in ft_val or "ditch" in ft_val or ft_val.startswith("336"))
                 for part in geom:
                     pts = [p for p in part if p is not None]
                     if len(pts) >= 2:
-                        polylines.append(pts)
-                        add_poly_edge(pts, geom.length if geom.length > 0 else None)
+                        polylines.append((pts, is_canal))
+                        add_poly_edge(pts, geom.length if geom.length > 0 else None, is_canal)
 
         # Split only NHD polylines near accounting nodes so mid-segment diversions snap cleanly without graph bloat
         grid_polys = {}
-        for idx, pts in enumerate(polylines):
+        for idx, (pts, is_canal) in enumerate(polylines):
             xs_p = [p.X for p in pts]; ys_p = [p.Y for p in pts]
             for gx in range(int((min(xs_p) - snap_tol) // 1000), int((max(xs_p) + snap_tol) // 1000) + 1):
                 for gy in range(int((min(ys_p) - snap_tol) // 1000), int((max(ys_p) + snap_tol) // 1000) + 1):
@@ -315,7 +324,7 @@ class TraceReachesAlongNhd(object):
             for idx in grid_polys.get((gx, gy), []):
                 if idx in split_done:
                     continue
-                pts = polylines[idx]
+                pts, is_canal = polylines[idx]
                 best_i, best_d = -1, snap_tol
                 for i in range(1, len(pts) - 1):
                     d = math.hypot(pts[i].X - pt.X, pts[i].Y - pt.Y)
@@ -323,8 +332,8 @@ class TraceReachesAlongNhd(object):
                         best_d = d; best_i = i
                 if best_i > 0:
                     split_done.add(idx)
-                    add_poly_edge(pts[:best_i + 1])
-                    add_poly_edge(pts[best_i:])
+                    add_poly_edge(pts[:best_i + 1], None, is_canal)
+                    add_poly_edge(pts[best_i:], None, is_canal)
 
         arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_v)} NHD junctions ({len(split_done)} mid-segment splits).")
 
@@ -396,6 +405,7 @@ class TraceReachesAlongNhd(object):
                 skipped += 1
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({skipped} skipped/kept as direct connectors).")
+
 
 
 
