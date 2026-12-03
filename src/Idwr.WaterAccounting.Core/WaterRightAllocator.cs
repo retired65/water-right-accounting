@@ -59,36 +59,113 @@ public static class WaterRightAllocator
     private static NaturalFlowAllocationResult AllocateAlongDirectedNetwork(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, RiverNetwork network, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
     {
         var topo = network.GetTopologicalOrder();
+        bool IsSinkOrCanalLabel(RiverNode n) =>
+            n.Name.Contains("Sink", StringComparison.OrdinalIgnoreCase) ||
+            n.Name.StartsWith("Diversion", StringComparison.OrdinalIgnoreCase);
+        bool IsMainstemGage(RiverNode n) => n is StreamGageNode && !IsSinkOrCanalLabel(n);
+
+        // Map GageId -> NodeId so reach gains inject at the true UpstreamGageStn node even when GIS ReachIndex is 1
+        var gageNodeByStn = new Dictionary<int, string>();
+        foreach (var n in topo)
+        {
+            int gid = n switch { HeadwaterInflowNode hw => hw.GageId, StreamGageNode sg when IsMainstemGage(sg) => sg.GageId, _ => 0 };
+            if (gid > 0 && !gageNodeByStn.ContainsKey(gid)) gageNodeByStn[gid] = n.NodeId;
+        }
+        var reachDefByIdx = basin?.Reaches.ToDictionary(r => r.ReachIndex) ?? new Dictionary<int, ReachDefinition>();
+
         var nodesByReach = topo.GroupBy(n => n.ReachIndex).ToDictionary(g => g.Key, g => g.ToList());
         var localGain = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var (reachIdx, gainAf) in reachGains)
-            if (nodesByReach.TryGetValue(reachIdx, out var rNodes) && rNodes.Count > 0) localGain[rNodes[0].NodeId] = localGain.GetValueOrDefault(rNodes[0].NodeId) + gainAf;
+        {
+            string? injectNodeId = null;
+            if (reachDefByIdx.TryGetValue(reachIdx, out var rDef))
+            {
+                if (gageNodeByStn.TryGetValue(rDef.UpstreamGageStn, out var upId)) injectNodeId = upId;
+                else if (gageNodeByStn.TryGetValue(rDef.DownstreamGageStn, out var dnId)) injectNodeId = dnId;
+            }
+            if (injectNodeId is null && nodesByReach.TryGetValue(reachIdx, out var rNodes) && rNodes.Count > 0)
+                injectNodeId = rNodes.FirstOrDefault(n => !IsSinkOrCanalLabel(n))?.NodeId ?? rNodes[0].NodeId;
+            if (injectNodeId is not null)
+                localGain[injectNodeId] = localGain.GetValueOrDefault(injectNodeId) + gainAf;
+        }
+
+        var canReachGage = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var revQ = new Queue<RiverNode>(topo.Where(IsMainstemGage));
+        foreach (var g in topo.Where(IsMainstemGage)) canReachGage.Add(g.NodeId);
+        while (revQ.Count > 0)
+        {
+            var cur = revQ.Dequeue();
+            foreach (var e in cur.IncomingEdges)
+                if (canReachGage.Add(e.FromNode.NodeId)) revQ.Enqueue(e.FromNode);
+        }
+        bool IsCanalNode(RiverNode n) => (n is DiversionNode || IsSinkOrCanalLabel(n)) && !canReachGage.Contains(n.NodeId);
+
+        // At any bifurcation (OutgoingEdges.Count > 1), designate ONE primary mainstem outgoing edge
+        // so split-and-rejoin loops (Dry Bed, Crosscut, Spillbacks) never double-count mainstem water
+        var primaryOutEdge = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
+        foreach (var node in topo)
+        {
+            var mainOut = node.OutgoingEdges
+                .Where(e => !IsCanalNode(e.ToNode))
+                .OrderBy(e => e.IsReturnFlowPath ? 1 : 0)
+                .ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+            if (mainOut is not null) primaryOutEdge[node.NodeId] = mainOut;
+        }
 
         var remNat = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-        foreach (var node in topo) remNat[node.NodeId] = node.IncomingEdges.Sum(e => remNat.GetValueOrDefault(e.FromNode.NodeId) * e.ConveyanceEfficiency) + localGain.GetValueOrDefault(node.NodeId);
+        foreach (var node in topo)
+        {
+            if (IsCanalNode(node)) { remNat[node.NodeId] = 0.0; continue; }
+            double riverIn = node.IncomingEdges
+                .Where(e => !IsCanalNode(e.FromNode) && primaryOutEdge.TryGetValue(e.FromNode.NodeId, out var pe) && ReferenceEquals(pe, e))
+                .Sum(e => remNat.GetValueOrDefault(e.FromNode.NodeId) * e.ConveyanceEfficiency);
+            remNat[node.NodeId] = riverIn + localGain.GetValueOrDefault(node.NodeId);
+        }
 
         var divNodeByStn = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First());
         var stnNodeMap = divNodeByStn.ToDictionary(kv => kv.Key, kv => kv.Value.NodeId);
         var measuredByStn = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("STN_") && int.TryParse(kv.Key.AsSpan(4), out _)).GroupBy(kv => int.Parse(kv.Key.AsSpan(4))).ToDictionary(g => g.Key, g => g.Sum(x => x.Value));
-        var reachStartMap = nodesByReach.ToDictionary(kv => kv.Key, kv => kv.Value[0].NodeId);
+        var reachStartMap = nodesByReach.ToDictionary(kv => kv.Key, kv => kv.Value.FirstOrDefault(n => !IsCanalNode(n))?.NodeId ?? kv.Value[0].NodeId);
         var downCache = new Dictionary<string, List<RiverNode>>(StringComparer.OrdinalIgnoreCase);
         var upCache = new Dictionary<string, List<RiverEdge>>(StringComparer.OrdinalIgnoreCase);
 
-        List<RiverNode> GetDown(string id) => downCache.TryGetValue(id, out var p) ? p : (downCache[id] = network.GetDownstreamPathToOutlet(id));
-        List<RiverEdge> GetUp(string id)
+        List<RiverNode> GetDown(string id)
+        {
+            if (downCache.TryGetValue(id, out var cached)) return cached;
+            var path = new List<RiverNode>(); var vis = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var cur = network.GetNode(id);
+            while (cur is not null && vis.Add(cur.NodeId))
+            {
+                path.Add(cur);
+                if (cur is StreamGageNode { IsOutlet: true }) break;
+                cur = primaryOutEdge.TryGetValue(cur.NodeId, out var pEdge)
+                    ? pEdge.ToNode
+                    : cur.OutgoingEdges.OrderBy(e => e.IsReturnFlowPath ? 2 : (IsCanalNode(e.ToNode) ? 1 : 0)).FirstOrDefault()?.ToNode;
+            }
+            return downCache[id] = path;
+        }
+        List<RiverEdge> GetBranchUpEdges(string id)
         {
             if (upCache.TryGetValue(id, out var list)) return list;
             list = new(); var vis = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var q = new Queue<RiverNode>();
-            if (network.GetNode(id) is RiverNode st) q.Enqueue(st);
-            while (q.Count > 0) foreach (var e in q.Dequeue().IncomingEdges) { list.Add(e); if (vis.Add(e.FromNode.NodeId)) q.Enqueue(e.FromNode); }
+            if (network.GetNode(id) is RiverNode st && IsCanalNode(st)) q.Enqueue(st);
+            while (q.Count > 0) foreach (var e in q.Dequeue().IncomingEdges) { list.Add(e); if (IsCanalNode(e.FromNode) && vis.Add(e.FromNode.NodeId)) q.Enqueue(e.FromNode); }
             return upCache[id] = list;
         }
-        double GetPathAvail(string id) { var d = GetDown(id); if (d.Count == 0) return 0.0; var u = GetUp(id); double ad = d.Min(n => remNat.GetValueOrDefault(n.NodeId)); return u.Count > 0 ? Math.Min(ad, u.Min(e => remNat.GetValueOrDefault(e.FromNode.NodeId))) : ad; }
+        string ResolveSourceRiverNode(string id) => (network.GetNode(id) is RiverNode n && IsCanalNode(n)) ? (GetBranchUpEdges(id).FirstOrDefault(e => !IsCanalNode(e.FromNode))?.FromNode.NodeId ?? id) : id;
+        double GetPathAvail(string id)
+        {
+            var d = GetDown(ResolveSourceRiverNode(id)).Where(n => !IsCanalNode(n)).ToList();
+            if (d.Count == 0) return 0.0;
+            double eff = GetBranchUpEdges(id).Aggregate(1.0, (acc, e) => acc * Math.Max(0.01, e.ConveyanceEfficiency));
+            return d.Min(n => remNat.GetValueOrDefault(n.NodeId)) * eff;
+        }
         void DebitPath(string id, double take, Dictionary<string, double> br)
         {
+            foreach (var e in GetBranchUpEdges(id)) br[e.EdgeId] += take;
             var deb = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var n in GetDown(id)) if (deb.Add(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
-            foreach (var e in GetUp(id)) { br[e.EdgeId] += take; if (deb.Add(e.FromNode.NodeId)) remNat[e.FromNode.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(e.FromNode.NodeId) - take); if (e.FromNode.OutgoingEdges.Count > 1) foreach (var sib in GetDown(e.FromNode.NodeId)) if (deb.Add(sib.NodeId)) remNat[sib.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(sib.NodeId) - take); }
+            foreach (var n in GetDown(ResolveSourceRiverNode(id))) if (!IsCanalNode(n) && deb.Add(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
         }
         var nfAllocByStn = new Dictionary<int, double>();
         var instreamByStn = new Dictionary<int, double>();
@@ -109,17 +186,21 @@ public static class WaterRightAllocator
                 {
                     var resDef = basin?.Reservoirs.FirstOrDefault(r => r.PriorityTier == wr.RightTypeCode)
                               ?? basin?.Reservoirs.FirstOrDefault();
-                    int storReach = resDef?.ReachIndex ?? wr.ReachIndex;
-                    if (!reachStartMap.ContainsKey(storReach) || reachGains.GetValueOrDefault(storReach) <= 0.0)
-                    {
-                        int firstGainReach = reachGains.Where(kv => kv.Value > 0.0 && reachStartMap.ContainsKey(kv.Key)).Select(kv => kv.Key).DefaultIfEmpty(storReach).Min();
-                        if (firstGainReach > 0) storReach = firstGainReach;
-                    }
+                    int storReach = reachStartMap.ContainsKey(wr.ReachIndex)
+                        ? wr.ReachIndex
+                        : (resDef?.ReachIndex ?? wr.ReachIndex);
                     string targetId = reachStartMap.GetValueOrDefault(storReach)
                                    ?? topo.OfType<ReservoirNode>().FirstOrDefault(r => r.ReservoirTier == wr.RightTypeCode)?.NodeId
                                    ?? topo[0].NodeId;
-                    double take = Math.Min(remRightAf, GetPathAvail(targetId));
-                    if (take > 0) { resAccrual += take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted); }
+                    var downPath = GetDown(targetId);
+                    double downAvail = downPath.Count > 0 ? downPath.Min(n => remNat.GetValueOrDefault(n.NodeId)) : 0.0;
+                    double take = Math.Min(remRightAf, downAvail);
+                    if (take > 0)
+                    {
+                        resAccrual += take;
+                        RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf);
+                        foreach (var n in downPath) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
+                    }
                 }
                 else if (wr.IsInstreamFlowRight)
                 {
@@ -145,8 +226,12 @@ public static class WaterRightAllocator
             }
         }
         var outletNodes = topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
-        if (outletNodes.Count == 0) outletNodes = topo.OfType<StreamGageNode>().Where(n => n.OutgoingEdges.Count == 0).Cast<RiverNode>().ToList();
-        if (outletNodes.Count == 0) outletNodes = topo.Where(n => n.OutgoingEdges.Count == 0 && n is not DiversionNode).ToList();
+        if (outletNodes.Count == 0)
+        {
+            var lastGage = topo.OfType<StreamGageNode>().OrderByDescending(g => g.ReachIndex).FirstOrDefault();
+            if (lastGage is not null) outletNodes.Add(lastGage);
+            else if (topo.Count > 0) outletNodes.Add(topo[^1]);
+        }
         return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn);
     }
 
@@ -175,6 +260,17 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
