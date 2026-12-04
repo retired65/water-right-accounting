@@ -1,4 +1,4 @@
-﻿import arcpy, csv, os, subprocess
+import arcpy, csv, os, subprocess
 
 class Toolbox(object):
     def __init__(self):
@@ -33,7 +33,7 @@ class SyncAndRunWaterAccounting(object):
         p_clim = arcpy.Parameter(displayName="Optional Climate Evaporation CSV (Temp / Precip / Pan Evap)", name="climate_csv", datatype="DEFile", parameterType="Optional", direction="Input")
         p_cont = arcpy.Parameter(displayName="Continuous Multi-Year Run", name="continuous_mode", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_cont.value = False
-        return [p_gdb, p_basin, p_data, p_solver, p_clim, p_cont]
+        p_wrc = arcpy.Parameter(displayName="Optional Water-Right Changes JSON", name="water_right_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_wrc.filter.list = ["json"]; p_stc = arcpy.Parameter(displayName="Optional Storage Changes JSON", name="storage_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_stc.filter.list = ["json"]; return [p_gdb, p_basin, p_data, p_solver, p_clim, p_cont, p_wrc, p_stc]
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
@@ -42,6 +42,8 @@ class SyncAndRunWaterAccounting(object):
         solver_mode = parameters[3].valueAsText
         climate_csv = parameters[4].valueAsText if len(parameters) > 4 else None
         continuous_mode = bool(parameters[5].value) if len(parameters) > 5 else False
+        wr_changes_json = parameters[6].valueAsText if len(parameters) > 6 else None
+        st_changes_json = parameters[7].valueAsText if len(parameters) > 7 else None
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -111,6 +113,8 @@ class SyncAndRunWaterAccounting(object):
             cmd.append("--continuous")
         if climate_csv:
             cmd.extend(["--climate-csv", climate_csv])
+        if wr_changes_json: cmd.extend(["--water-right-changes", wr_changes_json])
+        if st_changes_json: cmd.extend(["--storage-changes", st_changes_json])
 
         proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
         for line in proc.stdout.splitlines():

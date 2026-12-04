@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using Idwr.WaterAccounting.Core;
@@ -50,7 +50,7 @@ public partial class MainWindow : Window
     {
         if (!int.TryParse(YearBox.Text, out int yr)) { MessageBox.Show("Enter a valid year."); return; }
         var basin = GetOrBuildBasin();
-        var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, SelectedMode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true));
+        var wrChanges = (!string.IsNullOrWhiteSpace(WrChangesBox.Text) && File.Exists(WrChangesBox.Text)) ? WaterRightChangeEngine.LoadFromFile(WrChangesBox.Text) : null; var stChanges = (!string.IsNullOrWhiteSpace(StorageChangesBox.Text) && File.Exists(StorageChangesBox.Text)) ? StorageHistoryTracker.LoadFromFile(StorageChangesBox.Text) : null; var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, SelectedMode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), waterRightChanges: wrChanges, storageChanges: stChanges);
         if (res is null) { SummaryText.Text = $"No data found for {yr} in {DirBox.Text}."; return; }
         _lastSummaries = new List<YearlyRunSummary> { res };
         SummaryText.Text = $"[{basin.BasinId}] {yr} ({SelectedMode}) | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf:N1} AF) | End: {res.EndingPhysStorageAf:N1} AF";
@@ -61,6 +61,8 @@ public partial class MainWindow : Window
         _csvLines.AddRange(rows.Select(r => $"{r.Spaceholder},{r.EndingCarryoverAF:F1}"));
     }
 
+    private void OnBrowseWrChangesClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Filter = "JSON Files (*.json)|*.json" }; if (dlg.ShowDialog() == true) WrChangesBox.Text = dlg.FileName; }
+    private void OnBrowseStorageChangesClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Filter = "JSON Files (*.json)|*.json" }; if (dlg.ShowDialog() == true) StorageChangesBox.Text = dlg.FileName; }
     private void OnBatchClick(object sender, RoutedEventArgs e)
     {
         var basin = GetOrBuildBasin();
@@ -70,10 +72,10 @@ public partial class MainWindow : Window
         var userCols = basin.Spaceholders.Select(u => u.Name).ToList();
         _csvLines = new List<string> { "Year,Days,PeakDate,PeakStorageAF,EndStorageAF," + string.Join(",", userCols) };
         bool isContinuous = ContinuousCheck.IsChecked == true;
-        Dictionary<(int StationId, int Tier), double>? carryForward = null;
+        Dictionary<(int StationId, int Tier), double>? carryForward = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; var wrChanges = (!string.IsNullOrWhiteSpace(WrChangesBox.Text) && File.Exists(WrChangesBox.Text)) ? WaterRightChangeEngine.LoadFromFile(WrChangesBox.Text) : null; var stChanges = (!string.IsNullOrWhiteSpace(StorageChangesBox.Text) && File.Exists(StorageChangesBox.Text)) ? StorageHistoryTracker.LoadFromFile(StorageChangesBox.Text) : null;
         for (int yr = 1986; yr <= 2025; yr++)
         {
-            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), carryForwardFromPreviousYear: isContinuous ? carryForward : null);
+            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), carryForwardFromPreviousYear: isContinuous ? carryForward : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null);
             if (res is null) continue;
             if (isContinuous) carryForward = UnifiedAccountingEngine.ExtractCarryoverMap(res);
             _lastSummaries.Add(res);

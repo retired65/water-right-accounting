@@ -1,4 +1,4 @@
-﻿<Window x:Class="Idwr.WaterAccounting.Desktop.MainWindow"
+<Window x:Class="Idwr.WaterAccounting.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="IDWR Unified Multi-Basin Accounting Engine (.NET 8)" Height="660" Width="1220">
@@ -27,7 +27,7 @@
     </StackPanel>
     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
       <TextBlock Text="SQL Conn:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-      <TextBox x:Name="SqlBox" Text="Server=localhost;Database=BoiseWaterAccounting;Trusted_Connection=True;TrustServerCertificate=True;" Width="1080"/>
+      <TextBox x:Name="SqlBox" Text="Server=localhost;Database=BoiseWaterAccounting;Trusted_Connection=True;TrustServerCertificate=True;" Width="320" Margin="0,0,8,0"/><TextBlock Text="WR Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/><TextBox x:Name="WrChangesBox" Width="210" Margin="0,0,2,0"/><Button Content="..." Click="OnBrowseWrChangesClick" Padding="6,2" Margin="0,0,8,0"/><TextBlock Text="Storage Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/><TextBox x:Name="StorageChangesBox" Width="210" Margin="0,0,2,0"/><Button Content="..." Click="OnBrowseStorageChangesClick" Padding="6,2"/>
     </StackPanel>
     <TextBlock x:Name="SummaryText" Grid.Row="2" FontWeight="SemiBold" Margin="0,0,0,8" Text="Ready. Toggle 'Use Lags' or click 'Calibrate Lags' to compute reach travel times from historical gage flows."/>
     <DataGrid x:Name="ResultsGrid" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"/>
