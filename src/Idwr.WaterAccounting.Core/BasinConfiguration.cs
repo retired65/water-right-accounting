@@ -25,6 +25,7 @@ public class BasinConfiguration
     public int LateSeasonHoldbackStartDay { get; set; } = 15;
     public int LateSeasonResetMonth { get; set; } = 11;
     public int LateSeasonResetDay { get; set; } = 1;
+    public bool DefaultSlidingScale { get; set; } = false;
 
     public bool IsLateSeasonHoldbackDate(DateOnly date)
     {

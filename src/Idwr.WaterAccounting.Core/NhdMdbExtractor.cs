@@ -1,4 +1,4 @@
-﻿using System.Data.OleDb;
+using System.Data.OleDb;
 
 namespace Idwr.WaterAccounting.Core;
 
@@ -36,6 +36,7 @@ public static class NhdMdbExtractor
     {
         var result = new List<(double X1, double Y1, double X2, double Y2)>();
         string connStr = $"Provider=Microsoft.ACE.OLEDB.16.0;Data Source=\"{mdbPath}\";Mode=Read;";
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("MDB extraction requires Windows.");
         using var conn = new OleDbConnection(connStr);
         conn.Open();
 

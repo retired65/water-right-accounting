@@ -106,7 +106,7 @@ class SyncAndRunWaterAccounting(object):
 
         cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries", "--export-report"]
         if basin_id != "boise_wd63":
-            cmd.append("--no-sliding-scale")
+            cmd.append()
         if solver_mode == "Iterative":
             cmd.append("--iterative")
         if continuous_mode:

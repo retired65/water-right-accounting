@@ -1,4 +1,4 @@
-﻿using System.IO.Compression;
+using System.IO.Compression;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -34,6 +34,7 @@ public static partial class LegacyBasinBuilder
     {
         var cfg = new BasinConfiguration
         {
+            DefaultSlidingScale = basinId.Contains("boise", StringComparison.OrdinalIgnoreCase),
             BasinId = basinId.Trim().ToLowerInvariant().Replace(' ', '_'),
             BasinName = basinName ?? $"{basinId} Accounting Model"
         };
