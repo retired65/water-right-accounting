@@ -1,4 +1,4 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
 public static class StorageAllocator
 {
@@ -123,12 +123,19 @@ public static class StorageAllocator
                 rem -= draw;
             }
         }
-        if (deltaPhysStorageAf > 0)
+        bool isLateSeasonHoldback = mode == ReconciliationMode.StorageReport && ((date.Month == 9 && date.Day >= 15) || date.Month is 10 or 11);
+        double remFill = Math.Max(0.0, deltaPhysStorageAf);
+        var lateAcct = accounts.FirstOrDefault(a => a.Name == "LATE_SEASON_FILL__T98");
+        if (!isLateSeasonHoldback && lateAcct is { Balance: > 0 })
         {
-            double remFill = deltaPhysStorageAf;
-            if (mode == ReconciliationMode.StorageReport && ((date.Month == 9 && date.Day >= 15) || date.Month is 10 or 11))
+            remFill += lateAcct.Balance;
+            lateAcct.Balance = 0.0;
+        }
+        if (remFill > 0)
+        {
+            if (isLateSeasonHoldback)
             {
-                var late = accounts.FirstOrDefault(a => a.Name == "LATE_SEASON_FILL__T98") ?? new SpaceholderAccount { Name = "LATE_SEASON_FILL__T98", Tier = 98, ContractSpace = double.PositiveInfinity, Balance = 0.0, ReachIndex = 1 };
+                var late = lateAcct ?? new SpaceholderAccount { Name = "LATE_SEASON_FILL__T98", Tier = 98, ContractSpace = double.PositiveInfinity, Balance = 0.0, ReachIndex = 1 };
                 if (!accounts.Contains(late)) accounts.Add(late);
                 late.Balance += remFill; remFill = 0.0;
             }
