@@ -1,7 +1,7 @@
 ﻿namespace Idwr.WaterAccounting.Core;
 
 public record AreaCapacityPoint(double StorageAf, double SurfaceAreaAcres);
-public enum ReconciliationMode { StaticShrinkage, ClosedLoop, NestedDownstream }
+public enum ReconciliationMode { StaticShrinkage, ClosedLoop, NestedDownstream, StorageReport }
 public record CombinedGroupMember(int GroupNum, string Member, string Tag, int StationId, int DplReach, string CanalName, bool HasSpaceholder = false, int DirectRightsCnt = 0);
 
 public record WaterRight(
@@ -37,3 +37,4 @@ public record DailyBasinInputs(DateOnly Date, double PhysStorageAf, Dictionary<s
 public record DailyLedgerEntry(DateOnly Date, double PhysStorageAf, double PassThroughAf, double FloodReleaseAf, Dictionary<string, double> Balances, Dictionary<int, double>? StationDiversionsAf = null, Dictionary<int, double>? StationNaturalFlowAf = null, Dictionary<int, double>? ReachStreamflowAf = null, Dictionary<string, double>? EdgeNaturalFlowAf = null);
 public record YearlyRunSummary(int Year, int DaysSimulated, DateOnly StartDate, DateOnly EndDate, DateOnly DayOfAllocationPeak, double PeakPhysStorageAf, double TotalResNfAccrualAf, double TotalPassThroughAf, double EndingPhysStorageAf, Dictionary<string, double> EndingUserBalances, List<DailyLedgerEntry> Ledger);
 public enum SolverMode { DirectPass, Iterative }
+

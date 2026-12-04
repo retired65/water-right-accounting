@@ -8,7 +8,7 @@ string basinId = explicitBasin ?? Path.GetFileName(dir.TrimEnd('\\', '/')).ToLow
 string? connStr = args.SkipWhile(a => a != "--sql").Skip(1).FirstOrDefault();
 bool useLags = !args.Contains("--no-lags");
 bool useSlidingScale = !args.Contains("--no-sliding-scale");
-var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass;
+var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass; var recMode = args.Contains("--storage-report-mode") ? ReconciliationMode.StorageReport : ReconciliationMode.NestedDownstream;
 string? rtsOverride = args.SkipWhile(a => a != "--rts-file").Skip(1).FirstOrDefault();
 string? rentalLeases = args.SkipWhile(a => a != "--rental-leases").Skip(1).FirstOrDefault();
 string? adjustmentsPath = args.SkipWhile(a => a != "--adjustments").Skip(1).FirstOrDefault();
@@ -152,7 +152,7 @@ else if (args.Contains("--node-routing"))
 
 for (int yr = 1986; yr <= 2025; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, ReconciliationMode.NestedDownstream, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -228,6 +228,7 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
 
 
 

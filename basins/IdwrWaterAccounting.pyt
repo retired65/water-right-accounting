@@ -31,7 +31,9 @@ class SyncAndRunWaterAccounting(object):
         p_solver.value = "DirectPass"
 
         p_clim = arcpy.Parameter(displayName="Optional Climate Evaporation CSV (Temp / Precip / Pan Evap)", name="climate_csv", datatype="DEFile", parameterType="Optional", direction="Input")
-        return [p_gdb, p_basin, p_data, p_solver, p_clim]
+        p_cont = arcpy.Parameter(displayName="Continuous Multi-Year Run", name="continuous_mode", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_cont.value = False
+        return [p_gdb, p_basin, p_data, p_solver, p_clim, p_cont]
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
@@ -39,6 +41,7 @@ class SyncAndRunWaterAccounting(object):
         data_dir = parameters[2].valueAsText
         solver_mode = parameters[3].valueAsText
         climate_csv = parameters[4].valueAsText if len(parameters) > 4 else None
+        continuous_mode = bool(parameters[5].value) if len(parameters) > 5 else False
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -104,6 +107,8 @@ class SyncAndRunWaterAccounting(object):
             cmd.append("--no-sliding-scale")
         if solver_mode == "Iterative":
             cmd.append("--iterative")
+        if continuous_mode:
+            cmd.append("--continuous")
         if climate_csv:
             cmd.extend(["--climate-csv", climate_csv])
 
@@ -471,6 +476,7 @@ class TraceReachesAlongNhd(object):
                 cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
+
 
 
 

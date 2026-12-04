@@ -116,7 +116,7 @@ public static class StorageAllocator
         {
             if (!stationToSubAccounts.TryGetValue(parent, out var subs) || usedAf <= 0) continue;
             double rem = usedAf;
-            foreach (var acct in accounts.Where(a => subs.Contains(a.Name)).OrderByDescending(a => a.Tier))
+            foreach (var acct in (mode == ReconciliationMode.StorageReport ? accounts.Where(a => subs.Contains(a.Name)).OrderBy(a => a.Tier) : accounts.Where(a => subs.Contains(a.Name)).OrderByDescending(a => a.Tier)))
             {
                 double draw = Math.Min(acct.Balance, rem);
                 acct.Balance -= draw;
@@ -162,3 +162,4 @@ public static class StorageAllocator
         return extraWwsAccrual;
     }
 }
+

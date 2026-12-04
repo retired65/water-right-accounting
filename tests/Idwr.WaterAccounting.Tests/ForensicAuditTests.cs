@@ -108,6 +108,18 @@ public class ForensicAuditTests
         Assert.Single(map);
         Assert.Equal(116798.9, map[(13203000, 1)], 1);
     }
-}
 
+    [Fact]
+    public void StorageReportMode_AllocatesProRataWithCapAndLateFillHoldback()
+    {
+        var basin = new BasinConfiguration { BasinId = "test", BasinName = "Test", Reservoirs = new List<ReservoirDefinition> { new(1, "Res", 1, 1, 200.0) }, Spaceholders = new List<SpaceholderDefinition> { new(101, "USER_101", 1, new Dictionary<int, double> { [1] = 100.0 }), new(102, "USER_102", 1, new Dictionary<int, double> { [1] = 100.0 }) } };
+        var accounts = StorageAllocator.InitializeAccounts(basin, 100.0, new Dictionary<(int, int), double> { [(101, 1)] = 90.0, [(102, 1)] = 10.0 });
+        var nf = new NaturalFlowAllocationResult(new(), 0.0, 0.0);
+        StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 6, 15), 140.0, 40.0, new(), ReconciliationMode.StorageReport);
+        Assert.Equal(100.0, accounts.First(a => a.Name == "USER_101__T1").Balance, 1);
+        Assert.Equal(40.0, accounts.First(a => a.Name == "USER_102__T1").Balance, 1);
+        StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 10, 1), 160.0, 20.0, new(), ReconciliationMode.StorageReport);
+        Assert.Equal(20.0, accounts.First(a => a.Name == "LATE_SEASON_FILL__T98").Balance, 1);
+    }
+}
 
