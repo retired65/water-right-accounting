@@ -123,23 +123,38 @@ public static class StorageAllocator
                 rem -= draw;
             }
         }
-
-        // Fill storage in priority tier order (Tier 1 -> Tier 2 -> ... -> Tier 99 Uncontracted)
         if (deltaPhysStorageAf > 0)
         {
             double remFill = deltaPhysStorageAf;
-            foreach (var tierGroup in accounts.GroupBy(a => a.Tier).OrderBy(g => g.Key))
+            if (mode == ReconciliationMode.StorageReport && ((date.Month == 9 && date.Day >= 15) || date.Month is 10 or 11))
+            {
+                var late = accounts.FirstOrDefault(a => a.Name == "LATE_SEASON_FILL__T98") ?? new SpaceholderAccount { Name = "LATE_SEASON_FILL__T98", Tier = 98, ContractSpace = double.PositiveInfinity, Balance = 0.0, ReachIndex = 1 };
+                if (!accounts.Contains(late)) accounts.Add(late);
+                late.Balance += remFill; remFill = 0.0;
+            }
+            foreach (var tierGroup in accounts.Where(a => a.Tier < 98).GroupBy(a => a.Tier).OrderBy(g => g.Key))
             {
                 if (remFill <= 0) break;
                 double tierShortfall = tierGroup.Sum(a => Math.Max(0.0, a.ContractSpace - a.Balance));
                 if (tierShortfall <= 0) continue;
-
                 double fillThisTier = Math.Min(remFill, tierShortfall);
-                foreach (var a in tierGroup)
+                if (mode == ReconciliationMode.StorageReport)
                 {
-                    double shortfall = Math.Max(0.0, a.ContractSpace - a.Balance);
-                    if (shortfall > 0)
-                        a.Balance = Math.Min(a.ContractSpace, a.Balance + fillThisTier * (shortfall / tierShortfall));
+                    double pool = fillThisTier;
+                    while (pool > 1e-6)
+                    {
+                        var unfilled = tierGroup.Where(a => a.ContractSpace - a.Balance > 1e-6).ToList();
+                        double capSum = unfilled.Sum(a => a.ContractSpace);
+                        if (unfilled.Count == 0 || capSum <= 0) break;
+                        double dist = 0.0;
+                        foreach (var a in unfilled) { double add = Math.Min(pool * (a.ContractSpace / capSum), a.ContractSpace - a.Balance); a.Balance += add; dist += add; }
+                        if (dist <= 1e-6) break;
+                        pool -= dist;
+                    }
+                }
+                else
+                {
+                    foreach (var a in tierGroup) { double sf = Math.Max(0.0, a.ContractSpace - a.Balance); if (sf > 0) a.Balance = Math.Min(a.ContractSpace, a.Balance + fillThisTier * (sf / tierShortfall)); }
                 }
                 remFill -= fillThisTier;
             }
