@@ -18,12 +18,12 @@
       <ComboBox x:Name="ModeBox" Width="135" SelectedIndex="2" Margin="0,0,6,0">
         <ComboBoxItem Content="StaticShrinkage"/><ComboBoxItem Content="ClosedLoop"/><ComboBoxItem Content="NestedDownstream"/>
       </ComboBox>
-      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0"/><CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/><ComboBox x:Name="SolverBox" Width="105" Margin="0,0,8,0" SelectedIndex="0" ToolTip="Allocation Solver Mode"><ComboBoxItem Content="DirectPass"/><ComboBoxItem Content="Iterative"/></ComboBox>
+      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0"/><CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/><CheckBox x:Name="ContinuousCheck" Content="Continuous" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Carry Oct 31 ending user storage balances continuously into the next water year instead of reading .STOCRY annually"/><ComboBox x:Name="SolverBox" Width="105" Margin="0,0,8,0" SelectedIndex="0" ToolTip="Allocation Solver Mode"><ComboBoxItem Content="DirectPass"/><ComboBoxItem Content="Iterative"/></ComboBox>
       <Button Content="Run Year" Click="OnRunClick" Padding="8,4" Margin="0,0,4,0" Background="#0F4C81" Foreground="White"/>
       <Button Content="Run Batch" Click="OnBatchClick" Padding="8,4" Margin="0,0,4,0" Background="#1E6B52" Foreground="White"/>
       <Button Content="Export CSV" Click="OnExportCsvClick" Padding="8,4" Margin="0,0,4,0" Background="#475569" Foreground="White"/>
       <Button Content="Save SQL" Click="OnSaveSqlClick" Padding="8,4" Margin="0,0,4,0" Background="#7C2D12" Foreground="White"/>
-      <Button Content="Load SQL" Click="OnLoadSqlClick" Padding="8,4" Background="#4338CA" Foreground="White"/>
+      <Button Content="Load SQL" Click="OnLoadSqlClick" Padding="8,4" Margin="0,0,4,0" Background="#4338CA" Foreground="White"/><Button Content="Forensic Audit" Click="OnForensicAuditClick" Padding="8,4" Background="#9333EA" Foreground="White" ToolTip="Open ForensicAuditLauncher summary report"/>
     </StackPanel>
     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
       <TextBlock Text="SQL Conn:" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -33,6 +33,7 @@
     <DataGrid x:Name="ResultsGrid" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"/>
   </Grid>
 </Window>
+
 
 
 

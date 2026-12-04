@@ -34,7 +34,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -50,7 +50,7 @@ public static class UnifiedAccountingEngine
         if (dates.Count == 0) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
-        var initCarryover = LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); var accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover);
+        var initCarryover = carryForwardFromPreviousYear ?? LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); var accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover);
         var stnToSub = basin.Spaceholders.ToDictionary(
             sh => sh.StationId,
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
@@ -168,14 +168,17 @@ public static class UnifiedAccountingEngine
         }
         return null;
     }
+
+    public static Dictionary<(int StationId, int Tier), double> ExtractCarryoverMap(YearlyRunSummary summary)
+    {
+        var map = new Dictionary<(int StationId, int Tier), double>();
+        foreach (var (acctName, bal) in summary.EndingUserBalances)
+        {
+            if (bal <= 0.0 || !acctName.StartsWith("USER_", StringComparison.OrdinalIgnoreCase)) continue;
+            var parts = acctName.Split("__T");
+            if (parts.Length == 2 && int.TryParse(parts[0].AsSpan(5), out int stn) && int.TryParse(parts[1], out int tier))
+                map[(stn, tier)] = bal;
+        }
+        return map;
+    }
 }
-
-
-
-
-
-
-
-
-
-

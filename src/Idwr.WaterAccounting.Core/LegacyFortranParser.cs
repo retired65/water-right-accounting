@@ -201,6 +201,15 @@ public static partial class LegacyFortranParser
 
         int maxReachNum = hasBasin ? basin!.Reaches.Max(r => r.ReachIndex) : 12;
 
+        // Seed Day-1 reservoir contents from first active R-record when winter R-records are omitted (e.g. Bear Lake)
+        foreach (var (rstn, _) in resPairs)
+        {
+            var firstVal = res.OrderBy(kv => kv.Key)
+                .Select(kv => kv.Value.TryGetValue(rstn, out var v) ? (double?)v : null)
+                .FirstOrDefault(v => v is > 0.0);
+            if (firstVal.HasValue) prevRes[rstn] = firstVal.Value;
+        }
+
         foreach (var d in flows.Keys.Order())
         {
             var df = flows.GetValueOrDefault(d, new());
@@ -253,6 +262,7 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
 
 
 

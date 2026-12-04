@@ -73,4 +73,41 @@ public class ForensicAuditTests
             Assert.All(txns, t => Assert.True(t.VolumeAf > 0));
         }
     }
+
+    [Fact]
+    public void ParseHst_SeedsDay1ReservoirFromFirstActiveRRecord_WhenWinterOmitted()
+    {
+        string hst = string.Join("\n", new[]
+        {
+            "10046500F2007001   150.0",
+            "10046500F2007060   200.0",
+            "10055500R2007060  582664.0"
+        });
+
+        var bearBasin = new BasinConfiguration { BasinId = "bear_wd11", BasinName = "Bear", Reaches = new List<ReachDefinition> { new(1, "R1", 10046500, 10055500, new(), 10055500) }, Reservoirs = new List<ReservoirDefinition> { new(10055500, "BearLake", 1, 1, 1421000) } }; var (_, phys, _) = LegacyFortranParser.ParseHst(hst, 2007, bearBasin);
+        Assert.Equal(582664.0, phys[new DateOnly(2007, 1, 1)], 1);
+        Assert.Equal(582664.0, phys[new DateOnly(2007, 3, 1)], 1);
+    }
+
+    [Fact]
+    public void ExtractCarryoverMap_CapturesPositiveUserBalancesForContinuousChaining()
+    {
+        var summary = new YearlyRunSummary(
+            2005, 365, new DateOnly(2004, 11, 1), new DateOnly(2005, 10, 31),
+            new DateOnly(2005, 6, 12), 810342.0, 500000.0, 120000.0, 295824.0,
+            new Dictionary<string, double>
+            {
+                ["USER_13203000__T1"] = 116798.9,
+                ["USER_13203760__T2"] = 0.0,
+                ["UNCONTRACTED_SYSTEM__T99"] = 15000.0
+            },
+            new List<DailyLedgerEntry>()
+        );
+
+        var map = UnifiedAccountingEngine.ExtractCarryoverMap(summary);
+        Assert.Single(map);
+        Assert.Equal(116798.9, map[(13203000, 1)], 1);
+    }
 }
+
+

@@ -69,10 +69,13 @@ public partial class MainWindow : Window
         var batchRows = new List<object>();
         var userCols = basin.Spaceholders.Select(u => u.Name).ToList();
         _csvLines = new List<string> { "Year,Days,PeakDate,PeakStorageAF,EndStorageAF," + string.Join(",", userCols) };
+        bool isContinuous = ContinuousCheck.IsChecked == true;
+        Dictionary<(int StationId, int Tier), double>? carryForward = null;
         for (int yr = 1986; yr <= 2025; yr++)
         {
-            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true));
+            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), carryForwardFromPreviousYear: isContinuous ? carryForward : null);
             if (res is null) continue;
+            if (isContinuous) carryForward = UnifiedAccountingEngine.ExtractCarryoverMap(res);
             _lastSummaries.Add(res);
             batchRows.Add(new { res.Year, res.DaysSimulated, PeakDate = res.DayOfAllocationPeak.ToString(), PeakAF = res.PeakPhysStorageAf, Oct31EndAF = res.EndingPhysStorageAf });
             var vals = userCols.Select(u => res.EndingUserBalances.GetValueOrDefault(u, 0.0).ToString("F1"));
@@ -135,6 +138,10 @@ public partial class MainWindow : Window
             SummaryText.Text = $"Exported {net.Nodes.Count} nodes & {net.Edges.Count} edges to {dlg.FileName}";
         }
     }
+
+    private void OnForensicAuditClick(object sender, RoutedEventArgs e)
+    {
+        ForensicAuditLauncher.OpenAuditReport();
+        SummaryText.Text = "Opened Forensic Audit report via ForensicAuditLauncher.";
+    }
 }
-
-
