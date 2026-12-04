@@ -101,6 +101,8 @@ if (args.Contains("--detect-rts-errors"))
     return;
 }
 
+if (args.Contains("--export-storage-changes")) { var bCfg = File.Exists(basinJsonPath) ? BasinConfiguration.LoadFromFile(basinJsonPath) : LegacyBasinBuilder.BuildFromFolder(dir, basinId); string outStc = Path.Combine("basins", basinId, $"{basinId}_storage_changes.json"); int cnt = StorageHistoryTracker.ExportStorageEventsJson(bCfg, dir, outStc); Console.WriteLine($"Exported {cnt} historical storage change/transfer events -> {outStc}"); return; }
+if (args.Contains("--export-wr-changes")) { var bCfg = File.Exists(basinJsonPath) ? BasinConfiguration.LoadFromFile(basinJsonPath) : LegacyBasinBuilder.BuildFromFolder(dir, basinId); string outWrc = Path.Combine("basins", basinId, $"{basinId}_water_right_changes.json"); int cnt = RtsHistoryTracker.ExportChangeEventsJson(bCfg, dir, outWrc, useSlidingScale); Console.WriteLine($"Exported {cnt} historical water-right change events -> {outWrc}"); return; }
 if (args.Contains("--audit-rts"))
 {
     Console.WriteLine($"=== ANNUAL .RTS WATER RIGHT CHANGE AUDIT ({dir}) ===");
@@ -132,7 +134,7 @@ if (args.Contains("--build-from") || !File.Exists(basinJsonPath)) basin.SaveToFi
 Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode}) ===");
 if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);
 
-bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
+bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; int stcIdx = Array.IndexOf(args, "--storage-changes"); var stChanges = (stcIdx >= 0 && stcIdx + 1 < args.Length) ? StorageHistoryTracker.LoadFromFile(args[stcIdx + 1]) : null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
 var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,AccountName,BalanceAf" };
 var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf" };
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
@@ -152,7 +154,7 @@ else if (args.Contains("--node-routing"))
 
 for (int yr = 1986; yr <= 2025; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(basinId.Contains("boise") && useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -228,6 +230,8 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
+
 
 
 

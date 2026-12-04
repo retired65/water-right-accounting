@@ -34,7 +34,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -49,7 +49,7 @@ public static class UnifiedAccountingEngine
         if (dates.Count == 0) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
-        var initCarryover = carryForwardFromPreviousYear ?? LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); var accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover);
+        List<SpaceholderAccount> accounts; if (carryForwardAccounts is { Count: > 0 }) { accounts = carryForwardAccounts.Select(a => new SpaceholderAccount { Name = a.Name, Tier = a.Tier, ContractSpace = a.ContractSpace, Balance = a.Balance, ReachIndex = a.ReachIndex, StaticShrinkageRate = a.StaticShrinkageRate, IsStreamflowAcct = a.IsStreamflowAcct }).ToList(); } else { var initCarryover = carryForwardFromPreviousYear ?? LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover); }
         var stnToSub = basin.Spaceholders.ToDictionary(
             sh => sh.StationId,
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
@@ -77,6 +77,7 @@ public static class UnifiedAccountingEngine
         foreach (var d in dates)
         {
             WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
+            StorageHistoryTracker.ApplyEventsForDate(accounts, storageChanges, d);
             var obsList = obsByDate.GetValueOrDefault(d, new());
             double curPhys = physByDate.GetValueOrDefault(d);
             double deltaS = curPhys - prevPhys;
@@ -147,7 +148,7 @@ public static class UnifiedAccountingEngine
         var userEnd = end.Balances.GroupBy(kv => kv.Key.Split("__").First())
             .ToDictionary(g => g.Key, g => Math.Round(g.Sum(x => x.Value), 1));
 
-        if (endingRightsOut is not null) { endingRightsOut.Clear(); endingRightsOut.AddRange(rights); }
+        if (endingRightsOut is not null) { endingRightsOut.Clear(); endingRightsOut.AddRange(rights); } if (endingAccountsOut is not null) { endingAccountsOut.Clear(); endingAccountsOut.AddRange(accounts); }
         return new YearlyRunSummary(
             year, dates.Count, dates.First(), end.Date, peak.Date,
             Math.Round(peak.PhysStorageAf, 1), Math.Round(totNfAccrual, 1),
@@ -183,4 +184,5 @@ public static class UnifiedAccountingEngine
         return map;
     }
 }
+
 

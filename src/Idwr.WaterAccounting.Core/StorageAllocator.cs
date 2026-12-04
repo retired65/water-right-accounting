@@ -123,7 +123,7 @@ public static class StorageAllocator
                 rem -= draw;
             }
         }
-        bool isLateSeasonHoldback = mode == ReconciliationMode.StorageReport && ((date.Month == 9 && date.Day >= 15) || date.Month is 10 or 11);
+        bool isLateSeasonHoldback = mode == ReconciliationMode.StorageReport && basin.IsLateSeasonHoldbackDate(date);
         double remFill = Math.Max(0.0, deltaPhysStorageAf);
         var lateAcct = accounts.FirstOrDefault(a => a.Name == "LATE_SEASON_FILL__T98");
         if (!isLateSeasonHoldback && lateAcct is { Balance: > 0 })

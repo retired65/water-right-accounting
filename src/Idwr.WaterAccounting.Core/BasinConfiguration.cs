@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Idwr.WaterAccounting.Core;
@@ -21,6 +21,18 @@ public class BasinConfiguration
     public Dictionary<int, string> StationNames { get; set; } = new();
     public List<ReservoirFillTierDefinition> ReservoirFillOrder { get; set; } = new();
     public List<CombinedGroupMember> CombinedGroups { get; set; } = new();
+    public int LateSeasonHoldbackStartMonth { get; set; } = 9;
+    public int LateSeasonHoldbackStartDay { get; set; } = 15;
+    public int LateSeasonResetMonth { get; set; } = 11;
+    public int LateSeasonResetDay { get; set; } = 1;
+
+    public bool IsLateSeasonHoldbackDate(DateOnly date)
+    {
+        int cur = date.Month * 100 + date.Day;
+        int start = LateSeasonHoldbackStartMonth * 100 + LateSeasonHoldbackStartDay;
+        int reset = LateSeasonResetMonth * 100 + LateSeasonResetDay;
+        return start <= reset ? (cur >= start && cur < reset) : (cur >= start || cur < reset);
+    }
 
     public void ApplyCombinedGroups(IEnumerable<CombinedGroupMember> members)
     {

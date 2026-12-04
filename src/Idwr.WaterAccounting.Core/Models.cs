@@ -26,7 +26,7 @@ public class SpaceholderAccount
 {
     public required string Name { get; init; }
     public required int Tier { get; init; }
-    public required double ContractSpace { get; init; }
+    public required double ContractSpace { get; set; }
     public double Balance { get; set; }
     public required int ReachIndex { get; init; }
     public double StaticShrinkageRate { get; init; }
@@ -37,4 +37,5 @@ public record DailyBasinInputs(DateOnly Date, double PhysStorageAf, Dictionary<s
 public record DailyLedgerEntry(DateOnly Date, double PhysStorageAf, double PassThroughAf, double FloodReleaseAf, Dictionary<string, double> Balances, Dictionary<int, double>? StationDiversionsAf = null, Dictionary<int, double>? StationNaturalFlowAf = null, Dictionary<int, double>? ReachStreamflowAf = null, Dictionary<string, double>? EdgeNaturalFlowAf = null);
 public record YearlyRunSummary(int Year, int DaysSimulated, DateOnly StartDate, DateOnly EndDate, DateOnly DayOfAllocationPeak, double PeakPhysStorageAf, double TotalResNfAccrualAf, double TotalPassThroughAf, double EndingPhysStorageAf, Dictionary<string, double> EndingUserBalances, List<DailyLedgerEntry> Ledger);
 public enum SolverMode { DirectPass, Iterative }
+
 

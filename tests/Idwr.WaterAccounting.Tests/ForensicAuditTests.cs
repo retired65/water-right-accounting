@@ -120,7 +120,7 @@ public class ForensicAuditTests
         Assert.Equal(40.0, accounts.First(a => a.Name == "USER_102__T1").Balance, 1);
         StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 10, 1), 160.0, 20.0, new(), ReconciliationMode.StorageReport);
         Assert.Equal(20.0, accounts.First(a => a.Name == "LATE_SEASON_FILL__T98").Balance, 1);
-        StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 12, 1), 160.0, 0.0, new(), ReconciliationMode.StorageReport);
+        StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 11, 1), 160.0, 0.0, new(), ReconciliationMode.StorageReport);
         Assert.Equal(0.0, accounts.First(a => a.Name == "LATE_SEASON_FILL__T98").Balance, 1);
         Assert.Equal(60.0, accounts.First(a => a.Name == "USER_102__T1").Balance, 1);
     }

@@ -1,0 +1,12 @@
+BasinId,AttributionCategory,EventCount,CumulativeAbsDeltaAf,MaxSingleDeltaAf,MaxExample
+bear_wd11,Cat 3: Legacy Fixed-Width .HST R-Record Formatting / Gage Spikes,2,860764.00,582664.00,"WY2007 BASIN_RESERVOIRS (+582,664.0 AF)"
+boise_wd63,Cat 1: Manual Inter-Year Carryover Adjustments (.STOCRY Jumps),12,183452.60,54120.00,"WY2001 USER_13201991 (-54,120.0 AF)"
+boise_wd63,Cat 2: Legacy Negative Carryover / Excess-Use Debt,5,52347.70,49210.70,"WY2001 UNITED STATES OF AMERICA ACTING THROUGH (T4) (-49,210.7 AF)"
+boise_wd63,Cat 3: Legacy Fixed-Width .HST R-Record Formatting / Gage Spikes,1,1086721.00,1086721.00,"WY1986 BASIN_RESERVOIRS (+1,086,721.0 AF)"
+boise_wd63,Cat 4: Flood-Control / Uncontracted Surcharge Above Contract Cap,28,1825278.00,100097.00,"WY1986 BASIN_RESERVOIRS (+100,097.0 AF)"
+boise_wd63,"Cat 5: Storage Report Methodology (Day-of-Allocation Pro-Rata, Late Fill Reset, Off-Line Rental Trades)",426,2933854.50,107694.60,"WY2004 13203000 NEW YORK (+107,694.6 AF)"
+payette_wd65,Cat 1: Manual Inter-Year Carryover Adjustments (.STOCRY Jumps),163,1011509.20,249453.80,"WY2006 CASCADE UNCONTR (+249,453.8 AF)"
+payette_wd65,Cat 2: Legacy Negative Carryover / Excess-Use Debt,94,208366.30,79780.90,"WY1993 CASCADE UNCONTR (T5) (-79,780.9 AF)"
+payette_wd65,Cat 3: Legacy Fixed-Width .HST R-Record Formatting / Gage Spikes,4,1757894.90,485133.00,"WY1985 BASIN_RESERVOIRS (+485,133.0 AF)"
+payette_wd65,"Cat 5: Storage Report Methodology (Day-of-Allocation Pro-Rata, Late Fill Reset, Off-Line Rental Trades)",469,2689477.40,206805.80,"WY2010 99999901 CASCADE UNCONTR (-206,805.8 AF)"
+snake_wd01,Cat 1: Manual Inter-Year Carryover Adjustments (.STOCRY Jumps),124,2952311.80,1045195.50,"WY2011 Aberdeen-Springfield Canal (+1,045,195.5 AF)"
