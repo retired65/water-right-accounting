@@ -34,7 +34,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -43,8 +43,7 @@ public static class UnifiedAccountingEngine
         var alcTxt = (!hstTxt.Contains("R19") && !hstTxt.Contains("R20")) ? FindAnyExtForYear(dataDir, year, "alc") : null;
         if (alcTxt is not null) hstTxt += "\n" + alcTxt;
 
-        var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach));
-        var rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true));
+        List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach)); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
         if (dates.Count == 0) return null;
@@ -77,6 +76,7 @@ public static class UnifiedAccountingEngine
 
         foreach (var d in dates)
         {
+            WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
             var obsList = obsByDate.GetValueOrDefault(d, new());
             double curPhys = physByDate.GetValueOrDefault(d);
             double deltaS = curPhys - prevPhys;
@@ -147,6 +147,7 @@ public static class UnifiedAccountingEngine
         var userEnd = end.Balances.GroupBy(kv => kv.Key.Split("__").First())
             .ToDictionary(g => g.Key, g => Math.Round(g.Sum(x => x.Value), 1));
 
+        if (endingRightsOut is not null) { endingRightsOut.Clear(); endingRightsOut.AddRange(rights); }
         return new YearlyRunSummary(
             year, dates.Count, dates.First(), end.Date, peak.Date,
             Math.Round(peak.PhysStorageAf, 1), Math.Round(totNfAccrual, 1),
@@ -182,3 +183,4 @@ public static class UnifiedAccountingEngine
         return map;
     }
 }
+

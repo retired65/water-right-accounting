@@ -121,5 +121,33 @@ public class ForensicAuditTests
         StorageAllocator.StepDailyStorage(basin, accounts, new(), Array.Empty<DailyReachObservation>(), nf, new DateOnly(2005, 10, 1), 160.0, 20.0, new(), ReconciliationMode.StorageReport);
         Assert.Equal(20.0, accounts.First(a => a.Name == "LATE_SEASON_FILL__T98").Balance, 1);
     }
-}
 
+    [Fact]
+    public void WaterRightChangeEngine_AppliesAddModifyTransferRemoveOnAnyDate()
+    {
+        var rights = new List<WaterRight>
+        {
+            new("WR_100", "CanalA", new DateOnly(1890, 5, 1), 2, 50.0, double.PositiveInfinity, false, false, "01-01", "12-31")
+        };
+        var events = new List<WaterRightChangeEvent>
+        {
+            new("E1", new DateOnly(2005, 6, 15), WaterRightChangeType.AddRight, "WR_200", OwnerName: "CanalB", PriorityDate: new DateOnly(1920, 4, 1), ReachIndex: 3, RateCfs: 25.0),
+            new("E2", new DateOnly(2005, 7, 10), WaterRightChangeType.TransferRight, "WR_100", TargetRightId: "WR_100_DST", OwnerName: "CanalC", ReachIndex: 5, RateCfs: 20.0),
+            new("E3", new DateOnly(2005, 8, 1), WaterRightChangeType.ModifyRight, "WR_200", RateCfs: 15.0),
+            new("E4", new DateOnly(2005, 10, 31), WaterRightChangeType.RemoveRight, "WR_200")
+        };
+
+        WaterRightChangeEngine.ApplyEventsForDate(rights, events, new DateOnly(2005, 6, 15));
+        Assert.Equal(2, rights.Count);
+
+        WaterRightChangeEngine.ApplyEventsForDate(rights, events, new DateOnly(2005, 7, 10));
+        Assert.Equal(30.0, rights.First(r => r.RightId == "WR_100").MaxRateCfs, 1);
+        Assert.Equal(20.0, rights.First(r => r.RightId == "WR_100_DST").MaxRateCfs, 1);
+
+        WaterRightChangeEngine.ApplyEventsForDate(rights, events, new DateOnly(2005, 8, 1));
+        Assert.Equal(15.0, rights.First(r => r.RightId == "WR_200").MaxRateCfs, 1);
+
+        WaterRightChangeEngine.ApplyEventsForDate(rights, events, new DateOnly(2005, 10, 31));
+        Assert.DoesNotContain(rights, r => r.RightId == "WR_200");
+    }
+}
