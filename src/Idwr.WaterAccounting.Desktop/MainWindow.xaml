@@ -1,40 +1,71 @@
-<Window x:Class="Idwr.WaterAccounting.Desktop.MainWindow"
+﻿<Window x:Class="Idwr.WaterAccounting.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="IDWR Unified Multi-Basin Accounting Engine (.NET 8)" Height="660" Width="1220">
   <Grid Margin="14">
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
-    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+
+    <!-- Row 1: Basin & Model Setup -->
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
       <TextBlock Text="Basin:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-      <ComboBox x:Name="BasinBox" Width="120" IsEditable="True" Text="boise_wd63" SelectionChanged="OnBasinSelectionChanged" Margin="0,0,8,0"/>
+      <ComboBox x:Name="BasinBox" Width="130" IsEditable="True" Text="boise_wd63" SelectionChanged="OnBasinSelectionChanged" Margin="0,0,10,0"/>
       <TextBlock Text="Folder:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-      <ComboBox x:Name="DirBox" IsEditable="True" Text="D:\Data\BoiseRiver" Width="165" Margin="0,0,5,0"/>
-      <Button Content="Build Model" Click="OnBuildModelClick" Padding="8,4" Margin="0,0,5,0" Background="#0D9488" Foreground="White"/>
-      <Button Content="Calibrate Lags" Click="OnCalibrateLagsClick" Padding="8,4" Margin="0,0,8,0" Background="#B45309" Foreground="White" ToolTip="Compute optimal travel lag days from historical gage flow pulses"/>
-      <TextBlock Text="Year:" VerticalAlignment="Center" Margin="0,0,4,0"/>
-      <TextBox x:Name="YearBox" Text="1999" Width="44" Margin="0,0,6,0"/>
-      <ComboBox x:Name="ModeBox" Width="135" SelectedIndex="2" Margin="0,0,6,0">
-        <ComboBoxItem Content="StaticShrinkage"/><ComboBoxItem Content="ClosedLoop"/><ComboBoxItem Content="NestedDownstream"/><ComboBoxItem Content="StorageReport"/>
+      <ComboBox x:Name="DirBox" IsEditable="True" Text="D:\Data\BoiseRiver" Width="210" Margin="0,0,8,0"/>
+      <Button Content="Build Model" Click="OnBuildModelClick" Padding="10,4" Margin="0,0,6,0" Background="#0D9488" Foreground="White"/>
+      <Button Content="Calibrate Lags" Click="OnCalibrateLagsClick" Padding="10,4" Margin="0,0,12,0" Background="#B45309" Foreground="White" ToolTip="Compute optimal travel lag days from historical gage flow pulses"/>
+      <TextBlock Text="Year:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+      <TextBox x:Name="YearBox" Text="1999" Width="50" Margin="0,0,10,0"/>
+      <TextBlock Text="Mode:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+      <ComboBox x:Name="ModeBox" Width="145" SelectedIndex="2" Margin="0,0,10,0">
+        <ComboBoxItem Content="StaticShrinkage"/>
+        <ComboBoxItem Content="ClosedLoop"/>
+        <ComboBoxItem Content="NestedDownstream"/>
+        <ComboBoxItem Content="StorageReport"/>
       </ComboBox>
-      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0"/><CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/><CheckBox x:Name="ContinuousCheck" Content="Continuous" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Carry Oct 31 ending user storage balances continuously into the next water year instead of reading .STOCRY annually"/><ComboBox x:Name="SolverBox" Width="100" Margin="0,0,6,0" SelectedIndex="0" ToolTip="Allocation Solver Mode"><ComboBoxItem Content="DirectPass"/><ComboBoxItem Content="Iterative"/></ComboBox><CheckBox x:Name="UseGisCheck" Content="GIS Net" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Route through edited GIS network CSVs (basins\gis_export\{basin}_nodes.csv &amp; _edges.csv)"/>
-      <Button Content="Run Year" Click="OnRunClick" Padding="8,4" Margin="0,0,4,0" Background="#0F4C81" Foreground="White"/>
-      <Button Content="Run Batch" Click="OnBatchClick" Padding="8,4" Margin="0,0,4,0" Background="#1E6B52" Foreground="White"/>
-      <Button Content="Export CSV" Click="OnExportCsvClick" Padding="8,4" Margin="0,0,4,0" Background="#475569" Foreground="White"/>
-      <Button Content="Save SQL" Click="OnSaveSqlClick" Padding="8,4" Margin="0,0,4,0" Background="#7C2D12" Foreground="White"/>
-      <Button Content="Load SQL" Click="OnLoadSqlClick" Padding="8,4" Margin="0,0,4,0" Background="#4338CA" Foreground="White"/><Button Content="Forensic Audit" Click="OnForensicAuditClick" Padding="8,4" Background="#9333EA" Foreground="White" ToolTip="Open ForensicAuditLauncher summary report"/>
+      <TextBlock Text="Solver:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+      <ComboBox x:Name="SolverBox" Width="105" SelectedIndex="0" ToolTip="Allocation Solver Mode">
+        <ComboBoxItem Content="DirectPass"/>
+        <ComboBoxItem Content="Iterative"/>
+      </ComboBox>
     </StackPanel>
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+
+    <!-- Row 2: Routing Options & Run / Export Actions -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0"/>
+      <CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/>
+      <CheckBox x:Name="ContinuousCheck" Content="Continuous" IsChecked="False" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Carry Oct 31 ending user storage balances continuously into the next water year instead of reading .STOCRY annually"/>
+      <CheckBox x:Name="UseGisCheck" Content="GIS Net" IsChecked="False" VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="Route through edited GIS network CSVs (basins\gis_export\{basin}_nodes.csv &amp; _edges.csv)"/>
+      <Button Content="Run Year" Click="OnRunClick" Padding="10,4" Margin="0,0,6,0" Background="#0F4C81" Foreground="White"/>
+      <Button Content="Run Batch" Click="OnBatchClick" Padding="10,4" Margin="0,0,6,0" Background="#1E6B52" Foreground="White"/>
+      <Button Content="Export CSV" Click="OnExportCsvClick" Padding="10,4" Margin="0,0,6,0" Background="#475569" Foreground="White"/>
+      <Button Content="Export GraphML" Click="ExportGraphMl_Click" Padding="10,4" Margin="0,0,6,0" Background="#0284C7" Foreground="White" ToolTip="Export yEd GraphML (exports ArcGIS GIS network when 'GIS Net' is checked, or Fortran reach order when unchecked)"/>
+      <Button Content="Save SQL" Click="OnSaveSqlClick" Padding="10,4" Margin="0,0,6,0" Background="#7C2D12" Foreground="White"/>
+      <Button Content="Load SQL" Click="OnLoadSqlClick" Padding="10,4" Margin="0,0,6,0" Background="#4338CA" Foreground="White"/>
+      <Button Content="Forensic Audit" Click="OnForensicAuditClick" Padding="10,4" Background="#9333EA" Foreground="White" ToolTip="Open ForensicAuditLauncher summary report"/>
+    </StackPanel>
+
+    <!-- Row 3: SQL & Change Files -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
       <TextBlock Text="SQL Conn:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-      <TextBox x:Name="SqlBox" Text="Server=localhost;Database=BoiseWaterAccounting;Trusted_Connection=True;TrustServerCertificate=True;" Width="320" Margin="0,0,8,0"/><TextBlock Text="WR Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/><TextBox x:Name="WrChangesBox" Width="210" Margin="0,0,2,0"/><Button Content="..." Click="OnBrowseWrChangesClick" Padding="6,2" Margin="0,0,8,0"/><TextBlock Text="Storage Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/><TextBox x:Name="StorageChangesBox" Width="210" Margin="0,0,2,0"/><Button Content="..." Click="OnBrowseStorageChangesClick" Padding="6,2"/>
+      <TextBox x:Name="SqlBox" Text="Server=localhost;Database=BoiseWaterAccounting;Trusted_Connection=True;TrustServerCertificate=True;" Width="320" Margin="0,0,10,0"/>
+      <TextBlock Text="WR Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+      <TextBox x:Name="WrChangesBox" Width="210" Margin="0,0,2,0"/>
+      <Button Content="..." Click="OnBrowseWrChangesClick" Padding="6,2" Margin="0,0,10,0"/>
+      <TextBlock Text="Storage Changes:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+      <TextBox x:Name="StorageChangesBox" Width="210" Margin="0,0,2,0"/>
+      <Button Content="..." Click="OnBrowseStorageChangesClick" Padding="6,2"/>
     </StackPanel>
-    <TextBlock x:Name="SummaryText" Grid.Row="2" FontWeight="SemiBold" Margin="0,0,0,8" Text="Ready. Toggle 'Use Lags' or click 'Calibrate Lags' to compute reach travel times from historical gage flows."/>
-    <DataGrid x:Name="ResultsGrid" Grid.Row="3" AutoGenerateColumns="True" IsReadOnly="True"/>
+
+    <!-- Row 4: Status Summary -->
+    <TextBlock x:Name="SummaryText" Grid.Row="3" FontWeight="SemiBold" Margin="0,0,0,8" Text="Ready. Toggle 'Use Lags' or click 'Calibrate Lags' to compute reach travel times from historical gage flows."/>
+
+    <!-- Row 5: Results Grid -->
+    <DataGrid x:Name="ResultsGrid" Grid.Row="4" AutoGenerateColumns="True" IsReadOnly="True"/>
   </Grid>
 </Window>
-
-
-
-
-

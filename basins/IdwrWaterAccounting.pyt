@@ -1,10 +1,10 @@
-import arcpy, csv, os, subprocess
+﻿import arcpy, csv, os, subprocess
 
 class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -15,7 +15,7 @@ class SyncAndRunWaterAccounting(object):
     def getParameterInfo(self):
         # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
-        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
 
         p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
         p_basin.filter.type = "ValueList"
@@ -232,7 +232,7 @@ class ApplyBasinMapSymbology(object):
     def getParameterInfo(self):
         # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
-        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
 
         p_basin = arcpy.Parameter(displayName="Basin Filter (Optional - ALL for all basins)", name="basin_id", datatype="GPString", parameterType="Optional", direction="Input")
         p_basin.filter.type = "ValueList"
@@ -347,9 +347,9 @@ class TraceReachesAlongNhd(object):
     def getParameterInfo(self):
         # Optional Watermaster Adjustments JSON parameter supported via --adjustments
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
-        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
 
-        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Feature Class or Layer (NHDFlowline)", name="nhd_flowlines", datatype="GPFeatureLayer", parameterType="Required", direction="Input")
+        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Feature Class or Layer (NHDFlowline)", name="nhd_flowlines", datatype=["GPFeatureLayer", "DEFeatureClass"], parameterType="Required", direction="Input"); p_nhd.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb\Payette_NHDFlowline"
 
         p_basin = arcpy.Parameter(displayName="Basin ID Filter (Optional - Leave Blank for All)", name="basin_id", datatype="GPString", parameterType="Optional", direction="Input")
         p_basin.filter.type = "ValueList"
@@ -546,9 +546,12 @@ class TraceReachesAlongNhd(object):
                 k_end = snap_to_nhd(p_end, allow_canal=(rsub == 3 or node_subtypes.get(t_id) == 3))
                 if k_start and k_end:
                     path_pts, gnis_best = shortest_nhd_pts(k_start, k_end)
+                    straight_d = math.hypot(p_end.X - p_start.X, p_end.Y - p_start.Y)
                     if path_pts and len(path_pts) >= 2:
                         full_pts = [p_start] + path_pts + [p_end]
                         new_poly = arcpy.Polyline(arcpy.Array(full_pts), target_sr)
+                        if straight_d > 0 and new_poly.length > max(5000.0, straight_d * 4.0):
+                            new_poly = arcpy.Polyline(arcpy.Array([p_start, p_end]), target_sr)
                         rname = (gnis_best or cur_name or fallback_name)[:120]
                         if gnis_best:
                             nhd_named += 1
@@ -569,7 +572,7 @@ class ValidateAccountingNetwork(object):
 
     def getParameterInfo(self):
         p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
-        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
         p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
         p_basin.filter.type = "ValueList"
         p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
@@ -663,4 +666,130 @@ class ValidateAccountingNetwork(object):
                             arcpy.SelectLayerByAttribute_management(lyr, "NEW_SELECTION", q)
             except Exception as ex:
                 arcpy.AddWarning(f"Could not update map selection: {ex}")
+
+
+
+class LocateDiversionsFromWrpod(object):
+    def __init__(self):
+        self.label = "5. Locate Diversion Nodes from IDWR WRPOD Shapefile"
+        self.description = "Matches AccountingNodes diversions to IDWR wrpod.shp via unified_rights.json OfficialWaterRightNumbers (with reach-median outlier filtering), updates node SHAPE@XY locations on the map, and reconnects attached AccountingReaches."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
+
+        p_wrpod = arcpy.Parameter(displayName="IDWR WRPOD Shapefile (wrpod.shp)", name="wrpod_shp", datatype="DEFeatureClass", parameterType="Required", direction="Input")
+        p_wrpod.value = r"D:\Data\wrpod\wrpod.shp"
+
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "payette_wd65"
+
+        p_max_km = arcpy.Parameter(displayName="Max Outlier Distance from Reach Median (km)", name="max_outlier_km", datatype="GPDouble", parameterType="Optional", direction="Input")
+        p_max_km.value = 45.0
+
+        return [p_gdb, p_wrpod, p_basin, p_max_km]
+
+    def execute(self, parameters, messages):
+        import json, math, statistics
+        gdb_path = parameters[0].valueAsText
+        wrpod_shp = parameters[1].valueAsText
+        basin_id = parameters[2].valueAsText
+        max_dist_m = float(parameters[3].value or 45.0) * 1000.0
+
+        repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
+        ur_path = os.path.join(repo_root, "basins", basin_id, "unified_rights.json")
+        if not os.path.exists(ur_path):
+            arcpy.AddError(f"Missing {ur_path}. Build/enrich unified_rights.json first.")
+            return
+
+        with open(ur_path, "r", encoding="utf-8") as fp:
+            rights = json.load(fp)
+
+        stn_to_wrs = {}
+        needed_wrs = set()
+        for r in rights:
+            owner = str(r.get("OwnerName", ""))
+            if owner.startswith("STN_") and owner[4:].isdigit():
+                stn = int(owner[4:])
+                raw_wrs = str(r.get("OfficialWaterRightNumbers") or "")
+                toks = [t.strip().upper() for t in raw_wrs.split(";") if t.strip()]
+                if toks:
+                    stn_to_wrs.setdefault(stn, set()).update(toks)
+                    needed_wrs.update(toks)
+
+        arcpy.AddMessage(f"[{basin_id}] Loaded {len(needed_wrs)} official water right numbers across {len(stn_to_wrs)} diversion stations.")
+        if not needed_wrs:
+            arcpy.AddWarning("No OfficialWaterRightNumbers found in unified_rights.json.")
+            return
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        target_sr = arcpy.Describe(nodes_fc).spatialReference
+
+        wr_pts = {}
+        with arcpy.da.SearchCursor(wrpod_shp, ["WaterRight", "SHAPE@XY"], spatial_reference=target_sr) as cur:
+            for wr, xy in cur:
+                if not wr or not xy or xy[0] is None:
+                    continue
+                key = str(wr).strip().upper()
+                if key in needed_wrs and (abs(xy[0]) > 100.0 and abs(xy[1]) > 100.0):
+                    wr_pts.setdefault(key, []).append((float(xy[0]), float(xy[1])))
+
+        arcpy.AddMessage(f"Matched {len(wr_pts)} / {len(needed_wrs)} water rights in {wrpod_shp}.")
+
+        where = f"BasinId = '{basin_id}'"
+        div_rows = []
+        with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeSubtype", "ReachIndex", "StationOrGageId", "SHAPE@XY"], where) as cur:
+            for nid, nsub, ridx, stn, xy in cur:
+                if nsub == 3 and stn and int(stn) in stn_to_wrs:
+                    cands = []
+                    for tok in stn_to_wrs[int(stn)]:
+                        cands.extend(wr_pts.get(tok, []))
+                    if cands:
+                        div_rows.append((nid, int(ridx or 1), int(stn), cands))
+
+        # Compute reach median coordinates from primary candidate points
+        reach_med = {}
+        by_reach = {}
+        for nid, ridx, stn, cands in div_rows:
+            by_reach.setdefault(ridx, []).append(cands[0])
+        for ridx, pts in by_reach.items():
+            reach_med[ridx] = (statistics.median(p[0] for p in pts), statistics.median(p[1] for p in pts))
+
+        chosen_xy = {}
+        rejected_outliers = 0
+        for nid, ridx, stn, cands in div_rows:
+            if ridx in reach_med:
+                mx, my = reach_med[ridx]
+                best = min(cands, key=lambda p: math.hypot(p[0] - mx, p[1] - my))
+                if math.hypot(best[0] - mx, best[1] - my) > max_dist_m:
+                    rejected_outliers += 1
+                    continue
+            else:
+                best = cands[0]
+            chosen_xy[nid] = best
+
+        updated_nodes = 0
+        with arcpy.da.UpdateCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) as cur:
+            for nid, xy in cur:
+                if nid in chosen_xy:
+                    cur.updateRow([nid, chosen_xy[nid]])
+                    updated_nodes += 1
+
+        # Reconnect endpoints of AccountingReaches attached to moved nodes
+        all_coords = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
+        updated_edges = 0
+        with arcpy.da.UpdateCursor(edges_fc, ["FromNodeId", "ToNodeId", "SHAPE@"], where) as cur:
+            for f_id, t_id, geom in cur:
+                if (f_id in chosen_xy or t_id in chosen_xy) and f_id in all_coords and t_id in all_coords:
+                    cur.updateRow([f_id, t_id, arcpy.Polyline(arcpy.Array([all_coords[f_id], all_coords[t_id]]), target_sr)])
+                    updated_edges += 1
+
+        arcpy.AddMessage(f"Updated {updated_nodes} Diversion nodes to WRPOD coordinates ({rejected_outliers} >{max_dist_m/1000:.0f} km outliers skipped) and reconnected {updated_edges} AccountingReaches.")
+        arcpy.AddMessage("Tip: Run Tool #3 (Snap & Trace Accounting Reaches Along NHD Flowlines) next to snap moved diversion reaches back onto NHD river curves.")
+
+
 

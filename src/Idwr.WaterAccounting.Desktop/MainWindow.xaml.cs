@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using Idwr.WaterAccounting.Core;
@@ -56,14 +56,14 @@ public partial class MainWindow : Window
     private SolverMode SelectedSolver =>
         Enum.Parse<SolverMode>(((System.Windows.Controls.ComboBoxItem)SolverBox.SelectedItem).Content.ToString()!);
 
-    private RiverNetwork? TryLoadGisNetwork(string basinId)
+        private RiverNetwork? TryLoadGisNetwork(string basinId)
     {
         if (UseGisCheck.IsChecked != true) return null;
-        string nodesCsv = Path.Combine("basins", "gis_export", $"{basinId}_nodes.csv");
-        string edgesCsv = Path.Combine("basins", "gis_export", $"{basinId}_edges.csv");
-        if (!File.Exists(nodesCsv) || !File.Exists(edgesCsv))
-            throw new FileNotFoundException($"GIS network CSVs not found for '{basinId}'. Export from ArcGIS Pro Tool #1 first.");
-        return RiverNetwork.LoadFromGisCsvs(nodesCsv, edgesCsv);
+        string gisDir = Path.Combine("basins", "gis_export");
+        var net = RiverNetwork.LoadFromGisCsvs(gisDir, basinId);
+        if (net is null)
+            throw new FileNotFoundException($"GIS network CSVs not found for '{basinId}' in '{Path.GetFullPath(gisDir)}'. Export from ArcGIS Pro Tool #1 first.");
+        return net;
     }
 
     private void OnBuildModelClick(object sender, RoutedEventArgs e)
@@ -91,7 +91,8 @@ public partial class MainWindow : Window
         _lastSummaries = new List<YearlyRunSummary> { res };
         double totSpillAf = Math.Round(res.TotalPassThroughAf, 1);
         double totFloodAf = Math.Round(res.Ledger.Sum(x => x.FloodReleaseAf), 1);
-        SummaryText.Text = $"[{basin.BasinId}] {yr} ({SelectedMode}/{SelectedSolver}{(net is not null ? "/GIS" : "")}) | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf:N1} AF) | Spill: {totSpillAf:N1} AF | Flood Rel: {totFloodAf:N1} AF | End: {res.EndingPhysStorageAf:N1} AF";
+        string routeTag = net is not null ? $"GIS Network ({net.Nodes.Count} nodes, {net.Edges.Count} edges)" : "Legacy Fortran Reaches";
+        SummaryText.Text = $"[{basin.BasinId}] {yr} | Routing: {routeTag} | {SelectedMode}/{SelectedSolver} | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf:N1} AF) | Spill: {totSpillAf:N1} AF | Flood Rel: {totFloodAf:N1} AF | End: {res.EndingPhysStorageAf:N1} AF";
         var rows = res.EndingUserBalances.OrderByDescending(kv => kv.Value).Select(kv => new
         {
             Spaceholder = kv.Key,
@@ -130,7 +131,8 @@ public partial class MainWindow : Window
             var vals = userCols.Select(u => res.EndingUserBalances.GetValueOrDefault(u, 0.0).ToString("F1"));
             _csvLines.Add($"{res.Year},{res.DaysSimulated},{res.DayOfAllocationPeak},{res.PeakPhysStorageAf:F1},{spillAf:F1},{floodAf:F1},{res.EndingPhysStorageAf:F1}," + string.Join(",", vals));
         }
-        SummaryText.Text = $"[{basin.BasinId}] Batch Complete ({mode}): {batchRows.Count} years simulated.";
+        string batchRouteTag = net is not null ? $"GIS Network ({net.Nodes.Count} nodes, {net.Edges.Count} edges)" : "Legacy Fortran Reaches";
+        SummaryText.Text = $"[{basin.BasinId}] Batch Complete | Routing: {batchRouteTag} | {mode}/{SelectedSolver}: {batchRows.Count} years simulated.";
         ResultsGrid.ItemsSource = batchRows;
         _defaultCsvName = $"{basin.BasinId}_batch_{mode}.csv";
     }
@@ -171,20 +173,37 @@ public partial class MainWindow : Window
         ResultsGrid.ItemsSource = diags;
     }
 
-    private void ExportGraphMl_Click(object sender, RoutedEventArgs e)
+        private void ExportGraphMl_Click(object sender, RoutedEventArgs e)
     {
         string id = BasinBox.Text.Trim().ToLowerInvariant().Replace(' ', '_');
         if (string.IsNullOrWhiteSpace(id)) { SummaryText.Text = "Select or enter a Basin ID first."; return; }
-        string bJson = Path.Combine("basins", id, "basin.json");
-        if (!File.Exists(bJson)) { SummaryText.Text = $"Missing {bJson}"; return; }
-        var cfg = BasinConfiguration.LoadFromFile(bJson);
-        var net = RiverNetwork.FromBasinConfiguration(cfg);
-        var dlg = new SaveFileDialog { FileName = $"{id}_network.graphml", Filter = "GraphML Files (*.graphml)|*.graphml" };
+
+        bool useGis = UseGisCheck.IsChecked == true;
+        RiverNetwork? net;
+        string sourceLabel;
+        string defaultName;
+
+        if (useGis)
+        {
+            net = RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), id);
+            if (net is null) { SummaryText.Text = $"Missing GIS CSVs for '{id}' in basins\\gis_export."; return; }
+            sourceLabel = "ArcGIS GIS Network";
+            defaultName = $"{id}_gis_network.graphml";
+        }
+        else
+        {
+            var cfg = GetOrBuildBasin();
+            net = RiverNetwork.FromBasinConfiguration(cfg);
+            IdwrDbfVerifier.AttachUtmCoordinatesToNetwork(net, @"D:\Data\wrpod\wrpod.dbf", Path.Combine("basins", id, "unified_rights.json"));
+            sourceLabel = "Fortran Reach Order";
+            defaultName = $"{id}_fortran_order.graphml";
+        }
+
+        var dlg = new SaveFileDialog { FileName = defaultName, Filter = "GraphML Files (*.graphml)|*.graphml" };
         if (dlg.ShowDialog() == true)
         {
-            IdwrDbfVerifier.AttachUtmCoordinatesToNetwork(net, @"D:\Data\wrpod\wrpod.dbf", Path.Combine("basins", id, "unified_rights.json"));
             net.ExportToGraphMl(dlg.FileName);
-            SummaryText.Text = $"Exported {net.Nodes.Count} nodes & {net.Edges.Count} edges to {dlg.FileName}";
+            SummaryText.Text = $"[{id}] Exported {sourceLabel} ({net.Nodes.Count} nodes, {net.Edges.Count} edges) -> {dlg.FileName}";
         }
     }
 
@@ -194,3 +213,7 @@ public partial class MainWindow : Window
         SummaryText.Text = "Opened Forensic Audit report via ForensicAuditLauncher.";
     }
 }
+
+
+
+
