@@ -11,7 +11,27 @@ public partial class MainWindow : Window
     private string _defaultCsvName = "basin_accounting.csv";
     private List<YearlyRunSummary> _lastSummaries = new();
 
-    public MainWindow() { InitializeComponent(); RefreshBasinList(); }
+    private static readonly Dictionary<string, string> BasinFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["boise_wd63"] = @"D:\Data\BoiseRiver",
+        ["payette_wd65"] = @"D:\Data\PayetteRiver",
+        ["snake_wd01"] = @"D:\Data\SnakeRiver",
+        ["bear_wd11"] = @"D:\Data\BearRiver",
+        ["biglost_wd34"] = @"D:\Data\BigLostRiver"
+    };
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        RefreshBasinList();
+        DirBox.ItemsSource = BasinFolders.Values.ToList();
+    }
+
+    private void OnBasinSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (BasinBox.SelectedItem is string b && BasinFolders.TryGetValue(b, out var folder))
+            DirBox.Text = folder;
+    }
 
     private void RefreshBasinList()
     {
@@ -33,6 +53,19 @@ public partial class MainWindow : Window
     private ReconciliationMode SelectedMode =>
         Enum.Parse<ReconciliationMode>(((System.Windows.Controls.ComboBoxItem)ModeBox.SelectedItem).Content.ToString()!);
 
+    private SolverMode SelectedSolver =>
+        Enum.Parse<SolverMode>(((System.Windows.Controls.ComboBoxItem)SolverBox.SelectedItem).Content.ToString()!);
+
+    private RiverNetwork? TryLoadGisNetwork(string basinId)
+    {
+        if (UseGisCheck.IsChecked != true) return null;
+        string nodesCsv = Path.Combine("basins", "gis_export", $"{basinId}_nodes.csv");
+        string edgesCsv = Path.Combine("basins", "gis_export", $"{basinId}_edges.csv");
+        if (!File.Exists(nodesCsv) || !File.Exists(edgesCsv))
+            throw new FileNotFoundException($"GIS network CSVs not found for '{basinId}'. Export from ArcGIS Pro Tool #1 first.");
+        return RiverNetwork.LoadFromGisCsvs(nodesCsv, edgesCsv);
+    }
+
     private void OnBuildModelClick(object sender, RoutedEventArgs e)
     {
         string id = BasinBox.Text.Trim().ToLowerInvariant().Replace(' ', '_');
@@ -50,15 +83,26 @@ public partial class MainWindow : Window
     {
         if (!int.TryParse(YearBox.Text, out int yr)) { MessageBox.Show("Enter a valid year."); return; }
         var basin = GetOrBuildBasin();
-        var wrChanges = (!string.IsNullOrWhiteSpace(WrChangesBox.Text) && File.Exists(WrChangesBox.Text)) ? WaterRightChangeEngine.LoadFromFile(WrChangesBox.Text) : null; var stChanges = (!string.IsNullOrWhiteSpace(StorageChangesBox.Text) && File.Exists(StorageChangesBox.Text)) ? StorageHistoryTracker.LoadFromFile(StorageChangesBox.Text) : null; var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, SelectedMode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), waterRightChanges: wrChanges, storageChanges: stChanges);
+        RiverNetwork? net; try { net = TryLoadGisNetwork(basin.BasinId); } catch (Exception ex) { MessageBox.Show(ex.Message); return; }
+        var wrChanges = (!string.IsNullOrWhiteSpace(WrChangesBox.Text) && File.Exists(WrChangesBox.Text)) ? WaterRightChangeEngine.LoadFromFile(WrChangesBox.Text) : null;
+        var stChanges = (!string.IsNullOrWhiteSpace(StorageChangesBox.Text) && File.Exists(StorageChangesBox.Text)) ? StorageHistoryTracker.LoadFromFile(StorageChangesBox.Text) : null;
+        var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, SelectedMode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), network: net, waterRightChanges: wrChanges, storageChanges: stChanges, solverMode: SelectedSolver);
         if (res is null) { SummaryText.Text = $"No data found for {yr} in {DirBox.Text}."; return; }
         _lastSummaries = new List<YearlyRunSummary> { res };
-        SummaryText.Text = $"[{basin.BasinId}] {yr} ({SelectedMode}) | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf:N1} AF) | End: {res.EndingPhysStorageAf:N1} AF";
-        var rows = res.EndingUserBalances.OrderByDescending(kv => kv.Value).Select(kv => new { Spaceholder = kv.Key, EndingCarryoverAF = kv.Value }).ToList();
+        double totSpillAf = Math.Round(res.TotalPassThroughAf, 1);
+        double totFloodAf = Math.Round(res.Ledger.Sum(x => x.FloodReleaseAf), 1);
+        SummaryText.Text = $"[{basin.BasinId}] {yr} ({SelectedMode}/{SelectedSolver}{(net is not null ? "/GIS" : "")}) | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf:N1} AF) | Spill: {totSpillAf:N1} AF | Flood Rel: {totFloodAf:N1} AF | End: {res.EndingPhysStorageAf:N1} AF";
+        var rows = res.EndingUserBalances.OrderByDescending(kv => kv.Value).Select(kv => new
+        {
+            Spaceholder = kv.Key,
+            EndingCarryoverAF = kv.Value,
+            BasinSpillAF = totSpillAf,
+            BasinFloodReleaseAF = totFloodAf
+        }).ToList();
         ResultsGrid.ItemsSource = rows;
         _defaultCsvName = $"{basin.BasinId}_{yr}_carryover.csv";
-        _csvLines = new List<string> { "Spaceholder,EndingCarryoverAF" };
-        _csvLines.AddRange(rows.Select(r => $"{r.Spaceholder},{r.EndingCarryoverAF:F1}"));
+        _csvLines = new List<string> { "Spaceholder,EndingCarryoverAF,BasinSpillAF,BasinFloodReleaseAF" };
+        _csvLines.AddRange(rows.Select(r => $"{r.Spaceholder},{r.EndingCarryoverAF:F1},{r.BasinSpillAF:F1},{r.BasinFloodReleaseAF:F1}"));
     }
 
     private void OnBrowseWrChangesClick(object sender, RoutedEventArgs e) { var dlg = new OpenFileDialog { Filter = "JSON Files (*.json)|*.json" }; if (dlg.ShowDialog() == true) WrChangesBox.Text = dlg.FileName; }
@@ -70,18 +114,21 @@ public partial class MainWindow : Window
         _lastSummaries = new List<YearlyRunSummary>();
         var batchRows = new List<object>();
         var userCols = basin.Spaceholders.Select(u => u.Name).ToList();
-        _csvLines = new List<string> { "Year,Days,PeakDate,PeakStorageAF,EndStorageAF," + string.Join(",", userCols) };
+        RiverNetwork? net; try { net = TryLoadGisNetwork(basin.BasinId); } catch (Exception ex) { MessageBox.Show(ex.Message); return; }
+        _csvLines = new List<string> { "Year,Days,PeakDate,PeakStorageAF,SpillAF,FloodReleaseAF,EndStorageAF," + string.Join(",", userCols) };
         bool isContinuous = ContinuousCheck.IsChecked == true;
         Dictionary<(int StationId, int Tier), double>? carryForward = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; var wrChanges = (!string.IsNullOrWhiteSpace(WrChangesBox.Text) && File.Exists(WrChangesBox.Text)) ? WaterRightChangeEngine.LoadFromFile(WrChangesBox.Text) : null; var stChanges = (!string.IsNullOrWhiteSpace(StorageChangesBox.Text) && File.Exists(StorageChangesBox.Text)) ? StorageHistoryTracker.LoadFromFile(StorageChangesBox.Text) : null;
         for (int yr = 1986; yr <= 2025; yr++)
         {
-            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), carryForwardFromPreviousYear: isContinuous ? carryForward : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null);
+            var res = UnifiedAccountingEngine.RunYear(basin, DirBox.Text, yr, mode, 5, UseLagsCheck.IsChecked == true, SlidingScaleConfig.BoiseDefault(SlidingScaleCheck.IsChecked == true), network: net, carryForwardFromPreviousYear: isContinuous ? carryForward : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, solverMode: SelectedSolver);
             if (res is null) continue;
             if (isContinuous) carryForward = UnifiedAccountingEngine.ExtractCarryoverMap(res);
             _lastSummaries.Add(res);
-            batchRows.Add(new { res.Year, res.DaysSimulated, PeakDate = res.DayOfAllocationPeak.ToString(), PeakAF = res.PeakPhysStorageAf, Oct31EndAF = res.EndingPhysStorageAf });
+            double spillAf = Math.Round(res.TotalPassThroughAf, 1);
+            double floodAf = Math.Round(res.Ledger.Sum(x => x.FloodReleaseAf), 1);
+            batchRows.Add(new { res.Year, res.DaysSimulated, PeakDate = res.DayOfAllocationPeak.ToString(), PeakAF = res.PeakPhysStorageAf, SpillAF = spillAf, FloodReleaseAF = floodAf, Oct31EndAF = res.EndingPhysStorageAf });
             var vals = userCols.Select(u => res.EndingUserBalances.GetValueOrDefault(u, 0.0).ToString("F1"));
-            _csvLines.Add($"{res.Year},{res.DaysSimulated},{res.DayOfAllocationPeak},{res.PeakPhysStorageAf:F1},{res.EndingPhysStorageAf:F1}," + string.Join(",", vals));
+            _csvLines.Add($"{res.Year},{res.DaysSimulated},{res.DayOfAllocationPeak},{res.PeakPhysStorageAf:F1},{spillAf:F1},{floodAf:F1},{res.EndingPhysStorageAf:F1}," + string.Join(",", vals));
         }
         SummaryText.Text = $"[{basin.BasinId}] Batch Complete ({mode}): {batchRows.Count} years simulated.";
         ResultsGrid.ItemsSource = batchRows;

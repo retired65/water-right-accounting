@@ -1,4 +1,4 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
 public static class UnifiedAccountingEngine
 {
@@ -137,7 +137,7 @@ public static class UnifiedAccountingEngine
                         dayDivs[stn] = Math.Round(dayDivs.GetValueOrDefault(stn) + val, 1);
             }
             var dayNf = nfResult.AllocatedByStationAf.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1));
-            ledger.Add(new DailyLedgerEntry(d, curPhys, netPass, 0.0,
+            ledger.Add(new DailyLedgerEntry(d, curPhys, netPass, Math.Round(StorageAllocator.LastFloodReleaseAf, 1),
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
                 dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1))));
         }

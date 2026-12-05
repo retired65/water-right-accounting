@@ -8,9 +8,9 @@
     </Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
       <TextBlock Text="Basin:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-      <ComboBox x:Name="BasinBox" Width="120" IsEditable="True" Text="boise_wd63" Margin="0,0,8,0"/>
+      <ComboBox x:Name="BasinBox" Width="120" IsEditable="True" Text="boise_wd63" SelectionChanged="OnBasinSelectionChanged" Margin="0,0,8,0"/>
       <TextBlock Text="Folder:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-      <TextBox x:Name="DirBox" Text="D:\Data\BoiseRiver" Width="165" Margin="0,0,5,0"/>
+      <ComboBox x:Name="DirBox" IsEditable="True" Text="D:\Data\BoiseRiver" Width="165" Margin="0,0,5,0"/>
       <Button Content="Build Model" Click="OnBuildModelClick" Padding="8,4" Margin="0,0,5,0" Background="#0D9488" Foreground="White"/>
       <Button Content="Calibrate Lags" Click="OnCalibrateLagsClick" Padding="8,4" Margin="0,0,8,0" Background="#B45309" Foreground="White" ToolTip="Compute optimal travel lag days from historical gage flow pulses"/>
       <TextBlock Text="Year:" VerticalAlignment="Center" Margin="0,0,4,0"/>
@@ -18,7 +18,7 @@
       <ComboBox x:Name="ModeBox" Width="135" SelectedIndex="2" Margin="0,0,6,0">
         <ComboBoxItem Content="StaticShrinkage"/><ComboBoxItem Content="ClosedLoop"/><ComboBoxItem Content="NestedDownstream"/><ComboBoxItem Content="StorageReport"/>
       </ComboBox>
-      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0"/><CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/><CheckBox x:Name="ContinuousCheck" Content="Continuous" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Carry Oct 31 ending user storage balances continuously into the next water year instead of reading .STOCRY annually"/><ComboBox x:Name="SolverBox" Width="105" Margin="0,0,8,0" SelectedIndex="0" ToolTip="Allocation Solver Mode"><ComboBoxItem Content="DirectPass"/><ComboBoxItem Content="Iterative"/></ComboBox>
+      <CheckBox x:Name="UseLagsCheck" Content="Lags" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0"/><CheckBox x:Name="SlidingScaleCheck" Content="60/15/25" IsChecked="True" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Enable Stewart/Bryan Decree 60/15/25 Sliding Scale Split"/><CheckBox x:Name="ContinuousCheck" Content="Continuous" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Carry Oct 31 ending user storage balances continuously into the next water year instead of reading .STOCRY annually"/><ComboBox x:Name="SolverBox" Width="100" Margin="0,0,6,0" SelectedIndex="0" ToolTip="Allocation Solver Mode"><ComboBoxItem Content="DirectPass"/><ComboBoxItem Content="Iterative"/></ComboBox><CheckBox x:Name="UseGisCheck" Content="GIS Net" IsChecked="False" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Route through edited GIS network CSVs (basins\gis_export\{basin}_nodes.csv &amp; _edges.csv)"/>
       <Button Content="Run Year" Click="OnRunClick" Padding="8,4" Margin="0,0,4,0" Background="#0F4C81" Foreground="White"/>
       <Button Content="Run Batch" Click="OnBatchClick" Padding="8,4" Margin="0,0,4,0" Background="#1E6B52" Foreground="White"/>
       <Button Content="Export CSV" Click="OnExportCsvClick" Padding="8,4" Margin="0,0,4,0" Background="#475569" Foreground="White"/>

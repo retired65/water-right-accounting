@@ -136,7 +136,7 @@ Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags}
 if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);
 
 bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; int stcIdx = Array.IndexOf(args, "--storage-changes"); var stChanges = (stcIdx >= 0 && stcIdx + 1 < args.Length) ? StorageHistoryTracker.LoadFromFile(args[stcIdx + 1]) : null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
-var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,AccountName,BalanceAf" };
+var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf" };
 var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf" };
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
 
@@ -164,7 +164,7 @@ for (int yr = 1986; yr <= 2025; yr++)
         foreach (var entry in res.Ledger)
         {
             foreach (var (acct, bal) in entry.Balances)
-                storLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
+                storLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
 
             if (entry.StationDiversionsAf is not null)
             {

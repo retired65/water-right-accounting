@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -48,7 +48,7 @@ public static class WatermasterReportWriter
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine($"# IDWR Watermaster Accounting Report — {basin.BasinName} (`{basin.BasinId}`)");
+        sb.AppendLine($"# IDWR Watermaster Accounting Report � {basin.BasinName} (`{basin.BasinId}`)");
         sb.AppendLine();
         sb.AppendLine($"* **Generated:** {DateTime.Now:yyyy-MM-dd HH:mm}");
         sb.AppendLine($"* **Routing Engine:** {(directedNetworkUsed ? "Directed Recursive Branch Network" : "Legacy Reach-Lumped Mass Balance")}");
@@ -58,9 +58,9 @@ public static class WatermasterReportWriter
         sb.AppendLine("## 1. Annual Reservoir & Natural Flow Summary");
         sb.AppendLine();
         sb.AppendLine("| Water Year | Days | Allocation Peak Date | Peak Physical Storage (AF) | Reservoir NF Accrual (AF) | Outlet Pass-Through (AF) | Ending Storage (AF) |");
-        sb.AppendLine("|---:|---:|:---:|---:|---:|---:|---:|");
+        sb.AppendLine("|---:|---:|:---:|---:|---:|---:|---:|---:|");
         foreach (var r in runs.OrderBy(x => x.Year))
-            sb.AppendLine($"| {r.Year} | {r.DaysSimulated} | {r.DayOfAllocationPeak:yyyy-MM-dd} | {r.PeakPhysStorageAf:N1} | {r.TotalResNfAccrualAf:N1} | {r.TotalPassThroughAf:N1} | {r.EndingPhysStorageAf:N1} |");
+            sb.AppendLine($"| {r.Year} | {r.DaysSimulated} | {r.DayOfAllocationPeak:yyyy-MM-dd} | {r.PeakPhysStorageAf:N1} | {r.TotalResNfAccrualAf:N1} | {r.TotalPassThroughAf:N1} | {r.Ledger.Sum(x => x.FloodReleaseAf):N1} | {r.EndingPhysStorageAf:N1} |");
         sb.AppendLine();
 
         if (runs.Count > 0)

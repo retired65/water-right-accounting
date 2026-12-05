@@ -4,7 +4,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -33,17 +33,23 @@ class SyncAndRunWaterAccounting(object):
         p_clim = arcpy.Parameter(displayName="Optional Climate Evaporation CSV (Temp / Precip / Pan Evap)", name="climate_csv", datatype="DEFile", parameterType="Optional", direction="Input")
         p_cont = arcpy.Parameter(displayName="Continuous Multi-Year Run", name="continuous_mode", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_cont.value = False
-        p_wrc = arcpy.Parameter(displayName="Optional Water-Right Changes JSON", name="water_right_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_wrc.filter.list = ["json"]; p_stc = arcpy.Parameter(displayName="Optional Storage Changes JSON", name="storage_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_stc.filter.list = ["json"]; return [p_gdb, p_basin, p_data, p_solver, p_clim, p_cont, p_wrc, p_stc]
+        p_wrc = arcpy.Parameter(displayName="Optional Water-Right Changes JSON", name="water_right_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_wrc.filter.list = ["json"]; p_stc = arcpy.Parameter(displayName="Optional Storage Changes JSON", name="storage_changes", datatype="DEFile", parameterType="Optional", direction="Input"); p_stc.filter.list = ["json"]
+        p_model = arcpy.Parameter(displayName="Accounting & Routing Model", name="accounting_model", datatype="GPString", parameterType="Required", direction="Input")
+        p_model.filter.type = "ValueList"
+        p_model.filter.list = ["GIS Network Routing (Edited Geodatabase)", "Legacy Basin Model (.RTS / .STOCRY)", "Legacy STORPT Reconciliation (Chapter 9)"]
+        p_model.value = "GIS Network Routing (Edited Geodatabase)"
+        return [p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc]
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
         basin_id = parameters[1].valueAsText
         data_dir = parameters[2].valueAsText
-        solver_mode = parameters[3].valueAsText
-        climate_csv = parameters[4].valueAsText if len(parameters) > 4 else None
-        continuous_mode = bool(parameters[5].value) if len(parameters) > 5 else False
-        wr_changes_json = parameters[6].valueAsText if len(parameters) > 6 else None
-        st_changes_json = parameters[7].valueAsText if len(parameters) > 7 else None
+        accounting_model = parameters[3].valueAsText if len(parameters) > 3 else "GIS Network Routing (Edited Geodatabase)"
+        solver_mode = parameters[4].valueAsText if len(parameters) > 4 else "DirectPass"
+        climate_csv = parameters[5].valueAsText if len(parameters) > 5 else None
+        continuous_mode = bool(parameters[6].value) if len(parameters) > 6 else False
+        wr_changes_json = parameters[7].valueAsText if len(parameters) > 7 else None
+        st_changes_json = parameters[8].valueAsText if len(parameters) > 8 else None
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -104,9 +110,11 @@ class SyncAndRunWaterAccounting(object):
                         f"{rf_val:.4f}"
                     ])
 
-        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--use-gis-network", "--export-timeseries", "--export-report"]
-        if basin_id != "boise_wd63":
-            cmd.append()
+        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--export-timeseries", "--export-report"]
+        if accounting_model == "GIS Network Routing (Edited Geodatabase)":
+            cmd.append("--use-gis-network")
+        elif accounting_model == "Legacy STORPT Reconciliation (Chapter 9)":
+            cmd.append("--storage-report-mode")
         if solver_mode == "Iterative":
             cmd.append("--iterative")
         if continuous_mode:
@@ -161,6 +169,58 @@ class SyncAndRunWaterAccounting(object):
             arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId")
             arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
 
+        _sync_return_flow_toggle_layer(gdb_path, basin_id)
+
+def _sync_return_flow_toggle_layer(gdb_path, basin_filter="ALL"):
+    try:
+        m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+    except Exception:
+        return
+    if m is None:
+        return
+    edges_fc = os.path.join(gdb_path, "AccountingReaches")
+    if not arcpy.Exists(edges_fc):
+        return
+    edges_norm = os.path.normcase(os.path.abspath(edges_fc))
+    b_clause = f"BasinId = '{basin_filter}' AND " if basin_filter and basin_filter.upper() != "ALL" else ""
+    phys_def = f"{b_clause}ReachSubtype <> 4 AND FromNodeId NOT LIKE 'RES_T%' AND ToNodeId NOT LIKE 'RES_T%'"
+    ret_def = f"{b_clause}ReachSubtype = 4 AND ReturnFraction > 0"
+    ret_name = "Return Flow Links (Conceptual)"
+
+    ret_lyr = None
+    for lyr in m.listLayers():
+        if lyr.name == ret_name:
+            ret_lyr = lyr
+        elif lyr.supports("DATASOURCE") and os.path.normcase(os.path.abspath(lyr.dataSource)) == edges_norm:
+            if lyr.supports("DEFINITIONQUERY"):
+                lyr.definitionQuery = phys_def
+
+    if ret_lyr is None:
+        ret_lyr = m.addDataFromPath(edges_fc)
+        ret_lyr.name = ret_name
+        ret_lyr.visible = False
+
+    if ret_lyr.supports("DEFINITIONQUERY"):
+        ret_lyr.definitionQuery = ret_def
+    try:
+        sym = ret_lyr.symbology
+        if hasattr(sym, "renderer") and hasattr(sym.renderer, "symbol"):
+            sym.renderer.symbol.color = {"RGB": [197, 0, 255, 100]}
+            sym.renderer.symbol.width = 1.5
+            try:
+                cim = ret_lyr.getDefinition("V3")
+                for gl in cim.renderer.symbol.symbol.symbolLayers:
+                    if hasattr(gl, "effects"):
+                        dash = arcpy.cim.CreateCIMObjectFromClassName("CIMGeometricEffectDashes", "V3")
+                        dash.dashTemplate = [6, 4]
+                        gl.effects = [dash]
+                ret_lyr.setDefinition(cim)
+            except Exception:
+                pass
+            ret_lyr.symbology = sym
+    except Exception:
+        pass
+    arcpy.AddMessage(f"Configured '{ret_name}' toggle layer (unchecked by default) and physical reach filter.")
 
 
 class ApplyBasinMapSymbology(object):
@@ -271,6 +331,7 @@ class ApplyBasinMapSymbology(object):
                     lyr.saveACopy(lyrx_path)
                     arcpy.AddMessage(f"Saved layer file -> {lyrx_path}")
 
+        _sync_return_flow_toggle_layer(gdb_path, basin_filter)
         arcpy.AddMessage(f"Symbolized {styled_count} layer(s) on active map (BasinFilter={basin_filter}).")
 
 
@@ -329,18 +390,25 @@ class TraceReachesAlongNhd(object):
 
         # 1. Build compact whole-polyline NHD graph + 1km spatial bucket for O(1) snapping
         adj = {}
-        grid_verts = {}
-        seen_v = set()
+        river_verts = {}
+        canal_verts = {}
+        seen_river = set()
+        seen_canal = set()
         polylines = []
 
         def vkey(pt):
             return (round(pt.X, 1), round(pt.Y, 1))
 
-        def reg_vertex(k):
-            if k not in seen_v:
-                seen_v.add(k)
-                gx, gy = int(k[0] // 1000), int(k[1] // 1000)
-                grid_verts.setdefault((gx, gy), []).append(k)
+        def reg_vertex(k, is_canal=False):
+            gx, gy = int(k[0] // 1000), int(k[1] // 1000)
+            if not is_canal:
+                if k not in seen_river:
+                    seen_river.add(k)
+                    river_verts.setdefault((gx, gy), []).append(k)
+            else:
+                if k not in seen_canal:
+                    seen_canal.add(k)
+                    canal_verts.setdefault((gx, gy), []).append(k)
 
         if "REACHNAME" not in {f.name.upper() for f in arcpy.ListFields(edges_fc)}:
             arcpy.AddField_management(edges_fc, "ReachName", "TEXT", field_length=120, field_alias="Reach Name (NHD)")
@@ -355,22 +423,25 @@ class TraceReachesAlongNhd(object):
             k1, k2 = vkey(pts[0]), vkey(pts[-1])
             if k1 == k2:
                 return
-            reg_vertex(k1)
-            reg_vertex(k2)
+            reg_vertex(k1, is_canal)
+            reg_vertex(k2, is_canal)
             if seg_len is None:
                 seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
-            w_fwd = seg_len * (15.0 if is_canal else 1.0)
+            w_fwd = seg_len * (25.0 if is_canal else 1.0)
             adj.setdefault(k1, []).append((k2, w_fwd, seg_len, gnis_name, pts))
             adj.setdefault(k2, []).append((k1, w_fwd * 3.0, seg_len, gnis_name, list(reversed(pts))))
 
+        skip_ftypes = ("428", "334", "566", "420", "pipeline", "connector", "coastline", "underground")
         with arcpy.da.SearchCursor(nhd_lyr, read_cols, spatial_reference=target_sr) as cur:
             for row in cur:
                 geom = row[0]
                 if geom is None:
                     continue
                 c_idx = 1
-                ft_val = str(row[c_idx]).lower() if (ftype_fld and row[c_idx] is not None) else ""
+                ft_val = str(row[c_idx]).lower().strip() if (ftype_fld and row[c_idx] is not None) else ""
                 if ftype_fld: c_idx += 1
+                if any(ft_val.startswith(s) or s in ft_val for s in skip_ftypes):
+                    continue
                 gnis_name = str(row[c_idx]).strip() if (gnis_fld and row[c_idx] is not None) else ""
                 is_canal = ("canal" in ft_val or "ditch" in ft_val or ft_val.startswith("336"))
                 for part in geom:
@@ -403,20 +474,26 @@ class TraceReachesAlongNhd(object):
                     add_poly_edge(pts[:best_i + 1], None, is_canal, gnis_name)
                     add_poly_edge(pts[best_i:], None, is_canal, gnis_name)
 
-        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_v)} NHD junctions ({len(split_done)} mid-segment splits).")
+        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_river)} river/lake junctions and {len(seen_canal)} canal junctions ({len(split_done)} mid-segment splits).")
 
-        def snap_to_nhd(pt):
+        def _search_grid(pt, vgrid):
             best_k, best_d = None, snap_tol
             gx0, gy0 = int(pt.X // 1000), int(pt.Y // 1000)
             rad = int(snap_tol // 1000) + 1
             for gx in range(gx0 - rad, gx0 + rad + 1):
                 for gy in range(gy0 - rad, gy0 + rad + 1):
-                    for vx, vy in grid_verts.get((gx, gy), []):
+                    for vx, vy in vgrid.get((gx, gy), []):
                         d = math.hypot(vx - pt.X, vy - pt.Y)
                         if d <= best_d:
                             best_d = d
                             best_k = (vx, vy)
             return best_k
+
+        def snap_to_nhd(pt, allow_canal=False):
+            k = _search_grid(pt, river_verts)
+            if k is None and allow_canal:
+                k = _search_grid(pt, canal_verts)
+            return k
 
         def shortest_nhd_pts(start_k, goal_k):
             if start_k == goal_k:
@@ -455,6 +532,7 @@ class TraceReachesAlongNhd(object):
                         heapq.heappush(pq, (nd, v))
             return None, None
 
+        node_subtypes = {nid: nsub for nid, nsub in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeSubtype"], where)}
         traced, skipped, nhd_named = 0, 0, 0
         with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "ReachName", "SHAPE@"], where) as cur:
             for eid, f_id, t_id, rsub, cur_name, geom in cur:
@@ -464,7 +542,8 @@ class TraceReachesAlongNhd(object):
                     cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
                     continue
                 p_start, p_end = node_pts[f_id], node_pts[t_id]
-                k_start, k_end = snap_to_nhd(p_start), snap_to_nhd(p_end)
+                k_start = snap_to_nhd(p_start, allow_canal=(rsub == 3 or node_subtypes.get(f_id) == 3))
+                k_end = snap_to_nhd(p_end, allow_canal=(rsub == 3 or node_subtypes.get(t_id) == 3))
                 if k_start and k_end:
                     path_pts, gnis_best = shortest_nhd_pts(k_start, k_end)
                     if path_pts and len(path_pts) >= 2:
@@ -482,17 +561,106 @@ class TraceReachesAlongNhd(object):
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
 
 
+class ValidateAccountingNetwork(object):
+    def __init__(self):
+        self.label = "4. Validate Edited Accounting Network Topology"
+        self.description = "Checks AccountingNodes and AccountingReaches for unplaced (0,0) coordinates, broken From/To links, disconnected nodes, and routing loops, and selects flagged features on the map."
+        self.canRunInBackground = False
 
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting.gdb"
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "payette_wd65"
+        p_sel = arcpy.Parameter(displayName="Select Flagged Features on Active Map", name="select_flagged", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_sel.value = True
+        return [p_gdb, p_basin, p_sel]
 
+    def execute(self, parameters, messages):
+        gdb_path = parameters[0].valueAsText
+        basin_id = parameters[1].valueAsText
+        select_flagged = bool(parameters[2].value) if parameters[2].value is not None else True
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        where = f"BasinId = '{basin_id}'"
 
+        nodes = {}
+        bad_nodes = set()
+        zero_coords = []
+        dups = []
+        with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeName", "NodeSubtype", "ReachIndex", "SHAPE@XY"], where) as cur:
+            for nid, nm, nsub, ridx, xy in cur:
+                if not nid:
+                    continue
+                if nid in nodes:
+                    dups.append(nid)
+                    bad_nodes.add(nid)
+                x, y = (xy[0] or 0.0, xy[1] or 0.0) if xy else (0.0, 0.0)
+                nodes[nid] = (nm or nid, nsub, ridx, x, y)
+                if abs(x) < 100.0 and abs(y) < 100.0:
+                    zero_coords.append(f"{nid} ({nm})")
+                    bad_nodes.add(nid)
 
+        adj = {nid: [] for nid in nodes}
+        in_deg = {nid: 0 for nid in nodes}
+        out_deg = {nid: 0 for nid in nodes}
+        bad_edges = set()
+        broken_links = []
+        with arcpy.da.SearchCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype"], where) as cur:
+            for eid, f_id, t_id, rsub in cur:
+                if f_id not in nodes or t_id not in nodes or f_id == t_id:
+                    broken_links.append(f"{eid}: {f_id} -> {t_id}")
+                    if eid: bad_edges.add(eid)
+                    continue
+                adj[f_id].append((t_id, eid))
+                out_deg[f_id] += 1
+                in_deg[t_id] += 1
 
+        orphans = [f"{nid} ({nodes[nid][0]})" for nid in nodes if in_deg[nid] == 0 and out_deg[nid] == 0]
+        bad_nodes.update(nid for nid in nodes if in_deg[nid] == 0 and out_deg[nid] == 0)
 
+        state = {nid: 0 for nid in nodes}
+        cycles = []
+        def dfs(u):
+            state[u] = 1
+            for v, eid in adj[u]:
+                if state[v] == 1:
+                    cycles.append(f"{u} -> {v} (edge {eid})")
+                    bad_edges.add(eid)
+                elif state[v] == 0:
+                    dfs(v)
+            state[u] = 2
+        for nid in nodes:
+            if state[nid] == 0:
+                dfs(nid)
 
+        arcpy.AddMessage(f"=== Network Validation Summary ({basin_id}) ===")
+        arcpy.AddMessage(f"Total Nodes: {len(nodes)} | Total Reaches: {sum(out_deg.values()) + len(broken_links)}")
+        if dups: arcpy.AddWarning(f"Duplicate NodeIds ({len(dups)}): {', '.join(dups)}")
+        if zero_coords: arcpy.AddWarning(f"Unplaced (0,0) Nodes ({len(zero_coords)}): {', '.join(zero_coords[:15])}{' ...' if len(zero_coords)>15 else ''}")
+        if broken_links: arcpy.AddWarning(f"Broken/Self-Loop Reaches ({len(broken_links)}): {', '.join(broken_links[:15])}{' ...' if len(broken_links)>15 else ''}")
+        if orphans: arcpy.AddWarning(f"Disconnected/Orphan Nodes ({len(orphans)}): {', '.join(orphans[:15])}{' ...' if len(orphans)>15 else ''}")
+        if cycles: arcpy.AddWarning(f"Routing Loops Detected ({len(cycles)}): {', '.join(cycles[:10])}")
+        if not (dups or zero_coords or broken_links or orphans or cycles):
+            arcpy.AddMessage("PASSED: All nodes and reaches are valid, placed, and connected.")
 
-
-
-
-
-
+        if select_flagged:
+            try:
+                m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+                if m:
+                    n_norm = os.path.normcase(os.path.abspath(nodes_fc))
+                    e_norm = os.path.normcase(os.path.abspath(edges_fc))
+                    for lyr in m.listLayers():
+                        if not lyr.supports("DATASOURCE"): continue
+                        ds = os.path.normcase(os.path.abspath(lyr.dataSource))
+                        if ds == n_norm and bad_nodes:
+                            q = "BasinId = '" + basin_id + "' AND NodeId IN (" + ",".join(f"'{x}'" for x in bad_nodes) + ")"
+                            arcpy.SelectLayerByAttribute_management(lyr, "NEW_SELECTION", q)
+                        elif ds == e_norm and bad_edges:
+                            q = "BasinId = '" + basin_id + "' AND EdgeId IN (" + ",".join(f"'{x}'" for x in bad_edges) + ")"
+                            arcpy.SelectLayerByAttribute_management(lyr, "NEW_SELECTION", q)
+            except Exception as ex:
+                arcpy.AddWarning(f"Could not update map selection: {ex}")
 

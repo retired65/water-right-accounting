@@ -165,6 +165,12 @@ public static class StorageAllocator
                 }
                 remFill -= fillThisTier;
             }
+
+            if (remFill > 0)
+            {
+                FloodControlAndSpillEngine.AccrueUncontractedOverflow(accounts, remFill);
+                remFill = 0.0;
+            }
         }
 
         if (mode == ReconciliationMode.StaticShrinkage)
@@ -173,15 +179,13 @@ public static class StorageAllocator
                 a.Balance = Math.Max(0.0, a.Balance * (1.0 - a.StaticShrinkageRate / 365.0));
         }
 
-        double paperSum = accounts.Sum(a => a.Balance);
-        if (paperSum > 0 && Math.Abs(paperSum - curPhysStorageAf) > 0.01)
-        {
-            double scale = curPhysStorageAf / paperSum;
-            foreach (var a in accounts)
-                a.Balance = (a.ContractSpace > 0 && a.Tier < 99) ? Math.Min(a.ContractSpace, a.Balance * scale) : a.Balance * scale;
-        }
-
+        lastFloodAndSpill = FloodControlAndSpillEngine.ReconcileFloodAndSpill(
+            accounts, curPhysStorageAf, deltaPhysStorageAf, nfResult.PassThroughAtOutletAf);
         return extraWwsAccrual;
     }
+
+    public static DailyFloodAndSpillResult LastFloodAndSpill => lastFloodAndSpill;
+    public static double LastFloodReleaseAf => lastFloodAndSpill.FloodReleaseAf;
+    [ThreadStatic] private static DailyFloodAndSpillResult lastFloodAndSpill = new(0, 0, 0, 0, 0);
 }
 

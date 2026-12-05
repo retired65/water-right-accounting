@@ -1,43 +1,38 @@
-# IDWR Unified Water Right Accounting Suite — Session Handoff
-**Date:** December 3, 2026  
-**Repository:** `retired65/water-right-accounting` (`main`)  
-**Runtime / Build:** .NET 8 Release (`Core`, `Cli`, `Desktop`, `Tests` — **29/29 xUnit tests passing**, **0 compiler warnings**)
+ï»¿# Session Handoff â€” `IdwrWaterAccounting` (.NET 8, WPF Desktop & ArcGIS Pro)
+**Repository:** `C:\Users\gdnewton\Downloads\IdwrWaterAccounting`  
+**Date:** December 4, 2026
 
-## Completed Milestones
-1. **5-Basin Forensic Audit & `SNKSTO` Verification (`ForensicAuditEngine.cs`, `LegacyStorptValidator.cs`):**
-   - Multi-decade archive audit (`1985–2025`) comparing `.STOCRY`/`.CRY`, `.HST`, `.RTS`, and `.STORPT`/`SNKSTO` outputs across `boise_wd63`, `payette_wd65`, `snake_wd01`, `bear_wd11`, and `biglost_wd34`.
-   - **Day-1 Bear Lake Startup Filter (`LegacyFortranParser.cs`):** Pre-seeds Day-1 reservoir contents from the first non-zero `R`-record when winter `R`-records are omitted, bringing `bear_wd11` and `biglost_wd34` to **0 flagged anomalies**.
-   - **Forensic Audit Findings (`basins/reports/forensic_audit_all_basins_summary.md`):**
-     - `bear_wd11` (7 yrs), `biglost_wd34` (16 yrs), and `snake_wd01` (15 yrs, `1998–2014`) achieved **0 `ENGINE_VS_STORPT_VARIANCE` flags** (all 124 flags in `snake_wd01` are raw historical `WY2010 -> WY2011` `.STOCRY` file resets where `1,131,864.5 AF` was dumped onto `13061610 Aberdeen-Springfield Canal` and `0.0 AF` on other accounts, which `--continuous` bypasses).
-     - `boise_wd63` (23 yrs) and `payette_wd65` (21 yrs) show remaining `ENGINE_VS_STORPT_VARIANCE` concentrated in specific high-water/flood years (notably `2004`, `2010`, `2011`) and specific accounts (`13203000 NEW YORK` on Boise; `99999901 CASCADE UNCONTR` on Payette), alongside historical `.HST` Oct 31 `R`-record drops (`BASIN_RESERVOIRS`) on Payette.
-2. **Basin-Specific `DefaultSlidingScale` Configuration (`BasinConfiguration.cs`, `LegacyBasinBuilder.cs`, `Program.cs`, `MainWindow.xaml.cs`, `IdwrWaterAccounting.pyt`):**
-   - Added `DefaultSlidingScale` (`bool`, default `false`) to `BasinConfiguration` and auto-populated it in `LegacyBasinBuilder` (`true` for `boise*`, `false` for all other basins).
-   - Updated `basins/*/basin.json` cleanly (`"DefaultSlidingScale": true` for `boise_wd63`; `"DefaultSlidingScale": false` for `snake_wd01`, `payette_wd65`, `bear_wd11`, `biglost_wd34`) while preserving `LateSeasonResetMonth = 11` and `LateSeasonResetDay = 1` on `snake_wd01` for the `1998–2014` archive.
-   - Refactored CLI (`Program.cs`) to use tri-state `slidingScaleOverride` (`--sliding-scale` / `--no-sliding-scale`) falling back to `basin.DefaultSlidingScale`, and wired `basin.DefaultSlidingScale` into WPF Desktop (`MainWindow.xaml.cs`) and ArcGIS Pro (`basins/IdwrWaterAccounting.pyt`).
-3. **Zero-Warning Release Build (`NhdMdbExtractor.cs`, `IdwrDbfVerifier.cs`):**
-   - Guarded `OleDbConnection` calls in `NhdMdbExtractor.cs` with `OperatingSystem.IsWindows()` to clear all 6 `CA1416` platform-compatibility warnings.
-   - Removed unused `enrichedStorage` variable assignments in `IdwrDbfVerifier.cs` to clear both `CS0219` warnings.
-4. **True Multi-Year Continuous Simulation & Daily Ledgers (`UnifiedAccountingEngine.cs`, `WaterRightLedger.cs`, `StorageHistoryTracker.cs`, `StorageAllocator.cs`):**
-   - `--continuous` chains Oct 31 ending accounts and active water rights directly into Nov 1 without annual `.STOCRY`/`.RTS` resets across CLI, WPF Desktop, and ArcGIS Pro.
-   - Daily water-right (`--water-right-changes`) and storage account/transfer (`--storage-changes`) JSON ledgers extracted and wired for `boise_wd63`, `payette_wd65`, and `snake_wd01` (1,749 historical events).
-   - Chapter 9 `ReconciliationMode.StorageReport` (`--storage-report-mode`) implemented with § 9.4 iterative pro-rata fill + 100% cap redistribution, § 9.5 easiest-to-fill usage deduction, and § 8.15 `LATE_SEASON_FILL__T98` holdback/reset.
+## 1. Completed Work & Architecture State
 
-## Key CLI Commands
-```powershell
-# Build & run full test suite (0 warnings, 29/29 passing)
-dotnet build --configuration Release --nologo
-dotnet test --configuration Release --no-build --nologo
+### A. Core Accounting Engine (`src\Idwr.WaterAccounting.Core`)
+- **`FloodControlAndSpillEngine.cs` (New Dedicated Class):**
+  - Centralizes flood-control evacuation, uncontracted overflow accrual (`AccrueUncontractedOverflow`), and outlet spill attribution (`ReconcileFloodAndSpill`), returning `DailyFloodAndSpillResult(OutletSpillAf, FloodReleaseAf, UncontractedEvacuatedAf, ContractedEvacuatedAf, RemainingExcessFillAf)`.
+  - Routes leftover physical fill after contracted tiers (`Tier < 98`) are satisfied into `UNCONTRACTED_SYSTEM__T99` (`99999901 CASCADE UNCONTR` in Payette; `99999080 ANDSN_UNCONTRACTED` in Boise).
+  - Evacuates storage when `paperSum > curPhysStorageAf` in strict reverse priority order (`Tier 99` Uncontracted -> `Tier 98` -> `Tier 3` -> `Tier 2` -> `Tier 1`, pro-rata within tied tiers) while keeping `FloodReleaseAf` separate from uncaptured outlet spill (`PassThroughAf`).
+- **`StorageAllocator.cs`, `UnifiedAccountingEngine.cs`, & `AccountingEngine.cs`:**
+  - Delegates overflow accrual and flood evacuation to `FloodControlAndSpillEngine` and populates `DailyLedgerEntry.FloodReleaseAf`.
+- **`WatermasterReportWriter.cs`:**
+  - Added `Flood Release (AF)` column alongside `Outlet Pass-Through (AF)` in `{basinId}_watermaster_report.md`.
+- **Technical Reference (`basins\reports\IDWR_Flood_Control_vs_Spill_Summary.md`):**
+  - Documents Flood Release vs. Spill mechanics, multi-reservoir priority evacuation ("One Big Reservoir" rule), and physical dam boundary rules.
 
-# Continuous multi-year replay with historical change ledgers (sliding scale auto-resolved per basin)
-.\src\Idwr.WaterAccounting.Cli\bin\Release\net8.0\Idwr.WaterAccounting.Cli.exe --basin boise_wd63 --dir D:\Data\BoiseRiver --continuous --water-right-changes basins\boise_wd63\boise_wd63_water_right_changes.json --storage-changes basins\boise_wd63\boise_wd63_storage_changes.json
-.\src\Idwr.WaterAccounting.Cli\bin\Release\net8.0\Idwr.WaterAccounting.Cli.exe --basin snake_wd01 --dir D:\Data\SnakeRiver --continuous --storage-report-mode --water-right-changes basins\snake_wd01\snake_wd01_water_right_changes.json --storage-changes basins\snake_wd01\snake_wd01_storage_changes.json
+### B. CLI & Automated Tests (`src\Idwr.WaterAccounting.Cli` & `tests\Idwr.WaterAccounting.Tests`)
+- **`Program.cs`:** Added `FloodReleaseAf` to `{basinId}_storage_timeseries.csv` (`SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf`).
+- **`FloodControlAndSpillTests.cs`:** Added `FloodControlAndSpillEngine_EvacuatesInReversePriorityOrder_AndSeparatesSpill` verifying reverse-tier evacuation (`T99` -> `T3` -> pro-rata `T2`, `T1` untouched) and `FloodReleaseAf` vs. `OutletSpillAf` separation (**30 / 30 xUnit tests passing**).
+- **`basins\reports\forensic_audit_all_basins_summary.md`:** Confirmed raw legacy `.HST` Oct 31 `R`-record drop glitches on `2010-10-31` (`-387,992.5 AF`) and `2011-10-31` (`-431,883.4 AF`) in `payette_wd65`.
 
-# Run 5-basin forensic audit (single-year .STOCRY-seeded runs vs. historical STORPT)
-.\src\Idwr.WaterAccounting.Cli\bin\Release\net8.0\Idwr.WaterAccounting.Cli.exe --forensic-audit --data-root D:\Data
-```
+### C. WPF Desktop Application (`src\Idwr.WaterAccounting.Desktop`)
+- **`MainWindow.xaml` & `MainWindow.xaml.cs`:**
+  - Converted `Folder` (`DirBox`) into an editable `ComboBox` pre-populated with all 5 basin paths (`D:\Data\BoiseRiver`, `D:\Data\PayetteRiver`, `D:\Data\SnakeRiver`, `D:\Data\BearRiver`, `D:\Data\BigLostRiver`) and auto-linked to `BasinBox`.
+  - Wired `SolverBox` (`DirectPass` / `Iterative`) and added **`GIS Net`** (`UseGisCheck`) to load `basins\gis_export\{basin}_nodes.csv` and `_edges.csv` into `UnifiedAccountingEngine.RunYear`.
+  - Added **`SpillAF` (`BasinSpillAF`)** and **`FloodReleaseAF` (`BasinFloodReleaseAF`)** columns to both **Run Year** and **Run Batch** `ResultsGrid` views, status bar summaries, and CSV exports.
 
-## Suggested Next Steps
-- **Investigate Remaining `ENGINE_VS_STORPT_VARIANCE` Outliers:**
-  - **`payette_wd65` (`99999901 CASCADE UNCONTR`):** Inspect how uncontracted space (`99999901`) is allocated/evacuated during flood years (`2000`, `2001`, `2010`, `2011`) and handle missing Oct 31 `R`-records (`BASIN_RESERVOIRS`) gracefully.
-  - **`boise_wd63` (`13203000 NEW YORK`):** Inspect WY2004 and flood-control surcharge years (`1986`) to reconcile New York Canal multi-tier carryover and flood-control evacuation against historical `STORPT`.
-- **Add Unit Test for `DefaultSlidingScale`:** Add an xUnit test verifying `BasinConfiguration` deserialization and CLI/Desktop precedence for `DefaultSlidingScale`.
+### D. ArcGIS Pro Geodatabase & Python Toolbox (`basins\IdwrWaterAccounting_WRA.gdb` & `basins\IdwrWaterAccounting.pyt`)
+- **`IdwrWaterAccounting_WRA.gdb`:** Verified intact (**1,274 nodes**, **1,209 reaches**); snapped `RET_R*` return-flow discharge points onto their physical river junction/gage nodes (`RET_R5` at Cascade `13245000`, `RET_R6` at Banks `13246000`) and zeroed out `ReturnFraction` on gage/reservoir stubs (`OBJECTID 384`, `399`).
+- **`IdwrWaterAccounting.pyt`:** Added `_sync_return_flow_toggle_layer(gdb_path, basin_filter)` to **Tool #1 (`SyncAndRunWaterAccounting`)** and **Tool #2 (`ApplyBasinMapSymbology`)** to automatically maintain a dashed **`Return Flow Links (Conceptual)`** toggle layer (`ReachSubtype = 4 AND ReturnFraction > 0`, unchecked by default) while filtering main `AccountingReaches` to physical reaches (`ReachSubtype <> 4`).
+
+## 2. Exact Next Steps to Resume
+1. In **ArcGIS Pro**, ensure **Settings -> Options -> Display -> Rendering engine** is set to **DirectX 11** (avoids Pro 3.7 dual-monitor crash on RTX 3080 Ti).
+2. Right-click **`IdwrWaterAccounting.pyt`** in **Catalog -> Toolboxes** -> **Refresh**.
+3. Run **Tool #1 (`SyncAndRunWaterAccounting`)** on `IdwrWaterAccounting_WRA.gdb` (`Basin ID = payette_wd65`, `Data Folder = D:\Data\PayetteRiver`, `Model = GIS Network Routing (Edited Geodatabase)`) to populate `StorageDaily_payette_wd65` with `FloodReleaseAf` and add the **`Return Flow Links (Conceptual)`** toggle layer.
+4. Run `dotnet test` and `git status` / `git commit` to checkpoint all updates.
