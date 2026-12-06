@@ -57,7 +57,7 @@ class SyncAndRunWaterAccounting(object):
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
-        where = f"BasinId = '{basin_id}'"
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
 
         node_fields_avail = {f.name for f in arcpy.ListFields(nodes_fc)}
         has_unmeas = {"UnmeasuredMode", "IndexStationId", "IndexMultiplier"}.issubset(node_fields_avail)
@@ -371,7 +371,7 @@ class TraceReachesAlongNhd(object):
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         target_sr = arcpy.Describe(edges_fc).spatialReference
-        where = f"BasinId = '{basin_id}'" if (basin_id and basin_id != "ALL") else None
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)" if (basin_id and basin_id != "ALL") else None
 
         node_pts = {nid: arcpy.Point(xy[0], xy[1]) for nid, xy in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], where) if xy and xy[0] is not None}
         xs = [p.X for p in node_pts.values()]; ys = [p.Y for p in node_pts.values()]
@@ -578,7 +578,7 @@ class ValidateAccountingNetwork(object):
         select_flagged = bool(parameters[2].value) if parameters[2].value is not None else True
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
-        where = f"BasinId = '{basin_id}'"
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
 
         nodes = {}
         bad_nodes = set()
@@ -731,7 +731,7 @@ class LocateDiversionsFromWrpod(object):
 
         arcpy.AddMessage(f"Matched {len(wr_pts)} / {len(needed_wrs)} water rights in {wrpod_shp}.")
 
-        where = f"BasinId = '{basin_id}'"
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
         div_rows = []
         with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeSubtype", "ReachIndex", "StationOrGageId", "SHAPE@XY"], where) as cur:
             for nid, nsub, ridx, stn, xy in cur:
@@ -819,7 +819,7 @@ class ConvertOffRiverDiversionsToStubs(object):
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         target_sr = arcpy.Describe(edges_fc).spatialReference
-        where = f"BasinId = '{basin_id}'"
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
 
         jct_sub = 1
         for dom in arcpy.da.ListDomains(gdb_path):
