@@ -1,4 +1,4 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
 public sealed class RiverEdge
 {
@@ -423,10 +423,10 @@ public sealed class RiverNetwork
 
             string id = cols[0].Trim();
             string name = cols[1].Trim().Trim('"').Replace("\"\"", "\"");
-            int sub = int.Parse(cols[3], inv);
-            int reach = int.Parse(cols[5], inv);
-            int stnOrGage = int.Parse(cols[6], inv);
-            double cap = double.Parse(cols[7], inv);
+            int sub = int.TryParse(cols[3].Trim(), System.Globalization.NumberStyles.Integer, inv, out var pSub) ? pSub : 3;
+            int reach = int.TryParse(cols[5].Trim(), System.Globalization.NumberStyles.Integer, inv, out var pReach) ? pReach : 0;
+            int stnOrGage = int.TryParse(cols[6].Trim(), System.Globalization.NumberStyles.Integer, inv, out var pStn) ? pStn : 0;
+            double cap = double.TryParse(cols[7].Trim(), System.Globalization.NumberStyles.Float, inv, out var pCap) ? pCap : 0.0;
             bool isOut = cols[8].Trim() == "1";
             double? x = double.TryParse(cols[9], System.Globalization.NumberStyles.Float, inv, out double px) ? px : null;
             double? y = double.TryParse(cols[10], System.Globalization.NumberStyles.Float, inv, out double py) ? py : null;
@@ -449,8 +449,8 @@ public sealed class RiverNetwork
             var cols = line.Split(',');
             if (cols.Length < 9) continue;
             string fromId = cols[1].Trim(), toId = cols[2].Trim();
-            int lag = int.Parse(cols[7], inv);
-            double eff = double.Parse(cols[8], inv);
+            int lag = int.TryParse(cols[7].Trim(), System.Globalization.NumberStyles.Integer, inv, out var pLag) ? pLag : 0;
+            double eff = double.TryParse(cols[8].Trim(), System.Globalization.NumberStyles.Float, inv, out var pEff) ? pEff : 1.0;
             if (net.GetNode(fromId) is not null && net.GetNode(toId) is not null)
                 { int subCode = (cols.Length > 4 && int.TryParse(cols[4], out var sc)) ? sc : 1; bool isRf = subCode == 4; double rf = (isRf && cols.Length > 13 && double.TryParse(cols[13], inv, out var prf)) ? prf : 0.0; net.Connect(fromId, toId, lag, eff, isRf, rf); }
         }

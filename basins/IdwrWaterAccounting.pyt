@@ -1,4 +1,4 @@
-﻿import arcpy, csv, os, subprocess
+import arcpy, csv, os, subprocess
 
 class Toolbox(object):
     def __init__(self):
@@ -83,7 +83,7 @@ class SyncAndRunWaterAccounting(object):
                     src_s = (row[rf_off] if (has_node_rf and row[rf_off] is not None) else "")
                     n_rf = f"{row[rf_off+1]:.4f}" if (has_node_rf and row[rf_off+1] is not None) else "0.0000"
                     n_lag = (row[rf_off+2] if (has_node_rf and row[rf_off+2] is not None) else 0)
-                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{row[6]:.1f}", row[7], f"{x:.2f}", f"{y:.2f}", um, idx_s, idx_m, src_s, n_rf, n_lag])
+                    w.writerow([row[0], row[1], row[2], row[3], sub_map.get(row[3], "Diversion"), row[4], row[5], f"{(row[6] or 0.0):.1f}", (row[7] or 0), (f"{x:.2f}" if x is not None else ""), (f"{y:.2f}" if y is not None else ""), um, idx_s, idx_m, src_s, n_rf, n_lag])
 
         edge_fields_avail = {f.name for f in arcpy.ListFields(edges_fc)}
         has_rf = "ReturnFraction" in edge_fields_avail
@@ -505,33 +505,52 @@ class TraceReachesAlongNhd(object):
                         dist[v] = d + w; prev[v] = (u, sl, gn, sp); heapq.heappush(pq, (d + w, v))
             return None, None
 
-        node_subtypes = {nid: nsub for nid, nsub in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeSubtype"], where)}
+        # Respect active selection on AccountingReaches in the open map if any reaches are selected
+        selected_eids = None
+        try:
+            aprx = arcpy.mp.ArcGISProject("CURRENT")
+            if aprx.activeMap:
+                for lyr in aprx.activeMap.listLayers():
+                    if lyr.isFeatureLayer and lyr.dataSource and lyr.dataSource.lower().endswith("accountingreaches"):
+                        sel = lyr.getSelectionSet()
+                        if sel:
+                            oid_fld = arcpy.Describe(lyr).OIDFieldName
+                            oid_list = ",".join(str(o) for o in sel)
+                            selected_eids = {r[0] for r in arcpy.da.SearchCursor(edges_fc, ["EdgeId"], f"{oid_fld} IN ({oid_list})")}
+                            arcpy.AddMessage(f"Selection active: tracing ONLY {len(selected_eids)} selected reaches (preserving all other manual edits).")
+                        break
+        except Exception:
+            selected_eids = None
+
         traced, skipped, nhd_named = 0, 0, 0
         with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "ReachName", "SHAPE@"], where) as cur:
             for eid, f_id, t_id, rsub, cur_name, geom in cur:
                 fb = f"{node_names.get(f_id, f_id)} -> {node_names.get(t_id, t_id)}"[:120]
-                if rsub == 4 or f_id not in node_pts or t_id not in node_pts:
+                if selected_eids is not None and eid not in selected_eids:
+                    skipped += 1; continue
+                # Never overwrite ReturnFlow (4) or Canal/Lateral stubs (3) unless explicitly selected
+                if rsub == 4 or (selected_eids is None and rsub == 3) or f_id not in node_pts or t_id not in node_pts:
                     skipped += 1; cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fb)[:120], geom]); continue
                 p_start, p_end = node_pts[f_id], node_pts[t_id]
-                lat = (rsub in (2, 3) or node_subtypes.get(f_id) in (2, 3) or node_subtypes.get(t_id) in (2, 3))
-                ks, ke = snap_to_nhd(p_start, lat), snap_to_nhd(p_end, lat)
+                # Only allow snapping to CanalDitch when ReachSubtype == 3 (explicit Canal reach), never on Mainstem (1) or Tributary (2)
+                allow_canal = (rsub == 3)
+                ks, ke = snap_to_nhd(p_start, allow_canal), snap_to_nhd(p_end, allow_canal)
                 if ks and ke:
-                    path_pts, gnis_best = shortest_nhd_pts(ks, ke, forbid_canal=(rsub == 1))
-                    if path_pts is None and rsub == 1: path_pts, gnis_best = shortest_nhd_pts(ks, ke, forbid_canal=False)
+                    path_pts, gnis_best = shortest_nhd_pts(ks, ke, forbid_canal=(rsub in (1, 2)))
                     straight_d = math.hypot(p_end.X - p_start.X, p_end.Y - p_start.Y)
                     if path_pts and len(path_pts) >= 2:
                         full_pts = [p_start] + path_pts + [p_end]
                         new_poly = arcpy.Polyline(arcpy.Array(full_pts), target_sr)
                         if straight_d > 0 and new_poly.length > max(5000.0, straight_d * 4.0):
                             new_poly = arcpy.Polyline(arcpy.Array([p_start, p_end]), target_sr)
-                        rname = (gnis_best or cur_name or fallback_name)[:120]
+                        rname = (gnis_best or cur_name or fb)[:120]
                         if gnis_best:
                             nhd_named += 1
                         cur.updateRow([eid, f_id, t_id, rsub, rname, new_poly])
                         traced += 1
                         continue
                 skipped += 1
-                cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
+                cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fb)[:120], geom])
 
         arcpy.AddMessage(f"Traced {traced} AccountingReaches along NHDFlowline ({nhd_named} named from NHD GNIS_Name, {skipped} skipped/kept as direct connectors).")
 
