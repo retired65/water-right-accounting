@@ -3,23 +3,21 @@
   "version" : "3.7.0",
   "build" : 1904,
   "layers" : [
-    "CIMPATH=Map/AccountingReaches.json"
+    "CIMPATH=PayetteWRA/AccountingReaches.json"
   ],
   "layerDefinitions" : [
     {
       "type" : "CIMFeatureLayer",
       "name" : "AccountingReaches",
-      "uRI" : "CIMPATH=Map/AccountingReaches.json",
+      "uRI" : "CIMPATH=PayetteWRA/AccountingReaches.json",
       "sourceModifiedTime" : {
-        "type" : "TimeInstant",
-        "start" : -62135596800000
+        "type" : "TimeInstant"
       },
-      "metadataURI" : "CIMPATH=Metadata/1f86042bbeeee5a9d9a8f07e6346e4bb.xml",
       "useSourceMetadata" : true,
       "description" : "AccountingReaches",
       "layerElevation" : {
         "type" : "CIMLayerElevationSurface",
-        "elevationSurfaceLayerURI" : "CIMPATH=Map/d5c24ea237b349d88cf4692390eeea1f.json"
+        "elevationSurfaceLayerURI" : "CIMPATH=Map/59029c0f01a24d98bb1ba59561be7fc3.json"
       },
       "expanded" : true,
       "layerType" : "Operational",
@@ -37,38 +35,20 @@
       "featureTable" : {
         "type" : "CIMFeatureTable",
         "definitionExpression" : "BasinId = 'payette_wd65'",
-        "definitionExpressionName" : "Query 3",
+        "definitionExpressionName" : "Query 1",
         "definitionFilterChoices" : [
           {
             "type" : "CIMDefinitionFilter",
             "name" : "Query 1",
-            "definitionExpression" : "BasinId = 'snake_wd01'",
-            "searchOrder" : "esriSearchOrderSpatial"
-          },
-          {
-            "type" : "CIMDefinitionFilter",
-            "name" : "Query 2",
-            "definitionExpression" : "BasinId = 'boise_wd63'",
-            "searchOrder" : "esriSearchOrderSpatial"
-          },
-          {
-            "type" : "CIMDefinitionFilter",
-            "name" : "Query 3",
             "definitionExpression" : "BasinId = 'payette_wd65'",
-            "searchOrder" : "esriSearchOrderSpatial"
-          },
-          {
-            "type" : "CIMDefinitionFilter",
-            "name" : "Query 4",
-            "definitionExpression" : "BasinId = 'payette_wd65' And ReachSubtype <> 4 And FromNodeId NOT LIKE '%RES\\_T%' ESCAPE '\\' And ToNodeId NOT LIKE '%RES\\_T%' ESCAPE '\\'",
             "searchOrder" : "esriSearchOrderSpatial"
           }
         ],
-        "displayField" : "EdgeId",
+        "displayField" : "ReachName",
         "editable" : true,
         "dataConnection" : {
           "type" : "CIMStandardDataConnection",
-          "workspaceConnectionString" : "DATABASE=.\\IdwrWaterAccounting_WRA.gdb",
+          "workspaceConnectionString" : "DATABASE=D:\\WRA\\c4Basins\\gis\\PayetteWRA.gdb",
           "workspaceFactory" : "FileGDB",
           "dataset" : "AccountingReaches",
           "datasetType" : "esriDTFeatureClass"
@@ -307,7 +287,6 @@
           "iD" : -1
         }
       ],
-      "labelVisibility" : true,
       "renderer" : {
         "type" : "CIMUniqueValueRenderer",
         "sampleSize" : 10000,
@@ -490,49 +469,6 @@
                   }
                 ],
                 "visible" : true
-              },
-              {
-                "type" : "CIMUniqueValueClass",
-                "editable" : true,
-                "label" : "4 - Return Flow Path",
-                "patch" : "Default",
-                "symbol" : {
-                  "type" : "CIMSymbolReference",
-                  "symbol" : {
-                    "type" : "CIMLineSymbol",
-                    "symbolLayers" : [
-                      {
-                        "type" : "CIMSolidStroke",
-                        "enable" : true,
-                        "capStyle" : "Round",
-                        "joinStyle" : "Round",
-                        "lineStyle3D" : "Strip",
-                        "miterLimit" : 10,
-                        "width" : 1,
-                        "height3D" : 1,
-                        "anchor3D" : "Center",
-                        "color" : {
-                          "type" : "CIMRGBColor",
-                          "values" : [
-                            0,
-                            188,
-                            212,
-                            100
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                },
-                "values" : [
-                  {
-                    "type" : "CIMUniqueValue",
-                    "fieldValues" : [
-                      "4"
-                    ]
-                  }
-                ],
-                "visible" : true
               }
             ],
             "heading" : "ReachSubtype"
@@ -545,20 +481,13 @@
       "snappable" : true
     }
   ],
-  "binaryReferences" : [
-    {
-      "type" : "CIMBinaryReference",
-      "uRI" : "CIMPATH=Metadata/1f86042bbeeee5a9d9a8f07e6346e4bb.xml",
-      "data" : "<?xml version=\"1.0\"?>\r\n<metadata xml:lang=\"en\">\r\n\t<Esri>\r\n\t\t<CreaDate>20261204</CreaDate>\r\n\t\t<CreaTime>15300200</CreaTime>\r\n\t\t<ArcGISFormat>1.0</ArcGISFormat>\r\n\t\t<SyncOnce>TRUE</SyncOnce>\r\n\t</Esri>\r\n</metadata>\r\n"
-    }
-  ],
   "rGBColorProfile" : "sRGB IEC61966-2.1",
   "cMYKColorProfile" : "U.S. Web Coated (SWOP) v2",
   "elevationSurfaceLayerDefinitions" : [
     {
       "type" : "CIMElevationSurfaceLayer",
       "name" : "Ground",
-      "uRI" : "CIMPATH=Map/d5c24ea237b349d88cf4692390eeea1f.json",
+      "uRI" : "CIMPATH=Map/59029c0f01a24d98bb1ba59561be7fc3.json",
       "sourceModifiedTime" : {
         "type" : "TimeInstant"
       },
@@ -595,6 +524,10 @@
       "verticalExaggeration" : 1,
       "color" : {
         "type" : "CIMRGBColor",
+        "colorSpace" : {
+          "type" : "CIMICCColorSpace",
+          "url" : "sRGB IEC61966-2.1"
+        },
         "values" : [
           255,
           255,

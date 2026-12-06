@@ -4,7 +4,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -415,137 +415,109 @@ class TraceReachesAlongNhd(object):
         node_names = {nid: (nm or nid) for nid, nm in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeName"], where)}
 
         nhd_fnames = {fld.name.upper(): fld.name for fld in arcpy.ListFields(nhd_lyr)}
-        ftype_fld = nhd_fnames.get("FTYPE") or nhd_fnames.get("FCODE")
-        gnis_fld = nhd_fnames.get("GNIS_NAME")
-        read_cols = ["SHAPE@"] + ([ftype_fld] if ftype_fld else []) + ([gnis_fld] if gnis_fld else [])
+        ftype_fld, fcode_fld, gnis_fld = nhd_fnames.get("FTYPE"), nhd_fnames.get("FCODE"), nhd_fnames.get("GNIS_NAME")
+        read_cols = ["SHAPE@"] + [c for c in (ftype_fld, fcode_fld, gnis_fld) if c]
 
-        def add_poly_edge(pts, seg_len=None, is_canal=False, gnis_name=""):
+        def add_poly_edge(pts, is_canal=False, gnis_name="", cost_mult=1.0):
             k1, k2 = vkey(pts[0]), vkey(pts[-1])
-            if k1 == k2:
-                return
-            reg_vertex(k1, is_canal)
-            reg_vertex(k2, is_canal)
-            if seg_len is None:
-                seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
-            w_fwd = seg_len * (25.0 if is_canal else 1.0)
-            adj.setdefault(k1, []).append((k2, w_fwd, seg_len, gnis_name, pts))
-            adj.setdefault(k2, []).append((k1, w_fwd * 3.0, seg_len, gnis_name, list(reversed(pts))))
+            if k1 == k2: return
+            reg_vertex(k1, is_canal); reg_vertex(k2, is_canal)
+            seg_len = sum(math.hypot(pts[i+1].X - pts[i].X, pts[i+1].Y - pts[i].Y) for i in range(len(pts)-1))
+            if seg_len <= 0: return
+            w_fwd = seg_len * cost_mult
+            adj.setdefault(k1, []).append((k2, w_fwd, seg_len, gnis_name, pts, is_canal))
+            adj.setdefault(k2, []).append((k1, w_fwd * 3.0, seg_len, gnis_name, list(reversed(pts)), is_canal))
 
-        skip_ftypes = ("428", "334", "566", "420", "pipeline", "connector", "coastline", "underground")
+        skip_ft = ("428", "334", "566", "420", "pipeline", "connector", "coastline", "underground")
         with arcpy.da.SearchCursor(nhd_lyr, read_cols, spatial_reference=target_sr) as cur:
             for row in cur:
-                geom = row[0]
-                if geom is None:
-                    continue
-                c_idx = 1
-                ft_val = str(row[c_idx]).lower().strip() if (ftype_fld and row[c_idx] is not None) else ""
-                if ftype_fld: c_idx += 1
-                if any(ft_val.startswith(s) or s in ft_val for s in skip_ftypes):
-                    continue
-                gnis_name = str(row[c_idx]).strip() if (gnis_fld and row[c_idx] is not None) else ""
-                is_canal = ("canal" in ft_val or "ditch" in ft_val or ft_val.startswith("336"))
-                for part in geom:
-                    pts = [p for p in part if p is not None]
+                if not row[0]: continue
+                ci = 1
+                ft = str(row[ci]).lower().strip() if ftype_fld and row[ci] is not None else ""
+                if ftype_fld: ci += 1
+                fc = str(row[ci]).lower().strip() if fcode_fld and row[ci] is not None else ""
+                if fcode_fld: ci += 1
+                if any(ft.startswith(s) or s in ft for s in skip_ft): continue
+                gn = str(row[ci]).strip() if gnis_fld and row[ci] is not None else ""
+                gl = gn.lower()
+                is_c = ("canal" in ft or "ditch" in ft or ft.startswith("336") or any(w in gl for w in ("canal","ditch","slough","drain","wasteway","lateral")))
+                mult = 30.0 if (is_c or fc.startswith("46006")) else (1.0 if ("river" in gl or "creek" in gl) else 2.5)
+                for part in row[0]:
+                    pts = [pt for pt in part if pt is not None]
                     if len(pts) >= 2:
-                        polylines.append((pts, is_canal, gnis_name))
-                        add_poly_edge(pts, geom.length if geom.length > 0 else None, is_canal, gnis_name)
+                        polylines.append((pts, is_c, gn, mult))
+                        add_poly_edge(pts, is_c, gn, mult)
 
-        grid_polys = {}
-        for idx, (pts, is_canal, gnis_name) in enumerate(polylines):
-            xs_p = [p.X for p in pts]; ys_p = [p.Y for p in pts]
-            for gx in range(int((min(xs_p) - snap_tol) // 1000), int((max(xs_p) + snap_tol) // 1000) + 1):
-                for gy in range(int((min(ys_p) - snap_tol) // 1000), int((max(ys_p) + snap_tol) // 1000) + 1):
+        grid_polys, poly_splits = {}, {}
+        for idx, (pts, is_c, gn, mult) in enumerate(polylines):
+            xs_p, ys_p = [pt.X for pt in pts], [pt.Y for pt in pts]
+            for gx in range(int((min(xs_p)-snap_tol)//1000), int((max(xs_p)+snap_tol)//1000)+1):
+                for gy in range(int((min(ys_p)-snap_tol)//1000), int((max(ys_p)+snap_tol)//1000)+1):
                     grid_polys.setdefault((gx, gy), []).append(idx)
 
-        split_done = set()
         for pt in node_pts.values():
-            gx, gy = int(pt.X // 1000), int(pt.Y // 1000)
-            for idx in grid_polys.get((gx, gy), []):
-                if idx in split_done:
-                    continue
-                pts, is_canal, gnis_name = polylines[idx]
-                best_i, best_d = -1, snap_tol
-                for i in range(1, len(pts) - 1):
+            for idx in grid_polys.get((int(pt.X//1000), int(pt.Y//1000)), []):
+                pts = polylines[idx][0]
+                bi, bd = -1, snap_tol
+                for i in range(1, len(pts)-1):
                     d = math.hypot(pts[i].X - pt.X, pts[i].Y - pt.Y)
-                    if d < best_d:
-                        best_d = d; best_i = i
-                if best_i > 0:
-                    split_done.add(idx)
-                    add_poly_edge(pts[:best_i + 1], None, is_canal, gnis_name)
-                    add_poly_edge(pts[best_i:], None, is_canal, gnis_name)
+                    if d < bd: bd, bi = d, i
+                if bi > 0: poly_splits.setdefault(idx, set()).add(bi)
 
-        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_river)} river/lake junctions and {len(seen_canal)} canal junctions ({len(split_done)} mid-segment splits).")
+        sc = 0
+        for idx, idxs in poly_splits.items():
+            pts, is_c, gn, mult = polylines[idx]
+            cuts = [0] + sorted(idxs) + [len(pts)-1]
+            for a, b in zip(cuts[:-1], cuts[1:]):
+                if b > a: add_poly_edge(pts[a:b+1], is_c, gn, mult); sc += 1
+        arcpy.Delete_management(nhd_lyr); arcpy.AddMessage(f"Indexed {len(seen_river)} river junctions, {len(seen_canal)} canal junctions ({sc} sub-segments).")
 
         def _search_grid(pt, vgrid):
-            best_k, best_d = None, snap_tol
-            gx0, gy0 = int(pt.X // 1000), int(pt.Y // 1000)
-            rad = int(snap_tol // 1000) + 1
-            for gx in range(gx0 - rad, gx0 + rad + 1):
-                for gy in range(gy0 - rad, gy0 + rad + 1):
+            bk, bd, gx0, gy0, rad = None, snap_tol, int(pt.X//1000), int(pt.Y//1000), int(snap_tol//1000)+1
+            for gx in range(gx0-rad, gx0+rad+1):
+                for gy in range(gy0-rad, gy0+rad+1):
                     for vx, vy in vgrid.get((gx, gy), []):
-                        d = math.hypot(vx - pt.X, vy - pt.Y)
-                        if d <= best_d:
-                            best_d = d
-                            best_k = (vx, vy)
-            return best_k
+                        d = math.hypot(vx-pt.X, vy-pt.Y)
+                        if d <= bd: bd, bk = d, (vx, vy)
+            return bk
 
         def snap_to_nhd(pt, allow_canal=False):
-            k = _search_grid(pt, river_verts)
-            if k is None and allow_canal:
-                k = _search_grid(pt, canal_verts)
-            return k
+            return _search_grid(pt, river_verts) or (_search_grid(pt, canal_verts) if allow_canal else None)
 
-        def shortest_nhd_pts(start_k, goal_k):
-            if start_k == goal_k:
-                return None, None
-            pq = [(0.0, start_k)]
-            dist = {start_k: 0.0}
-            prev = {}
+        def shortest_nhd_pts(start_k, goal_k, forbid_canal=False):
+            if start_k == goal_k: return None, None
+            pq, dist, prev = [(0.0, start_k)], {start_k: 0.0}, {}
             while pq:
                 d, u = heapq.heappop(pq)
                 if u == goal_k:
-                    segs = []
-                    name_votes = {}
-                    cur = goal_k
+                    segs, nv, cur = [], {}, goal_k
                     while cur in prev:
-                        p_node, seg_len, g_name, seg_pts = prev[cur]
-                        segs.append(seg_pts)
-                        if g_name:
-                            name_votes[g_name] = name_votes.get(g_name, 0.0) + seg_len
-                        cur = p_node
-                    segs.reverse()
-                    merged = []
-                    for s in segs:
-                        if merged and vkey(merged[-1]) == vkey(s[0]):
-                            merged.extend(s[1:])
-                        else:
-                            merged.extend(s)
-                    best_name = max(name_votes.items(), key=lambda kv: kv[1])[0] if name_votes else None
-                    return merged, best_name
-                if d > dist.get(u, float("inf")):
-                    continue
-                for v, w, seg_len, g_name, seg_pts in adj.get(u, []):
-                    nd = d + w
-                    if nd < dist.get(v, float("inf")):
-                        dist[v] = nd
-                        prev[v] = (u, seg_len, g_name, seg_pts)
-                        heapq.heappush(pq, (nd, v))
+                        pn, sl, gn, sp = prev[cur]; segs.append(sp)
+                        if gn: nv[gn] = nv.get(gn, 0.0) + sl
+                        cur = pn
+                    segs.reverse(); merged = []
+                    for s in segs: merged.extend(s[1:] if merged and vkey(merged[-1]) == vkey(s[0]) else s)
+                    return merged, (max(nv.items(), key=lambda kv: kv[1])[0] if nv else None)
+                if d > dist.get(u, float("inf")): continue
+                for v, w, sl, gn, sp, ec in adj.get(u, []):
+                    if forbid_canal and ec: continue
+                    if d + w < dist.get(v, float("inf")):
+                        dist[v] = d + w; prev[v] = (u, sl, gn, sp); heapq.heappush(pq, (d + w, v))
             return None, None
 
         node_subtypes = {nid: nsub for nid, nsub in arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeSubtype"], where)}
         traced, skipped, nhd_named = 0, 0, 0
         with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "ReachName", "SHAPE@"], where) as cur:
             for eid, f_id, t_id, rsub, cur_name, geom in cur:
-                fallback_name = f"{node_names.get(f_id, f_id)} -> {node_names.get(t_id, t_id)}"[:120]
+                fb = f"{node_names.get(f_id, f_id)} -> {node_names.get(t_id, t_id)}"[:120]
                 if rsub == 4 or f_id not in node_pts or t_id not in node_pts:
-                    skipped += 1
-                    cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fallback_name)[:120], geom])
-                    continue
+                    skipped += 1; cur.updateRow([eid, f_id, t_id, rsub, (cur_name or fb)[:120], geom]); continue
                 p_start, p_end = node_pts[f_id], node_pts[t_id]
-                k_start = snap_to_nhd(p_start, allow_canal=(rsub == 3 or node_subtypes.get(f_id) == 3))
-                k_end = snap_to_nhd(p_end, allow_canal=(rsub == 3 or node_subtypes.get(t_id) == 3))
-                if k_start and k_end:
-                    path_pts, gnis_best = shortest_nhd_pts(k_start, k_end)
+                lat = (rsub in (2, 3) or node_subtypes.get(f_id) in (2, 3) or node_subtypes.get(t_id) in (2, 3))
+                ks, ke = snap_to_nhd(p_start, lat), snap_to_nhd(p_end, lat)
+                if ks and ke:
+                    path_pts, gnis_best = shortest_nhd_pts(ks, ke, forbid_canal=(rsub == 1))
+                    if path_pts is None and rsub == 1: path_pts, gnis_best = shortest_nhd_pts(ks, ke, forbid_canal=False)
                     straight_d = math.hypot(p_end.X - p_start.X, p_end.Y - p_start.Y)
                     if path_pts and len(path_pts) >= 2:
                         full_pts = [p_start] + path_pts + [p_end]
@@ -793,3 +765,148 @@ class LocateDiversionsFromWrpod(object):
 
 
 
+
+
+class ConvertOffRiverDiversionsToStubs(object):
+    def __init__(self):
+        self.label = "6. Convert Off-River Inline Diversions to Lateral Stubs"
+        self.description = "Finds Diversion nodes wired inline on MainstemReach edges that sit farther than the threshold from the mainstem river, inserts a Junction node on the river, routes the mainstem cleanly through the junction, and connects the diversion via a BranchDiversionChannel (Subtype=2) lateral stub."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
+
+        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Feature Class or Layer", name="nhd_flowlines", datatype=["GPFeatureLayer", "DEFeatureClass"], parameterType="Required", direction="Input")
+        p_nhd.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb\Payette_NHDFlowline"
+
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "payette_wd65"
+
+        p_dist = arcpy.Parameter(displayName="Off-River Threshold Distance (Meters)", name="off_river_m", datatype="GPDouble", parameterType="Required", direction="Input")
+        p_dist.value = 150.0
+
+        return [p_gdb, p_nhd, p_basin, p_dist]
+
+    def execute(self, parameters, messages):
+        import math
+        gdb_path = parameters[0].valueAsText
+        nhd_fc = parameters[1].valueAsText
+        basin_id = (parameters[2].valueAsText or "").strip()
+        thresh_m = float(parameters[3].value)
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        target_sr = arcpy.Describe(edges_fc).spatialReference
+        where = f"BasinId = '{basin_id}'"
+
+        jct_sub = 1
+        for dom in arcpy.da.ListDomains(gdb_path):
+            if "node" in dom.name.lower() and dom.domainType == "CodedValue":
+                for k, v in dom.codedValues.items():
+                    if any(w in str(v).lower() for w in ("junction", "confluence")):
+                        jct_sub = k
+                        break
+
+        nhd_fnames = {fld.name.upper(): fld.name for fld in arcpy.ListFields(nhd_fc)}
+        ftype_fld, fcode_fld, gnis_fld = nhd_fnames.get("FTYPE"), nhd_fnames.get("FCODE"), nhd_fnames.get("GNIS_NAME")
+        read_cols = ["SHAPE@"] + [c for c in (ftype_fld, fcode_fld, gnis_fld) if c]
+
+        river_segs = []
+        skip_ft = ("428", "334", "566", "420", "336", "pipeline", "connector", "coastline", "underground", "canal", "ditch")
+        with arcpy.da.SearchCursor(nhd_fc, read_cols, spatial_reference=target_sr) as cur:
+            for row in cur:
+                if not row[0]: continue
+                ci = 1
+                ft = str(row[ci]).lower().strip() if ftype_fld and row[ci] is not None else ""
+                if ftype_fld: ci += 1
+                fc = str(row[ci]).lower().strip() if fcode_fld and row[ci] is not None else ""
+                if fcode_fld: ci += 1
+                if any(ft.startswith(s) or s in ft for s in skip_ft) or fc.startswith("46006"): continue
+                gn = str(row[ci]).strip() if gnis_fld and row[ci] is not None else ""
+                if any(w in gn.lower() for w in ("canal", "ditch", "slough", "drain", "wasteway", "lateral")): continue
+                for part in row[0]:
+                    pts = [pt for pt in part if pt is not None]
+                    for a, b in zip(pts[:-1], pts[1:]):
+                        river_segs.append((a.X, a.Y, b.X, b.Y, gn))
+
+        grid = {}
+        for idx, (x1, y1, x2, y2, gn) in enumerate(river_segs):
+            for gx in range(int(min(x1, x2)//2000)-1, int(max(x1, x2)//2000)+2):
+                for gy in range(int(min(y1, y2)//2000)-1, int(max(y1, y2)//2000)+2):
+                    grid.setdefault((gx, gy), []).append(idx)
+
+        def nearest_river_pt(px, py):
+            best_d, best_xy, best_gn = float("inf"), None, ""
+            for rad in (1, 3):
+                gx0, gy0 = int(px//2000), int(py//2000)
+                for gx in range(gx0-rad, gx0+rad+1):
+                    for gy in range(gy0-rad, gy0+rad+1):
+                        for idx in grid.get((gx, gy), []):
+                            x1, y1, x2, y2, gn = river_segs[idx]
+                            dx, dy = x2 - x1, y2 - y1
+                            l2 = dx*dx + dy*dy
+                            t = max(0.0, min(1.0, ((px-x1)*dx + (py-y1)*dy)/l2)) if l2 > 0 else 0.0
+                            qx, qy = x1 + t*dx, y1 + t*dy
+                            d = math.hypot(px - qx, py - qy)
+                            if d < best_d:
+                                best_d, best_xy, best_gn = d, (qx, qy), gn
+                if best_xy is not None:
+                    break
+            return best_d, best_xy, best_gn
+
+        nodes = {}
+        with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeName", "NodeSubtype", "ReachIndex", "IsOutlet", "SHAPE@XY"], where) as cur:
+            for nid, nm, sub, ridx, outl, xy in cur:
+                if xy and xy[0] is not None:
+                    nodes[nid] = (nm, sub, ridx, outl, xy[0], xy[1])
+
+        in_main, out_main = {}, {}
+        with arcpy.da.SearchCursor(edges_fc, ["OBJECTID", "EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype"], where) as cur:
+            for oid, eid, fn, tn, sub in cur:
+                if sub == 1:
+                    out_main.setdefault(fn, []).append((oid, eid, fn, tn))
+                    in_main.setdefault(tn, []).append((oid, eid, fn, tn))
+
+        candidates = []
+        for nid, (nm, sub, ridx, outl, px, py) in nodes.items():
+            if sub != 3 or outl == 1: continue
+            if nid not in in_main or nid not in out_main: continue
+            dist_m, snap_xy, gn = nearest_river_pt(px, py)
+            if snap_xy and thresh_m < dist_m <= 15000.0:
+                candidates.append((nid, nm, ridx, px, py, snap_xy[0], snap_xy[1], dist_m, gn))
+
+        if not candidates:
+            arcpy.AddMessage(f"No off-river inline diversions found > {thresh_m:.0f}m from mainstem rivers.")
+            return
+
+        new_nodes, stub_edges, rewire_to, rewire_from = [], [], {}, {}
+        for nid, nm, ridx, px, py, qx, qy, dist_m, gn in candidates:
+            jct_id = f"JCT_{nid}"
+            if jct_id in nodes: continue
+            jct_name = f"{nm or nid} River Turnout"[:120]
+            new_nodes.append((jct_id, jct_name, basin_id, jct_sub, ridx, 0, arcpy.PointGeometry(arcpy.Point(qx, qy), target_sr)))
+            stub_line = arcpy.Polyline(arcpy.Array([arcpy.Point(qx, qy), arcpy.Point(px, py)]), target_sr)
+            stub_edges.append((f"STUB_{nid}", jct_id, nid, basin_id, 2, ridx, 0, 1.0, 0.0, (gn or "Lateral Turnout")[:120], stub_line))
+            rewire_to[nid] = (jct_id, qx, qy)
+            rewire_from[nid] = (jct_id, qx, qy)
+
+        with arcpy.da.InsertCursor(nodes_fc, ["NodeId", "NodeName", "BasinId", "NodeSubtype", "ReachIndex", "IsOutlet", "SHAPE@"]) as ic:
+            for row in new_nodes: ic.insertRow(row)
+
+        with arcpy.da.UpdateCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype", "SHAPE@"], where) as uc:
+            for eid, fn, tn, sub, geom in uc:
+                if sub == 1 and (fn in rewire_from or tn in rewire_to):
+                    new_fn = rewire_from[fn][0] if fn in rewire_from else fn
+                    new_tn = rewire_to[tn][0] if tn in rewire_to else tn
+                    p1 = arcpy.Point(*rewire_from[fn][1:]) if fn in rewire_from else arcpy.Point(*nodes[fn][4:])
+                    p2 = arcpy.Point(*rewire_to[tn][1:]) if tn in rewire_to else arcpy.Point(*nodes[tn][4:])
+                    uc.updateRow([eid, new_fn, new_tn, sub, arcpy.Polyline(arcpy.Array([p1, p2]), target_sr)])
+
+        with arcpy.da.InsertCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "BasinId", "ReachSubtype", "ReachIndex", "LagDays", "Efficiency", "ReturnFraction", "ReachName", "SHAPE@"]) as ic:
+            for row in stub_edges: ic.insertRow(row)
+
+        arcpy.AddMessage(f"Converted {len(new_nodes)} off-river inline diversions (>{thresh_m:.0f}m from river) into river Junctions + BranchDiversionChannel stubs.")
+        arcpy.AddMessage("Tip: Run Tool #3 (Snap & Trace Accounting Reaches Along NHD Flowlines) next to trace the updated mainstem and stub geometries.")
