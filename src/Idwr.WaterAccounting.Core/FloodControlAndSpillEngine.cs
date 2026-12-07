@@ -1,4 +1,4 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
 public record DailyFloodAndSpillResult(
     double OutletSpillAf,
@@ -38,18 +38,27 @@ public static class FloodControlAndSpillEngine
     /// <summary>
     /// Reconciles paper storage accounts against observed physical storage, evacuating flood-control releases
     /// in strict reverse priority order (Tier 99 Uncontracted -> Tier 98 -> Tier 3 -> Tier 2 -> Tier 1, pro-rata within each tier)
-    /// and separating storage flood releases (FloodReleaseAf) from uncaptured outlet spill (PassThroughAf).
+    /// and separating pre-runoff storage flood releases (FloodReleaseAf) from uncaptured outlet spill (PassThroughAf)
+    /// and normal post-peak summer/autumn physical drawdown.
     /// </summary>
     public static DailyFloodAndSpillResult ReconcileFloodAndSpill(
         List<SpaceholderAccount> accounts,
         double curPhysStorageAf,
         double deltaPhysStorageAf,
-        double outletPassThroughAf)
+        double outletPassThroughAf,
+        bool inFloodControlWindow = true,
+        double totalContractCapAf = 0.0,
+        double storageThresholdRatio = 0.65)
     {
         double outletSpillAf = Math.Max(0.0, outletPassThroughAf);
         double floodReleaseAf = 0.0;
         double uncontractedEvacAf = 0.0;
         double contractedEvacAf = 0.0;
+
+        // IDWR Flood Release = pre-runoff / flood-control evacuation (Dec 1 - Jun 30),
+        // not post-peak irrigation/hydropower/evaporation drawdown (Jul 1 - Nov 30).
+        bool meetsStorageThreshold = totalContractCapAf <= 0 || curPhysStorageAf >= totalContractCapAf * storageThresholdRatio || outletSpillAf > 0;
+        bool allowFloodAttribution = inFloodControlWindow && meetsStorageThreshold;
 
         double paperSum = accounts.Sum(a => a.Balance);
         if (paperSum > curPhysStorageAf + 0.01)
@@ -67,15 +76,18 @@ public static class FloodControlAndSpillEngine
                 foreach (var a in tierGrp)
                     a.Balance = Math.Max(0.0, a.Balance - take * (a.Balance / grpBal));
 
-                if (tierGrp.Key == 99)
+                if (allowFloodAttribution)
                 {
-                    uncontractedEvacAf += take;
-                    floodReleaseAf += take;
-                }
-                else if (tierGrp.Key == 98 || isEvacDrop)
-                {
-                    contractedEvacAf += take;
-                    floodReleaseAf += take;
+                    if (tierGrp.Key == 99)
+                    {
+                        uncontractedEvacAf += take;
+                        floodReleaseAf += take;
+                    }
+                    else if (tierGrp.Key == 98 || isEvacDrop)
+                    {
+                        contractedEvacAf += take;
+                        floodReleaseAf += take;
+                    }
                 }
 
                 remEvac -= take;

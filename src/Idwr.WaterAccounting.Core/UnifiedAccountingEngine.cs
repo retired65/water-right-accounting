@@ -49,6 +49,7 @@ public static class UnifiedAccountingEngine
         if (dates.Count == 0) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
+        DateOnly peakDt = physByDate.Count > 0 ? physByDate.MaxBy(kv => kv.Value).Key : dates.Last();
         List<SpaceholderAccount> accounts; if (carryForwardAccounts is { Count: > 0 }) { accounts = carryForwardAccounts.Select(a => new SpaceholderAccount { Name = a.Name, Tier = a.Tier, ContractSpace = a.ContractSpace, Balance = a.Balance, ReachIndex = a.ReachIndex, StaticShrinkageRate = a.StaticShrinkageRate, IsStreamflowAcct = a.IsStreamflowAcct }).ToList(); } else { var initCarryover = carryForwardFromPreviousYear ?? LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover); }
         var stnToSub = basin.Spaceholders.ToDictionary(
             sh => sh.StationId,
@@ -121,7 +122,7 @@ public static class UnifiedAccountingEngine
             }
 
             totNfAccrual += StorageAllocator.StepDailyStorage(
-                basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode);
+                basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt);
             if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.ApplyTransactionsForDate(accounts, adjustments, d, wmAudit, wmLeases);
 
             double netPass = Math.Max(0.0, nfResult.PassThroughAtOutletAf);

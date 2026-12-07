@@ -57,7 +57,7 @@ public static class WatermasterReportWriter
 
         sb.AppendLine("## 1. Annual Reservoir & Natural Flow Summary");
         sb.AppendLine();
-        sb.AppendLine("| Water Year | Days | Allocation Peak Date | Peak Physical Storage (AF) | Reservoir NF Accrual (AF) | Outlet Pass-Through (AF) | Ending Storage (AF) |");
+        sb.AppendLine("| Water Year | Days | Allocation Peak Date | Peak Physical Storage (AF) | Reservoir NF Accrual (AF) | Outlet Pass-Through (AF) | Flood Release (AF) | Ending Storage (AF) |");
         sb.AppendLine("|---:|---:|:---:|---:|---:|---:|---:|---:|");
         foreach (var r in runs.OrderBy(x => x.Year))
             sb.AppendLine($"| {r.Year} | {r.DaysSimulated} | {r.DayOfAllocationPeak:yyyy-MM-dd} | {r.PeakPhysStorageAf:N1} | {r.TotalResNfAccrualAf:N1} | {r.TotalPassThroughAf:N1} | {r.Ledger.Sum(x => x.FloodReleaseAf):N1} | {r.EndingPhysStorageAf:N1} |");

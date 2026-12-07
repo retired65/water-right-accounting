@@ -38,7 +38,29 @@ class SyncAndRunWaterAccounting(object):
         p_model.filter.type = "ValueList"
         p_model.filter.list = ["GIS Network Routing (Edited Geodatabase)", "Legacy Basin Model (.RTS / .STOCRY)", "Legacy STORPT Reconciliation (Chapter 9)"]
         p_model.value = "GIS Network Routing (Edited Geodatabase)"
-        return [p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc]
+        p_fc = arcpy.Parameter(displayName="Flood-Release Cutoff Mode", name="flood_cutoff", datatype="GPString", parameterType="Required", direction="Input")
+        p_fc.filter.type = "ValueList"
+        p_fc.filter.list = ["Peak Storage Allocation Date", "Fixed Dates"]
+        p_fc.value = "Peak Storage Allocation Date"
+
+        p_fc_start = arcpy.Parameter(displayName="Flood Control Start Date (MM-DD)", name="flood_start_mmdd", datatype="GPString", parameterType="Optional", direction="Input")
+        p_fc_start.value = "12-01"
+        p_fc_start.enabled = False
+
+        p_fc_end = arcpy.Parameter(displayName="Flood Control End Date (MM-DD)", name="flood_end_mmdd", datatype="GPString", parameterType="Optional", direction="Input")
+        p_fc_end.value = "06-30"
+        p_fc_end.enabled = False
+        p_fc_thr = arcpy.Parameter(displayName="Flood Control Storage Threshold (%)", name="flood_threshold_pct", datatype="GPLong", parameterType="Optional", direction="Input")
+        p_fc_thr.filter.type = "Range"
+        p_fc_thr.filter.list = [0, 100]
+        p_fc_thr.value = 65
+        return [p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr]
+
+    def updateParameters(self, parameters):
+        if len(parameters) > 11:
+            is_fixed = (parameters[9].valueAsText == "Fixed Dates")
+            parameters[10].enabled = is_fixed
+            parameters[11].enabled = is_fixed
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
@@ -50,6 +72,10 @@ class SyncAndRunWaterAccounting(object):
         continuous_mode = bool(parameters[6].value) if len(parameters) > 6 else False
         wr_changes_json = parameters[7].valueAsText if len(parameters) > 7 else None
         st_changes_json = parameters[8].valueAsText if len(parameters) > 8 else None
+        flood_cutoff = parameters[9].valueAsText if len(parameters) > 9 else "Peak Storage Allocation Date"
+        fc_start = (parameters[10].valueAsText or "12-01").strip() if len(parameters) > 10 else "12-01"
+        fc_end = (parameters[11].valueAsText or "06-30").strip() if len(parameters) > 11 else "06-30"
+        fc_thr = float(parameters[12].value) if (len(parameters) > 12 and parameters[12].value is not None) else 65.0
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -123,6 +149,7 @@ class SyncAndRunWaterAccounting(object):
             cmd.extend(["--climate-csv", climate_csv])
         if wr_changes_json: cmd.extend(["--water-right-changes", wr_changes_json])
         if st_changes_json: cmd.extend(["--storage-changes", st_changes_json])
+        cmd.extend(["--flood-cutoff", f"{fc_start}:{fc_end}" if flood_cutoff == "Fixed Dates" else "peak", "--flood-threshold", str(fc_thr)])
 
         proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
         for line in proc.stdout.splitlines():

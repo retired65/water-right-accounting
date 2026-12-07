@@ -131,6 +131,22 @@ BasinConfiguration basin = (args.Contains("--build-from") || !File.Exists(basinJ
     : BasinConfiguration.LoadFromFile(basinJsonPath);
 if (args.Contains("--build-from") || !File.Exists(basinJsonPath)) basin.SaveToFile(basinJsonPath);
 bool useSlidingScale = slidingScaleOverride ?? basin.DefaultSlidingScale;
+int ftIdx = Array.IndexOf(args, "--flood-threshold");
+if (ftIdx >= 0 && ftIdx + 1 < args.Length && double.TryParse(args[ftIdx + 1], out double ftPct))
+    basin.FloodControlStorageThresholdRatio = Math.Clamp(ftPct / 100.0, 0.0, 1.0);
+int fcIdx = Array.IndexOf(args, "--flood-cutoff");
+if (fcIdx >= 0 && fcIdx + 1 < args.Length) {
+    var a = args[fcIdx + 1].Trim();
+    if (a.Equals("peak", StringComparison.OrdinalIgnoreCase)) basin.UseAllocationPeakCutoff = true;
+    else if (a.Contains(':')) {
+        var p = a.Split(':'); var s = p[0].Split('-', '/'); var e = p[1].Split('-', '/');
+        if (s.Length == 2 && e.Length == 2) {
+            basin.UseAllocationPeakCutoff = false;
+            basin.FloodControlStartMonth = int.Parse(s[0]); basin.FloodControlStartDay = int.Parse(s[1]);
+            basin.FloodControlEndMonth = int.Parse(e[0]); basin.FloodControlEndDay = int.Parse(e[1]);
+        }
+    }
+}
 
 Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode}) ===");
 if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);

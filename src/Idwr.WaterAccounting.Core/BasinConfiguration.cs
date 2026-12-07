@@ -64,6 +64,24 @@ public class BasinConfiguration
     public double WinterWaterSavingsCapAf { get; set; } = 0.0;
     public int WinterWaterStartMonth { get; set; } = 11;
     public int WinterWaterEndMonth { get; set; } = 3;
+    public bool UseAllocationPeakCutoff { get; set; } = true;
+    public int FloodControlStartMonth { get; set; } = 12;
+    public int FloodControlStartDay { get; set; } = 1;
+    public int FloodControlEndMonth { get; set; } = 6;
+    public int FloodControlEndDay { get; set; } = 30;
+    public double FloodControlStorageThresholdRatio { get; set; } = 0.65;
+    public bool IsFloodControlDate(DateOnly date, DateOnly? peakDate = null)
+    {
+        int cur = date.Month * 100 + date.Day, st = FloodControlStartMonth * 100 + FloodControlStartDay;
+        if (UseAllocationPeakCutoff && peakDate.HasValue)
+        {
+            if (date > peakDate.Value) return false;
+            int pk = peakDate.Value.Month * 100 + peakDate.Value.Day;
+            return st <= pk ? (cur >= st && cur <= pk) : (cur >= st || cur <= pk);
+        }
+        int en = FloodControlEndMonth * 100 + FloodControlEndDay;
+        return st <= en ? (cur >= st && cur <= en) : (cur >= st || cur <= en);
+    }
 
     public void SaveToFile(string path)
     {

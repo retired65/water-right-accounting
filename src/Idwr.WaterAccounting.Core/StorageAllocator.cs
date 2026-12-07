@@ -81,7 +81,8 @@ public static class StorageAllocator
         double curPhysStorageAf,
         double deltaPhysStorageAf,
         Queue<Dictionary<int, double>> lossHistory,
-        ReconciliationMode mode)
+        ReconciliationMode mode,
+        DateOnly? allocationPeakDate = null)
     {
         double extraWwsAccrual = 0.0;
 
@@ -179,8 +180,9 @@ public static class StorageAllocator
                 a.Balance = Math.Max(0.0, a.Balance * (1.0 - a.StaticShrinkageRate / 365.0));
         }
 
+        double totalContractCap = basin.Reservoirs.Sum(r => r.ContractCapacityAf);
         lastFloodAndSpill = FloodControlAndSpillEngine.ReconcileFloodAndSpill(
-            accounts, curPhysStorageAf, deltaPhysStorageAf, nfResult.PassThroughAtOutletAf);
+            accounts, curPhysStorageAf, deltaPhysStorageAf, nfResult.PassThroughAtOutletAf, basin.IsFloodControlDate(date, allocationPeakDate), totalContractCap, basin.FloodControlStorageThresholdRatio);
         return extraWwsAccrual;
     }
 
