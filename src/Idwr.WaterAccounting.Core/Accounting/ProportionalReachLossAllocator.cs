@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Idwr.WaterAccounting.Core.Accounting;
@@ -75,5 +75,19 @@ public sealed class ProportionalReachLossAllocator
             cursor = r.DownstreamReachIndex;
         }
         return alloc;
+    }
+    public void CreditReturnFlow(IReadOnlyList<ReachLossNode> reaches, int reconnectIndex, double returnCfs)
+    {
+        if (returnCfs <= Eps || reconnectIndex < 0 || reconnectIndex >= reaches.Count) return;
+        double delta = returnCfs;
+        int cursor = reconnectIndex, guard = 0;
+        while (cursor >= 0 && cursor < reaches.Count && guard++ <= reaches.Count)
+        {
+            var r = reaches[cursor];
+            r.RemainingNaturalInflowCfs += delta;
+            delta *= (1.0 - r.LossFraction);
+            if (delta <= Eps) break;
+            cursor = r.DownstreamReachIndex;
+        }
     }
 }

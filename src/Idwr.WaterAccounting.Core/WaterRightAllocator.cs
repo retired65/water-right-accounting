@@ -356,8 +356,10 @@ public static class WaterRightAllocator
         var primaryOut = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
         foreach (var n in topo) { var mo = n.OutgoingEdges.Where(e => !IsSpur(e.ToNode)).OrderBy(e => e.IsReturnFlowPath ? 1 : 0).ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase).FirstOrDefault(); if (mo is not null) primaryOut[n.NodeId] = mo; }
         var onSpine = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var n in topo) { if (n is HeadwaterInflowNode || n is StreamGageNode || n is ReservoirNode) onSpine.Add(n.NodeId); if (onSpine.Contains(n.NodeId) && primaryOut.TryGetValue(n.NodeId, out var pe)) onSpine.Add(pe.ToNode.NodeId); }
-        bool IsCanal(RiverNode n) => IsSpur(n) || (n is DiversionNode && !onSpine.Contains(n.NodeId));
+        var sq = new Queue<string>(topo.Where(n => n is HeadwaterInflowNode || n is StreamGageNode || n is ReservoirNode).Select(n => n.NodeId));
+        foreach (var id in sq) onSpine.Add(id);
+        while (sq.Count > 0) if (primaryOut.TryGetValue(sq.Dequeue(), out var pe) && onSpine.Add(pe.ToNode.NodeId)) sq.Enqueue(pe.ToNode.NodeId);
+        bool IsCanal(RiverNode n) => IsSpur(n) || !onSpine.Contains(n.NodeId);
 
         var spineEdges = primaryOut.Values.Where(e => !IsCanal(e.FromNode) && !IsCanal(e.ToNode)).ToList();
         var edgeIdx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -411,7 +413,7 @@ public static class WaterRightAllocator
         int ResolveIdx(string nodeId, int fbReach)
         {
             var cur = network.GetNode(nodeId);
-            if (cur is not null && IsCanal(cur)) cur = cur.IncomingEdges.FirstOrDefault(e => !IsCanal(e.FromNode))?.FromNode ?? cur;
+            while (cur is not null && IsCanal(cur)) { var up = cur.IncomingEdges.FirstOrDefault()?.FromNode; if (up is null || ReferenceEquals(up, cur)) break; cur = up; }
             if (cur is not null && primaryOut.TryGetValue(cur.NodeId, out var pe) && edgeIdx.TryGetValue(pe.EdgeId, out int idx)) return idx;
             return reachHeadEdgeIdx.TryGetValue(fbReach, out int rIdx) ? rIdx : (lossNodes.Count > 0 ? 0 : -1);
         }
@@ -432,7 +434,7 @@ public static class WaterRightAllocator
                         if (remR <= 0.0) break;
                         int idx = ResolveIdx(divByStn.TryGetValue(s, out var dn) ? dn.NodeId : "", wr.ReachIndex); if (idx < 0) continue;
                         double t = alloc.AllocatePriorityDiversion(lossNodes, idx, Math.Min(remR, Math.Max(0.0, measByStn.GetValueOrDefault(s, 0.0) - nfByStn.GetValueOrDefault(s))));
-                        if (t > 0) { nfByStn[s] = nfByStn.GetValueOrDefault(s) + t; remR -= t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); if (divByStn.TryGetValue(s, out var dNode)) foreach (var inc in dNode.IncomingEdges) if (brRouted.ContainsKey(inc.EdgeId)) brRouted[inc.EdgeId] += t; }
+                        if (t > 0) { nfByStn[s] = nfByStn.GetValueOrDefault(s) + t; remR -= t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); if (divByStn.TryGetValue(s, out var dNode)) { var vis = new HashSet<string> { dNode.NodeId }; var q = new Queue<RiverNode>(); q.Enqueue(dNode); while (q.Count > 0) { var c = q.Dequeue(); foreach (var inc in c.IncomingEdges) { if (brRouted.ContainsKey(inc.EdgeId)) brRouted[inc.EdgeId] += t; if (IsCanal(inc.FromNode) && vis.Add(inc.FromNode.NodeId)) q.Enqueue(inc.FromNode); } } var rVis = new HashSet<string> { dNode.NodeId }; var rq = new Queue<(RiverNode N, double Eff)>(); rq.Enqueue((dNode, 1.0)); while (rq.Count > 0) { var (c, ef) = rq.Dequeue(); foreach (var outE in c.OutgoingEdges) { if (outE.LagDays > 0) continue; double ne = ef * Math.Clamp(outE.ConveyanceEfficiency, 0.0, 1.0); if (outE.IsReturnFlowPath || !IsCanal(outE.ToNode)) { double rf = outE.ReturnFraction > 0.0 ? Math.Clamp(outE.ReturnFraction, 0.0, 1.0) : 1.0; double retAf = t * ne * rf; if (!IsCanal(outE.ToNode) && retAf > 0.0) { if (brRouted.ContainsKey(outE.EdgeId)) brRouted[outE.EdgeId] += retAf; int rIdx = ResolveIdx(outE.ToNode.NodeId, wr.ReachIndex); if (rIdx >= 0) alloc.CreditReturnFlow(lossNodes, rIdx, retAf); } } else if (IsCanal(outE.ToNode) && rVis.Add(outE.ToNode.NodeId)) rq.Enqueue((outE.ToNode, ne)); } } } }
                     }
                 }
             }
