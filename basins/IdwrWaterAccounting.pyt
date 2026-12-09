@@ -305,7 +305,27 @@ def _sync_return_flow_toggle_layer(gdb_path, basin_filter="ALL"):
             ret_lyr.symbology = sym
     except Exception:
         pass
-    arcpy.AddMessage(f"Configured '{ret_name}' toggle layer (unchecked by default) and physical reach filter.")
+    try:
+        m.clearSelection()
+    except Exception:
+        pass
+    nodes_norm = os.path.normcase(os.path.abspath(os.path.join(gdb_path, "AccountingNodes")))
+    for lyr in m.listLayers():
+        if lyr.supports("DATASOURCE"):
+            ds = os.path.normcase(os.path.abspath(lyr.dataSource))
+            if ds in (edges_norm, nodes_norm) and lyr.supports("DEFINITIONQUERY"):
+                lyr.definitionQuery = lyr.definitionQuery
+    try:
+        arcpy.management.ClearWorkspaceCache(gdb_path)
+    except Exception:
+        pass
+    try:
+        aprx = arcpy.mp.ArcGISProject("CURRENT")
+        if aprx.activeView:
+            aprx.activeView.refresh()
+    except Exception:
+        pass
+    arcpy.AddMessage(f"Configured '{ret_name}' toggle layer (unchecked by default), physical reach filter, and refreshed map cache.")
 
 
 class ApplyBasinMapSymbology(object):
