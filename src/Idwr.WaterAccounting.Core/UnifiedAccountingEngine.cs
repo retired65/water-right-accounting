@@ -1,4 +1,4 @@
-﻿using Idwr.WaterAccounting.Core.Accounting;
+using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 public static class UnifiedAccountingEngine
@@ -16,7 +16,7 @@ public static class UnifiedAccountingEngine
             rules.Add(new ReturnFlowRule(srcStn, targetReach, rfNode.ReturnFraction, rfNode.ReturnLagDays));
         }
 
-        foreach (var edge in network.Edges.Where(e => e.IsReturnFlowPath && e.ReturnFraction > 0.0))
+        foreach (var edge in network.Edges.Where(e => e.IsReturnFlowPath && e.ReturnFraction > 0.0 && e.LagDays > 0))
         {
             if (edge.FromNode is DiversionNode srcDiv && srcDiv.StationId > 0)
             {
