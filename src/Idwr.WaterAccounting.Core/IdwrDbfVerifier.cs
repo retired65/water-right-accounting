@@ -166,7 +166,7 @@ public static class IdwrDbfVerifier
         };
         var rights = System.Text.Json.JsonSerializer.Deserialize<List<WaterRight>>(File.ReadAllText(unifiedRightsJsonPath), opts)!;
 
-        int enrichedCount = 0, enrichedStorage = 0;
+        int enrichedCount = 0;
         var enrichedList = new List<WaterRight>();
         foreach (var wr in rights)
         {
@@ -226,7 +226,7 @@ public static class IdwrDbfVerifier
         };
         var rights = System.Text.Json.JsonSerializer.Deserialize<List<WaterRight>>(File.ReadAllText(unifiedRightsJsonPath), opts)!;
 
-        int enrichedCount = 0, enrichedStorage = 0;
+        int enrichedCount = 0;
         var enrichedList = new List<WaterRight>();
         foreach (var wr in rights)
         {

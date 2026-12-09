@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -14,7 +14,7 @@ public static partial class LegacyStorptValidator
     [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+(?:\.\d+)?(?:\s+[a-z]{1,2}\))?\s+){7,18}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
     private static partial Regex SnkstoCarryoverRegex();
 
-    public static List<StorptComparisonRow> ValidateAgainstStorpt(BasinConfiguration basin, string dataDir, int startYear = 1986, int endYear = 2015, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? auditOut = null)
+    public static List<StorptComparisonRow> ValidateAgainstStorpt(BasinConfiguration basin, string dataDir, int startYear = 1986, int endYear = 2015, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? auditOut = null, ReconciliationMode recMode = ReconciliationMode.NestedDownstream, bool useLags = true, bool? slidingScaleOverride = null, string? rtsOverride = null, string? rentalLeases = null, RiverNetwork? network = null, bool isContinuous = false)
     {
         var results = new List<StorptComparisonRow>();
         for (int yr = startYear; yr <= endYear; yr++)

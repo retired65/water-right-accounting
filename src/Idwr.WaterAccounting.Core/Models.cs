@@ -34,8 +34,9 @@ public class SpaceholderAccount
 }
 
 public record DailyBasinInputs(DateOnly Date, double PhysStorageAf, Dictionary<string, double> NatFlowAllocAf, double EvapAf, Dictionary<string, double> IrrigDeliveriesAf, double WinterMinFlowReqAf, double ExitGageStorageOutflowAf, Dictionary<int, double> ReachStorageLossesAf);
-public record DailyLedgerEntry(DateOnly Date, double PhysStorageAf, double PassThroughAf, double FloodReleaseAf, Dictionary<string, double> Balances, Dictionary<int, double>? StationDiversionsAf = null, Dictionary<int, double>? StationNaturalFlowAf = null, Dictionary<int, double>? ReachStreamflowAf = null, Dictionary<string, double>? EdgeNaturalFlowAf = null);
+public record DailyLedgerEntry(DateOnly Date, double PhysStorageAf, double PassThroughAf, double FloodReleaseAf, Dictionary<string, double> Balances, Dictionary<int, double>? StationDiversionsAf = null, Dictionary<int, double>? StationNaturalFlowAf = null, Dictionary<int, double>? ReachStreamflowAf = null, Dictionary<string, double>? EdgeNaturalFlowAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
 public record YearlyRunSummary(int Year, int DaysSimulated, DateOnly StartDate, DateOnly EndDate, DateOnly DayOfAllocationPeak, double PeakPhysStorageAf, double TotalResNfAccrualAf, double TotalPassThroughAf, double EndingPhysStorageAf, Dictionary<string, double> EndingUserBalances, List<DailyLedgerEntry> Ledger);
 public enum SolverMode { DirectPass, Iterative }
+
 
 

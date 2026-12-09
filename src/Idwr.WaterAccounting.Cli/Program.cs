@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Idwr.WaterAccounting.Core;
+using Idwr.WaterAccounting.Core.Accounting;
 
 string dir = args.SkipWhile(a => a != "--dir").Skip(1).FirstOrDefault() ?? (args.FirstOrDefault() is string f && !f.StartsWith("--") ? f : @"D:\Data\BoiseRiver");
 string? explicitBasin = args.SkipWhile(a => a != "--basin").Skip(1).FirstOrDefault();
@@ -8,7 +9,7 @@ string basinId = explicitBasin ?? Path.GetFileName(dir.TrimEnd('\\', '/')).ToLow
 string? connStr = args.SkipWhile(a => a != "--sql").Skip(1).FirstOrDefault();
 bool useLags = !args.Contains("--no-lags");
 bool? slidingScaleOverride = args.Contains("--no-sliding-scale") ? false : args.Contains("--sliding-scale") ? true : null;
-var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass; var recMode = args.Contains("--storage-report-mode") ? ReconciliationMode.StorageReport : ReconciliationMode.NestedDownstream;
+var solverMode = args.Contains("--iterative") ? SolverMode.Iterative : SolverMode.DirectPass; var reachLossMode = args.SkipWhile(a => a != "--reach-loss-mode").Skip(1).FirstOrDefault()?.ToLowerInvariant() is "proportional" or "prop" ? ReachLossAllocationMode.Proportional : ReachLossAllocationMode.NaturalFlowWriteOff; var recMode = args.Contains("--storage-report-mode") ? ReconciliationMode.StorageReport : ReconciliationMode.NestedDownstream;
 string? rtsOverride = args.SkipWhile(a => a != "--rts-file").Skip(1).FirstOrDefault();
 string? rentalLeases = args.SkipWhile(a => a != "--rental-leases").Skip(1).FirstOrDefault();
 string? adjustmentsPath = args.SkipWhile(a => a != "--adjustments").Skip(1).FirstOrDefault();
@@ -148,12 +149,12 @@ if (fcIdx >= 0 && fcIdx + 1 < args.Length) {
     }
 }
 
-Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode}) ===");
+Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode} | ReachLoss: {reachLossMode}) ===");
 if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);
 
 bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; int stcIdx = Array.IndexOf(args, "--storage-changes"); var stChanges = (stcIdx >= 0 && stcIdx + 1 < args.Length) ? StorageHistoryTracker.LoadFromFile(args[stcIdx + 1]) : null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
 var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf" };
-var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf" };
+var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf" };
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
 
 RiverNetwork? activeNetwork = null;
@@ -171,7 +172,7 @@ else if (args.Contains("--node-routing"))
 
 for (int yr = 1986; yr <= 2025; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -191,7 +192,7 @@ for (int yr = 1986; yr <= 2025; yr++)
                     stnLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},DIV_{stn},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{stDraw.ToString("F1", inv)},0.0");
                 }
             }
-            if (entry.EdgeNaturalFlowAf is not null) { foreach (var (eid, nfRouted) in entry.EdgeNaturalFlowAf) edgeLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)}"); } if (entry.ReachStreamflowAf is not null)
+            if (entry.EdgeNaturalFlowAf is not null) { foreach (var (eid, nfRouted) in entry.EdgeNaturalFlowAf) { double nfL = entry.EdgeNaturalFlowLossAf?.GetValueOrDefault(eid) ?? 0.0; double stL = entry.EdgeStoredFlowLossAf?.GetValueOrDefault(eid) ?? 0.0; edgeLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)}"); } } if (entry.ReachStreamflowAf is not null)
             {
                 foreach (var (rIdx, qAf) in entry.ReachStreamflowAf)
                 {
@@ -202,7 +203,7 @@ for (int yr = 1986; yr <= 2025; yr++)
             }
         }
     }
-    Console.WriteLine($"  {yr} | Days: {res.DaysSimulated,3} | Peak: {res.DayOfAllocationPeak} ({res.PeakPhysStorageAf,9:N1} AF) | End: {res.EndingPhysStorageAf,9:N1} AF");
+    double yrNfDiv = res.Ledger.Sum(e => e.StationNaturalFlowAf?.Values.Sum() ?? 0.0); Console.WriteLine($"  {yr} | Days: {res.DaysSimulated,3} | NF_Div: {yrNfDiv,9:N1} AF | ResNF: {res.TotalResNfAccrualAf,9:N1} AF | PassThru: {res.TotalPassThroughAf,9:N1} AF | EndStor: {res.EndingPhysStorageAf,9:N1} AF");
 }
 if (exportRep && runSummaries.Count > 0) { string repPath = Path.Combine("basins", "reports", $"{basinId}_watermaster_report.md"); WatermasterReportWriter.WriteMarkdownReport(basin, runSummaries, repPath, activeNetwork is not null, dir); Console.WriteLine($"Exported Watermaster Markdown report -> {repPath}"); } if (exportTs && storLines.Count > 1)
 {
@@ -247,6 +248,9 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
+
+
 
 
 

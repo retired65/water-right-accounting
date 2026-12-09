@@ -1,10 +1,68 @@
 import arcpy, csv, os, subprocess
 
+
+GDB_TO_BASIN = {
+    "payette.gdb": "payette_wd65",
+    "boise.gdb": "boise_wd63",
+    "biglost.gdb": "biglost_wd34",
+    "bear.gdb": "bear_wd11",
+    "uppersnake.gdb": "snake_wd01",
+    "snake.gdb": "snake_wd01",
+}
+
+BASIN_TO_DATA = {
+    "payette_wd65": r"D:\Data\PayetteRiver",
+    "boise_wd63": r"D:\Data\BoiseRiver",
+    "biglost_wd34": r"D:\Data\BigLostRiver",
+    "bear_wd11": r"D:\Data\BearRiver",
+    "snake_wd01": r"D:\Data\UpperSnakeRiver",
+}
+
+def _apply_active_context(params):
+    gdb_path = None
+    nhd_src = None
+    try:
+        aprx = arcpy.mp.ArcGISProject("CURRENT")
+        m = aprx.activeMap
+        if m:
+            for lyr in m.listLayers():
+                if not lyr.supports("DATASOURCE"):
+                    continue
+                ds = lyr.dataSource or ""
+                dsl = ds.lower()
+                if not gdb_path and ".gdb" in dsl and dsl.endswith(("accountingnodes", "accountingreaches")):
+                    gdb_path = ds[:dsl.index(".gdb") + 4]
+                if not nhd_src and (lyr.name.lower() == "nhdflowline" or dsl.endswith("nhdflowline")):
+                    nhd_src = lyr.name
+        if not gdb_path and aprx.defaultGeodatabase:
+            gdb_path = aprx.defaultGeodatabase
+        if gdb_path and arcpy.Exists(gdb_path) and aprx.defaultGeodatabase != gdb_path:
+            aprx.defaultGeodatabase = gdb_path
+    except Exception:
+        pass
+
+    basin_id = GDB_TO_BASIN.get(os.path.basename(gdb_path).lower()) if gdb_path else None
+    if not nhd_src and gdb_path and arcpy.Exists(os.path.join(gdb_path, "NHDFlowline")):
+        nhd_src = os.path.join(gdb_path, "NHDFlowline")
+
+    for p in params:
+        if p.name == "gdb_path" and gdb_path:
+            p.value = gdb_path
+        elif p.name == "basin_id" and basin_id:
+            if not (p.filter.list and "ALL" in p.filter.list and p.value == "ALL"):
+                p.value = basin_id
+        elif p.name == "nhd_flowlines" and nhd_src:
+            p.value = nhd_src
+        elif p.name == "data_dir" and basin_id in BASIN_TO_DATA:
+            p.value = BASIN_TO_DATA[basin_id]
+    return params
+
+
 class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs, TraceAndAddNewNhdReach]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -54,7 +112,7 @@ class SyncAndRunWaterAccounting(object):
         p_fc_thr.filter.type = "Range"
         p_fc_thr.filter.list = [0, 100]
         p_fc_thr.value = 65
-        return [p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr]
+        return _apply_active_context([p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr])
 
     def updateParameters(self, parameters):
         if len(parameters) > 11:
@@ -268,7 +326,7 @@ class ApplyBasinMapSymbology(object):
 
         p_lyrx = arcpy.Parameter(displayName="Export Reusable .lyrx Layer Files", name="export_lyrx", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_lyrx.value = True
-        return [p_gdb, p_basin, p_lyrx]
+        return _apply_active_context([p_gdb, p_basin, p_lyrx])
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
@@ -386,7 +444,7 @@ class TraceReachesAlongNhd(object):
         p_tol = arcpy.Parameter(displayName="Endpoint Snap Tolerance (Meters)", name="snap_tol_m", datatype="GPDouble", parameterType="Required", direction="Input")
         p_tol.value = 750.0
 
-        return [p_gdb, p_nhd, p_basin, p_tol]
+        return _apply_active_context([p_gdb, p_nhd, p_basin, p_tol])
 
     def execute(self, parameters, messages):
         import heapq, math
@@ -597,7 +655,7 @@ class ValidateAccountingNetwork(object):
         p_basin.value = "payette_wd65"
         p_sel = arcpy.Parameter(displayName="Select Flagged Features on Active Map", name="select_flagged", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_sel.value = True
-        return [p_gdb, p_basin, p_sel]
+        return _apply_active_context([p_gdb, p_basin, p_sel])
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
@@ -708,7 +766,7 @@ class LocateDiversionsFromWrpod(object):
         p_max_km = arcpy.Parameter(displayName="Max Outlier Distance from Reach Median (km)", name="max_outlier_km", datatype="GPDouble", parameterType="Optional", direction="Input")
         p_max_km.value = 45.0
 
-        return [p_gdb, p_wrpod, p_basin, p_max_km]
+        return _apply_active_context([p_gdb, p_wrpod, p_basin, p_max_km])
 
     def execute(self, parameters, messages):
         import json, math, statistics
@@ -834,7 +892,7 @@ class ConvertOffRiverDiversionsToStubs(object):
         p_dist = arcpy.Parameter(displayName="Off-River Threshold Distance (Meters)", name="off_river_m", datatype="GPDouble", parameterType="Required", direction="Input")
         p_dist.value = 150.0
 
-        return [p_gdb, p_nhd, p_basin, p_dist]
+        return _apply_active_context([p_gdb, p_nhd, p_basin, p_dist])
 
     def execute(self, parameters, messages):
         import math
@@ -956,3 +1014,142 @@ class ConvertOffRiverDiversionsToStubs(object):
 
         arcpy.AddMessage(f"Converted {len(new_nodes)} off-river inline diversions (>{thresh_m:.0f}m from river) into river Junctions + BranchDiversionChannel stubs.")
         arcpy.AddMessage("Tip: Run Tool #3 (Snap & Trace Accounting Reaches Along NHD Flowlines) next to trace the updated mainstem and stub geometries.")
+
+class TraceAndAddNewNhdReach(object):
+    def __init__(self):
+        self.label = "7. Trace & Add New Reach Between Two Nodes"
+        self.description = "Selects a FromNodeId and ToNodeId from AccountingNodes, traces the shortest path along NHDFlowline, and inserts a new AccountingReaches feature with all required attributes."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"D:\WRA\c4Basins\gis\Payette.gdb"
+
+        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Layer or Feature Class", name="nhd_flowlines", datatype=["GPFeatureLayer", "DEFeatureClass"], parameterType="Required", direction="Input")
+
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "payette_wd65"
+
+        p_from = arcpy.Parameter(displayName="From Node ID (Upstream)", name="from_node_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_to = arcpy.Parameter(displayName="To Node ID (Downstream)", name="to_node_id", datatype="GPString", parameterType="Required", direction="Input")
+
+        p_sub = arcpy.Parameter(displayName="Reach Subtype", name="reach_subtype", datatype="GPString", parameterType="Required", direction="Input")
+        p_sub.filter.type = "ValueList"
+        p_sub.filter.list = ["1 - MainstemReach", "2 - TributaryReach", "3 - BranchDiversionChannel"]
+        p_sub.value = "3 - BranchDiversionChannel"
+
+        p_eid = arcpy.Parameter(displayName="New Edge ID (Optional - Auto-Generated if Blank)", name="edge_id", datatype="GPString", parameterType="Optional", direction="Input")
+        p_ridx = arcpy.Parameter(displayName="Reach Index", name="reach_index", datatype="GPLong", parameterType="Optional", direction="Input")
+        p_ridx.value = 1
+
+        return _apply_active_context([p_gdb, p_nhd, p_basin, p_from, p_to, p_sub, p_eid, p_ridx])
+
+    def updateParameters(self, parameters):
+        gdb_path = parameters[0].valueAsText
+        basin_id = parameters[2].valueAsText
+        if gdb_path and basin_id and arcpy.Exists(os.path.join(gdb_path, "AccountingNodes")):
+            nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+            where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
+            nids = sorted({r[0] for r in arcpy.da.SearchCursor(nodes_fc, ["NodeId"], where) if r[0]})
+            parameters[3].filter.type = "ValueList"
+            parameters[3].filter.list = nids
+            parameters[4].filter.type = "ValueList"
+            parameters[4].filter.list = nids
+
+    def execute(self, parameters, messages):
+        import heapq, math
+        gdb_path = parameters[0].valueAsText
+        nhd_fc = parameters[1].valueAsText
+        basin_id = parameters[2].valueAsText.strip()
+        from_id = parameters[3].valueAsText.strip()
+        to_id = parameters[4].valueAsText.strip()
+        rsub = int(parameters[5].valueAsText.split("-")[0].strip())
+        edge_id = (parameters[6].valueAsText or "").strip() or f"WRA_E_TR_{from_id.split('_')[-1]}_{to_id.split('_')[-1]}"
+        ridx = int(parameters[7].value or 1)
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        sr = arcpy.Describe(edges_fc).spatialReference
+
+        pts_map = {}
+        with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@"], f"BasinId = '{basin_id}' AND NodeId IN ('{from_id}', '{to_id}')") as cur:
+            for nid, geom in cur:
+                if geom: pts_map[nid] = geom.firstPoint
+        if from_id not in pts_map or to_id not in pts_map:
+            arcpy.AddError(f"Could not locate {from_id} and {to_id} in {nodes_fc}.")
+            return
+        p_start, p_end = pts_map[from_id], pts_map[to_id]
+
+        pad = 15000.0
+        xmin, xmax = min(p_start.X, p_end.X) - pad, max(p_start.X, p_end.X) + pad
+        ymin, ymax = min(p_start.Y, p_end.Y) - pad, max(p_start.Y, p_end.Y) + pad
+
+        adj, verts = {}, {}
+        def vkey(pt):
+            k = (round(pt.X, 1), round(pt.Y, 1))
+            verts[k] = pt
+            return k
+
+        nhd_fields = {f.name.upper(): f.name for f in arcpy.ListFields(nhd_fc)}
+        gnis_fld = nhd_fields.get("GNIS_NAME")
+        cols = ["SHAPE@"] + ([gnis_fld] if gnis_fld else [])
+        with arcpy.da.SearchCursor(nhd_fc, cols, spatial_reference=sr) as cur:
+            for row in cur:
+                geom = row[0]
+                if not geom: continue
+                ext = geom.extent
+                if ext.XMax < xmin or ext.XMin > xmax or ext.YMax < ymin or ext.YMin > ymax: continue
+                gn = str(row[1]).strip() if (gnis_fld and row[1]) else ""
+                for part in geom:
+                    pts = [pt for pt in part if pt is not None]
+                    if len(pts) < 2: continue
+                    k0, k1 = vkey(pts[0]), vkey(pts[-1])
+                    w = geom.length
+                    adj.setdefault(k0, []).append((k1, w, gn, pts))
+                    adj.setdefault(k1, []).append((k0, w, gn, list(reversed(pts))))
+
+        traced_line = arcpy.Polyline(arcpy.Array([p_start, p_end]), sr)
+        rname = f"{from_id} -> {to_id}"[:120]
+        if verts:
+            ks = min(verts.keys(), key=lambda k: math.hypot(k[0] - p_start.X, k[1] - p_start.Y))
+            ke = min(verts.keys(), key=lambda k: math.hypot(k[0] - p_end.X, k[1] - p_end.Y))
+            dist, prev, pq = {ks: 0.0}, {}, [(0.0, ks)]
+            while pq:
+                d, u = heapq.heappop(pq)
+                if u == ke: break
+                if d > dist.get(u, float("inf")): continue
+                for v, w, gn, seg in adj.get(u, []):
+                    if d + w < dist.get(v, float("inf")):
+                        dist[v] = d + w; prev[v] = (u, gn, seg); heapq.heappush(pq, (d + w, v))
+            if ke in prev:
+                chain, cur = [], ke
+                while cur != ks:
+                    u, gn, seg = prev[cur]; chain.append((gn, seg)); cur = u
+                ordered = [p_start]
+                names = []
+                for gn, seg in reversed(chain):
+                    if gn: names.append(gn)
+                    for pt in seg:
+                        if math.hypot(pt.X - ordered[-1].X, pt.Y - ordered[-1].Y) > 0.5:
+                            ordered.append(pt)
+                if math.hypot(p_end.X - ordered[-1].X, p_end.Y - ordered[-1].Y) > 0.5:
+                    ordered.append(p_end)
+                traced_line = arcpy.Polyline(arcpy.Array(ordered), sr)
+                if names: rname = names[0][:120]
+
+        field_types = {f.name: f.type for f in arcpy.ListFields(edges_fc)}
+        avail = set(field_types.keys())
+        sub_label = {1: "StreamReach", 2: "TributaryReach", 3: "DiversionTurnout"}.get(rsub, "StreamReach")
+        wra_sub_val = 0 if field_types.get("WraEdgeSubtype") in ("SmallInteger", "Integer") else sub_label
+        row_dict = {
+            "SHAPE@": traced_line, "EdgeId": edge_id, "FromNodeId": from_id, "ToNodeId": to_id,
+            "BasinId": basin_id, "ReachSubtype": rsub, "WraEdgeSubtype": wra_sub_val,
+            "ReachIndex": ridx, "LagDays": 0, "Efficiency": 1.0, "ReturnFraction": 0.0,
+            "ReachName": rname, "IsActive": 1
+        }
+        ins_fields = [k for k in row_dict if k == "SHAPE@" or k in avail]
+        with arcpy.da.InsertCursor(edges_fc, ins_fields) as icur:
+            icur.insertRow([row_dict[k] for k in ins_fields])
+        arcpy.AddMessage(f"Added traced reach {edge_id}: {from_id} -> {to_id} ({traced_line.length:,.1f} m, ReachName='{rname}').")

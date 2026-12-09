@@ -1,33 +1,31 @@
-# Session Handoff ? Payette River (`payette_wd65`) GIS Network & Water Accounting
+﻿# Session Handoff — IDWR Water Accounting & 5-Basin GIS Network Pipeline
 
-## Current State (2026-12-06)
-- **Active Project:** `D:\WRA\c4Basins\gis\PayetteWRA.aprx`
-- **Canonical Geodatabase:** `D:\WRA\c4Basins\gis\Payette.gdb` (156 active nodes; 176 total reaches = 160 active + 16 inactive legacy branches)
-- **Canonical Python Toolbox:** `basins/IdwrWaterAccounting.pyt`
-- **Canonical .NET 8 Solution:** `IdwrWaterAccounting.slnx` (`src/Idwr.WaterAccounting.Core`, `src/Idwr.WaterAccounting.Cli`)
+## Current State (2026-12-08)
+- **GitHub Repository:** `https://github.com/retired65/water-right-accounting` (`main`)
+- **Canonical .NET 8 Solution:** `C:\Users\gdnewton\Downloads\IdwrWaterAccounting\IdwrWaterAccounting.slnx` (`src/Idwr.WaterAccounting.Core`, `src/Idwr.WaterAccounting.Cli`, `src/Idwr.WaterAccounting.Desktop`, `tests/Idwr.WaterAccounting.Tests`) — builds cleanly in `Release` with **0 warnings or errors**; **33/33 xUnit tests passing**.
+- **Proportional Reach-Loss Sharing (`ReachLossAllocationMode`):**
+  - Added `ReachLossAllocationMode` (`NaturalFlowWriteOff` vs. `Proportional`) and `ProportionalReachLossAllocator` (`src/Idwr.WaterAccounting.Core/Accounting/`).
+  - In `Proportional` mode, physical reach losses ($p = \text{Loss} / \text{TotalInflow}$) are shared proportionally between natural flow and residual stored flow ($\text{Stored} = Q_{\text{total}} - Q_{\text{nat}}$), using closed-form cumulative survival factors $S = \prod (1 - p_i)$ so upstream natural-flow diversions reduce downstream natural-flow reach loss and shift it onto stored flow.
+  - Persists daily `NaturalFlowLossAf` and `StoredFlowLossAf` per edge in `DailyLedgerEntry` and `basins/gis_export/{basin}_edge_timeseries.csv` (`EdgeDaily_{basin}`).
+  - Toggleable across **CLI** (`--reach-loss-mode natural|proportional`), **Desktop** (`Loss Mode` dropdown), and **ArcGIS Pro Toolbox** (`IdwrWaterAccounting.pyt` Tool #1 `Reach Loss Allocation Mode` dropdown).
+- **Unified Big Lost Historical Archive (`1993–2008`):**
+  - Merged `2003–2008` split sub-models (`ABVRES` + `BLWRES`/`BLWRES2` + `CONNECT`) into unified `BLA2003`–`BLA2008` `.HST`, `.RTS`, and `.ALC` files at the root of `D:\Data\BigLostRiver\{year}\` (leaving original subfolders untouched), enabling all 16 years (`1993–2008`) to run in a single unified GIS model (`136` nodes, `138` edges).
 
-## Key Changes Completed
-1. **Connected All 14 Orphan Diversion Nodes in `Payette.gdb`:**
-   - Kept all 14 diversions active (`IsActive = 1`) so historical diversions (including `DIV_13249425` Black Canyon South Side and `DIV_13249300` Emmett ID Northside) route in the GIS network.
-   - Split mainstem reach `WRA_E_44` (`DIV_13248957` -> `RES_13249450`) at `DIV_13248965` (Curtis-Mcconnel) into `WRA_E_44` (`DIV_13248957` -> `DIV_13248965`) and `WRA_E_44B` (`DIV_13248965` -> `RES_13249450`).
-   - Added 13 active turnout reaches (`ReachSubtype = 3`, `WraEdgeSubtype = 3`, `IsActive = 1`):
-     - `WRA_E_BC_01`?`WRA_E_BC_08` from `RES_13249450` (Black Canyon Reservoir) to `DIV_13249425`, `DIV_13249300`, `DIV_13248975`, `DIV_13249270`, `DIV_13249275`, `DIV_13249280`, `DIV_13249285`, and `DIV_13248980`.
-     - `WRA_E_PL_01`?`WRA_E_PL_05` from `RES_13238500` (Payette Lake At Mccall Id) to `DIV_13238575`, `DIV_13238580`, `DIV_13238590`, `DIV_13238600`, and `DIV_13238650`.
-   - Verified **Tool #4 (`4. Validate Edited Accounting Network Topology`)** passes with zero warnings or errors (`Total Nodes: 156 | Total Reaches: 160`).
-   - Restored `AccountingReaches` layer definition query in `PayetteWRA.aprx` to `BasinId = 'payette_wd65' AND (ReachSubtype <> 4 OR ReachSubtype IS NULL)` so all 176 physical reaches display cleanly.
+---
 
-2. **Configurable Flood-Control Cutoff & Threshold in .NET 8 Engine + Toolbox:**
-   - **`BasinConfiguration.cs`, `FloodControlAndSpillEngine.cs`, `StorageAllocator.cs`, `UnifiedAccountingEngine.cs`:**
-     - Added `UseAllocationPeakCutoff` (default `true`: cuts off `FloodReleaseAf` on each water year's `DayOfAllocationPeak`, matching legacy FORTRAN pre-peak vs. post-peak behavior) and fixed-window fallback (`FloodControlStartMonth/Day` `12-01` to `FloodControlEndMonth/Day` `06-30`).
-     - Added `FloodControlStorageThresholdRatio` (default `0.65`) to exclude low-pool non-flood drawdowns while still reconciling paper balances against physical storage.
-   - **`Program.cs` & `basins/IdwrWaterAccounting.pyt`:**
-     - Added `--flood-cutoff` (`peak` or `MM-DD:MM-DD`) and `--flood-threshold` (`0`?`100`%) CLI flags and exposed them in **Tool #1 (`Sync Edited Network & Run IDWR Water Accounting`)** with dynamic enable/disable via `updateParameters`.
-   - **`WatermasterReportWriter.cs`:** Fixed the 8-column header alignment in Section 1 (`Annual Reservoir & Natural Flow Summary`).
+## Statewide 5-Basin Geodatabase & Accounting Status (`D:\WRA\c4Basins\gis\`)
 
-3. **Validated `payette_wd65` Against Official IDWR Storage Reports (`D:\Data\PayetteRiver`):**
-   - Verified October 31 ending storage (`Table 6 TOTAL` in `PAYA*.STORPT` / `PAYSTO.RPT`) matches within **0.03% to 1.6%** across all complete water years (`2000`?`2009`).
-   - Documented October 31 `.HST` input caveat in WY 2010 and WY 2011 where Cascade Reservoir (~389k AF) drops out on the final day of the `.HST` record (`104,340.0 AF` and `128,106.4 AF`) while WY 2011's opening `2010-10-31` record shows `493,232.2 AF`.
+| Basin ID | Geodatabase | Nodes | Reaches | Current Status & Verification |
+| :--- | :--- | :---: | :---: | :--- |
+| **`payette_wd65`** | `Payette.gdb` | `156` active | `160` active | **Complete & Synced:** All 14 orphan diversions and 13 on-reservoir turnouts snapped; daily tables and relationship classes synced (`128,106.4 AF` WY 2011 closure). |
+| **`boise_wd63`** | `Boise.gdb` | `153` active | `157` active | **Complete & Synced:** Built from `WRA_Nodes`/`WRA_Edges`; traced `WRA_E_TR_13201500_13201050`; converted 70 inline diversions to `JCT_*` + lateral stubs; synced daily tables (`510,708.1 AF` WY 2011 closure). |
+| **`bear_wd11`** | `Bear.gdb` | `201+` active | `200+` active | **Complete & Synced:** Connected 4 reservoir/power orphans; enriched `Legacy_WRPODs` across ID/UT/WY; synced daily tables (`545,854.0 AF` closure). |
+| **`snake_wd01`** | `UpperSnake.gdb` | `515` active | `534` active | **Topology Validated (`PASSED`, 0 orphans):** Cleaned duplicate/cross-reservoir traces and self-loop; ready for **Tool #1** (`D:\Data\UpperSnakeRiver`). |
+| **`biglost_wd34`** | `BigLost.gdb` | `127+` active | `130+` active | **CLI Unified Run & Edge Loss Export Verified (`1993–2008`):** Verified `Proportional` reach-loss splitting across `GAGE_13127000->DIV_13126500`, `GAGE_13130500->JCT_DIV_13130525`, `GAGE_13132100->DIV_14700`, and `GAGE_13132390->DIV_14705` (`386,814` edge rows). **Remaining GIS step:** Patch `DIV_14860 -> DIV_14863` (*No Tellum 3*) Parsons Creek chain (`DIV_14861`, `DIV_13124195`, `DIV_13123060`, `DIV_14862`), `DIV_13120745` (*Anderson*) on `WRA_E_31`, and `WRA_E_101` in `BigLost.gdb` -> **Tool #4** (`0` errors) -> **Tool #1** (`Reach Loss Allocation Mode = Proportional`). |
 
-## Next Steps
-1. Run **Tool #1 (`Sync Edited Network & Run IDWR Water Accounting`)** with **`Peak Storage Allocation Date`** mode selected to generate updated `payette_wd65` results using the dynamic peak-date cutoff.
-2. Optionally audit individual spaceholder ending balances (`PAYA*.STORPT` Table 5 vs. `basins/reports/payette_wd65_watermaster_report.md` Section 2) or run a regression check on `boise_wd63`.
+---
+
+## Next Session Checklist
+1. **`BigLost.gdb` (`biglost_wd34`):** Run the `arcpy` network patch in ArcGIS Pro (using auto-detected `NHDFlowline` layer) -> **Tool #4** (`0` broken reaches, `0` orphans) -> **Tool #1** (`D:\Data\BigLostRiver`, `Reach Loss Allocation Mode = Proportional`, `Peak Storage Allocation Date`, `65%`).
+2. **`UpperSnake.gdb` (`snake_wd01`):** Open Upper Snake map -> run **Tool #1** (`D:\Data\UpperSnakeRiver`, `Peak Storage Allocation Date`, `65%`).
+3. **Final CLI Parity Check:** Run `--verify-storpt --use-gis-network` across `biglost_wd34` and `snake_wd01`.

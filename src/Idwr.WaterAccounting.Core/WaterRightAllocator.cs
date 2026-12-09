@@ -1,11 +1,13 @@
-﻿namespace Idwr.WaterAccounting.Core;
+﻿using Idwr.WaterAccounting.Core.Accounting;
+namespace Idwr.WaterAccounting.Core;
 
-public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null);
+public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
 
 public static class WaterRightAllocator
 {
-    public static NaturalFlowAllocationResult AllocateDailyNaturalFlow(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, int maxReach, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null)
+    public static NaturalFlowAllocationResult AllocateDailyNaturalFlow(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, int maxReach, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
     {
+        if (reachLossMode == ReachLossAllocationMode.Proportional) return (network is not null && network.Nodes.Count > 0) ? AllocateProportionalGisNetwork(rights, obsList, reachGains, network, currentDate, cumulativeRightVolumeAf, basin) : AllocateProportionalReachLoss(rights, obsList, reachGains, maxReach, currentDate, cumulativeRightVolumeAf, basin);
         if (network is not null && network.Nodes.Count > 0)
             return AllocateAlongDirectedNetwork(rights, obsList, reachGains, network, currentDate, cumulativeRightVolumeAf, basin);
 
@@ -245,16 +247,159 @@ public static class WaterRightAllocator
         return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn);
     }
 
+    private static NaturalFlowAllocationResult AllocateProportionalGisNetwork(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, RiverNetwork network, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
+    {
+        var topo = network.GetTopologicalOrder();
+        bool IsSink(RiverNode n) => n.Name.Contains("Sink", StringComparison.OrdinalIgnoreCase) || n.Name.StartsWith("Diversion", StringComparison.OrdinalIgnoreCase);
+        bool IsGage(RiverNode n) => n is StreamGageNode && !IsSink(n);
+        var canReach = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var revQ = new Queue<RiverNode>(topo.Where(IsGage));
+        foreach (var g in topo.Where(IsGage)) canReach.Add(g.NodeId);
+        while (revQ.Count > 0) foreach (var e in revQ.Dequeue().IncomingEdges) if (canReach.Add(e.FromNode.NodeId)) revQ.Enqueue(e.FromNode);
+        bool IsSpur(RiverNode n) => (n is DiversionNode || IsSink(n)) && !canReach.Contains(n.NodeId);
+
+        var primaryOut = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in topo) { var mo = n.OutgoingEdges.Where(e => !IsSpur(e.ToNode)).OrderBy(e => e.IsReturnFlowPath ? 1 : 0).ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase).FirstOrDefault(); if (mo is not null) primaryOut[n.NodeId] = mo; }
+        var onSpine = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in topo) { if (n is HeadwaterInflowNode || n is StreamGageNode || n is ReservoirNode) onSpine.Add(n.NodeId); if (onSpine.Contains(n.NodeId) && primaryOut.TryGetValue(n.NodeId, out var pe)) onSpine.Add(pe.ToNode.NodeId); }
+        bool IsCanal(RiverNode n) => IsSpur(n) || (n is DiversionNode && !onSpine.Contains(n.NodeId));
+
+        var spineEdges = primaryOut.Values.Where(e => !IsCanal(e.FromNode) && !IsCanal(e.ToNode)).ToList();
+        var edgeIdx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < spineEdges.Count; i++) edgeIdx[spineEdges[i].EdgeId] = i;
+
+        var gageNodeByStn = new Dictionary<int, string>();
+        foreach (var n in topo) { int gid = n switch { HeadwaterInflowNode hw => hw.GageId, StreamGageNode sg when IsGage(sg) => sg.GageId, _ => 0 }; if (gid > 0 && !gageNodeByStn.ContainsKey(gid)) gageNodeByStn[gid] = n.NodeId; }
+        var obsByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
+        var reachHeadEdgeIdx = new Dictionary<int, int>(); var edgeToReachIdx = new Dictionary<int, int>();
+        if (basin is not null)
+            foreach (var rDef in basin.Reaches.OrderBy(r => r.ReachIndex))
+            {
+                string? nId = gageNodeByStn.GetValueOrDefault(rDef.UpstreamGageStn) ?? gageNodeByStn.GetValueOrDefault(rDef.DownstreamGageStn);
+                if (nId is not null && primaryOut.TryGetValue(nId, out var pe) && edgeIdx.TryGetValue(pe.EdgeId, out int eIdx)) { reachHeadEdgeIdx[rDef.ReachIndex] = eIdx; edgeToReachIdx[eIdx] = rDef.ReachIndex; }
+            }
+        if (reachHeadEdgeIdx.Count == 0 && spineEdges.Count > 0) { reachHeadEdgeIdx[1] = 0; edgeToReachIdx[0] = 1; }
+
+        var lossNodes = new List<ReachLossNode>(spineEdges.Count);
+        for (int i = 0; i < spineEdges.Count; i++)
+        {
+            var e = spineEdges[i];
+            int dn = primaryOut.TryGetValue(e.ToNode.NodeId, out var de) && edgeIdx.TryGetValue(de.EdgeId, out int dIdx) ? dIdx : -1;
+            bool isHead = edgeToReachIdx.TryGetValue(i, out int rNum);
+            double gAf = isHead ? reachGains.GetValueOrDefault(rNum) : 0.0;
+            DailyReachObservation? obs = isHead ? obsByReach.GetValueOrDefault(rNum) : null;
+            double inAf = obs is not null ? Math.Max(obs.UpstreamGageAf + obs.ReturnFlowsAf, Math.Max(0.0, gAf)) : Math.Max(0.0, gAf);
+            double outAf = obs is not null ? obs.DownstreamGageAf : Math.Max(0.0, inAf + gAf);
+            lossNodes.Add(new ReachLossNode { ReachId = e.EdgeId, Index = i, DownstreamReachIndex = dn, TotalInflowCfs = inAf, TotalOutflowCfs = outAf, NetGainLossCfs = gAf, InitialNaturalInflowCfs = 0.0 });
+        }
+
+        var nodeNatIn = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < spineEdges.Count; i++)
+        {
+            var e = spineEdges[i];
+            double upNat = nodeNatIn.GetValueOrDefault(e.FromNode.NodeId);
+            if (edgeToReachIdx.TryGetValue(i, out int rNum) && rNum == 1 && obsByReach.TryGetValue(1, out var obs1))
+                upNat = Math.Max(upNat, obs1.UpstreamGageAf + obs1.ReturnFlowsAf);
+            lossNodes[i].InitialNaturalInflowCfs = upNat + Math.Max(0.0, lossNodes[i].NetGainLossCfs);
+            lossNodes[i].TotalInflowCfs = Math.Max(lossNodes[i].TotalInflowCfs, lossNodes[i].InitialNaturalInflowCfs);
+            lossNodes[i].Initialize();
+            nodeNatIn[e.ToNode.NodeId] = nodeNatIn.GetValueOrDefault(e.ToNode.NodeId) + lossNodes[i].RemainingNaturalOutflowCfs;
+        }
+
+        var alloc = new ProportionalReachLossAllocator();
+        var divByStn = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First());
+        var measByStn = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("STN_") && int.TryParse(kv.Key.AsSpan(4), out _)).GroupBy(kv => int.Parse(kv.Key.AsSpan(4))).ToDictionary(g => g.Key, g => g.Sum(x => x.Value));
+        var nfByStn = new Dictionary<int, double>(); var insByStn = new Dictionary<int, double>();
+        var brRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
+        double resAcc = 0.0;
+
+        int ResolveIdx(string nodeId, int fbReach)
+        {
+            var cur = network.GetNode(nodeId);
+            if (cur is not null && IsCanal(cur)) cur = cur.IncomingEdges.FirstOrDefault(e => !IsCanal(e.FromNode))?.FromNode ?? cur;
+            if (cur is not null && primaryOut.TryGetValue(cur.NodeId, out var pe) && edgeIdx.TryGetValue(pe.EdgeId, out int idx)) return idx;
+            return reachHeadEdgeIdx.TryGetValue(fbReach, out int rIdx) ? rIdx : (lossNodes.Count > 0 ? 0 : -1);
+        }
+
+        foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
+        {
+            foreach (var wr in grp)
+            {
+                if (!wr.IsActiveOnDate(currentDate)) continue;
+                double cap = GetRemainingSeasonalCapAf(wr, cumulativeRightVolumeAf); if (cap <= 0.0 || lossNodes.Count == 0) continue;
+                int pStn = ParseStationFromOwner(wr.OwnerName); double remR = Math.Min(wr.MaxRateCfs * LegacyFortranParser.CfsToAf, cap);
+                if (wr.IsStorageRight) { int idx = ResolveIdx("", wr.ReachIndex); if (idx >= 0) { double t = alloc.AllocatePriorityDiversion(lossNodes, idx, remR); if (t > 0) { resAcc += t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); } } }
+                else if (wr.IsInstreamFlowRight && pStn > 0) { int idx = ResolveIdx(divByStn.TryGetValue(pStn, out var dn) ? dn.NodeId : "", wr.ReachIndex); if (idx >= 0) { double sat = Math.Min(remR, alloc.GetMaxAllocatableNaturalFlow(lossNodes, idx)); if (sat > 0) { insByStn[pStn] = insByStn.GetValueOrDefault(pStn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); } } }
+                else if (pStn > 0)
+                {
+                    foreach (int s in basin?.GetCombinedGroupStations(pStn) ?? new[] { pStn })
+                    {
+                        if (remR <= 0.0) break;
+                        int idx = ResolveIdx(divByStn.TryGetValue(s, out var dn) ? dn.NodeId : "", wr.ReachIndex); if (idx < 0) continue;
+                        double t = alloc.AllocatePriorityDiversion(lossNodes, idx, Math.Min(remR, Math.Max(0.0, measByStn.GetValueOrDefault(s, 0.0) - nfByStn.GetValueOrDefault(s))));
+                        if (t > 0) { nfByStn[s] = nfByStn.GetValueOrDefault(s) + t; remR -= t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); if (divByStn.TryGetValue(s, out var dNode)) foreach (var inc in dNode.IncomingEdges) if (brRouted.ContainsKey(inc.EdgeId)) brRouted[inc.EdgeId] += t; }
+                    }
+                }
+            }
+        }
+
+        var nfLoss = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        var stLoss = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var ln in lossNodes) { brRouted[ln.ReachId] = ln.RemainingNaturalOutflowCfs; nfLoss[ln.ReachId] = ln.NaturalFlowLossCfs; stLoss[ln.ReachId] = ln.StoredFlowLossCfs; }
+        return new NaturalFlowAllocationResult(nfByStn, resAcc, lossNodes.Count > 0 ? lossNodes[^1].RemainingNaturalOutflowCfs : 0.0, brRouted, insByStn, nfLoss, stLoss);
+    }
+    private static NaturalFlowAllocationResult AllocateProportionalReachLoss(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, int maxReach, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
+    {
+        var obsByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
+        var nodes = new List<ReachLossNode>(maxReach);
+        double runNat = 0.0;
+        for (int r = 1; r <= maxReach; r++)
+        {
+            double g = reachGains.GetValueOrDefault(r);
+            obsByReach.TryGetValue(r, out var obs);
+            double inAf = obs is not null ? Math.Max(obs.UpstreamGageAf + obs.ReturnFlowsAf, Math.Max(0.0, runNat + Math.Max(0.0, g))) : Math.Max(0.0, runNat + Math.Max(0.0, g));
+            double outAf = obs is not null ? obs.DownstreamGageAf : Math.Max(0.0, inAf + g);
+            var n = new ReachLossNode { ReachId = $"R{r}", Index = r - 1, DownstreamReachIndex = r < maxReach ? r : -1, TotalInflowCfs = inAf, TotalOutflowCfs = outAf, NetGainLossCfs = g, InitialNaturalInflowCfs = runNat + Math.Max(0.0, g) };
+            n.Initialize(); nodes.Add(n); runNat = n.RemainingNaturalOutflowCfs;
+        }
+        var alloc = new ProportionalReachLossAllocator();
+        var nfByStn = new Dictionary<int, double>(); var insByStn = new Dictionary<int, double>(); double resAcc = 0.0;
+        foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
+        {
+            foreach (var wr in grp)
+            {
+                if (!wr.IsActiveOnDate(currentDate)) continue;
+                double cap = GetRemainingSeasonalCapAf(wr, cumulativeRightVolumeAf); if (cap <= 0.0) continue;
+                int idx = Math.Clamp(wr.ReachIndex, 1, maxReach) - 1;
+                double maxAf = Math.Min(wr.MaxRateCfs * LegacyFortranParser.CfsToAf, cap);
+                if (wr.IsStorageRight) { double t = alloc.AllocatePriorityDiversion(nodes, idx, maxAf); if (t > 0) { resAcc += t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); } }
+                else if (wr.IsInstreamFlowRight) { int s = ParseStationFromOwner(wr.OwnerName); double sat = Math.Min(maxAf, alloc.GetMaxAllocatableNaturalFlow(nodes, idx)); if (sat > 0 && s > 0) { insByStn[s] = insByStn.GetValueOrDefault(s) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); } }
+                else if (wr.OwnerName.StartsWith("STN_"))
+                {
+                    int pStn = ParseStationFromOwner(wr.OwnerName); double rem = maxAf;
+                    foreach (int s in basin?.GetCombinedGroupStations(pStn) ?? new[] { pStn })
+                    {
+                        if (rem <= 0.0) break;
+                        double req = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s}").Sum(kv => kv.Value);
+                        int sIdx = Math.Clamp(basin?.StationToReach.GetValueOrDefault(s, wr.ReachIndex) ?? wr.ReachIndex, 1, maxReach) - 1;
+                        double t = alloc.AllocatePriorityDiversion(nodes, sIdx, Math.Min(rem, Math.Max(0.0, req - nfByStn.GetValueOrDefault(s))));
+                        if (t > 0) { nfByStn[s] = nfByStn.GetValueOrDefault(s) + t; rem -= t; RecordSeasonalUsage(wr, t, cumulativeRightVolumeAf); }
+                    }
+                }
+            }
+        }
+        return new NaturalFlowAllocationResult(nfByStn, resAcc, nodes.Count > 0 ? nodes[^1].RemainingNaturalOutflowCfs : 0.0, null, insByStn, nodes.ToDictionary(n => n.ReachId, n => n.NaturalFlowLossCfs), nodes.ToDictionary(n => n.ReachId, n => n.StoredFlowLossCfs));
+    }
     private static int ParseStationFromOwner(string ownerName) => (ownerName.StartsWith("STN_") && int.TryParse(ownerName.AsSpan(4), out int stn)) ? stn : 0;
     private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) => double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf) ? double.PositiveInfinity : Math.Max(0.0, wr.SeasonalVolumeLimitAf - (cum?.GetValueOrDefault(wr.RightId, 0.0) ?? 0.0));
     private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is not null && !double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf)) cum[wr.RightId] = cum.GetValueOrDefault(wr.RightId) + takeAf; }
 
-    public static NaturalFlowAllocationResult AllocateIterative(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> baseReachGains, ReturnFlowCalculator? returnCalc, int maxReach, double toleranceAf = 0.05, int maxIterations = 25, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null)
+    public static NaturalFlowAllocationResult AllocateIterative(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> baseReachGains, ReturnFlowCalculator? returnCalc, int maxReach, double toleranceAf = 0.05, int maxIterations = 25, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
     {
         var rList = rights.ToList(); var oArr = obsList.ToList();
         var baseSnap = cumulativeRightVolumeAf is not null ? new Dictionary<string, double>(cumulativeRightVolumeAf) : null;
         var iterCum = baseSnap is not null ? new Dictionary<string, double>(baseSnap) : null;
-        var latest = AllocateDailyNaturalFlow(rList, oArr, new Dictionary<int, double>(baseReachGains), maxReach, network, currentDate, iterCum, basin);
+        var latest = AllocateDailyNaturalFlow(rList, oArr, new Dictionary<int, double>(baseReachGains), maxReach, network, currentDate, iterCum, basin, reachLossMode);
         if (returnCalc is null) { if (cumulativeRightVolumeAf is not null && iterCum is not null) foreach (var (k, v) in iterCum) cumulativeRightVolumeAf[k] = v; return latest; }
         for (int iter = 1; iter < maxIterations; iter++)
         {
@@ -262,7 +407,7 @@ public static class WaterRightAllocator
             var updRet = returnCalc.ComputeDailyReturnFlows(oArr);
             var nextGains = new Dictionary<int, double>(baseReachGains);
             foreach (var o in oArr) nextGains[o.ReachIndex] = Math.Max(0.0, baseReachGains.GetValueOrDefault(o.ReachIndex) + updRet.GetValueOrDefault(o.ReachIndex, o.ReturnFlowsAf) - o.ReturnFlowsAf);
-            var next = AllocateDailyNaturalFlow(rList, oArr, nextGains, maxReach, network, currentDate, iterCum, basin);
+            var next = AllocateDailyNaturalFlow(rList, oArr, nextGains, maxReach, network, currentDate, iterCum, basin, reachLossMode);
             if (next.AllocatedByStationAf.Keys.Union(latest.AllocatedByStationAf.Keys).Select(k => Math.Abs(next.AllocatedByStationAf.GetValueOrDefault(k) - latest.AllocatedByStationAf.GetValueOrDefault(k))).DefaultIfEmpty(0.0).Max() <= toleranceAf) { latest = next; break; }
             latest = next;
         }
@@ -270,6 +415,10 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
+
+
+
 
 
 
