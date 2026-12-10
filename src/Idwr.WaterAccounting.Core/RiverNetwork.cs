@@ -1,4 +1,4 @@
-namespace Idwr.WaterAccounting.Core;
+﻿namespace Idwr.WaterAccounting.Core;
 
 public sealed class RiverEdge
 {
@@ -9,6 +9,7 @@ public sealed class RiverEdge
     public double ConveyanceEfficiency { get; init; } = 1.0;
     public bool IsReturnFlowPath { get; init; }
     public double ReturnFraction { get; init; }
+    public int ReachSubtype { get; init; } = 1;
 
     private readonly Queue<double> _lagBuffer = new();
 
@@ -101,6 +102,7 @@ public sealed class ReturnFlowInflowNode : RiverNode
 {
     public int? SourceStationId { get; init; }
     public double ReturnFraction { get; init; }
+    public int ReachSubtype { get; init; } = 1;
     public int ReturnLagDays { get; init; }
     public override double EvaluateDailyStep(double laggedReturnAf, double diversionOrAccrualAf = 0.0)
     {
@@ -139,7 +141,7 @@ public sealed class RiverNetwork
 
     public RiverNode? GetNode(string nodeId) => _nodes.GetValueOrDefault(nodeId);
 
-    public RiverEdge Connect(string fromNodeId, string toNodeId, int lagDays = 0, double efficiency = 1.0, bool isReturnFlowPath = false, double returnFraction = 0.0)
+    public RiverEdge Connect(string fromNodeId, string toNodeId, int lagDays = 0, double efficiency = 1.0, bool isReturnFlowPath = false, double returnFraction = 0.0, int reachSubtype = 1)
     {
         var from = _nodes[fromNodeId];
         var to = _nodes[toNodeId];
@@ -149,7 +151,7 @@ public sealed class RiverNetwork
             FromNode = from,
             ToNode = to,
             LagDays = lagDays,
-            ConveyanceEfficiency = efficiency, IsReturnFlowPath = isReturnFlowPath, ReturnFraction = isReturnFlowPath ? returnFraction : 0.0
+            ConveyanceEfficiency = efficiency, IsReturnFlowPath = isReturnFlowPath, ReturnFraction = isReturnFlowPath ? returnFraction : 0.0, ReachSubtype = isReturnFlowPath ? 4 : reachSubtype
         };
         from.OutgoingEdges.Add(edge);
         to.IncomingEdges.Add(edge);
@@ -452,7 +454,7 @@ public sealed class RiverNetwork
             int lag = int.TryParse(cols[7].Trim(), System.Globalization.NumberStyles.Integer, inv, out var pLag) ? pLag : 0;
             double eff = double.TryParse(cols[8].Trim(), System.Globalization.NumberStyles.Float, inv, out var pEff) ? pEff : 1.0;
             if (net.GetNode(fromId) is not null && net.GetNode(toId) is not null)
-                { int subCode = (cols.Length > 4 && int.TryParse(cols[4], out var sc)) ? sc : 1; bool isRf = subCode == 4; double rf = (isRf && cols.Length > 13 && double.TryParse(cols[13], inv, out var prf)) ? prf : 0.0; net.Connect(fromId, toId, lag, eff, isRf, rf); }
+                { int subCode = (cols.Length > 4 && int.TryParse(cols[4], out var sc)) ? sc : 1; bool isRf = subCode == 4; double rf = (isRf && cols.Length > 13 && double.TryParse(cols[13], inv, out var prf)) ? prf : 0.0; net.Connect(fromId, toId, lag, eff, isRf, rf, subCode); }
         }
         return net;
     }
@@ -509,6 +511,7 @@ public sealed class RiverNetwork
         File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
     }
 }
+
 
 
 

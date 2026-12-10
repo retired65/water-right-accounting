@@ -1,4 +1,4 @@
-using Idwr.WaterAccounting.Core.Accounting;
+﻿using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
@@ -147,8 +147,7 @@ public static class WaterRightAllocator
         {
             var mainOut = node.OutgoingEdges
                 .Where(e => !IsTerminalSpur(e.ToNode))
-                .OrderBy(e => e.IsReturnFlowPath ? 1 : 0)
-                .ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
                 .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
                 .FirstOrDefault();
             if (mainOut is not null) primaryOutEdge[node.NodeId] = mainOut;
@@ -354,7 +353,7 @@ public static class WaterRightAllocator
         bool IsSpur(RiverNode n) => (n is DiversionNode || IsSink(n)) && !canReach.Contains(n.NodeId);
 
         var primaryOut = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
-        foreach (var n in topo) { var mo = n.OutgoingEdges.Where(e => !IsSpur(e.ToNode)).OrderBy(e => e.IsReturnFlowPath ? 1 : 0).ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase).FirstOrDefault(); if (mo is not null) primaryOut[n.NodeId] = mo; }
+        foreach (var n in topo) { var mo = n.OutgoingEdges.Where(e => !IsSpur(e.ToNode)).OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase).FirstOrDefault(); if (mo is not null) primaryOut[n.NodeId] = mo; }
         var onSpine = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var sq = new Queue<string>(topo.Where(n => n is HeadwaterInflowNode || n is StreamGageNode || n is ReservoirNode).Select(n => n.NodeId));
         foreach (var id in sq) onSpine.Add(id);
@@ -512,6 +511,7 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
 
 
 
