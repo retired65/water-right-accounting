@@ -49,7 +49,7 @@ public class BasinConfiguration
     public IReadOnlyList<int> GetCombinedGroupStations(int stationId)
     {
         var entry = CombinedGroups.FirstOrDefault(m => m.StationId == stationId);
-        if (entry is null) return new[] { stationId };
+        if (entry is null || !string.Equals(entry.Member, "A", StringComparison.OrdinalIgnoreCase)) return new[] { stationId };
         return CombinedGroups.Where(m => m.GroupNum == entry.GroupNum).OrderBy(m => m.Member, StringComparer.OrdinalIgnoreCase).Select(m => m.StationId).Distinct().ToList();
     }
 
