@@ -1,4 +1,4 @@
-﻿using Idwr.WaterAccounting.Core.Accounting;
+using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
@@ -319,8 +319,20 @@ public static class WaterRightAllocator
                     foreach (int stn in basin?.GetCombinedGroupStations(primaryStn) ?? new[] { primaryStn })
                     {
                         if (remRightAf <= 0.0) break;
-                        int stnReach = stnToReach.GetValueOrDefault(stn, wr.ReachIndex); string targetId = stnNodeMap.TryGetValue(stn, out var mappedId) ? mappedId : (Enumerable.Range(1, Math.Max(1, stnReach)).Reverse().Select(r => reachStartMap.GetValueOrDefault(r)).FirstOrDefault(id => id is not null) ?? topo[0].NodeId);
+                        int stnReach = stnToReach.GetValueOrDefault(stn, wr.ReachIndex);
+                        string reachFallbackId = Enumerable.Range(1, Math.Max(1, stnReach)).Reverse().Select(r => reachStartMap.GetValueOrDefault(r)).FirstOrDefault(id => id is not null) ?? topo[0].NodeId;
+                        string targetId = stnNodeMap.TryGetValue(stn, out var mappedId) ? mappedId : reachFallbackId;
                         double avail = GetPathAvail(targetId);
+                        if (avail <= 0.0 && targetId != reachFallbackId)
+                        {
+                            targetId = reachFallbackId;
+                            avail = GetPathAvail(targetId);
+                        }
+                        if (avail <= 0.0 && reachDefByIdx.TryGetValue(stnReach, out var stnRDef) && gageNodeByStn.TryGetValue(stnRDef.UpstreamGageStn, out var upGageId) && targetId != upGageId)
+                        {
+                            targetId = upGageId;
+                            avail = GetPathAvail(targetId);
+                        }
                         if (avail <= 0.0) continue;
                         double req = measuredByStn.GetValueOrDefault(stn, 0.0);
                         if (req <= 0.0 && divNodeByStn.TryGetValue(stn, out var dNode))
