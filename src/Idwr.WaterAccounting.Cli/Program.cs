@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using Idwr.WaterAccounting.Core.Reporting;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Idwr.WaterAccounting.Core;
 using Idwr.WaterAccounting.Core.Accounting;
@@ -152,7 +153,16 @@ if (fcIdx >= 0 && fcIdx + 1 < args.Length) {
 Console.WriteLine($"=== IDWR UNIFIED RUNNER [{basin.BasinName}] (Lags: {useLags} | SlidingScale 60/15/25: {useSlidingScale} | Solver: {solverMode} | ReachLoss: {reachLossMode}) ===");
 if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.EnsureSchema(connStr);
 
-bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; int stcIdx = Array.IndexOf(args, "--storage-changes"); var stChanges = (stcIdx >= 0 && stcIdx + 1 < args.Length) ? StorageHistoryTracker.LoadFromFile(args[stcIdx + 1]) : null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report"); var runSummaries = new List<YearlyRunSummary>();
+bool exportTs = args.Contains("--export-timeseries"); bool isContinuous = args.Contains("--continuous"); Dictionary<(int StationId, int Tier), double>? continuousCarryover = null; List<WaterRight>? continuousRights = null; List<SpaceholderAccount>? continuousAccounts = null; int stcIdx = Array.IndexOf(args, "--storage-changes"); var stChanges = (stcIdx >= 0 && stcIdx + 1 < args.Length) ? StorageHistoryTracker.LoadFromFile(args[stcIdx + 1]) : null; int wrcIdx = Array.IndexOf(args, "--water-right-changes"); var wrChanges = (wrcIdx >= 0 && wrcIdx + 1 < args.Length) ? WaterRightChangeEngine.LoadFromFile(args[wrcIdx + 1]) : null; bool exportRep = args.Contains("--export-report");
+bool writeLegacyReports = args.Contains("--write-legacy-reports");
+string? storeRptPath = args.SkipWhile(a => a != "--write-store-rpt").Skip(1).FirstOrDefault();
+string? wraRptPath = args.SkipWhile(a => a != "--write-wra-rpt").Skip(1).FirstOrDefault();
+int wraIntervalDays = int.TryParse(args.SkipWhile(a => a != "--wra-interval").Skip(1).FirstOrDefault(), out int wInt) ? Math.Max(1, wInt) : 1;
+if (writeLegacyReports)
+{
+    storeRptPath ??= Path.Combine("basins", "reports", $"{basinId}_STORE.RPT");
+    wraRptPath ??= Path.Combine("basins", "reports", $"{basinId}_WRA.RPT");
+} var runSummaries = new List<YearlyRunSummary>();
 var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf" };
 var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf" };
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
@@ -205,7 +215,13 @@ for (int yr = 1986; yr <= 2025; yr++)
     }
     double yrNfDiv = res.Ledger.Sum(e => e.StationNaturalFlowAf?.Values.Sum() ?? 0.0); Console.WriteLine($"  {yr} | Days: {res.DaysSimulated,3} | NF_Div: {yrNfDiv,9:N1} AF | ResNF: {res.TotalResNfAccrualAf,9:N1} AF | PassThru: {res.TotalPassThroughAf,9:N1} AF | EndStor: {res.EndingPhysStorageAf,9:N1} AF");
 }
-if (exportRep && runSummaries.Count > 0) { string repPath = Path.Combine("basins", "reports", $"{basinId}_watermaster_report.md"); WatermasterReportWriter.WriteMarkdownReport(basin, runSummaries, repPath, activeNetwork is not null, dir); Console.WriteLine($"Exported Watermaster Markdown report -> {repPath}"); } if (exportTs && storLines.Count > 1)
+if (exportRep && runSummaries.Count > 0) { string repPath = Path.Combine("basins", "reports", $"{basinId}_watermaster_report.md"); WatermasterReportWriter.WriteMarkdownReport(basin, runSummaries, repPath, activeNetwork is not null, dir); Console.WriteLine($"Exported Watermaster Markdown report -> {repPath}"); }
+if (!string.IsNullOrWhiteSpace(storeRptPath) && runSummaries.Count > 0) { LegacyStoreReportWriter.WriteStoreReport(basin, runSummaries, storeRptPath); Console.WriteLine($"Exported legacy STORE.RPT -> {storeRptPath}"); }
+if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWraReportWriter.WriteWraReport(basin, runSummaries, wraRptPath, wraIntervalDays); Console.WriteLine($"Exported legacy WRA.RPT -> {wraRptPath}"); }
+if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWraReportWriter.WriteWraReport(basin, runSummaries, wraRptPath, wraIntervalDays); Console.WriteLine($"Exported legacy WRA.RPT -> {wraRptPath}"); }
+if (exportRep && runSummaries.Count > 0) { string repPath = Path.Combine("basins", "reports", $"{basinId}_watermaster_report.md"); WatermasterReportWriter.WriteMarkdownReport(basin, runSummaries, repPath, activeNetwork is not null, dir); Console.WriteLine($"Exported Watermaster Markdown report -> {repPath}"); }
+if (!string.IsNullOrWhiteSpace(storeRptPath) && runSummaries.Count > 0) { LegacyStoreReportWriter.WriteStoreReport(basin, runSummaries, storeRptPath); Console.WriteLine($"Exported legacy STORE.RPT -> {storeRptPath}"); }
+if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWraReportWriter.WriteWraReport(basin, runSummaries, wraRptPath, wraIntervalDays); Console.WriteLine($"Exported legacy WRA.RPT -> {wraRptPath}"); }
 {
     Directory.CreateDirectory(Path.Combine("basins", "gis_export"));
     string storOut = Path.Combine("basins", "gis_export", $"{basinId}_storage_timeseries.csv");
@@ -248,6 +264,7 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
 
 
 

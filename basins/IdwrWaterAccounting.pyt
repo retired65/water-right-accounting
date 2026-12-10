@@ -112,7 +112,11 @@ class SyncAndRunWaterAccounting(object):
         p_fc_thr.filter.type = "Range"
         p_fc_thr.filter.list = [0, 100]
         p_fc_thr.value = 65
-        return _apply_active_context([p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr])
+        p_store_rpt = arcpy.Parameter(displayName="Write Legacy Storage Report (STORE.RPT)", name="write_store_rpt", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_store_rpt.value = False
+        p_wra_rpt = arcpy.Parameter(displayName="Write Legacy Accounting Report (WRA.RPT)", name="write_wra_rpt", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_wra_rpt.value = False
+        return _apply_active_context([p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr, p_store_rpt, p_wra_rpt])
 
     def updateParameters(self, parameters):
         if len(parameters) > 11:
@@ -134,6 +138,8 @@ class SyncAndRunWaterAccounting(object):
         fc_start = (parameters[10].valueAsText or "12-01").strip() if len(parameters) > 10 else "12-01"
         fc_end = (parameters[11].valueAsText or "06-30").strip() if len(parameters) > 11 else "06-30"
         fc_thr = float(parameters[12].value) if (len(parameters) > 12 and parameters[12].value is not None) else 65.0
+        write_store_rpt = bool(parameters[13].value) if len(parameters) > 13 else False
+        write_wra_rpt = bool(parameters[14].value) if len(parameters) > 14 else False
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -208,6 +214,10 @@ class SyncAndRunWaterAccounting(object):
         if wr_changes_json: cmd.extend(["--water-right-changes", wr_changes_json])
         if st_changes_json: cmd.extend(["--storage-changes", st_changes_json])
         cmd.extend(["--flood-cutoff", f"{fc_start}:{fc_end}" if flood_cutoff == "Fixed Dates" else "peak", "--flood-threshold", str(fc_thr)])
+        if write_store_rpt:
+            cmd.extend(["--write-store-rpt", os.path.join(repo_root, "basins", "reports", f"{basin_id}_STORE.RPT")])
+        if write_wra_rpt:
+            cmd.extend(["--write-wra-rpt", os.path.join(repo_root, "basins", "reports", f"{basin_id}_WRA.RPT"), "--wra-interval", "7"])
 
         proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
         for line in proc.stdout.splitlines():
@@ -1173,3 +1183,4 @@ class TraceAndAddNewNhdReach(object):
         with arcpy.da.InsertCursor(edges_fc, ins_fields) as icur:
             icur.insertRow([row_dict[k] for k in ins_fields])
         arcpy.AddMessage(f"Added traced reach {edge_id}: {from_id} -> {to_id} ({traced_line.length:,.1f} m, ReachName='{rname}').")
+

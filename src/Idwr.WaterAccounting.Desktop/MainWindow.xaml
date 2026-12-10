@@ -44,6 +44,8 @@
       <Button Content="Run Year" Click="OnRunClick" Padding="10,4" Margin="0,0,6,0" Background="#0F4C81" Foreground="White"/>
       <Button Content="Run Batch" Click="OnBatchClick" Padding="10,4" Margin="0,0,6,0" Background="#1E6B52" Foreground="White"/>
       <Button Content="Export CSV" Click="OnExportCsvClick" Padding="10,4" Margin="0,0,6,0" Background="#475569" Foreground="White"/>
+      <Button Content="Export STORE.RPT" Click="OnExportStoreRptClick" Padding="10,4" Margin="0,0,6,0" Background="#0F766E" Foreground="White" ToolTip="Export Fortran-formatted Storage Report (STORE.RPT)"/>
+      <Button Content="Export WRA.RPT" Click="OnExportWraRptClick" Padding="10,4" Margin="0,0,6,0" Background="#1D4ED8" Foreground="White" ToolTip="Export Fortran-formatted Water Right Accounting Report (WRA.RPT)"/>
       <Button Content="Export GraphML" Click="ExportGraphMl_Click" Padding="10,4" Margin="0,0,6,0" Background="#0284C7" Foreground="White" ToolTip="Export yEd GraphML (exports ArcGIS GIS network when 'GIS Net' is checked, or Fortran reach order when unchecked)"/>
       <Button Content="Save SQL" Click="OnSaveSqlClick" Padding="10,4" Margin="0,0,6,0" Background="#7C2D12" Foreground="White"/>
       <Button Content="Load SQL" Click="OnLoadSqlClick" Padding="10,4" Margin="0,0,6,0" Background="#4338CA" Foreground="White"/>
@@ -69,3 +71,4 @@
     <DataGrid x:Name="ResultsGrid" Grid.Row="4" AutoGenerateColumns="True" IsReadOnly="True"/>
   </Grid>
 </Window>
+

@@ -2,6 +2,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using Idwr.WaterAccounting.Core;
+using Idwr.WaterAccounting.Core.Reporting;
 
 namespace Idwr.WaterAccounting.Desktop;
 
@@ -144,6 +145,30 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true) { File.WriteAllLines(dlg.FileName, _csvLines); SummaryText.Text = $"Exported to {dlg.FileName}"; }
     }
 
+    private void OnExportStoreRptClick(object sender, RoutedEventArgs e)
+    {
+        if (_lastSummaries.Count == 0) { MessageBox.Show("Run a year or batch first."); return; }
+        var basin = GetOrBuildBasin();
+        var dlg = new SaveFileDialog { FileName = $"{basin.BasinId}_STORE.RPT", Filter = "Report Files (*.RPT;*.txt)|*.RPT;*.txt|All Files (*.*)|*.*" };
+        if (dlg.ShowDialog() == true)
+        {
+            LegacyStoreReportWriter.WriteStoreReport(basin, _lastSummaries, dlg.FileName);
+            SummaryText.Text = $"Exported Legacy Storage Report -> {dlg.FileName}";
+        }
+    }
+
+    private void OnExportWraRptClick(object sender, RoutedEventArgs e)
+    {
+        if (_lastSummaries.Count == 0) { MessageBox.Show("Run a year or batch first."); return; }
+        var basin = GetOrBuildBasin();
+        var dlg = new SaveFileDialog { FileName = $"{basin.BasinId}_WRA.RPT", Filter = "Report Files (*.RPT;*.txt)|*.RPT;*.txt|All Files (*.*)|*.*" };
+        if (dlg.ShowDialog() == true)
+        {
+            LegacyWraReportWriter.WriteWraReport(basin, _lastSummaries, dlg.FileName, 7);
+            SummaryText.Text = $"Exported Legacy Water Right Accounting Report -> {dlg.FileName}";
+        }
+    }
+
     private void OnSaveSqlClick(object sender, RoutedEventArgs e)
     {
         if (_lastSummaries.Count == 0) { MessageBox.Show("Run a year or batch first."); return; }
@@ -213,6 +238,7 @@ public partial class MainWindow : Window
         SummaryText.Text = "Opened Forensic Audit report via ForensicAuditLauncher.";
     }
 }
+
 
 
 
