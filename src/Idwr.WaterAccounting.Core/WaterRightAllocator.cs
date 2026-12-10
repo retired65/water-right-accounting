@@ -44,7 +44,7 @@ public static class WaterRightAllocator
                 {
                     int primaryStn = ParseStationFromOwner(wr.OwnerName);
                     double remRightAf = Math.Min(maxRightAf, avail);
-                    foreach (int stn in basin?.GetCombinedGroupStations(primaryStn) ?? new[] { primaryStn })
+                    foreach (int stn in CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
                     {
                         if (remRightAf <= 0.0) break;
                         double req = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{stn}").Sum(kv => kv.Value);
@@ -316,7 +316,7 @@ public static class WaterRightAllocator
                 }
                 else if (primaryStn > 0)
                 {
-                    foreach (int stn in basin?.GetCombinedGroupStations(primaryStn) ?? new[] { primaryStn })
+                    foreach (int stn in CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
                     {
                         if (remRightAf <= 0.0) break;
                         int stnReach = stnToReach.GetValueOrDefault(stn, wr.ReachIndex);
@@ -445,7 +445,7 @@ public static class WaterRightAllocator
                 else if (wr.IsInstreamFlowRight && pStn > 0) { int idx = ResolveIdx(divByStn.TryGetValue(pStn, out var dn) ? dn.NodeId : "", wr.ReachIndex); if (idx >= 0) { double sat = Math.Min(remR, alloc.GetMaxAllocatableNaturalFlow(lossNodes, idx)); if (sat > 0) { insByStn[pStn] = insByStn.GetValueOrDefault(pStn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); } } }
                 else if (pStn > 0)
                 {
-                    foreach (int s in basin?.GetCombinedGroupStations(pStn) ?? new[] { pStn })
+                    foreach (int s in CombinedWaterRightResolver.ResolveAuthorizedStations(pStn, basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
                     {
                         if (remR <= 0.0) break;
                         int idx = ResolveIdx(divByStn.TryGetValue(s, out var dn) ? dn.NodeId : "", wr.ReachIndex); if (idx < 0) continue;
@@ -490,7 +490,7 @@ public static class WaterRightAllocator
                 else if (wr.OwnerName.StartsWith("STN_"))
                 {
                     int pStn = ParseStationFromOwner(wr.OwnerName); double rem = maxAf;
-                    foreach (int s in basin?.GetCombinedGroupStations(pStn) ?? new[] { pStn })
+                    foreach (int s in CombinedWaterRightResolver.ResolveAuthorizedStations(pStn, basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
                     {
                         if (rem <= 0.0) break;
                         double req = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s}").Sum(kv => kv.Value);

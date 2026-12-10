@@ -104,14 +104,8 @@ public static class StorageAllocator
             }
         }
 
-        var storByParent = new Dictionary<int, double>();
-        foreach (var (cname, divAf) in obsList.SelectMany(o => o.MeasuredDiversionsAf))
-        {
-            if (!cname.StartsWith("STN_")) continue;
-            int stn = int.Parse(cname.Substring(4));
-            int parent = basin.CanalRollups.GetValueOrDefault(stn, stn);
-            storByParent[parent] = storByParent.GetValueOrDefault(parent) + Math.Max(0.0, divAf - nfResult.AllocatedByStationAf.GetValueOrDefault(stn));
-        }
+        var storByParent = Idwr.WaterAccounting.Core.Accounting.CombinedDiversionManager.RollupDailyStorageDraws(
+            obsList, nfResult.AllocatedByStationAf, basin.CanalRollups);
 
         foreach (var (parent, usedAf) in storByParent)
         {

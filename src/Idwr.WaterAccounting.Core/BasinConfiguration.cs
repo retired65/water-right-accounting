@@ -38,20 +38,12 @@ public class BasinConfiguration
     public void ApplyCombinedGroups(IEnumerable<CombinedGroupMember> members)
     {
         CombinedGroups = members.ToList();
-        foreach (var grp in CombinedGroups.GroupBy(m => m.GroupNum))
-        {
-            var primary = grp.FirstOrDefault(m => string.Equals(m.Member, "A", StringComparison.OrdinalIgnoreCase)) ?? grp.First();
-            foreach (var m in grp.Where(x => x.StationId != primary.StationId))
-                CanalRollups[m.StationId] = primary.StationId;
-        }
+        foreach (var (secondaryStn, primaryStn) in Idwr.WaterAccounting.Core.Accounting.CombinedDiversionManager.BuildStorageRollupMap(CombinedGroups))
+            CanalRollups[secondaryStn] = primaryStn;
     }
 
-    public IReadOnlyList<int> GetCombinedGroupStations(int stationId)
-    {
-        var entry = CombinedGroups.FirstOrDefault(m => m.StationId == stationId);
-        if (entry is null || !string.Equals(entry.Member, "A", StringComparison.OrdinalIgnoreCase)) return new[] { stationId };
-        return CombinedGroups.Where(m => m.GroupNum == entry.GroupNum).OrderBy(m => m.Member, StringComparer.OrdinalIgnoreCase).Select(m => m.StationId).Distinct().ToList();
-    }
+    public IReadOnlyList<int> GetCombinedGroupStations(int stationId) =>
+        Idwr.WaterAccounting.Core.Accounting.CombinedWaterRightResolver.ResolveAuthorizedStations(stationId, CombinedGroups);
 
     public string GetStationDisplayName(int stn)
     {
