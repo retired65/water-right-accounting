@@ -20,3 +20,5 @@ publish/
 # Ignore large generated daily time-series CSV exports
 basins/reports/carryover_2005/*_storage.csv
 basins/gis_export/*.csv
+
+basins/reports/*.RPT
