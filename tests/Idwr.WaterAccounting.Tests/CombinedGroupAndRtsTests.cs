@@ -85,4 +85,57 @@ public class CombinedGroupAndRtsTests
         StorageAllocator.StepDailyStorage(basin, accts, stnToSub, obs, nf, new DateOnly(2014, 7, 1), 983.0, -17.0, new(), ReconciliationMode.StaticShrinkage);
         Assert.Equal(983.0, accts.Single().Balance, 2);
     }
+
+    [Fact]
+    public void CombinedDiversionManager_BuildsRollupMap_And_AggregatesDailyStorageDraws()
+    {
+        var members = new[]
+        {
+            new CombinedGroupMember(4, "A", "4A", 13038110, 4, "IDAHO DIVERSION DAM", true, 5),
+            new CombinedGroupMember(4, "B", "4B", 13057115, 5, "L CARLSON N", true, 0),
+            new CombinedGroupMember(4, "C", "4C", 13057117, 5, "L CARLSON S", true, 0)
+        };
+
+        var rollupMap = Idwr.WaterAccounting.Core.Accounting.CombinedDiversionManager.BuildStorageRollupMap(members);
+        Assert.False(rollupMap.ContainsKey(13038110));
+        Assert.Equal(13038110, rollupMap[13057115]);
+        Assert.Equal(13038110, rollupMap[13057117]);
+
+        var obs = new[]
+        {
+            new DailyReachObservation(new DateOnly(2014, 7, 15), 4, 500.0, 400.0,
+                new Dictionary<string, double> { ["STN_13038110"] = 100.0, ["STN_13057115"] = 40.0, ["STN_13057117"] = 25.0 },
+                0.0, 0.0, 0.0)
+        };
+        var nfAlloc = new Dictionary<int, double>
+        {
+            [13038110] = 80.0, // 20 AF storage draw
+            [13057115] = 10.0, // 30 AF storage draw
+            [13057117] = 25.0  //  0 AF storage draw
+        };
+
+        var storageDraws = Idwr.WaterAccounting.Core.Accounting.CombinedDiversionManager.RollupDailyStorageDraws(obs, nfAlloc, rollupMap);
+        Assert.Single(storageDraws);
+        Assert.Equal(50.0, storageDraws[13038110], 3);
+    }
+
+    [Fact]
+    public void CombinedWaterRightResolver_PoolsPrimaryRights_And_IsolatesSecondaryDirectRights()
+    {
+        var members = new[]
+        {
+            new CombinedGroupMember(9, "A", "9A", 13047475, 16, "DEWEY", true, 3),
+            new CombinedGroupMember(9, "C", "9C", 13045829, 13, "D PHELPS", true, 1),
+            new CombinedGroupMember(9, "B", "9B", 13045805, 13, "Z EGBERT #1", true, 1)
+        };
+
+        Assert.True(Idwr.WaterAccounting.Core.Accounting.CombinedWaterRightResolver.IsGroupPooledRight(13047475, members));
+        Assert.False(Idwr.WaterAccounting.Core.Accounting.CombinedWaterRightResolver.IsGroupPooledRight(13045805, members));
+
+        var primaryStations = Idwr.WaterAccounting.Core.Accounting.CombinedWaterRightResolver.ResolveAuthorizedStations(13047475, members);
+        Assert.Equal(new[] { 13047475, 13045805, 13045829 }, primaryStations);
+
+        var secondaryStations = Idwr.WaterAccounting.Core.Accounting.CombinedWaterRightResolver.ResolveAuthorizedStations(13045805, members);
+        Assert.Equal(new[] { 13045805 }, secondaryStations);
+    }
 }
