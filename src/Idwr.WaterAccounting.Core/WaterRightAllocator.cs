@@ -119,9 +119,11 @@ public static class WaterRightAllocator
                             effReach[e.ToNode.NodeId] = curR;
 
         var nodesByReach = topo.GroupBy(n => effReach.GetValueOrDefault(n.NodeId, n.ReachIndex)).ToDictionary(g => g.Key, g => g.ToList());
+        var upGageByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.Sum(x => x.UpstreamGageAf));
         var localGain = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var (reachIdx, gainAf) in reachGains)
         {
+            bool unGagedUpstream = reachIdx > 1 && upGageByReach.GetValueOrDefault(reachIdx) <= 0.0;
             string? injectNodeId = null;
             if (reachDefByIdx.TryGetValue(reachIdx, out var rDef))
             {
@@ -140,7 +142,7 @@ public static class WaterRightAllocator
                     }
                 }
             }
-            if (injectNodeId is not null)
+            if (injectNodeId is not null && (!unGagedUpstream || network.GetNode(injectNodeId)?.IncomingEdges.All(e => IsSinkOrCanalLabel(e.FromNode)) == true))
                 localGain[injectNodeId] = localGain.GetValueOrDefault(injectNodeId) + gainAf;
         }
 
@@ -360,7 +362,20 @@ public static class WaterRightAllocator
         foreach (var (nodeId, pe) in primaryOutEdge)
             if (onPrimarySpine.Contains(nodeId))
                 branchRouted[pe.EdgeId] = Math.Max(0.0, remNat.GetValueOrDefault(nodeId));
-        var outletNodes = topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
+        var mainstemOutlets = topo.Where(n => n is StreamGageNode { IsOutlet: true } && onPrimarySpine.Contains(n.NodeId)).ToList();
+        var rawOutlets = mainstemOutlets.Count > 0 ? mainstemOutlets : topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
+        var rawOutletIds = rawOutlets.Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var outletNodes = rawOutlets.Where(n =>
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { n.NodeId };
+            var cur = primaryOutEdge.TryGetValue(n.NodeId, out var pe) ? pe.ToNode : null;
+            while (cur is not null && seen.Add(cur.NodeId))
+            {
+                if (rawOutletIds.Contains(cur.NodeId)) return false;
+                cur = primaryOutEdge.TryGetValue(cur.NodeId, out var nx) ? nx.ToNode : null;
+            }
+            return true;
+        }).ToList();
         if (outletNodes.Count == 0)
         {
             var lastGage = topo.OfType<StreamGageNode>().OrderByDescending(g => g.ReachIndex).FirstOrDefault();
