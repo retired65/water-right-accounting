@@ -33,6 +33,13 @@ if os.path.exists(mb_csv):
             rows.append((d, hw, ng, rf, md, ad, pt, fl, cl, ds_af, obs_err, acc_err))
 
 rows.sort(key=lambda x: x[0])
+gapped = []
+for idx, r in enumerate(rows):
+    if idx > 0 and (r[0] - rows[idx - 1][0]).days > 30:
+        nan_d = rows[idx - 1][0] + datetime.timedelta(days=1)
+        gapped.append((nan_d,) + (float("nan"),) * 11)
+    gapped.append(r)
+rows = gapped
 dates = [r[0] for r in rows]
 tot_in = [r[1] + r[2] + r[3] for r in rows]
 md_l = [r[4] for r in rows]
@@ -46,7 +53,8 @@ acc_err_l = [r[11] for r in rows]
 cum_obs_kaf, cum_acc_kaf = [], []
 c1 = c2 = 0.0
 for oe, ae in zip(obs_err_l, acc_err_l):
-    c1 += oe / 1000.0; c2 += ae / 1000.0
+    if oe == oe: c1 += oe / 1000.0
+    if ae == ae: c2 += ae / 1000.0
     cum_obs_kaf.append(c1); cum_acc_kaf.append(c2)
 
 wy_map = {}
