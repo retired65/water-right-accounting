@@ -185,6 +185,10 @@ using var edgeFs = new FileStream(edgeOut, FileMode.Create, FileAccess.Write, Fi
 using var edgeWriter = new StreamWriter(edgeFs, System.Text.Encoding.UTF8) { AutoFlush = true };
 int edgeRowCount = 0;
 if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf");
+string mbOut = Path.Combine("basins", "gis_export", $"{basinId}_mass_balance_timeseries.csv");
+using var mbFs = new FileStream(mbOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+using var mbWriter = new StreamWriter(mbFs, System.Text.Encoding.UTF8) { AutoFlush = true };
+if (exportTs) mbWriter.WriteLine("SimDate,BasinId,HeadwaterInflowAf,NaturalGainAf,ReturnFlowAf,MeasuredDiversionAf,AllocatedDiversionAf,OutletPassThroughAf,FloodReleaseAf,ConveyanceLossAf,DeltaStorageAf,ObservedResidualAf,AccountingResidualAf");
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
 
 RiverNetwork? activeNetwork = null;
@@ -252,6 +256,8 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
                 edgeWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)}");
                 edgeRowCount++;
             }
+        if (entry.MassBalance is { } mb)
+            mbWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{mb.HeadwaterInflowAf.ToString("F1", inv)},{mb.NaturalGainAf.ToString("F1", inv)},{mb.ReturnFlowAf.ToString("F1", inv)},{mb.MeasuredDiversionAf.ToString("F1", inv)},{mb.AllocatedDiversionAf.ToString("F1", inv)},{mb.OutletPassThroughAf.ToString("F1", inv)},{mb.FloodReleaseAf.ToString("F1", inv)},{mb.ConveyanceLossAf.ToString("F1", inv)},{mb.DeltaStorageAf.ToString("F1", inv)},{mb.ObservedResidualAf.ToString("F1", inv)},{mb.AccountingResidualAf.ToString("F1", inv)}");
     }); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
@@ -279,7 +285,7 @@ if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWr
     Directory.CreateDirectory(Path.Combine("basins", "gis_export"));
     storWriter.Flush();
     stnWriter.Flush();
-    edgeWriter.Flush();
+    edgeWriter.Flush(); mbWriter.Flush();
     Console.WriteLine($"Exported {storRowCount:N0} storage rows -> {storOut}");
     Console.WriteLine($"Exported {stnRowCount:N0} station/gage flow rows -> {stnOut}");
     Console.WriteLine($"Exported {edgeRowCount:N0} edge natural-flow rows -> {edgeOut}");

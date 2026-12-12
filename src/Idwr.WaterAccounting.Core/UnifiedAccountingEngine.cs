@@ -1,4 +1,4 @@
-using Idwr.WaterAccounting.Core.Accounting;
+﻿using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 public static class UnifiedAccountingEngine
@@ -139,9 +139,21 @@ public static class UnifiedAccountingEngine
                         dayDivs[stn] = Math.Round(dayDivs.GetValueOrDefault(stn) + val, 1);
             }
             var dayNf = nfResult.AllocatedByStationAf.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1));
-            var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, Math.Round(StorageAllocator.LastFloodReleaseAf, 1),
+            double hwIn = adjustedObs.Where(o => o.ReachIndex == 1).Sum(o => o.UpstreamGageAf);
+            double natGain = reachBalances.Values.Sum(b => b.NaturalGainAf);
+            double retIn = adjustedObs.Sum(o => o.ReturnFlowsAf);
+            double measDiv = dayDivs.Values.Sum();
+            double storageDrawDiv = Math.Min(Math.Max(0.0, measDiv - dayNf.Values.Sum()), Math.Max(0.0, -deltaS));
+            double allocDiv = dayNf.Values.Sum() + storageDrawDiv;
+            double convLoss = reachBalances.Values.Sum(b => b.ConveyanceLossAf);
+            double flRel = Math.Round(StorageAllocator.LastFloodReleaseAf, 1);
+            double totIn = hwIn + natGain + retIn;
+            double obsOut = measDiv + netPass + flRel + convLoss;
+            double accOut = allocDiv + netPass + flRel + convLoss;
+            var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1));
+            var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
-                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)));
+                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb);
             ledger.Add(dayEntry);
             onDaySolved?.Invoke(dayEntry);
         }

@@ -1,6 +1,6 @@
 ﻿import argparse, csv, datetime, os
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import matplotlib.dates as mdates
@@ -11,95 +11,120 @@ p.add_argument("--gis-dir", required=True)
 p.add_argument("--save-png", default="")
 args = p.parse_args()
 
-stor_csv = os.path.join(args.gis_dir, f"{args.basin}_storage_timeseries.csv")
-stn_csv = os.path.join(args.gis_dir, f"{args.basin}_station_timeseries.csv")
-
-daily = {}  # date -> [phys, pass_thru, flood, nf_div, st_div]
-if os.path.exists(stor_csv):
-    with open(stor_csv, "r", encoding="utf-8-sig") as f:
+mb_csv = os.path.join(args.gis_dir, f"{args.basin}_mass_balance_timeseries.csv")
+rows = []
+if os.path.exists(mb_csv):
+    with open(mb_csv, "r", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
-            ds = (r.get("SimDate") or r.get("ChartDate") or "")[:10]
+            ds = (r.get("SimDate") or "")[:10]
             if len(ds) < 10: continue
             d = datetime.date.fromisoformat(ds)
-            if d not in daily:
-                daily[d] = [float(r.get("PhysStorageAf") or 0), float(r.get("PassThroughAf") or 0), float(r.get("FloodReleaseAf") or 0), 0.0, 0.0]
+            hw = float(r.get("HeadwaterInflowAf") or 0)
+            ng = float(r.get("NaturalGainAf") or 0)
+            rf = float(r.get("ReturnFlowAf") or 0)
+            md = float(r.get("MeasuredDiversionAf") or 0)
+            ad = float(r.get("AllocatedDiversionAf") or 0)
+            pt = float(r.get("OutletPassThroughAf") or 0)
+            fl = float(r.get("FloodReleaseAf") or 0)
+            cl = float(r.get("ConveyanceLossAf") or 0)
+            ds_af = float(r.get("DeltaStorageAf") or 0)
+            obs_err = float(r.get("ObservedResidualAf") or 0)
+            acc_err = float(r.get("AccountingResidualAf") or 0)
+            rows.append((d, hw, ng, rf, md, ad, pt, fl, cl, ds_af, obs_err, acc_err))
 
-if os.path.exists(stn_csv):
-    with open(stn_csv, "r", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            ds = (r.get("SimDate") or r.get("ChartDate") or "")[:10]
-            if len(ds) < 10: continue
-            d = datetime.date.fromisoformat(ds)
-            rec = daily.setdefault(d, [0.0, 0.0, 0.0, 0.0, 0.0])
-            rec[3] += float(r.get("NaturalFlowAllocAf") or 0)
-            rec[4] += float(r.get("StorageDrawAf") or 0)
+rows.sort(key=lambda x: x[0])
+dates = [r[0] for r in rows]
+tot_in = [r[1] + r[2] + r[3] for r in rows]
+md_l = [r[4] for r in rows]
+pt_l = [r[6] for r in rows]
+fl_l = [r[7] for r in rows]
+cl_l = [r[8] for r in rows]
+ds_l = [r[9] for r in rows]
+obs_err_l = [r[10] for r in rows]
+acc_err_l = [r[11] for r in rows]
 
-dates = sorted(daily.keys())
-phys = [daily[d][0] for d in dates]
-passthru = [daily[d][1] for d in dates]
-flood = [daily[d][2] for d in dates]
-nf_div = [daily[d][3] for d in dates]
-st_div = [daily[d][4] for d in dates]
+cum_obs_kaf, cum_acc_kaf = [], []
+c1 = c2 = 0.0
+for oe, ae in zip(obs_err_l, acc_err_l):
+    c1 += oe / 1000.0; c2 += ae / 1000.0
+    cum_obs_kaf.append(c1); cum_acc_kaf.append(c2)
 
-# Aggregate by Idaho Water Year (Oct 1 - Sep 30: month >= 10 -> year + 1)
-wy_totals = {}
-for d in dates:
+wy_map = {}
+for r in rows:
+    d = r[0]
     wy = d.year + 1 if d.month >= 10 else d.year
-    rec = wy_totals.setdefault(wy, {"nf": 0.0, "st": 0.0, "pt": 0.0, "fl": 0.0, "s_first": daily[d][0], "s_last": daily[d][0]})
-    rec["nf"] += daily[d][3]; rec["st"] += daily[d][4]; rec["pt"] += daily[d][1]; rec["fl"] += daily[d][2]
-    rec["s_last"] = daily[d][0]
+    rec = wy_map.setdefault(wy, [0.0]*7)  # in, md, pt, fl, cl, ds, err
+    rec[0] += (r[1] + r[2] + r[3]) / 1000.0
+    rec[1] += r[4] / 1000.0
+    rec[2] += r[6] / 1000.0
+    rec[3] += r[7] / 1000.0
+    rec[4] += r[8] / 1000.0
+    rec[5] += r[9] / 1000.0
+    rec[6] += r[10] / 1000.0
 
-wys = sorted(wy_totals.keys())
-wy_nf = [wy_totals[y]["nf"] / 1000.0 for y in wys]
-wy_st = [wy_totals[y]["st"] / 1000.0 for y in wys]
-wy_pt = [wy_totals[y]["pt"] / 1000.0 for y in wys]
-wy_fl = [wy_totals[y]["fl"] / 1000.0 for y in wys]
-wy_ds = [(wy_totals[y]["s_last"] - wy_totals[y]["s_first"]) / 1000.0 for y in wys]
-
-fig = Figure(figsize=(11.0, 7.2), dpi=110)
-ax1, ax2 = fig.subplots(2, 1)
+wys = sorted(wy_map.keys())
+fig = Figure(figsize=(11.4, 8.6), dpi=105)
+ax1, ax2, ax3 = fig.subplots(3, 1)
 
 if dates:
-    ax1.stackplot(dates, nf_div, st_div, passthru, labels=["Natural Flow Div (AF/d)", "Storage Draw Div (AF/d)", "Outlet Pass-Through (AF/d)"], colors=["#1a73e8", "#f9ab00", "#34a853"], alpha=0.8)
-    ax1.plot(dates, flood, color="#d93025", linestyle="--", linewidth=0.9, label="Flood Release (AF/d)")
-    ax1.set_ylabel("Daily Flow / Allocation (AF/d)", fontsize=9)
+    ax1.stackplot(dates, md_l, pt_l, fl_l, cl_l, labels=["Diversions (AF/d)", "Outlet Pass-Thru (AF/d)", "Flood Release (AF/d)", "Conveyance Loss (AF/d)"], colors=["#1a73e8", "#34a853", "#d93025", "#9334e6"], alpha=0.78)
+    ax1.plot(dates, tot_in, color="#202124", linewidth=1.1, label="Total Inflows (HW + Gain + Ret)")
+    ax1.plot(dates, ds_l, color="#f9ab00", linewidth=0.9, alpha=0.85, label="Storage Change dS (AF/d)")
+    ax1.set_ylabel("AF / day", fontsize=9)
     ax1.xaxis.set_major_formatter(mdates.AutoDateFormatter(mdates.AutoDateLocator()))
-    ax1b = ax1.twinx()
-    ax1b.plot(dates, phys, color="#202124", linewidth=1.2, alpha=0.85, label="Physical Storage (AF)")
-    ax1b.set_ylabel("Physical Storage (AF)", fontsize=9, color="#202124")
-    h1, l1 = ax1.get_legend_handles_labels(); h2, l2 = ax1b.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8, ncol=2)
-ax1.set_title(f"{args.basin} — Daily Basin Mass Balance Components", fontweight="bold", fontsize=11)
-ax1.grid(True, linestyle=":", alpha=0.5)
+    ax1.legend(loc="upper right", fontsize=7.5, ncol=3)
+
+    ax2.plot(dates, obs_err_l, color="#d93025", linewidth=0.85, alpha=0.8, label="Daily Residual: Out + dS - In (AF/d)")
+    ax2.plot(dates, acc_err_l, color="#1a73e8", linewidth=0.8, alpha=0.7, label="Daily Accounting Residual (AF/d)")
+    ax2.axhline(0.0, color="#202124", linewidth=0.9, linestyle="--")
+    ax2.set_ylabel("Daily Error (AF/d)", fontsize=9, color="#d93025")
+    ax2.xaxis.set_major_formatter(mdates.AutoDateFormatter(mdates.AutoDateLocator()))
+    ax2b = ax2.twinx()
+    ax2b.plot(dates, cum_obs_kaf, color="#202124", linewidth=1.2, label="Cumulative Residual (kAF)")
+    ax2b.set_ylabel("Cumulative Error (kAF)", fontsize=9, color="#202124")
+    h1, l1 = ax2.get_legend_handles_labels(); h2, l2 = ax2b.get_legend_handles_labels()
+    ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.5, ncol=3)
 
 if wys:
     x = list(range(len(wys)))
-    ax2.bar(x, wy_nf, label="Natural Flow Div (kAF)", color="#1a73e8")
-    ax2.bar(x, wy_st, bottom=wy_nf, label="Storage Draw Div (kAF)", color="#f9ab00")
-    b2 = [a + b for a, b in zip(wy_nf, wy_st)]
-    ax2.bar(x, wy_pt, bottom=b2, label="Outlet Pass-Through (kAF)", color="#34a853")
-    b3 = [a + b for a, b in zip(b2, wy_pt)]
-    ax2.bar(x, wy_fl, bottom=b3, label="Flood Release (kAF)", color="#d93025")
-    ax2.plot(x, wy_ds, color="#202124", marker="o", markersize=4, linewidth=1.3, label="Net Storage Change dS (kAF)")
-    ax2.axhline(0, color="#5f6368", linewidth=0.8)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels([str(y) for y in wys], rotation=45, ha="right", fontsize=8)
-    ax2.set_ylabel("Annual Volume (Thousand AF)", fontsize=9)
-    ax2.legend(loc="upper right", fontsize=8, ncol=3)
-ax2.set_title(f"{args.basin} — Water-Year Mass Balance Summary (kAF)", fontweight="bold", fontsize=11)
-ax2.grid(True, linestyle=":", alpha=0.5)
+    y_in = [wy_map[y][0] for y in wys]
+    y_md = [wy_map[y][1] for y in wys]
+    y_pt = [wy_map[y][2] for y in wys]
+    y_fl = [wy_map[y][3] for y in wys]
+    y_cl = [wy_map[y][4] for y in wys]
+    y_ds = [wy_map[y][5] for y in wys]
+    y_er = [wy_map[y][6] for y in wys]
+    ax3.bar(x, y_md, label="Diversions (kAF)", color="#1a73e8")
+    ax3.bar(x, y_pt, bottom=y_md, label="Pass-Thru (kAF)", color="#34a853")
+    b2 = [a + b for a, b in zip(y_md, y_pt)]
+    ax3.bar(x, y_fl, bottom=b2, label="Flood Rel (kAF)", color="#d93025")
+    b3 = [a + b for a, b in zip(b2, y_fl)]
+    ax3.bar(x, y_cl, bottom=b3, label="Conv Loss (kAF)", color="#9334e6")
+    ax3.plot(x, y_in, color="#202124", marker="s", markersize=3.5, linewidth=1.2, label="Total Inflow (kAF)")
+    ax3.plot(x, y_ds, color="#f9ab00", marker="^", markersize=3.5, linewidth=1.1, label="Net dS (kAF)")
+    ax3.plot(x, y_er, color="#d93025", marker="o", markersize=4, linestyle="--", linewidth=1.2, label="Annual Closure Error (kAF)")
+    ax3.axhline(0, color="#5f6368", linewidth=0.8)
+    ax3.set_xticks(x)
+    ax3.set_xticklabels([str(y) for y in wys], rotation=45, ha="right", fontsize=8)
+    ax3.set_ylabel("Thousand AF / yr", fontsize=9)
+    ax3.legend(loc="upper right", fontsize=7.5, ncol=4)
+
+ax1.set_title(f"{args.basin} — Daily Basin Inflows, Outputs & Storage Change (AF/day)", fontweight="bold", fontsize=10)
+ax2.set_title(f"{args.basin} — Model Mass Balance Closure Residual (Total Outputs + dS - Total Inputs)", fontweight="bold", fontsize=10)
+ax3.set_title(f"{args.basin} — Water-Year Mass Balance & Closure Error Summary (kAF)", fontweight="bold", fontsize=10)
+for ax in (ax1, ax2, ax3): ax.grid(True, linestyle=":", alpha=0.5)
 fig.tight_layout()
 
-if args.save_png:
-    fig.savefig(args.save_png, dpi=150, bbox_inches="tight")
+if args.save_png: fig.savefig(args.save_png, dpi=150, bbox_inches="tight")
 
 root = tk.Tk()
-root.title(f"IDWR Basin Mass Balance — {args.basin}")
-root.geometry("1120x760")
+root.title(f"IDWR Basin Mass Balance & Closure Error — {args.basin}")
+root.geometry("1150x860")
 bar = tk.Frame(root, bg="#f1f3f4"); bar.pack(fill=tk.X)
-tk.Label(bar, text=f"Basin Mass Balance: {args.basin} ({len(dates):,} days, {len(wys)} water years)", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
+mean_err = (sum(abs(e) for e in obs_err_l) / len(obs_err_l)) if obs_err_l else 0.0
+tk.Label(bar, text=f"{args.basin} Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
 def _save():
-    fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
+    fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance_closure.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
     if fp: fig.savefig(fp, dpi=150, bbox_inches="tight")
 tk.Button(bar, text="Save PNG", command=_save, font=("Segoe UI", 9, "bold"), bg="#1a73e8", fg="white", relief=tk.FLAT, padx=10, pady=2).pack(side=tk.RIGHT, padx=10, pady=4)
 canvas = FigureCanvasTkAgg(fig, master=root)
