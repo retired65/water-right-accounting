@@ -152,7 +152,7 @@ public static class UnifiedAccountingEngine
             double flRel = Math.Round(StorageAllocator.LastFloodReleaseAf, 1);
             double totIn = hwIn + natGain + retIn;
             double obsOut = measDiv + outletOut + convLoss;
-            double accOut = allocDiv + netPass + flRel + convLoss;
+            double accOut = allocDiv + netPass + flRel + convLoss + (rawOutletOut > 0.0 ? Math.Max(0.0, deltaS) : 0.0);
             var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1));
             var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
