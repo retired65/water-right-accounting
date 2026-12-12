@@ -9,6 +9,8 @@ p = argparse.ArgumentParser()
 p.add_argument("--basin", required=True)
 p.add_argument("--gis-dir", required=True)
 p.add_argument("--save-png", default="")
+p.add_argument("--start-wy", type=int, default=0)
+p.add_argument("--end-wy", type=int, default=0)
 args = p.parse_args()
 
 mb_csv = os.path.join(args.gis_dir, f"{args.basin}_mass_balance_timeseries.csv")
@@ -19,6 +21,9 @@ if os.path.exists(mb_csv):
             ds = (r.get("SimDate") or "")[:10]
             if len(ds) < 10: continue
             d = datetime.date.fromisoformat(ds)
+            wy_chk = d.year + 1 if d.month >= 10 else d.year
+            if args.start_wy and wy_chk < args.start_wy: continue
+            if args.end_wy and wy_chk > args.end_wy: continue
             hw = float(r.get("HeadwaterInflowAf") or 0)
             ng = float(r.get("NaturalGainAf") or 0)
             rf = float(r.get("ReturnFlowAf") or 0)
@@ -130,7 +135,7 @@ root.title(f"IDWR Basin Mass Balance & Closure Error — {args.basin}")
 root.geometry("1150x860")
 bar = tk.Frame(root, bg="#f1f3f4"); bar.pack(fill=tk.X)
 mean_err = (sum(abs(e) for e in obs_err_l) / len(obs_err_l)) if obs_err_l else 0.0
-tk.Label(bar, text=f"{args.basin} Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
+tk.Label(bar, text=f"{args.basin} ({f'WY {args.start_wy or min(wys, default=0)}-{args.end_wy or max(wys, default=0)}' if wys else 'No Data'}) Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
 def _save():
     fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance_closure.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
     if fp: fig.savefig(fp, dpi=150, bbox_inches="tight")

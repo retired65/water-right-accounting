@@ -1567,21 +1567,28 @@ class PlotBasinMassBalance(object):
         p_basin.filter.type = "ValueList"
         p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
         p_basin.value = "boise_wd63"
-        return _apply_active_context([p_gdb, p_basin])
+        p_swy = arcpy.Parameter(displayName="Start Water Year (Optional)", name="start_wy", datatype="GPLong", parameterType="Optional", direction="Input")
+        p_ewy = arcpy.Parameter(displayName="End Water Year (Optional)", name="end_wy", datatype="GPLong", parameterType="Optional", direction="Input")
+        return _apply_active_context([p_gdb, p_basin, p_swy, p_ewy])
 
     def execute(self, parameters, messages):
         import sys
         basin_id = (parameters[1].valueAsText or "boise_wd63").strip()
+        start_wy = int(parameters[2].value) if (len(parameters) > 2 and parameters[2].value is not None) else 0
+        end_wy = int(parameters[3].value) if (len(parameters) > 3 and parameters[3].value is not None) else 0
         base_dir = os.path.dirname(os.path.abspath(__file__))
         gis_dir = os.path.join(base_dir, "gis_export")
         script_py = os.path.join(base_dir, "mass_balance_chart.py")
-        stor_csv = os.path.join(gis_dir, f"{basin_id}_storage_timeseries.csv")
-        if not os.path.exists(stor_csv):
-            arcpy.AddError(f"Missing {stor_csv}. Run Tool #1 first (with Live Plot Only unchecked for full basin mass balance).")
+        mb_csv = os.path.join(gis_dir, f"{basin_id}_mass_balance_timeseries.csv")
+        if not os.path.exists(mb_csv):
+            arcpy.AddError(f"Missing {mb_csv}. Run Tool #1 first (with Live Plot Only unchecked for full basin mass balance).")
             return
         py_exe = os.path.join(sys.exec_prefix, "pythonw.exe")
         if not os.path.exists(py_exe):
             py_exe = os.path.join(sys.exec_prefix, "python.exe")
         flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-        subprocess.Popen([py_exe, script_py, "--basin", basin_id, "--gis-dir", gis_dir], creationflags=flags, close_fds=True)
+        cmd = [py_exe, script_py, "--basin", basin_id, "--gis-dir", gis_dir]
+        if start_wy > 0: cmd.extend(["--start-wy", str(start_wy)])
+        if end_wy > 0: cmd.extend(["--end-wy", str(end_wy)])
+        subprocess.Popen(cmd, creationflags=flags, close_fds=True)
         arcpy.AddMessage(f"Opened 2-panel Basin Mass Balance chart for {basin_id}.")
