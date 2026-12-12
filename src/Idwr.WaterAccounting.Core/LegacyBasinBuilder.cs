@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -13,7 +13,7 @@ public static partial class LegacyBasinBuilder
         string targetExt = "." + ext.TrimStart('.').ToLowerInvariant();
         if (!Directory.Exists(folder)) yield break;
 
-        foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).OrderBy(f => f.Count(c => c == Path.DirectorySeparatorChar)).ThenBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
             string name = Path.GetFileName(file).Split(';')[0].ToLowerInvariant();
             if (!name.Contains("dupe") && !name.Contains("ben") && Path.GetExtension(name) == targetExt)
