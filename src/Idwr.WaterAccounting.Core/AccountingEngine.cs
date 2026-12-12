@@ -1,7 +1,9 @@
-namespace Idwr.WaterAccounting.Core;
+﻿namespace Idwr.WaterAccounting.Core;
 
+/// <summary>Core daily hydrologic and water-right accounting engine for legacy basin archives.</summary>
 public static class AccountingEngine
 {
+    /// <summary>Runs a single-year daily priority allocation, combined-station storage rollup, and reach-loss reconciliation.</summary>
     public static YearlyRunSummary? RunYear(string dataDir, int year, ReconciliationMode mode = ReconciliationMode.NestedDownstream, int windowDays = 5)
     {
         var rtsTxt = LegacyFortranParser.FindRtsWithFallback(dataDir, year);
@@ -139,3 +141,4 @@ public static class AccountingEngine
         return new YearlyRunSummary(year, dates.Count, dates.First(), end.Date, peak.Date, Math.Round(peak.PhysStorageAf, 1), Math.Round(totNfAccrual, 1), Math.Round(totPassThrough, 1), Math.Round(end.PhysStorageAf, 1), userEnd, ledger);
     }
 }
+

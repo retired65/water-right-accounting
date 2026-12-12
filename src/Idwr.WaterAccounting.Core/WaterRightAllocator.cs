@@ -1,10 +1,23 @@
-using Idwr.WaterAccounting.Core.Accounting;
+﻿using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
+/// <summary>Captures daily natural-flow allocations by diversion station, reservoir accrual, outlet pass-through, instream flow satisfaction, and reach conveyance losses.</summary>
 public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
 
+/// <summary>Allocates daily natural flow in priority-date order across legacy reach models and directed GIS river networks, supporting both NaturalFlowWriteOff and Proportional reach-loss modes.</summary>
 public static class WaterRightAllocator
 {
+    /// <summary>Routes and allocates daily natural flow across water rights in ascending priority-date order.</summary>
+    /// <param name="rights">Decreed water rights eligible for allocation.</param>
+    /// <param name="obsList">Daily reach observations containing gage flows, reservoir storage changes, and measured diversions.</param>
+    /// <param name="reachGains">Net daily natural-flow gains (AF) indexed by reach.</param>
+    /// <param name="maxReach">Maximum reach index for legacy tabular routing.</param>
+    /// <param name="network">Optional directed GIS river network for node/edge routing and immediate canal/power loop returns.</param>
+    /// <param name="currentDate">Current simulation date used to filter seasonal water-right activation windows.</param>
+    /// <param name="cumulativeRightVolumeAf">Optional running seasonal volume tracker (AF) keyed by RightId.</param>
+    /// <param name="basin">Optional basin configuration providing station-to-reach mappings, combined groups, and reservoir metadata.</param>
+    /// <param name="reachLossMode">Conveyance-loss accounting mode (NaturalFlowWriteOff vs. Proportional).</param>
+    /// <returns>A <see cref="NaturalFlowAllocationResult"/> detailing station natural-flow awards, reservoir accruals, and edge losses.</returns>
     public static NaturalFlowAllocationResult AllocateDailyNaturalFlow(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, int maxReach, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
     {
         if (reachLossMode == ReachLossAllocationMode.Proportional) return (network is not null && network.Nodes.Count > 0) ? AllocateProportionalGisNetwork(rights, obsList, reachGains, network, currentDate, cumulativeRightVolumeAf, basin) : AllocateProportionalReachLoss(rights, obsList, reachGains, maxReach, currentDate, cumulativeRightVolumeAf, basin);
@@ -58,6 +71,7 @@ public static class WaterRightAllocator
         }
         return new NaturalFlowAllocationResult(nfAllocByStn, reservoirAccrualAf, remNat.GetValueOrDefault(maxReach), null, instreamByStn);
     }
+    /// <summary>Allocates natural flow along the directed GIS river spine with immediate loop-return crediting (GetImmediateLoopReturns) and reach-start / UpstreamGageStn fallbacks for un-gaged tributary headwaters.</summary>
     private static NaturalFlowAllocationResult AllocateAlongDirectedNetwork(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, RiverNetwork network, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
     {
         var topo = network.GetTopologicalOrder();
@@ -343,6 +357,9 @@ public static class WaterRightAllocator
                 }
             }
         }
+        foreach (var (nodeId, pe) in primaryOutEdge)
+            if (onPrimarySpine.Contains(nodeId))
+                branchRouted[pe.EdgeId] = Math.Max(0.0, remNat.GetValueOrDefault(nodeId));
         var outletNodes = topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
         if (outletNodes.Count == 0)
         {
@@ -353,6 +370,7 @@ public static class WaterRightAllocator
         return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn);
     }
 
+    /// <summary>Allocates natural flow along the GIS spine while partitioning reach conveyance losses proportionally between natural flow and stored water.</summary>
     private static NaturalFlowAllocationResult AllocateProportionalGisNetwork(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, RiverNetwork network, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
     {
         var topo = network.GetTopologicalOrder();
@@ -461,6 +479,7 @@ public static class WaterRightAllocator
         foreach (var ln in lossNodes) { brRouted[ln.ReachId] = ln.RemainingNaturalOutflowCfs; nfLoss[ln.ReachId] = ln.NaturalFlowLossCfs; stLoss[ln.ReachId] = ln.StoredFlowLossCfs; }
         return new NaturalFlowAllocationResult(nfByStn, resAcc, lossNodes.Count > 0 ? lossNodes[^1].RemainingNaturalOutflowCfs : 0.0, brRouted, insByStn, nfLoss, stLoss);
     }
+    /// <summary>Allocates natural flow across legacy numbered reaches while partitioning conveyance losses proportionally between natural and stored water.</summary>
     private static NaturalFlowAllocationResult AllocateProportionalReachLoss(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, int maxReach, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
     {
         var obsByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
@@ -507,6 +526,7 @@ public static class WaterRightAllocator
     private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) => double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf) ? double.PositiveInfinity : Math.Max(0.0, wr.SeasonalVolumeLimitAf - (cum?.GetValueOrDefault(wr.RightId, 0.0) ?? 0.0));
     private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is not null && !double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf)) cum[wr.RightId] = cum.GetValueOrDefault(wr.RightId) + takeAf; }
 
+    /// <summary>Iteratively solves daily natural-flow allocation and lagged return-flow feedback until station allocations converge within <paramref name="toleranceAf"/>.</summary>
     public static NaturalFlowAllocationResult AllocateIterative(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> baseReachGains, ReturnFlowCalculator? returnCalc, int maxReach, double toleranceAf = 0.05, int maxIterations = 25, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
     {
         var rList = rights.ToList(); var oArr = obsList.ToList();

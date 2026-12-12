@@ -1,4 +1,4 @@
-import arcpy, csv, os, subprocess
+﻿import arcpy, csv, os, subprocess
 
 
 GDB_TO_BASIN = {
@@ -8,6 +8,7 @@ GDB_TO_BASIN = {
     "bear.gdb": "bear_wd11",
     "uppersnake.gdb": "snake_wd01",
     "snake.gdb": "snake_wd01",
+    "snakeriver.gdb": "snake_wd01",
 }
 
 BASIN_TO_DATA = {
@@ -15,7 +16,7 @@ BASIN_TO_DATA = {
     "boise_wd63": r"D:\Data\BoiseRiver",
     "biglost_wd34": r"D:\Data\BigLostRiver",
     "bear_wd11": r"D:\Data\BearRiver",
-    "snake_wd01": r"D:\Data\UpperSnakeRiver",
+    "snake_wd01": r"D:\Data\SnakeRiver",
 }
 
 def _apply_active_context(params):
@@ -62,7 +63,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs, TraceAndAddNewNhdReach]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs, TraceAndAddNewNhdReach, FilterChartToSelectedNode, PlotBasinMassBalance]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -116,30 +117,91 @@ class SyncAndRunWaterAccounting(object):
         p_store_rpt.value = False
         p_wra_rpt = arcpy.Parameter(displayName="Write Legacy Accounting Report (WRA.RPT)", name="write_wra_rpt", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_wra_rpt.value = False
-        return _apply_active_context([p_gdb, p_basin, p_data, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr, p_store_rpt, p_wra_rpt])
+        p_start_yr = arcpy.Parameter(displayName="Start Water Year (ALL or Specific Valid Year)", name="start_year", datatype="GPString", parameterType="Optional", direction="Input")
+        p_start_yr.filter.type = "ValueList"
+        p_start_yr.filter.list = ["ALL"]
+        p_start_yr.value = "ALL"
+
+        p_end_yr = arcpy.Parameter(displayName="End Water Year (Optional - Blank/ALL for Full Range)", name="end_year", datatype="GPString", parameterType="Optional", direction="Input")
+        p_end_yr.filter.type = "ValueList"
+        p_end_yr.filter.list = ["ALL"]
+        p_end_yr.value = "ALL"
+
+        p_live_only = arcpy.Parameter(displayName="Live Plot Only (Plot Selected Nodes On-the-Fly Without Saving .gdb Tables)", name="live_plot_only", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_live_only.value = True
+        params = _apply_active_context([p_gdb, p_basin, p_data, p_live_only, p_model, p_solver, p_clim, p_cont, p_wrc, p_stc, p_fc, p_fc_start, p_fc_end, p_fc_thr, p_store_rpt, p_wra_rpt, p_start_yr, p_end_yr])
+        self._refresh_year_list(params)
+        return params
+
+    def _scan_valid_years(self, ddir):
+        import re as _re
+        yrs = set()
+        if ddir and os.path.isdir(ddir):
+            for _fn in os.listdir(ddir):
+                _full = os.path.join(ddir, _fn)
+                # Case 1: Year subfolder (e.g. D:\Data\BoiseRiver\2011) containing .RTS/.HST files
+                if os.path.isdir(_full) and _re.fullmatch(r"(?:19|20)\d{2}", _fn):
+                    try:
+                        if any(f.lower().endswith((".rts", ".hst")) for f in os.listdir(_full)):
+                            yrs.add(_fn)
+                    except Exception:
+                        pass
+                # Case 2: Flat .RTS/.HST file with 4-digit year in filename
+                elif _fn.lower().endswith((".rts", ".hst")):
+                    for _m in _re.findall(r"(?:19|20)\d{2}", _fn):
+                        yrs.add(_m)
+        return sorted(yrs)
+
+    def _refresh_year_list(self, parameters):
+        ddir = parameters[2].valueAsText
+        valid_list = ["ALL"] + self._scan_valid_years(ddir)
+        for idx in (15, 16):
+            if len(parameters) > idx and parameters[idx].filter.list != valid_list:
+                parameters[idx].filter.list = valid_list
+                if not parameters[idx].valueAsText or parameters[idx].valueAsText not in valid_list:
+                    parameters[idx].value = "ALL"
 
     def updateParameters(self, parameters):
         if len(parameters) > 11:
-            is_fixed = (parameters[9].valueAsText == "Fixed Dates")
-            parameters[10].enabled = is_fixed
+            is_fixed = (parameters[10].valueAsText == "Fixed Dates")
             parameters[11].enabled = is_fixed
+            parameters[12].enabled = is_fixed
+        if len(parameters) > 16:
+            self._refresh_year_list(parameters)
+            s_val = (parameters[16].valueAsText or "ALL").strip()
+            e_val = (parameters[17].valueAsText or "ALL").strip()
+            if s_val.isdigit() and e_val.isdigit() and int(e_val) < int(s_val):
+                parameters[17].value = s_val
 
     def execute(self, parameters, messages):
         gdb_path = parameters[0].valueAsText
         basin_id = parameters[1].valueAsText
         data_dir = parameters[2].valueAsText
-        accounting_model = parameters[3].valueAsText if len(parameters) > 3 else "GIS Network Routing (Edited Geodatabase)"
-        solver_mode = parameters[4].valueAsText if len(parameters) > 4 else "DirectPass"
-        climate_csv = parameters[5].valueAsText if len(parameters) > 5 else None
-        continuous_mode = bool(parameters[6].value) if len(parameters) > 6 else False
-        wr_changes_json = parameters[7].valueAsText if len(parameters) > 7 else None
-        st_changes_json = parameters[8].valueAsText if len(parameters) > 8 else None
-        flood_cutoff = parameters[9].valueAsText if len(parameters) > 9 else "Peak Storage Allocation Date"
-        fc_start = (parameters[10].valueAsText or "12-01").strip() if len(parameters) > 10 else "12-01"
-        fc_end = (parameters[11].valueAsText or "06-30").strip() if len(parameters) > 11 else "06-30"
-        fc_thr = float(parameters[12].value) if (len(parameters) > 12 and parameters[12].value is not None) else 65.0
-        write_store_rpt = bool(parameters[13].value) if len(parameters) > 13 else False
-        write_wra_rpt = bool(parameters[14].value) if len(parameters) > 14 else False
+        accounting_model = parameters[4].valueAsText if len(parameters) > 3 else "GIS Network Routing (Edited Geodatabase)"
+        solver_mode = parameters[5].valueAsText if len(parameters) > 4 else "DirectPass"
+        climate_csv = parameters[6].valueAsText if len(parameters) > 5 else None
+        continuous_mode = bool(parameters[7].value) if len(parameters) > 6 else False
+        wr_changes_json = parameters[8].valueAsText if len(parameters) > 7 else None
+        st_changes_json = parameters[9].valueAsText if len(parameters) > 8 else None
+        flood_cutoff = parameters[10].valueAsText if len(parameters) > 9 else "Peak Storage Allocation Date"
+        fc_start = (parameters[11].valueAsText or "12-01").strip() if len(parameters) > 10 else "12-01"
+        fc_end = (parameters[12].valueAsText or "06-30").strip() if len(parameters) > 11 else "06-30"
+        fc_thr = float(parameters[13].value) if (len(parameters) > 12 and parameters[13].value is not None) else 65.0
+        write_store_rpt = bool(parameters[14].value) if len(parameters) > 13 else False
+        write_wra_rpt = bool(parameters[15].value) if len(parameters) > 14 else False
+        raw_s_yr = (parameters[16].valueAsText or "ALL").strip() if len(parameters) > 15 else "ALL"
+        raw_e_yr = (parameters[17].valueAsText or "ALL").strip() if len(parameters) > 16 else "ALL"
+        start_year = int(raw_s_yr) if raw_s_yr.isdigit() else None
+        end_year = int(raw_e_yr) if raw_e_yr.isdigit() else None
+        if start_year is not None and end_year is not None and end_year < start_year:
+            arcpy.AddError(f"End Water Year ({end_year}) cannot be earlier than Start Water Year ({start_year}).")
+            return
+        if data_dir and os.path.isdir(data_dir):
+            avail_yrs = self._scan_valid_years(data_dir)
+            for _chk_yr in (start_year, end_year):
+                if _chk_yr is not None and avail_yrs and str(_chk_yr) not in avail_yrs:
+                    arcpy.AddError(f"Year {_chk_yr} has no .RTS/.HST data in {data_dir}. Valid years: {', '.join(avail_yrs)}")
+                    return
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         gis_dir = os.path.join(repo_root, "basins", "gis_export")
@@ -200,13 +262,19 @@ class SyncAndRunWaterAccounting(object):
                         f"{rf_val:.4f}"
                     ])
 
-        cmd = ["dotnet", "run", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--export-timeseries", "--export-report"]
+        cmd = ["dotnet", "run", "--no-build", "-c", "Release", "--project", os.path.join(repo_root, "src", "Idwr.WaterAccounting.Cli"), "--", "--basin", basin_id, "--dir", data_dir, "--export-timeseries", "--export-report"]
         if accounting_model == "GIS Network Routing (Edited Geodatabase)":
             cmd.append("--use-gis-network")
         elif accounting_model == "Legacy STORPT Reconciliation (Chapter 9)":
             cmd.append("--storage-report-mode")
         if solver_mode == "Iterative":
             cmd.append("--iterative")
+        if start_year is not None and end_year is not None:
+            cmd.extend(["--start-year", str(start_year), "--end-year", str(end_year)])
+        elif start_year is not None:
+            cmd.extend(["--start-year", str(start_year)])
+        elif end_year is not None:
+            cmd.extend(["--end-year", str(end_year)])
         if continuous_mode:
             cmd.append("--continuous")
         if climate_csv:
@@ -219,48 +287,157 @@ class SyncAndRunWaterAccounting(object):
         if write_wra_rpt:
             cmd.extend(["--write-wra-rpt", os.path.join(repo_root, "basins", "reports", f"{basin_id}_WRA.RPT"), "--wra-interval", "7"])
 
-        proc = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
-        for line in proc.stdout.splitlines():
+        live_plot_only = bool(parameters[3].value) if parameters[3].value is not None else True
+        # Launch live-updating chart window if an AccountingNodes feature is selected
+        watch_flag = None
+        watch_tokens = []
+        try:
+            _m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+            if _m:
+                _cands = [l for l in _m.listLayers() if l.isFeatureLayer and l.supports("DATASOURCE") and l.getSelectionSet()]
+                _nodes_cfg, _seen_ids = [], set()
+                _cands.sort(key=lambda l: 0 if "node" in l.name.lower() or "node" in l.dataSource.lower() else 1)
+                for _lyr in _cands:
+                    _oids = _lyr.getSelectionSet()
+                    _fn = {f.name.lower(): f.name for f in arcpy.ListFields(_lyr.dataSource)}
+                    _oid_fld = arcpy.Describe(_lyr).OIDFieldName
+                    _sql = f"{_oid_fld} IN ({','.join(str(o) for o in _oids)})"
+                    if "nodeid" in _fn:
+                        _stn_f = _fn.get("stationorgageid")
+                        _cols = [_fn["nodeid"], _fn.get("nodename", _fn["nodeid"]), _fn.get("nodesubtype", _fn["nodeid"])] + ([_stn_f] if _stn_f else [])
+                        for _r in arcpy.da.SearchCursor(_lyr.dataSource, _cols, _sql):
+                            if not _r[0] or str(_r[0]) in _seen_ids: continue
+                            _nid = str(_r[0]); _seen_ids.add(_nid); _sv = str(_r[3]).strip() if (_stn_f and _r[3]) else ""
+                            _nodes_cfg.append({"id": _nid, "title": f"{_r[1] or _nid} ({_nid})", "subtype": int(_r[2] or 3), "stn": _sv})
+                            watch_tokens.extend([_nid] + (["GAGE_13077000", "13077000"] if _nid == "WRA_10990" else []) + ([_sv, f"GAGE_{_sv}", f"DIV_{_sv}"] if _sv else []))
+                    elif "edgeid" in _fn:
+                        for _r in arcpy.da.SearchCursor(_lyr.dataSource, [_fn["edgeid"], _fn.get("reachname", _fn["edgeid"])], _sql):
+                            if not _r[0] or str(_r[0]) in _seen_ids: continue
+                            _eid = str(_r[0]); _seen_ids.add(_eid)
+                            _nodes_cfg.append({"id": _eid, "title": f"Reach: {_r[1] or _eid} ({_eid})", "subtype": 100})
+                            watch_tokens.append(_eid)
+                if _nodes_cfg:
+                    import json, sys
+                    _stn_csv = os.path.join(gis_dir, f"{basin_id}_station_timeseries.csv")
+                    _stor_csv = os.path.join(gis_dir, f"{basin_id}_storage_timeseries.csv")
+                    _edge_csv = os.path.join(gis_dir, f"{basin_id}_edge_timeseries.csv")
+                    _nodes_json = os.path.join(gis_dir, f".watch_nodes_{basin_id}.json")
+                    watch_flag = os.path.join(gis_dir, f".watch_done_{basin_id}.flag")
+                    for _fp in (_stn_csv, _stor_csv, _edge_csv, watch_flag):
+                        if os.path.exists(_fp):
+                            try: os.remove(_fp)
+                            except Exception: pass
+                    with open(_nodes_json, "w", encoding="utf-8") as _jf: json.dump(_nodes_cfg, _jf)
+                    _watcher_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), "live_node_chart.py")
+                    if os.path.exists(_watcher_py):
+                        _py_exe = os.path.join(sys.exec_prefix, "pythonw.exe")
+                        if not os.path.exists(_py_exe): _py_exe = os.path.join(sys.exec_prefix, "python.exe")
+                        _flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                        subprocess.Popen([_py_exe, _watcher_py, "--csv", _stn_csv, "--stor-csv", _stor_csv, "--edge-csv", _edge_csv, "--nodes-json", _nodes_json, "--done-flag", watch_flag], creationflags=_flags, close_fds=True)
+                        arcpy.AddMessage(f"Opened live chart window for {len(_nodes_cfg)} selected feature(s): {', '.join(c['title'] for c in _nodes_cfg)}")
+        except Exception as _wex:
+            arcpy.AddWarning(f"Live chart note: {_wex}")
+
+        import time as _time
+        if live_plot_only:
+            cmd.append("--watch-only")
+            if watch_tokens:
+                cmd.extend(["--watch-nodes", ",".join(dict.fromkeys(watch_tokens))])
+        _p = subprocess.Popen(cmd, cwd=repo_root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        while _p.poll() is None:
+            if getattr(arcpy.env, "isCancelled", False):
+                _p.kill()
+                if watch_flag:
+                    try:
+                        with open(watch_flag, "w") as _wf: _wf.write("cancelled")
+                    except Exception: pass
+                arcpy.AddWarning("Cancelled IDWR Water Accounting run immediately.")
+                return
+            _time.sleep(0.15)
+        _out, _err = _p.communicate()
+        if watch_flag:
+            try:
+                with open(watch_flag, "w") as _wf:
+                    _wf.write("done")
+            except Exception:
+                pass
+        for line in (_out or "").splitlines():
             arcpy.AddMessage(line)
-        if proc.returncode != 0:
-            arcpy.AddError(proc.stderr)
+        if _p.returncode != 0:
+            arcpy.AddError(_err or f"CLI exited with code {_p.returncode}")
             return
 
+        if live_plot_only:
+            arcpy.AddMessage("Live Plot Only mode: skipped saving .gdb tables (selected nodes plotted on-the-fly).")
+            return
         for suffix, prefix in [("storage_timeseries.csv", "StorageDaily"), ("station_timeseries.csv", "StationDaily"), ("edge_timeseries.csv", "EdgeDaily")]:
             csv_path = os.path.join(gis_dir, f"{basin_id}_{suffix}")
             tbl_name = f"{prefix}_{basin_id}"
             tbl_path = os.path.join(gdb_path, tbl_name)
             if os.path.exists(csv_path):
-                if arcpy.Exists(tbl_path):
-                    arcpy.Delete_management(tbl_path)
-                arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name)
-                f_map = {f.name: f.type for f in arcpy.ListFields(tbl_path)}
-                date_src = next((c for c in ("Date", "Date_") if c in f_map), None)
-                if date_src:
-                    arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
-                    arcpy.CalculateField_management(tbl_path, "ChartDate", f"!{date_src}!", "PYTHON3")
-                for cname, ftype in f_map.items():
-                    if ftype == "String" and cname.endswith("Af"):
-                        tcol = cname + "_num"
-                        arcpy.AddField_management(tbl_path, tcol, "DOUBLE")
-                        arcpy.CalculateField_management(tbl_path, tcol, f"float(!{cname}!) if !{cname}! else 0.0", "PYTHON3")
-                        arcpy.DeleteField_management(tbl_path, cname)
-                        arcpy.AlterField_management(tbl_path, tcol, cname, cname)
-                arcpy.AddMessage(f"Loaded .gdb table: {tbl_path}")
+                import datetime as _dt
+                if not arcpy.Exists(tbl_path):
+                    arcpy.TableToTable_conversion(csv_path, gdb_path, tbl_name)
+                    f_map = {f.name: f.type for f in arcpy.ListFields(tbl_path)}
+                    f_lower = {k.lower(): k for k in f_map}
+                    date_src = next((f_lower[c] for c in ("simdate", "date", "date_", "obsdate", "recorddate", "datestr") if c in f_lower), None)
+                    if date_src and "chartdate" not in f_lower:
+                        arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
+                        with arcpy.da.UpdateCursor(tbl_path, [date_src, "ChartDate"]) as _uc:
+                            for _s, _ in _uc:
+                                if _s:
+                                    _uc.updateRow([_s, _dt.date.fromisoformat(str(_s)[:10])])
+                    for cname, ftype in list(f_map.items()):
+                        if ftype == "String" and cname.lower().endswith(("af", "cfs")):
+                            tcol = cname + "_num"
+                            arcpy.AddField_management(tbl_path, tcol, "DOUBLE")
+                            arcpy.CalculateField_management(tbl_path, tcol, f"float(!{cname}!) if !{cname}! not in (None, '') else 0.0", "PYTHON3")
+                            arcpy.DeleteField_management(tbl_path, cname)
+                            arcpy.AlterField_management(tbl_path, tcol, cname, cname)
+                else:
+                    arcpy.management.TruncateTable(tbl_path)
+                    f_info = {f.name: f.type for f in arcpy.ListFields(tbl_path) if f.type not in ("OID", "Geometry")}
+                    if "ChartDate" not in f_info:
+                        arcpy.AddField_management(tbl_path, "ChartDate", "DATE")
+                        f_info["ChartDate"] = "Date"
+                    with open(csv_path, "r", encoding="utf-8-sig") as _cf:
+                        _rdr = csv.DictReader(_cf)
+                        _csv_cols = _rdr.fieldnames or []
+                        _ins_cols = [c for c in _csv_cols if c in f_info]
+                        _has_chart = "ChartDate" in f_info
+                        _date_col = next((c for c in _csv_cols if c.lower() in ("simdate", "date", "date_", "obsdate", "recorddate", "datestr")), None)
+                        if _has_chart and _date_col:
+                            _ins_cols.append("ChartDate")
+                        with arcpy.da.InsertCursor(tbl_path, _ins_cols) as _ic:
+                            for _idx, _r in enumerate(_rdr):
+                                if (_idx & 2047) == 0 and getattr(arcpy.env, "isCancelled", False):
+                                    arcpy.AddWarning("Cancelled .gdb table update.")
+                                    return
+                                _vals = []
+                                for _c in _ins_cols:
+                                    if _c == "ChartDate" or f_info[_c] in ("Date", "DateOnly"):
+                                        _raw_d = _r.get(_date_col, "")
+                                        _vals.append(_dt.date.fromisoformat(str(_raw_d)[:10]) if _raw_d else None)
+                                    elif f_info[_c] in ("Double", "Single"):
+                                        _v = _r.get(_c, "")
+                                        _vals.append(float(_v) if _v not in (None, "") else 0.0)
+                                    elif f_info[_c] in ("Integer", "SmallInteger"):
+                                        _v = _r.get(_c, "")
+                                        _vals.append(int(float(_v)) if _v not in (None, "") else 0)
+                                    else:
+                                        _vals.append(_r.get(_c, ""))
+                                _ic.insertRow(_vals)
+                arcpy.AddMessage(f"Updated .gdb table in-place (preserving schema & symbols): {tbl_path}")
 
         stn_tbl = os.path.join(gdb_path, f"StationDaily_{basin_id}")
         rel_path = os.path.join(gdb_path, f"NodesToStationDaily_{basin_id}")
-        if arcpy.Exists(stn_tbl):
-            if arcpy.Exists(rel_path):
-                arcpy.Delete_management(rel_path)
+        if arcpy.Exists(stn_tbl) and not arcpy.Exists(rel_path):
             arcpy.CreateRelationshipClass_management(nodes_fc, stn_tbl, rel_path, "SIMPLE", f"Daily Diversions & Flow ({basin_id})", "Accounting Node", "NONE", "ONE_TO_MANY", "NONE", "NodeId", "NodeId")
             arcpy.AddMessage(f"Linked Relationship Class: {rel_path}")
 
         edge_tbl = os.path.join(gdb_path, f"EdgeDaily_{basin_id}")
         edge_rel = os.path.join(gdb_path, f"ReachesToEdgeDaily_{basin_id}")
-        if arcpy.Exists(edge_tbl):
-            if arcpy.Exists(edge_rel):
-                arcpy.Delete_management(edge_rel)
+        if arcpy.Exists(edge_tbl) and not arcpy.Exists(edge_rel):
             arcpy.CreateRelationshipClass_management(edges_fc, edge_tbl, edge_rel, "SIMPLE", f"Daily Routed Natural Flow ({basin_id})", "Accounting Reach", "NONE", "ONE_TO_MANY", "NONE", "EdgeId", "EdgeId")
             arcpy.AddMessage(f"Linked Relationship Class: {edge_rel}")
 
@@ -273,71 +450,25 @@ def _sync_return_flow_toggle_layer(gdb_path, basin_filter="ALL"):
         return
     if m is None:
         return
-    edges_fc = os.path.join(gdb_path, "AccountingReaches")
-    if not arcpy.Exists(edges_fc):
-        return
-    edges_norm = os.path.normcase(os.path.abspath(edges_fc))
-    b_clause = f"BasinId = '{basin_filter}' AND " if basin_filter and basin_filter.upper() != "ALL" else ""
-    phys_def = f"{b_clause}ReachSubtype <> 4 AND FromNodeId NOT LIKE 'RES_T%' AND ToNodeId NOT LIKE 'RES_T%'"
-    ret_def = f"{b_clause}ReachSubtype = 4 AND ReturnFraction > 0"
-    ret_name = "Return Flow Links (Conceptual)"
 
-    ret_lyr = None
-    for lyr in m.listLayers():
-        if lyr.name == ret_name:
-            ret_lyr = lyr
-        elif lyr.supports("DATASOURCE") and os.path.normcase(os.path.abspath(lyr.dataSource)) == edges_norm:
-            if lyr.supports("DEFINITIONQUERY"):
-                lyr.definitionQuery = phys_def
+    if basin_filter and basin_filter.upper() != "ALL":
+        existing_tbls = {t.name: t for t in m.listTables()}
+        for prefix in ("StorageDaily", "StationDaily", "EdgeDaily"):
+            tname = f"{prefix}_{basin_filter}"
+            tpath = os.path.join(gdb_path, tname)
+            if arcpy.Exists(tpath):
+                if tname in existing_tbls:
+                    try:
+                        m.removeTable(existing_tbls[tname])
+                    except Exception:
+                        pass
+                try:
+                    m.addTable(arcpy.mp.Table(tpath))
+                    arcpy.AddMessage(f"Added Standalone Table to Map Contents: {tname}")
+                except Exception as ex:
+                    arcpy.AddWarning(f"Could not add table {tname} to map: {ex}")
 
-    if ret_lyr is None:
-        ret_lyr = m.addDataFromPath(edges_fc)
-        ret_lyr.name = ret_name
-        ret_lyr.visible = False
-
-    if ret_lyr.supports("DEFINITIONQUERY"):
-        ret_lyr.definitionQuery = ret_def
-    try:
-        sym = ret_lyr.symbology
-        if hasattr(sym, "renderer") and hasattr(sym.renderer, "symbol"):
-            sym.renderer.symbol.color = {"RGB": [197, 0, 255, 100]}
-            sym.renderer.symbol.width = 1.5
-            try:
-                cim = ret_lyr.getDefinition("V3")
-                for gl in cim.renderer.symbol.symbol.symbolLayers:
-                    if hasattr(gl, "effects"):
-                        dash = arcpy.cim.CreateCIMObjectFromClassName("CIMGeometricEffectDashes", "V3")
-                        dash.dashTemplate = [6, 4]
-                        gl.effects = [dash]
-                ret_lyr.setDefinition(cim)
-            except Exception:
-                pass
-            ret_lyr.symbology = sym
-    except Exception:
-        pass
-    try:
-        m.clearSelection()
-    except Exception:
-        pass
-    nodes_norm = os.path.normcase(os.path.abspath(os.path.join(gdb_path, "AccountingNodes")))
-    for lyr in m.listLayers():
-        if lyr.supports("DATASOURCE"):
-            ds = os.path.normcase(os.path.abspath(lyr.dataSource))
-            if ds in (edges_norm, nodes_norm) and lyr.supports("DEFINITIONQUERY"):
-                lyr.definitionQuery = lyr.definitionQuery
-    try:
-        arcpy.management.ClearWorkspaceCache(gdb_path)
-    except Exception:
-        pass
-    try:
-        aprx = arcpy.mp.ArcGISProject("CURRENT")
-        if aprx.activeView:
-            aprx.activeView.refresh()
-    except Exception:
-        pass
-    arcpy.AddMessage(f"Configured '{ret_name}' toggle layer (unchecked by default), physical reach filter, and refreshed map cache.")
-
-
+    arcpy.AddMessage("Synced Standalone Tables in Contents without touching map layers.")
 class ApplyBasinMapSymbology(object):
     def __init__(self):
         self.label = "2. Symbolize Network & Repair Polylines on Active Map"
@@ -481,7 +612,7 @@ class TraceReachesAlongNhd(object):
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = (parameters[2].valueAsText or "").strip()
-        snap_tol = float(parameters[3].value)
+        snap_tol = float(parameters[4].value)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
@@ -803,7 +934,7 @@ class LocateDiversionsFromWrpod(object):
         gdb_path = parameters[0].valueAsText
         wrpod_shp = parameters[1].valueAsText
         basin_id = parameters[2].valueAsText
-        max_dist_m = float(parameters[3].value or 45.0) * 1000.0
+        max_dist_m = float(parameters[4].value or 45.0) * 1000.0
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         ur_path = os.path.join(repo_root, "basins", basin_id, "unified_rights.json")
@@ -929,7 +1060,7 @@ class ConvertOffRiverDiversionsToStubs(object):
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = (parameters[2].valueAsText or "").strip()
-        thresh_m = float(parameters[3].value)
+        thresh_m = float(parameters[4].value)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
@@ -1083,21 +1214,21 @@ class TraceAndAddNewNhdReach(object):
             nodes_fc = os.path.join(gdb_path, "AccountingNodes")
             where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
             nids = sorted({r[0] for r in arcpy.da.SearchCursor(nodes_fc, ["NodeId"], where) if r[0]})
-            parameters[3].filter.type = "ValueList"
-            parameters[3].filter.list = nids
             parameters[4].filter.type = "ValueList"
             parameters[4].filter.list = nids
+            parameters[5].filter.type = "ValueList"
+            parameters[5].filter.list = nids
 
     def execute(self, parameters, messages):
         import heapq, math
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = parameters[2].valueAsText.strip()
-        from_id = parameters[3].valueAsText.strip()
-        to_id = parameters[4].valueAsText.strip()
-        rsub = int(parameters[5].valueAsText.split("-")[0].strip())
-        edge_id = (parameters[6].valueAsText or "").strip() or f"WRA_E_TR_{from_id.split('_')[-1]}_{to_id.split('_')[-1]}"
-        ridx = int(parameters[7].value or 1)
+        from_id = parameters[4].valueAsText.strip()
+        to_id = parameters[5].valueAsText.strip()
+        rsub = int(parameters[6].valueAsText.split("-")[0].strip())
+        edge_id = (parameters[7].valueAsText or "").strip() or f"WRA_E_TR_{from_id.split('_')[-1]}_{to_id.split('_')[-1]}"
+        ridx = int(parameters[8].value or 1)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
@@ -1184,3 +1315,273 @@ class TraceAndAddNewNhdReach(object):
             icur.insertRow([row_dict[k] for k in ins_fields])
         arcpy.AddMessage(f"Added traced reach {edge_id}: {from_id} -> {to_id} ({traced_line.length:,.1f} m, ReachName='{rname}').")
 
+
+
+
+
+
+
+
+class FilterChartToSelectedNode(object):
+    def __init__(self):
+        self.label = "8. Filter Chart to Selected Map Node"
+        self.description = "Filters StationDaily standalone table(s) to the selected AccountingNodes feature, titles the chart with the node name, and forces an immediate chart redraw."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        return []
+
+    def execute(self, parameters, messages):
+        m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+        if m is None:
+            arcpy.AddError("No active map found.")
+            return
+
+        sel_nodes, sel_edges = [], []
+        # Check all feature layers with an active selection, prioritizing node layers
+        cand_layers = [l for l in m.listLayers() if l.isFeatureLayer and l.supports("DATASOURCE") and l.getSelectionSet()]
+        cand_layers.sort(key=lambda l: 0 if "node" in l.name.lower() or "node" in l.dataSource.lower() else 1)
+        for lyr in cand_layers:
+            oids = lyr.getSelectionSet()
+            f_names = {f.name.lower(): f.name for f in arcpy.ListFields(lyr.dataSource)}
+            if "nodeid" not in f_names:
+                if "edgeid" in f_names:
+                    oid_fld = arcpy.Describe(lyr).OIDFieldName
+                    oid_sql = f"{oid_fld} IN ({','.join(str(o) for o in oids)})"
+                    r_cols = [f_names["edgeid"], f_names.get("reachname", f_names["edgeid"])]
+                    for row in arcpy.da.SearchCursor(lyr.dataSource, r_cols, oid_sql):
+                        if row[0]: sel_edges.append((str(row[0]), str(row[1] or row[0])))
+                    if sel_edges: arcpy.AddMessage(f"Read {len(sel_edges)} selected reach(es) from layer '{lyr.name}'")
+                continue
+            oid_fld = arcpy.Describe(lyr).OIDFieldName
+            oid_sql = f"{oid_fld} IN ({','.join(str(o) for o in oids)})"
+            stn_f = f_names.get("stationorgageid")
+            read_cols = [f_names["nodeid"], f_names.get("nodename", f_names["nodeid"]), f_names.get("nodesubtype", f_names["nodeid"])] + ([stn_f] if stn_f else [])
+            for row in arcpy.da.SearchCursor(lyr.dataSource, read_cols, oid_sql):
+                if row[0]:
+                    sel_nodes.append((str(row[0]), str(row[1] or row[0]), row[2], str(row[3]).strip() if (stn_f and row[3]) else ""))
+            if sel_nodes:
+                arcpy.AddMessage(f"Read {len(sel_nodes)} selected node(s) from layer '{lyr.name}' (OIDs={sorted(oids)})")
+        if not sel_nodes and not sel_edges:
+            arcpy.AddWarning("No node selected in AccountingNodes. Clearing filter.")
+            for tbl in m.listTables():
+                if tbl.name.lower().startswith(("stationdaily_", "edgedaily_")):
+                    if hasattr(tbl, "updateDefinitionQueries"):
+                        tbl.updateDefinitionQueries([])
+                    tbl.definitionQuery = ""
+            return
+
+        toks = []
+        for nid, _, _, sv in sel_nodes:
+            toks.extend([nid] + (["GAGE_13077000", "13077000"] if nid == "WRA_10990" else []) + ([sv, f"GAGE_{sv}", f"DIV_{sv}"] if sv else []))
+        node_ids = list(dict.fromkeys(toks))
+        title_str = ", ".join(f"{nm} ({nid})" for nid, nm, _, _ in sel_nodes[:3])
+        if len(sel_nodes) > 3:
+            title_str += f" (+{len(sel_nodes) - 3} more)"
+        sql = "NodeId IN (" + ",".join(f"'{nid}'" for nid in node_ids) + ")"
+
+        # Pick appropriate Y-axis fields: StreamflowAf for gages (Subtype 6), Diversion fields for canals (Subtype 3)
+        is_gage = all(sub == 6 for _, _, sub, _ in sel_nodes)
+        y_fields = ["StreamflowAf"] if is_gage else ["MeasuredDiversionAf", "NaturalFlowAllocAf", "StorageDrawAf"]
+
+        updated = 0
+        for tbl in m.listTables():
+            if tbl.name.lower().startswith("stationdaily_"):
+                tf_map = {f.name.lower(): f.type for f in arcpy.ListFields(tbl.dataSource)}
+                in_csv = ",".join(f"\x27{x}\x27" for x in node_ids)
+                num_ids = [x for x in node_ids if x.isdigit()]
+                if "stationorgageid" in tf_map and tf_map["stationorgageid"] in ("Integer", "SmallInteger", "BigInteger") and num_ids:
+                    sql = f"(NodeId IN ({in_csv}) OR StationOrGageId IN ({','.join(num_ids)}))"
+                elif "stationorgageid" in tf_map and tf_map["stationorgageid"] == "String":
+                    sql = f"(NodeId IN ({in_csv}) OR StationOrGageId IN ({in_csv}))"
+                else:
+                    sql = f"NodeId IN ({in_csv})"
+                if hasattr(tbl, "updateDefinitionQueries"):
+                    tbl.updateDefinitionQueries([{"name": "SelectedNode", "sql": sql, "isActive": True}])
+                tbl.definitionQuery = sql
+
+                # Update existing chart CIM definition directly so ArcGIS Pro redraws the title immediately
+                try:
+                    existing_charts = tbl.listCharts() if hasattr(tbl, "listCharts") else []
+                    targets = existing_charts if existing_charts else [arcpy.Chart(f"NodeChart_{tbl.name}")]
+                    for ch in targets:
+                        if not existing_charts:
+                            ch.type = "line"
+                            ch.xAxis.field = "ChartDate"
+                            ch.xAxis.title = "Date"
+                            ch.yAxis.title = "Daily Volume (AF/day)"
+                            ch.line.aggregation = "MEAN"
+                            ch.line.timeIntervalSize = 1
+                            ch.line.timeIntervalUnits = "DAYS"
+                        ch.title = title_str
+                        ch.yAxis.field = y_fields
+                        ch.definitionQuery = sql
+                        if not existing_charts:
+                            ch.addToLayer(tbl)
+                        try:
+                            cim = ch.getDefinition("V3")
+                            if hasattr(cim, "title") and cim.title is not None:
+                                cim.title.text = title_str
+                                if hasattr(cim.title, "visible"):
+                                    cim.title.visible = True
+                            ch.setDefinition(cim)
+                        except Exception:
+                            pass
+                except Exception as ex:
+                    arcpy.AddWarning(f"Chart update note ({ex})")
+                updated += 1
+                arcpy.AddMessage(f"Updated chart '{title_str}' on {tbl.name}")
+
+        # Render non-blocking multi-panel PNG with Agg backend and open in default Windows viewer
+        try:
+            import matplotlib, datetime as _dt
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+            stn_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("stationdaily_")), None)
+            stor_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("storagedaily_")), None)
+            edge_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("edgedaily_")), None)
+            if stn_tbl_obj or stor_tbl_obj or edge_tbl_obj:
+                dedup_nodes, seen_n = [], set()
+                for nid, nm, sub, sv in sel_nodes:
+                    if nid not in seen_n:
+                        seen_n.add(nid)
+                        dedup_nodes.append((nid, nm, int(sub or 3), sv))
+                for eid, rnm in sel_edges:
+                    if eid not in seen_n:
+                        seen_n.add(eid)
+                        dedup_nodes.append((eid, f"Reach: {rnm}", 100, ""))
+                n_sub = len(dedup_nodes)
+                fig, axes = plt.subplots(n_sub, 1, figsize=(10.5, max(4.2, 2.7 * n_sub)), dpi=130, sharex=True)
+                if n_sub == 1:
+                    axes = [axes]
+                plotted_any = False
+                for ax, (nid, nm, sub, sv) in zip(axes, dedup_nodes):
+                    if sub == 2 and stor_tbl_obj:
+                        sf_low = {f.name.lower(): f.name for f in arcpy.ListFields(stor_tbl_obj.dataSource)}
+                        sdt = sf_low.get("chartdate") or sf_low.get("simdate")
+                        if sdt:
+                            by_d = {}
+                            for r in arcpy.da.SearchCursor(stor_tbl_obj.dataSource, [sdt, "PhysStorageAf", "FloodReleaseAf"]):
+                                if not r[0]: continue
+                                dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
+                                if dv not in by_d:
+                                    by_d[dv] = (r[1] or 0.0, r[2] or 0.0)
+                            if by_d:
+                                plotted_any = True
+                                s_dates = sorted(by_d.keys())
+                                ax.plot(s_dates, [by_d[d][0] for d in s_dates], color="#1a73e8", linewidth=1.4, label="Physical Storage (AF)")
+                                ax2 = ax.twinx()
+                                ax2.plot(s_dates, [by_d[d][1] for d in s_dates], color="#d93025", linestyle="--", linewidth=0.9, label="Flood Release (AF/d)")
+                                ax2.set_ylabel("Flood Rel (AF/d)", fontsize=8, color="#d93025")
+                                h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
+                                ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8)
+                        ax.set_ylabel("Storage (AF)", color="#1a73e8")
+                    elif sub == 100 and edge_tbl_obj:
+                        ef_low = {f.name.lower(): f.name for f in arcpy.ListFields(edge_tbl_obj.dataSource)}
+                        edt = ef_low.get("chartdate") or ef_low.get("simdate")
+                        if edt:
+                            erows = []
+                            for r in arcpy.da.SearchCursor(edge_tbl_obj.dataSource, [edt, "NaturalFlowRoutedAf", "NaturalFlowLossAf", "StoredFlowLossAf"], f"EdgeId = \x27{nid}\x27"):
+                                if not r[0]: continue
+                                dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
+                                erows.append((dv, r[1] or 0.0, r[2] or 0.0, r[3] or 0.0))
+                            erows.sort(key=lambda r: r[0])
+                            if erows:
+                                plotted_any = True
+                                edates = [r[0] for r in erows]
+                                ax.plot(edates, [r[1] for r in erows], color="#1a73e8", linewidth=1.2, label="Routed Natural Flow (AF/d)")
+                                ax.plot(edates, [r[2] for r in erows], color="#d93025", linestyle="--", linewidth=0.9, label="Natural Flow Loss (AF/d)")
+                                ax.plot(edates, [r[3] for r in erows], color="#f9ab00", linestyle=":", linewidth=1.0, label="Stored Flow Loss (AF/d)")
+                                ax.legend(loc="upper right", fontsize=8)
+                        ax.set_ylabel("AF / day")
+                    elif stn_tbl_obj:
+                        tf_low = {f.name.lower(): f.name for f in arcpy.ListFields(stn_tbl_obj.dataSource)}
+                        tf_typ = {f.name.lower(): f.type for f in arcpy.ListFields(stn_tbl_obj.dataSource)}
+                        tdt = tf_low.get("chartdate") or tf_low.get("simdate")
+                        if tdt:
+                            read_flds = [tdt, "MeasuredDiversionAf", "NaturalFlowAllocAf", "StorageDrawAf", "StreamflowAf"]
+                            norm_rows = []
+                            ntoks = list(dict.fromkeys([nid] + (["GAGE_13077000", "13077000"] if nid == "WRA_10990" else []) + ([sv, f"GAGE_{sv}", f"DIV_{sv}"] if sv else [])))
+                            nin = ",".join(f"\x27{x}\x27" for x in ntoks)
+                            nnum = [x for x in ntoks if x.isdigit()]
+                            if "stationorgageid" in tf_typ and tf_typ["stationorgageid"] in ("Integer", "SmallInteger", "BigInteger") and nnum:
+                                nw = f"(NodeId IN ({nin}) OR StationOrGageId IN ({','.join(nnum)}))"
+                            elif "stationorgageid" in tf_typ and tf_typ["stationorgageid"] == "String":
+                                nw = f"(NodeId IN ({nin}) OR StationOrGageId IN ({nin}))"
+                            else:
+                                nw = f"NodeId IN ({nin})"
+                            for r in arcpy.da.SearchCursor(stn_tbl_obj.dataSource, read_flds, nw):
+                                if not r[0]: continue
+                                dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
+                                norm_rows.append((dv, r[1] or 0.0, r[2] or 0.0, r[3] or 0.0, r[4] or 0.0))
+                            by_dt = {}
+                            for dv, c1, c2, c3, c4 in norm_rows:
+                                if dv in by_dt:
+                                    p1, p2, p3, p4 = by_dt[dv]
+                                    by_dt[dv] = (max(p1, c1), max(p2, c2), max(p3, c3), max(p4, c4))
+                                else:
+                                    by_dt[dv] = (c1, c2, c3, c4)
+                            norm_rows = [(dv, *vals) for dv, vals in sorted(by_dt.items())]
+                            if norm_rows:
+                                plotted_any = True
+                                dates = [r[0] for r in norm_rows]
+                                if sub == 6:
+                                    ax.plot(dates, [r[4] for r in norm_rows], color="#1a73e8", linewidth=1.2, label="Streamflow (AF/day)")
+                                else:
+                                    ax.stackplot(dates, [r[2] for r in norm_rows], [r[3] for r in norm_rows], labels=["Natural Flow Alloc (AF)", "Storage Draw (AF)"], colors=["#1a73e8", "#f9ab00"], alpha=0.85)
+                                    ax.plot(dates, [r[1] for r in norm_rows], color="#202124", linestyle="--", linewidth=1.0, label="Measured Diversion (AF)")
+                                ax.legend(loc="upper right", fontsize=8)
+                        ax.set_ylabel("AF / day")
+                    ax.set_title(f"{nm} ({nid})", fontweight="bold", fontsize=11)
+                    ax.grid(True, linestyle=":", alpha=0.5)
+                if plotted_any:
+                    plt.tight_layout()
+                    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gis_export")
+                    os.makedirs(out_dir, exist_ok=True)
+                    png_path = os.path.join(out_dir, "_active_node_chart.png")
+                    fig.savefig(png_path)
+                    os.startfile(png_path)
+                plt.close(fig)
+        except Exception as _pex:
+            arcpy.AddWarning(f"Chart image note: {_pex}")
+        if sel_edges:
+            e_in = ",".join(f"\x27{eid}\x27" for eid, _ in sel_edges)
+            esql = f"EdgeId IN ({e_in})"
+            for tbl in m.listTables():
+                if tbl.name.lower().startswith("edgedaily_"):
+                    if hasattr(tbl, "updateDefinitionQueries"): tbl.updateDefinitionQueries([{"name": "SelectedReach", "sql": esql, "isActive": True}])
+                    tbl.definitionQuery = esql; updated += 1
+        if updated == 0:
+            arcpy.AddWarning("No StationDaily_* or EdgeDaily_* standalone table found in Contents.")
+
+class PlotBasinMassBalance(object):
+    def __init__(self):
+        self.label = "9. Plot Basin Mass Balance Chart (Daily & Water-Year)"
+        self.description = "Opens a 2-panel Basin Mass Balance window (daily stacked components + water-year summary bars with Save PNG) from the latest accounting run."
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_gdb.value = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting\basins\IdwrWaterAccounting_WRA.gdb"
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_basin.value = "boise_wd63"
+        return _apply_active_context([p_gdb, p_basin])
+
+    def execute(self, parameters, messages):
+        import sys
+        basin_id = (parameters[1].valueAsText or "boise_wd63").strip()
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        gis_dir = os.path.join(base_dir, "gis_export")
+        script_py = os.path.join(base_dir, "mass_balance_chart.py")
+        stor_csv = os.path.join(gis_dir, f"{basin_id}_storage_timeseries.csv")
+        if not os.path.exists(stor_csv):
+            arcpy.AddError(f"Missing {stor_csv}. Run Tool #1 first (with Live Plot Only unchecked for full basin mass balance).")
+            return
+        py_exe = os.path.join(sys.exec_prefix, "pythonw.exe")
+        if not os.path.exists(py_exe):
+            py_exe = os.path.join(sys.exec_prefix, "python.exe")
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+        subprocess.Popen([py_exe, script_py, "--basin", basin_id, "--gis-dir", gis_dir], creationflags=flags, close_fds=True)
+        arcpy.AddMessage(f"Opened 2-panel Basin Mass Balance chart for {basin_id}.")

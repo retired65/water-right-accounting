@@ -35,7 +35,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff, Action<DailyLedgerEntry>? onDaySolved = null)
     {
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
@@ -139,9 +139,11 @@ public static class UnifiedAccountingEngine
                         dayDivs[stn] = Math.Round(dayDivs.GetValueOrDefault(stn) + val, 1);
             }
             var dayNf = nfResult.AllocatedByStationAf.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1));
-            ledger.Add(new DailyLedgerEntry(d, curPhys, netPass, Math.Round(StorageAllocator.LastFloodReleaseAf, 1),
+            var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, Math.Round(StorageAllocator.LastFloodReleaseAf, 1),
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
-                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1))));
+                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)));
+            ledger.Add(dayEntry);
+            onDaySolved?.Invoke(dayEntry);
         }
 
         if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.RevertUnusedLeasesAtSeasonEnd(accounts, dates.Last(), wmLeases, wmAudit);

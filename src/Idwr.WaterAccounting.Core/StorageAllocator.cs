@@ -1,7 +1,9 @@
 namespace Idwr.WaterAccounting.Core;
 
+/// <summary>Initializes spaceholder reservoir accounts (including Palisades WWS Tier 2 and UNCONTRACTED_SYSTEM__T99) and executes daily storage draws, tiered reservoir fill, and flood/spill reconciliation.</summary>
 public static class StorageAllocator
 {
+    /// <summary>Builds Day-1 spaceholder accounts from basin contract capacities or carryover balances and reconciles remaining physical contents into UNCONTRACTED_SYSTEM__T99.</summary>
     public static List<SpaceholderAccount> InitializeAccounts(
         BasinConfiguration basin,
         double initialPhysStorageAf,
@@ -71,6 +73,7 @@ public static class StorageAllocator
         return accounts;
     }
 
+    /// <summary>Advances daily reservoir accounts by accruing winter water savings, deducting combined-station excess diversions, filling contracted tiers on positive delta-S, and reconciling flood releases.</summary>
     public static double StepDailyStorage(
         BasinConfiguration basin,
         List<SpaceholderAccount> accounts,

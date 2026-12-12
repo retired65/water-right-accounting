@@ -163,8 +163,28 @@ if (writeLegacyReports)
     storeRptPath ??= Path.Combine("basins", "reports", $"{basinId}_STORE.RPT");
     wraRptPath ??= Path.Combine("basins", "reports", $"{basinId}_WRA.RPT");
 } var runSummaries = new List<YearlyRunSummary>();
-var storLines = new List<string> { "SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf" };
-var stnLines = new List<string> { "SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf" }; var edgeLines = new List<string> { "SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf" };
+bool watchOnly = args.Contains("--watch-only");
+string? watchNodesArg = args.SkipWhile(a => a != "--watch-nodes").Skip(1).FirstOrDefault();
+var watchSet = !string.IsNullOrWhiteSpace(watchNodesArg)
+    ? new HashSet<string>(watchNodesArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase)
+    : null;
+bool writeFullTs = exportTs && !watchOnly;
+Directory.CreateDirectory(Path.Combine("basins", "gis_export"));
+string storOut = Path.Combine("basins", "gis_export", $"{basinId}_storage_timeseries.csv");
+using var storFs = new FileStream(storOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+using var storWriter = new StreamWriter(storFs, System.Text.Encoding.UTF8) { AutoFlush = true };
+int storRowCount = 0;
+if (exportTs) storWriter.WriteLine("SimDate,BasinId,PhysStorageAf,PassThroughAf,FloodReleaseAf,AccountName,BalanceAf");
+string stnOut = Path.Combine("basins", "gis_export", $"{basinId}_station_timeseries.csv");
+using var stnFs = new FileStream(stnOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+using var stnWriter = new StreamWriter(stnFs, System.Text.Encoding.UTF8) { AutoFlush = true };
+int stnRowCount = 0;
+if (exportTs) stnWriter.WriteLine("SimDate,BasinId,NodeId,StationOrGageId,MeasuredDiversionAf,NaturalFlowAllocAf,StorageDrawAf,StreamflowAf");
+string edgeOut = Path.Combine("basins", "gis_export", $"{basinId}_edge_timeseries.csv");
+using var edgeFs = new FileStream(edgeOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+using var edgeWriter = new StreamWriter(edgeFs, System.Text.Encoding.UTF8) { AutoFlush = true };
+int edgeRowCount = 0;
+if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf");
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
 
 RiverNetwork? activeNetwork = null;
@@ -180,9 +200,59 @@ else if (args.Contains("--node-routing"))
     Console.WriteLine($"[Directed Basin Network Routing: {activeNetwork.Nodes.Count} nodes, {activeNetwork.Edges.Count} edges]");
 }
 
-for (int yr = 1986; yr <= 2025; yr++)
+string? singleYrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
+string? startYrArg  = args.SkipWhile(a => a != "--start-year").Skip(1).FirstOrDefault();
+string? endYrArg    = args.SkipWhile(a => a != "--end-year").Skip(1).FirstOrDefault();
+int runStartYr = int.TryParse(singleYrArg, out int parsedSingleYr) ? parsedSingleYr
+               : int.TryParse(startYrArg, out int parsedStartYr) ? parsedStartYr : 1986;
+int runEndYr   = int.TryParse(singleYrArg, out parsedSingleYr) ? parsedSingleYr
+               : int.TryParse(endYrArg, out int parsedEndYr) ? parsedEndYr : 2025;
+for (int yr = runStartYr; yr <= runEndYr; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
+    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
+        if (!exportTs) return;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (!watchOnly) {
+            foreach (var (acct, bal) in entry.Balances) {
+                storWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
+                storRowCount++;
+            }
+        } else {
+            storWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"TOTAL\",0.0");
+            storRowCount++;
+        }
+        if (entry.StationDiversionsAf is not null)
+            foreach (var (stn, divAf) in entry.StationDiversionsAf) {
+                string nid = $"DIV_{stn}";
+                if (watchOnly && (watchSet is null || (!watchSet.Contains(nid) && !watchSet.Contains(stn.ToString())))) continue;
+                double nfAf = entry.StationNaturalFlowAf?.GetValueOrDefault(stn) ?? 0.0;
+                stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{nid},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{Math.Max(0.0, divAf - nfAf).ToString("F1", inv)},0.0");
+                stnRowCount++;
+            }
+        if (watchOnly && watchSet is not null)
+            foreach (var tok in watchSet)
+                if (tok.StartsWith("DIV_", StringComparison.OrdinalIgnoreCase) && int.TryParse(tok.AsSpan(4), out int wStn) && !(entry.StationDiversionsAf?.ContainsKey(wStn) ?? false)) {
+                    stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},DIV_{wStn},{wStn},0.0,0.0,0.0,0.0");
+                    stnRowCount++;
+                }
+        if (entry.ReachStreamflowAf is not null)
+            foreach (var (rIdx, qAf) in entry.ReachStreamflowAf) {
+                int gage = reachGageMap.GetValueOrDefault(rIdx);
+                if (gage <= 0) continue;
+                string nid = $"GAGE_{gage}";
+                if (watchOnly && (watchSet is null || (!watchSet.Contains(nid) && !watchSet.Contains(gage.ToString())))) continue;
+                stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{nid},{gage},0.0,0.0,0.0,{qAf.ToString("F1", inv)}");
+                stnRowCount++;
+            }
+        if (entry.EdgeNaturalFlowAf is not null)
+            foreach (var (eid, nfRouted) in entry.EdgeNaturalFlowAf) {
+                if (watchOnly && (watchSet is null || !watchSet.Contains(eid))) continue;
+                double nfL = entry.EdgeNaturalFlowLossAf?.GetValueOrDefault(eid) ?? 0.0;
+                double stL = entry.EdgeStoredFlowLossAf?.GetValueOrDefault(eid) ?? 0.0;
+                edgeWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)}");
+                edgeRowCount++;
+            }
+    }); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
@@ -190,27 +260,10 @@ for (int yr = 1986; yr <= 2025; yr++)
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         foreach (var entry in res.Ledger)
         {
-            foreach (var (acct, bal) in entry.Balances)
-                storLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
 
-            if (entry.StationDiversionsAf is not null)
-            {
-                foreach (var (stn, divAf) in entry.StationDiversionsAf)
-                {
-                    double nfAf = entry.StationNaturalFlowAf?.GetValueOrDefault(stn) ?? 0.0;
-                    double stDraw = Math.Max(0.0, divAf - nfAf);
-                    stnLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},DIV_{stn},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{stDraw.ToString("F1", inv)},0.0");
-                }
-            }
-            if (entry.EdgeNaturalFlowAf is not null) { foreach (var (eid, nfRouted) in entry.EdgeNaturalFlowAf) { double nfL = entry.EdgeNaturalFlowLossAf?.GetValueOrDefault(eid) ?? 0.0; double stL = entry.EdgeStoredFlowLossAf?.GetValueOrDefault(eid) ?? 0.0; edgeLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)}"); } } if (entry.ReachStreamflowAf is not null)
-            {
-                foreach (var (rIdx, qAf) in entry.ReachStreamflowAf)
-                {
-                    int gage = reachGageMap.GetValueOrDefault(rIdx);
-                    if (gage > 0)
-                        stnLines.Add($"{entry.Date:yyyy-MM-dd},{basinId},GAGE_{gage},{gage},0.0,0.0,0.0,{qAf.ToString("F1", inv)}");
-                }
-            }
+
+
+ 
         }
     }
     double yrNfDiv = res.Ledger.Sum(e => e.StationNaturalFlowAf?.Values.Sum() ?? 0.0); Console.WriteLine($"  {yr} | Days: {res.DaysSimulated,3} | NF_Div: {yrNfDiv,9:N1} AF | ResNF: {res.TotalResNfAccrualAf,9:N1} AF | PassThru: {res.TotalPassThroughAf,9:N1} AF | EndStor: {res.EndingPhysStorageAf,9:N1} AF");
@@ -224,12 +277,12 @@ if (!string.IsNullOrWhiteSpace(storeRptPath) && runSummaries.Count > 0) { Legacy
 if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWraReportWriter.WriteWraReport(basin, runSummaries, wraRptPath, wraIntervalDays); Console.WriteLine($"Exported legacy WRA.RPT -> {wraRptPath}"); }
 {
     Directory.CreateDirectory(Path.Combine("basins", "gis_export"));
-    string storOut = Path.Combine("basins", "gis_export", $"{basinId}_storage_timeseries.csv");
-    string stnOut = Path.Combine("basins", "gis_export", $"{basinId}_station_timeseries.csv");
-    File.WriteAllLines(storOut, storLines, System.Text.Encoding.UTF8);
-    File.WriteAllLines(stnOut, stnLines, System.Text.Encoding.UTF8);
-    Console.WriteLine($"Exported {storLines.Count - 1:N0} storage rows -> {storOut}");
-    Console.WriteLine($"Exported {stnLines.Count - 1:N0} station/gage flow rows -> {stnOut}"); if (edgeLines.Count > 1) { string edgeOut = Path.Combine("basins", "gis_export", $"{basinId}_edge_timeseries.csv"); File.WriteAllLines(edgeOut, edgeLines, System.Text.Encoding.UTF8); Console.WriteLine($"Exported {edgeLines.Count - 1:N0} edge natural-flow rows -> {edgeOut}"); }
+    storWriter.Flush();
+    stnWriter.Flush();
+    edgeWriter.Flush();
+    Console.WriteLine($"Exported {storRowCount:N0} storage rows -> {storOut}");
+    Console.WriteLine($"Exported {stnRowCount:N0} station/gage flow rows -> {stnOut}");
+    Console.WriteLine($"Exported {edgeRowCount:N0} edge natural-flow rows -> {edgeOut}");
 }
 
 static string FormatStn(string bJsonPath, string stnToken)
@@ -264,6 +317,7 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
 
 
 

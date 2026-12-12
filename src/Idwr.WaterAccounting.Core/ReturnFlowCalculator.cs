@@ -1,5 +1,6 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
+/// <summary>Defines a lagged or same-day return-flow fraction from a source diversion station back to a target reach.</summary>
 public record ReturnFlowRule(
     int SourceDiversionStn,
     int TargetReachIndex,
@@ -7,6 +8,7 @@ public record ReturnFlowRule(
     int LagDays = 0
 );
 
+/// <summary>Computes daily reach-level return flows by applying configured fractional and lagged return rules to measured station diversions.</summary>
 public class ReturnFlowCalculator
 {
     private readonly List<ReturnFlowRule> _rules;
@@ -17,6 +19,7 @@ public class ReturnFlowCalculator
         _rules = rules?.ToList() ?? new List<ReturnFlowRule>();
     }
 
+    /// <summary>Aggregates observed reach return flows with newly routed and lagged return flows from daily station diversions.</summary>
     public Dictionary<int, double> ComputeDailyReturnFlows(IEnumerable<DailyReachObservation> obsList)
     {
         var obsArray = obsList.ToList();
