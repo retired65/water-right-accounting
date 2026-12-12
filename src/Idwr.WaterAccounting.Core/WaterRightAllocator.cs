@@ -121,6 +121,7 @@ public static class WaterRightAllocator
         var nodesByReach = topo.GroupBy(n => effReach.GetValueOrDefault(n.NodeId, n.ReachIndex)).ToDictionary(g => g.Key, g => g.ToList());
         var upGageByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.Sum(x => x.UpstreamGageAf));
         var localGain = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        var localGainUnGaged = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var (reachIdx, gainAf) in reachGains)
         {
             bool unGagedUpstream = reachIdx > 1 && upGageByReach.GetValueOrDefault(reachIdx) <= 0.0;
@@ -142,8 +143,11 @@ public static class WaterRightAllocator
                     }
                 }
             }
-            if (injectNodeId is not null && (!unGagedUpstream || network.GetNode(injectNodeId)?.IncomingEdges.All(e => IsSinkOrCanalLabel(e.FromNode)) == true))
-                localGain[injectNodeId] = localGain.GetValueOrDefault(injectNodeId) + gainAf;
+            if (injectNodeId is not null)
+            {
+                if (unGagedUpstream) localGainUnGaged[injectNodeId] = localGainUnGaged.GetValueOrDefault(injectNodeId) + gainAf;
+                else localGain[injectNodeId] = localGain.GetValueOrDefault(injectNodeId) + gainAf;
+            }
         }
 
         var canReachGage = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -188,7 +192,8 @@ public static class WaterRightAllocator
             double riverIn = node.IncomingEdges
                 .Where(e => !IsCanalNode(e.FromNode) && primaryOutEdge.TryGetValue(e.FromNode.NodeId, out var pe) && ReferenceEquals(pe, e))
                 .Sum(e => remNat.GetValueOrDefault(e.FromNode.NodeId) * e.ConveyanceEfficiency);
-            remNat[node.NodeId] = riverIn + localGain.GetValueOrDefault(node.NodeId);
+            double unGagedAdd = Math.Max(0.0, localGainUnGaged.GetValueOrDefault(node.NodeId) - riverIn);
+            remNat[node.NodeId] = riverIn + localGain.GetValueOrDefault(node.NodeId) + unGagedAdd;
         }
 
         var divNodeByStn = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First());
