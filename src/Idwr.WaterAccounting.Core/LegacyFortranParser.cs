@@ -82,13 +82,15 @@ public static partial class LegacyFortranParser
         string[] targets = { $"boia{yy}.{e}", $"boia{yyyy}.{e}", $"boiwra.{e}" };
         foreach (var file in Directory.EnumerateFiles(yearFolder, "*", SearchOption.AllDirectories))
         {
-            string name = Path.GetFileName(file).ToLowerInvariant();
+            string rawName = Path.GetFileName(file).ToLowerInvariant();
+            int semi = rawName.IndexOf(';');
+            string name = semi >= 0 ? rawName[..semi] : rawName;
             if (!name.Contains("dupe") && !name.Contains("ben") && targets.Contains(name)) return File.ReadAllText(file);
         }
         foreach (var zip in Directory.EnumerateFiles(yearFolder, "*.zip", SearchOption.AllDirectories))
         {
             using var archive = ZipFile.OpenRead(zip);
-            foreach (var entry in archive.Entries.Where(en => targets.Contains(en.Name.ToLowerInvariant())))
+            foreach (var entry in archive.Entries.Where(en => { var n = en.Name.ToLowerInvariant(); int sc = n.IndexOf(';'); return targets.Contains(sc >= 0 ? n[..sc] : n); }))
             {
                 using var sr = new StreamReader(entry.Open());
                 return sr.ReadToEnd();
@@ -117,16 +119,31 @@ public static partial class LegacyFortranParser
         var list = new List<WaterRight>();
         double[] caps = { 275000.0, 11600.0, 464200.0, 257402.0 };
         int idx = 0;
-        foreach (var raw in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        var rawLines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .SelectMany(l => l.Length < 160 ? new[] { l } : System.Text.RegularExpressions.Regex.Split(l, "(?=(?:1000|18[0-9]{2}|19[0-9]{2}|20[0-9]{2})[0-9]{4}\\s)").Where(x => x.Length >= 25 && char.IsDigit(x[0])).Select(x => "  " + x));
+        foreach (var raw in rawLines)
         {
             idx++;
             if (raw.Length < 25) continue;
-            if (!int.TryParse(raw.AsSpan(0, 6), out int iy) || !int.TryParse(raw.AsSpan(6, 2), out int im) ||
-                !int.TryParse(raw.AsSpan(8, 2), out int id) || !double.TryParse(raw.AsSpan(15, 10), out double cfs)) continue;
-            if (!raw.AsSpan(15, 10).Contains('.')) cfs /= 1000.0;
-            int stn = ParseFixedInt(raw, 25, 10), iv = ParseFixedInt(raw, 35, 5), jr = ParseFixedInt(raw, 40, 5);
-            double svl = ParseFixedDbl(raw, 45, 6);
-            int kbg = ParseFixedInt(raw, 51, 5, 1), ken = ParseFixedInt(raw, 56, 5, 366);
+            int iy, im, id, stn, iv, jr, kbg, ken; double cfs, svl;
+            if (raw.Length >= 33 && char.IsWhiteSpace(raw[8]))
+            {
+                if (!int.TryParse(raw.AsSpan(0, 4), out iy) || !int.TryParse(raw.AsSpan(4, 2), out im) ||
+                    !int.TryParse(raw.AsSpan(6, 2), out id) || !double.TryParse(raw.AsSpan(10, 13), out cfs)) continue;
+                if (!raw.AsSpan(10, 13).Contains('.')) cfs /= 1000.0;
+                stn = ParseFixedInt(raw, 23, 10); iv = ParseFixedInt(raw, 33, 5); jr = ParseFixedInt(raw, 38, 5);
+                svl = ParseFixedDbl(raw, 43, 6);
+                kbg = ParseFixedInt(raw, 49, 5, 1); ken = ParseFixedInt(raw, 54, 5, 366);
+            }
+            else
+            {
+                if (!int.TryParse(raw.AsSpan(0, 6), out iy) || !int.TryParse(raw.AsSpan(6, 2), out im) ||
+                    !int.TryParse(raw.AsSpan(8, 2), out id) || !double.TryParse(raw.AsSpan(15, 10), out cfs)) continue;
+                if (!raw.AsSpan(15, 10).Contains('.')) cfs /= 1000.0;
+                stn = ParseFixedInt(raw, 25, 10); iv = ParseFixedInt(raw, 35, 5); jr = ParseFixedInt(raw, 40, 5);
+                svl = ParseFixedDbl(raw, 45, 6);
+                kbg = ParseFixedInt(raw, 51, 5, 1); ken = ParseFixedInt(raw, 56, 5, 366);
+            }
             if (kbg is < 1 or > 366) kbg = 1;
             if (ken is < 1 or > 366) ken = 366;
             bool isStor = jr >= 1;
