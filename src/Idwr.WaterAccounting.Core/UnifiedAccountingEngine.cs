@@ -1,4 +1,5 @@
-﻿using Idwr.WaterAccounting.Core.Accounting;
+﻿using System.Data.OleDb;
+using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 public static class UnifiedAccountingEngine
@@ -47,7 +48,7 @@ public static class UnifiedAccountingEngine
         List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach)); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
-        if (dates.Count == 0) return null;
+        if (dates.Count < 30) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
         DateOnly peakDt = physByDate.Count > 0 ? physByDate.MaxBy(kv => kv.Value).Key : dates.Last();
@@ -147,12 +148,12 @@ public static class UnifiedAccountingEngine
             double basinNetResidual = outletOut - hwIn + measDiv - retIn + deltaS;
             double natGain = Math.Max(0.0, basinNetResidual);
             double convLoss = Math.Max(0.0, -basinNetResidual);
-            double storageDrawDiv = Math.Min(Math.Max(0.0, measDiv - dayNf.Values.Sum()), Math.Max(0.0, -deltaS));
+            double storageDrawDiv = Math.Max(0.0, measDiv - dayNf.Values.Sum());
             double allocDiv = dayNf.Values.Sum() + storageDrawDiv;
             double flRel = Math.Round(StorageAllocator.LastFloodReleaseAf, 1);
             double totIn = hwIn + natGain + retIn;
             double obsOut = measDiv + outletOut + convLoss;
-            double accOut = allocDiv + netPass + flRel + convLoss + (rawOutletOut > 0.0 ? Math.Max(0.0, deltaS) : 0.0);
+            double accOut = allocDiv + outletOut + convLoss;
             var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1));
             var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
@@ -177,12 +178,31 @@ public static class UnifiedAccountingEngine
     private static string? FindAnyExtForYear(string baseDir, int year, string ext)
     {
         var yf = Path.Combine(baseDir, year.ToString("D4"));
-        return Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, ext).Select(x => x.Content).FirstOrDefault() : null;
+        if (Directory.Exists(yf))
+        {
+            var sub = LegacyBasinBuilder.EnumerateLegacyFiles(yf, ext).Select(x => x.Content).FirstOrDefault() ?? TryExportLegacyFromAccdb(yf, year, ext);
+            if (sub is not null) return sub;
+        }
+        if (!Directory.Exists(baseDir)) return null;
+        string yy = (year % 100).ToString("D2"), yyyy = year.ToString("D4"), targetExt = "." + ext.TrimStart('.').ToLowerInvariant();
+        var rootFiles = Directory.EnumerateFiles(baseDir, "*", SearchOption.TopDirectoryOnly)
+            .Select(f => (Path: f, Clean: Path.GetFileName(f).Split(';')[0].ToLowerInvariant(), Ver: int.TryParse(Path.GetFileName(f).Split(';').Skip(1).FirstOrDefault(), out int v) ? v : 0))
+            .Where(x => !x.Clean.Contains("dupe") && !x.Clean.Contains("ben") && !x.Clean.EndsWith(".orig") && !x.Clean.EndsWith(".$$") && !x.Clean.Contains("_2.") && Path.GetExtension(x.Clean) == targetExt)
+            .OrderByDescending(x => x.Ver).ToList();
+        var exact = rootFiles.FirstOrDefault(x => Path.GetFileNameWithoutExtension(x.Clean) is var s && (s.EndsWith(yyyy) || s.EndsWith(yy)));
+        if (exact.Path is not null) return File.ReadAllText(exact.Path);
+        if (targetExt == ".hst")
+        {
+            string yToken = $"F{yyyy}", yPrev = $"F{year - 1}27";
+            var multi = rootFiles.FirstOrDefault(x => File.ReadLines(x.Path).Any(l => l.Contains(yToken) || l.Contains(yPrev)));
+            if (multi.Path is not null) return File.ReadAllText(multi.Path);
+        }
+        return null;
     }
 
     private static string? FindAnyExtFallback(string baseDir, int year, string ext)
     {
-        for (int off = 1; off <= 10; off++)
+        for (int off = 1; off <= 30; off++)
         {
             var t = FindAnyExtForYear(baseDir, year - off, ext) ?? FindAnyExtForYear(baseDir, year + off, ext);
             if (t is not null) return t;
@@ -202,9 +222,60 @@ public static class UnifiedAccountingEngine
         }
         return map;
     }
+
+    private static string? TryExportLegacyFromAccdb(string yearFolder, int year, string ext)
+    {
+        if (!OperatingSystem.IsWindows() || !Directory.Exists(yearFolder)) return null;
+        var accdb = Directory.EnumerateFiles(yearFolder, "*.accdb", SearchOption.TopDirectoryOnly)
+            .FirstOrDefault(f => !Path.GetFileName(f).Contains("Forms", StringComparison.OrdinalIgnoreCase));
+        if (accdb is null) return null;
+
+        try
+        {
+            using var conn = new OleDbConnection($"Provider=Microsoft.ACE.OLEDB.16.0;Data Source=\"{accdb}\";Mode=Read;");
+            conn.Open();
+            var sb = new System.Text.StringBuilder();
+            if (ext.Equals("hst", StringComparison.OrdinalIgnoreCase))
+            {
+                using var cmd = new OleDbCommand("SELECT SiteID, SiteType, JDate, V1, V2 FROM HST WHERE V1 IS NOT NULL ORDER BY SiteID, SiteType, JDate", conn);
+                using var rdr = cmd.ExecuteReader();
+                while (rdr.Read())
+                {
+                    int stn = Convert.ToInt32(rdr["SiteID"]);
+                    string typ = rdr["SiteType"]?.ToString()?.Trim() ?? "F";
+                    string jdt = rdr["JDate"]?.ToString()?.Trim() ?? "";
+                    if (jdt.Length != 7) continue;
+                    double v1 = Convert.ToDouble(rdr["V1"]);
+                    string v2Str = rdr["V2"] is DBNull ? "" : $" {Convert.ToDouble(rdr["V2"]),10:F2}";
+                    sb.AppendLine($"{stn,8}{typ}{jdt}{v1,10:F2}{v2Str}");
+                }
+            }
+            else if (ext.Equals("rts", StringComparison.OrdinalIgnoreCase))
+            {
+                using var cmd = new OleDbCommand("SELECT PriYear, PriMonth, PriDay, CFS, SiteID, VariableRight, RightTypeCode, VolumeLimit, StartDay, EndDay, Comments FROM RTS WHERE Version = (SELECT MAX(Version) FROM RTS) ORDER BY PriYear, PriMonth, PriDay, SiteID", conn);
+                using var rdr = cmd.ExecuteReader();
+                while (rdr.Read())
+                {
+                    int iy = Convert.ToInt32(rdr["PriYear"]);
+                    int im = Convert.ToInt32(rdr["PriMonth"]);
+                    int id = Convert.ToInt32(rdr["PriDay"]);
+                    double cfs = Convert.ToDouble(rdr["CFS"]);
+                    int stn = Convert.ToInt32(rdr["SiteID"]);
+                    int iv = rdr["VariableRight"] is DBNull ? 0 : Convert.ToInt32(rdr["VariableRight"]);
+                    int jr = rdr["RightTypeCode"] is DBNull ? 0 : Convert.ToInt32(rdr["RightTypeCode"]);
+                    double svl = rdr["VolumeLimit"] is DBNull ? 0.0 : Convert.ToDouble(rdr["VolumeLimit"]);
+                    int kbg = rdr["StartDay"] is DBNull ? 1 : Convert.ToInt32(rdr["StartDay"]);
+                    int ken = rdr["EndDay"] is DBNull ? 366 : Convert.ToInt32(rdr["EndDay"]);
+                    string note = rdr["Comments"]?.ToString()?.Trim() ?? "";
+                    sb.AppendLine($"{iy,6}{im:D2}{id:D2}     {cfs,10:F3}{stn,10}{iv,5}{jr,5}{svl,6:F0}{kbg,5}{ken,5}  {note}");
+                }
+            }
+            return sb.Length > 0 ? sb.ToString() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }
-
-
-
-
 

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -11,7 +11,7 @@ public static partial class LegacyStorptValidator
     [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,28}?)\s+(-?\d+\.\d)\s+(-?\d+\.\d)\s+(-?\d+\.\d)", RegexOptions.Multiline)]
     private static partial Regex StorptTable5StationRegex();
 
-    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,24}?)\s+(?:-?\d+(?:\.\d+)?(?:\s+[a-z]{1,2}\))?\s+){7,18}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
+    [GeneratedRegex(@"^\s*(\d{8})\s+([A-Z0-9][A-Z0-9\s\.\-/&'#()]{1,28}?)\s+(?:-?\d+(?:\.\d+)?(?:\s+[a-z]{1,2}\))?\s+){7,18}(-?\d+\.\d+)(?:\s+[a-z]{1,2}\))?\s*$")]
     private static partial Regex SnkstoCarryoverRegex();
 
     public static List<StorptComparisonRow> ValidateAgainstStorpt(BasinConfiguration basin, string dataDir, int startYear = 1986, int endYear = 2015, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? auditOut = null, ReconciliationMode recMode = ReconciliationMode.NestedDownstream, bool useLags = true, bool? slidingScaleOverride = null, string? rtsOverride = null, string? rentalLeases = null, RiverNetwork? network = null, bool isContinuous = false)
@@ -36,10 +36,10 @@ public static partial class LegacyStorptValidator
             if (run is null) continue;
 
             var legacyByStn = new Dictionary<int, (string Name, double Oct31Af)>();
-            if (content.Contains("STORED WATER ACCOUNTS -", StringComparison.OrdinalIgnoreCase))
+            if (basin.BasinId.Contains("snake", StringComparison.OrdinalIgnoreCase) || content.Contains("STORED WATER ACCOUNTS", StringComparison.OrdinalIgnoreCase))
             {
-                int octIdx = content.IndexOf("OCTOBER 31", StringComparison.OrdinalIgnoreCase);
-                if (octIdx < 0) octIdx = content.IndexOf("CARRYOVER", StringComparison.OrdinalIgnoreCase);
+                int octIdx = content.IndexOf("13032450", content.Length / 2);
+                if (octIdx < 0) octIdx = content.LastIndexOf("CARRYOVER", StringComparison.OrdinalIgnoreCase);
                 string sect = octIdx >= 0 ? content[octIdx..] : content;
                 foreach (var rawLine in sect.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -53,7 +53,7 @@ public static partial class LegacyStorptValidator
             else
             {
                 int t5Idx = content.IndexOf("OCTOBER 31", StringComparison.OrdinalIgnoreCase);
-                if (t5Idx < 0) t5Idx = content.IndexOf("TABLE  5", StringComparison.OrdinalIgnoreCase);
+                if (t5Idx < 0) t5Idx = content.IndexOf("TABLE 5", StringComparison.OrdinalIgnoreCase);
                 foreach (Match m in StorptTable5StationRegex().Matches(t5Idx >= 0 ? content[t5Idx..] : content))
                 {
                     if (!int.TryParse(m.Groups[1].Value, out int stn)) continue;
@@ -84,6 +84,9 @@ public static partial class LegacyStorptValidator
         return rows;
     }
 }
+
+
+
 
 
 
