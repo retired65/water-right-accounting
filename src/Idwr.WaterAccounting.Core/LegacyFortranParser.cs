@@ -263,6 +263,7 @@ public static partial class LegacyFortranParser
         var prevRes = new Dictionary<int, double>();
 
         bool hasBasin = basin is not null && basin.Reaches.Count > 0;
+        var measuredInstream = basin?.MeasuredInstreamStationSet ?? BasinConfiguration.DefaultMeasuredInstreamStations;
         var stnReachMap = new Dictionary<int, int>(StationToReach);
         if (hasBasin)
         {
@@ -308,13 +309,13 @@ public static partial class LegacyFortranParser
             }
             var dr = res.GetValueOrDefault(d, new());
             physByDate.Add(d, resPairs.Sum(p => dr.TryGetValue(p.Item1, out var rv) ? rv : prevRes.GetValueOrDefault(p.Item1, 0.0)));
-            fishByDate.Add(d, (dd.GetValueOrDefault(13201990) + dd.GetValueOrDefault(13201991)) * CfsToAf);
+            fishByDate.Add(d, measuredInstream.Sum(m => dd.GetValueOrDefault(m)) * CfsToAf);
 
             var reachDivs = Enumerable.Range(1, maxReachNum).ToDictionary(r => r, _ => new Dictionary<string, double>());
             foreach (var (stn, cfs) in dd)
             {
                 int r = stnReachMap.GetValueOrDefault(stn, hasBasin ? 1 : 8);
-                if (stn is 13201990 or 13201991) { if (r >= 1 && r <= maxReachNum) reachDivs[r][$"INSTREAM_{stn}"] = cfs * CfsToAf; continue; } if (stn == 13210049) continue;
+                if (measuredInstream.Contains(stn)) { if (r >= 1 && r <= maxReachNum) reachDivs[r][$"INSTREAM_{stn}"] = cfs * CfsToAf; continue; } if (stn == 13210049) continue;
                 if (r >= 1 && r <= maxReachNum) reachDivs[r][$"STN_{stn}"] = cfs * CfsToAf;
             }
 

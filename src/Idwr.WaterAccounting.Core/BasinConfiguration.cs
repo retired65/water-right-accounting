@@ -130,6 +130,14 @@ public class BasinConfiguration
     public List<DiversionDerivationRule> DiversionDerivations { get; set; } = new();
     /// <summary>BOIWRA flow-right (JJ&lt;0) limits: own-reach remaining natural flow only, capped by the reach's actual flow.</summary>
     public bool LegacyFlowRightLimits { get; set; } = false;
+    /// <summary>Stations whose instream-flow use is measured in the history (their records become INSTREAM_ keys and cap the instream right
+    /// to the day's measured use). Null keeps the Boise fish-flow stations 13201990 (F&amp;G) and 13201991 (USBR).</summary>
+    public List<int>? MeasuredInstreamStations { get; set; }
+    public static readonly int[] DefaultMeasuredInstreamStations = { 13201990, 13201991 };
+    public IReadOnlyCollection<int> MeasuredInstreamStationSet => (IReadOnlyCollection<int>?)MeasuredInstreamStations ?? DefaultMeasuredInstreamStations;
+    /// <summary>Network mode: when set, an unmeasured instream or power right counts only at these stations and is zeroed elsewhere
+    /// (WD01 SNKWRAPC 29-2 zeroes every unmeasured power right except Minidoka's). Null applies every unmeasured instream right at its decreed rate.</summary>
+    public List<int>? UnmeasuredInstreamRightsKeptAt { get; set; }
     /// <summary>Operational-flow station (BOIWRA I13, Boise 13210049 at Middleton) whose cap also deducts the F&amp;G + USBR fish-flow release.</summary>
     public int? FishFlowReducedOperationalStn { get; set; }
     /// <summary>Pass signed reach gains (gain − loss) to the reach-order allocator, as BOIWRA does, instead of writing losses off.</summary>

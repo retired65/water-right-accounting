@@ -182,7 +182,9 @@ public static class WaterRightAllocator
         {
             var mainOut = node.OutgoingEdges
                 .Where(e => !IsTerminalSpur(e.ToNode))
-                .OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                // the main channel is the outflow that still reaches a real (non-sink) gage; a canal path typed as mainstem that ends in a
+                // sink must not win the tie (Boise: Riverside/Dixie below Middleton took the river from Notus and Parma by edge-id order)
+                .OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => canReachGage.Contains(e.ToNode.NodeId) ? 0 : 1).ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
                 .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
                 .FirstOrDefault();
             if (mainOut is not null) primaryOutEdge[node.NodeId] = mainOut;
@@ -254,6 +256,13 @@ public static class WaterRightAllocator
             return upCache[id] = list;
         }
         string ResolveSourceRiverNode(string id) => (network.GetNode(id) is RiverNode n && IsCanalNode(n)) ? (GetBranchUpEdges(id).FirstOrDefault(e => !IsCanalNode(e.FromNode))?.FromNode.NodeId ?? id) : id;
+        string ReachEndNode(int reach)
+        {
+            var rDef = basin?.Reaches.FirstOrDefault(r => r.ReachIndex == reach);
+            if (rDef is not null && gageNodeByStn.TryGetValue(rDef.DownstreamGageStn, out var dn)) return dn;
+            return nodesByReach.TryGetValue(reach, out var ns) && ns.LastOrDefault(n => !IsCanalNode(n)) is RiverNode last ? last.NodeId
+                 : reachStartMap.GetValueOrDefault(reach) ?? topo[0].NodeId;
+        }
         double GetPathAvail(string id)
         {
             var d = GetDown(ResolveSourceRiverNode(id)).Where(n => !IsCanalNode(n)).ToList();
@@ -311,6 +320,7 @@ public static class WaterRightAllocator
         }
         var nfAllocByStn = new Dictionary<int, double>();
         var instreamByStn = new Dictionary<int, double>();
+        var measuredInstreamSet = new HashSet<int>(basin?.MeasuredInstreamStationSet ?? BasinConfiguration.DefaultMeasuredInstreamStations);
         var branchRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
         double resAccrual = 0.0; var gisResAccrualByCode = new Dictionary<int, double>();
 
@@ -347,9 +357,30 @@ public static class WaterRightAllocator
                 }
                 else if (wr.IsInstreamFlowRight)
                 {
-                    string targetId = (primaryStn > 0 && stnNodeMap.TryGetValue(primaryStn, out var nId)) ? nId : (reachStartMap.GetValueOrDefault(wr.ReachIndex) ?? topo[0].NodeId);
-                    double sat = Math.Min(remRightAf, GetPathAvail(targetId));
-                    if (sat > 0 && primaryStn > 0) { instreamByStn[primaryStn] = instreamByStn.GetValueOrDefault(primaryStn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); var deb = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (var n in GetDown(ResolveSourceRiverNode(targetId))) if (!IsCanalNode(n) && deb.Add(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - sat); }
+                    // Instream and power rights are non-consumptive: limited by the natural flow at their own node (and the actual flow of that
+                    // reach), and reserved only there, so junior rights upstream see the reservation while users downstream keep the water.
+                    bool measured = primaryStn > 0 && measuredInstreamSet.Contains(primaryStn);
+                    if (!measured && basin?.UnmeasuredInstreamRightsKeptAt is { } keptAt && !keptAt.Contains(primaryStn)) continue;
+                    // a right whose station is not on the graph sits at its reach's downstream end (e.g. Boise 13210049 just above the Middleton
+                    // gage), so every diverter in the reach sees the reservation, as the legacy reach accounting does
+                    string targetId = (primaryStn > 0 && stnNodeMap.TryGetValue(primaryStn, out var nId)) ? nId : ReachEndNode(wr.ReachIndex);
+                    string srcId = ResolveSourceRiverNode(targetId);
+                    double already = instreamByStn.GetValueOrDefault(primaryStn);
+                    double sat = Math.Min(remRightAf, remNat.GetValueOrDefault(srcId));
+                    if (measured)
+                    {
+                        // measured use caps the right on days with a record
+                        var recs = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"INSTREAM_{primaryStn}").ToList();
+                        if (recs.Count > 0) sat = Math.Min(sat, Math.Max(0.0, recs.Sum(kv => kv.Value) - already));
+                    }
+                    int nodeReach = network.GetNode(srcId)?.ReachIndex ?? wr.ReachIndex;
+                    var reachObs = obsList.Where(o => o.ReachIndex == nodeReach).ToList();
+                    if (reachObs.Count > 0) sat = Math.Min(sat, Math.Max(0.0, reachObs.Sum(o => o.DownstreamGageAf) - already));
+                    if (sat > 0 && primaryStn > 0)
+                    {
+                        instreamByStn[primaryStn] = already + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf);
+                        remNat[srcId] = Math.Max(0.0, remNat.GetValueOrDefault(srcId) - sat);
+                    }
                 }
                 else if (primaryStn > 0)
                 {
