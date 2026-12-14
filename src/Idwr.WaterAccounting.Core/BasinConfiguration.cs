@@ -4,7 +4,9 @@ using System.Text.Json.Serialization;
 namespace Idwr.WaterAccounting.Core;
 
 public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string ReservoirName, string PriorityDate, double CapacityAf, string OfficialWaterRight = "");
-public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity);
+/// <param name="CanalInflowStns">Measured canal ends that empty into the reach (e.g. the Crosscut into the Teton, the Eagle Rock Canal into Willow
+/// Creek): water already diverted upstream, so it is netted out of the reach gain like a return flow and is not natural flow of the reach.</param>
+public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity, List<int>? CanalInflowStns = null);
 public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
 public class LegacyEvaporationConfig
 {

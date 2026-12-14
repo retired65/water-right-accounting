@@ -54,7 +54,9 @@ public static class NetworkReachDeriver
 
         var topo = net.GetTopologicalOrder();
         var topoIndex = topo.Select((n, i) => (n, i)).ToDictionary(t => t.n.NodeId, t => t.i, StringComparer.OrdinalIgnoreCase);
-        int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, _ => null };
+        int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, ConfluenceNode c when c.StationId > 0 => A(c.StationId), _ => null };
+        // canal edges: headgate stubs and canal paths (BranchDiversionChannel, 3) and return-flow paths (4); river edges are mainstem (1) and tributary (2)
+        static bool IsCanal(RiverEdge e) => e.ReachSubtype is 3 or 4 || e.IsReturnFlowPath;
         // one reach end per measured station: when several nodes carry it (a gage node and a WRA node at the same site), the most downstream
         var measuredNode = topo.Where(n => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && flowStations.Contains(s))
             .GroupBy(n => Stn(n)!.Value).ToDictionary(g => g.Key, g => g.MaxBy(n => topoIndex[n.NodeId])!.NodeId);
@@ -74,6 +76,16 @@ public static class NetworkReachDeriver
             report.AppendLine($"  {id} ({Name(net.GetNode(id)!)}, {st}) does not drain to the outlet: a canal measurement, not a reach end");
             measuredNode.Remove(st);
         }
+        // a gage reached only through canal edges measures canal flow, not the river (e.g. the Crosscut middle and end gages)
+        foreach (var (st, id) in measuredNode.ToList())
+        {
+            var mn = net.GetNode(id)!;
+            if (mn.IncomingEdges.Count > 0 && mn.IncomingEdges.All(IsCanal))
+            {
+                report.AppendLine($"  {id} ({Name(mn)}, {st}) is reached only by canal edges: a canal measurement, not a reach end");
+                measuredNode.Remove(st);
+            }
+        }
         bool IsMeasured(RiverNode n) => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && measuredNode.TryGetValue(s, out var keep) && keep == n.NodeId;
 
         // ---- first measured node downstream of each node (river paths first: a dead-end headgate branch never reaches one)
@@ -82,7 +94,7 @@ public static class NetworkReachDeriver
         {
             var n = topo[i];
             string? best = null; int bestIdx = int.MaxValue;
-            foreach (var e in n.OutgoingEdges)
+            foreach (var e in n.OutgoingEdges.Where(e => !IsCanal(e)))   // reaches follow the river; canal water rejoins as a canal inflow
             {
                 string? cand = IsMeasured(e.ToNode) ? e.ToNode.NodeId : endOf.GetValueOrDefault(e.ToNode.NodeId);
                 if (cand is not null && topoIndex[cand] < bestIdx) { best = cand; bestIdx = topoIndex[cand]; }
@@ -122,6 +134,30 @@ public static class NetworkReachDeriver
             if (res is int rs) resInReach[rs] = r;
         }
 
+        // ---- measured canal ends: a measured node fed by a canal edge that is not a reach end; it delivers into the reach where its canal
+        //      rejoins a river edge (itself, when the measurement is at the junction), unless another canal measurement lies further down
+        var reachIdx = reaches.ToDictionary(x => x.ReachIndex, x => reaches.IndexOf(x));
+        bool IsCanalMeasure(RiverNode n) => Stn(n) is int s && flowStations.Contains(s) && !IsMeasured(n) && n.IncomingEdges.Any(IsCanal);
+        int canalIn = 0;
+        foreach (var cm in topo.Where(IsCanalMeasure))
+        {
+            RiverNode? join = null; var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var q = new Queue<RiverNode>(); q.Enqueue(cm);
+            bool superseded = false;
+            while (q.Count > 0 && join is null)
+            {
+                var x = q.Dequeue();
+                if (!seen.Add(x.NodeId)) continue;
+                if (x != cm && IsCanalMeasure(x)) { superseded = true; break; }
+                if (x.OutgoingEdges.Any(e => !IsCanal(e)) || IsMeasured(x)) { join = x; break; }
+                foreach (var e in x.OutgoingEdges) q.Enqueue(e.ToNode);
+            }
+            if (superseded || join is null || ReachEnd(join) is not string je || !reachOfEnd.TryGetValue(je, out int rr)) continue;
+            var rd0 = reaches[reachIdx[rr]];
+            reaches[reachIdx[rr]] = rd0 with { CanalInflowStns = (rd0.CanalInflowStns ?? new List<int>()).Append(Stn(cm)!.Value).ToList() };
+            report.AppendLine($"  canal inflow {Stn(cm)} ({Name(cm)}) empties into reach {rr} ({rd0.Name}) at {join.NodeId}");
+            canalIn++;
+        }
+
         // ---- timing: a reach's lag is its downstream gage's travel time to the outlet minus that of its main upstream gage (the engine
         //      delays the upstream gage flow by it before taking the reach gain); its gain averaging is the averaging window of the gage's
         //      legacy reach. Graph edge LagDays are not used: exports carry per-node lag-to-outlet values on edges, not edge travel times.
@@ -159,7 +195,7 @@ public static class NetworkReachDeriver
             if (r > 0) { stnToReach[s] = r; placed++; } else unplaced.Add(s);
         }
         foreach (var rd in reaches)
-            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes, lag {rd.LagDays} d, gain avg {avgDays.GetValueOrDefault(rd.ReachIndex, 1)} d");
+            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}{(rd.CanalInflowStns is { Count: > 0 } ci ? " + canal " + string.Join(" + ", ci) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes, lag {rd.LagDays} d, gain avg {avgDays.GetValueOrDefault(rd.ReachIndex, 1)} d");
         foreach (var rv in basin.Reservoirs)
             report.AppendLine($"  reservoir {rv.StationId} {rv.Name}: {(resInReach.TryGetValue(rv.StationId, out int rr) ? $"reach {rr} ({reaches[rr - 1].Name})" : "NOT ON THE GRAPH")}");
         report.AppendLine($"  {reaches.Count} reaches ending at measured nodes; {stnToReach.Count} stations placed ({placed} off the graph, by their legacy reach); outlet {(outlet is null ? "?" : Name(outlet))}");

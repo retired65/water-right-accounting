@@ -251,21 +251,21 @@ WRA_10668,"Near Murtaugh, Id",snake_wd01,6,StreamGage,1,13087995,0.0,1,2487716.7
 DIV_13080500,South Side Minidoka,snake_wd01,3,Diversion,1,13080500,0.0,0,2542851.19,1274428.75,Measured,,1.0000,0,0.0000,1
 RES_13081000,Walcott Lake,snake_wd01,2,Reservoir,1,13081000,95200.0,0,2542259.65,1274405.18,Measured,,1.0000,0,0.0000,1
 DIV_13080000,North Side Minidoka,snake_wd01,3,Diversion,1,13080000,0.0,0,2542518.99,1274402.97,Measured,,1.0000,0,0.0000,1
-WRA_10889,Near Minidoka,snake_wd01,6,StreamGage,1,10889,0.0,0,2540969.10,1274771.80,Measured,,1.0000,0,0.0000,1
+WRA_10889,Near Minidoka,snake_wd01,6,StreamGage,1,13081500,0.0,0,2540969.10,1274771.80,Measured,,1.0000,0,0.0000,1
 WRA_10990,At Neeley,snake_wd01,6,StreamGage,1,13077000,0.0,0,2591766.45,1285800.45,Measured,,1.0000,0,0.0000,1
 DIV_13076400,Michaud,snake_wd01,3,Diversion,1,13076400,0.0,0,2592005.15,1287157.02,Measured,,1.0000,0,0.0000,1
 RES_13076500,American Falls Reservoir,snake_wd01,2,Reservoir,1,13076500,1672590.0,0,2591995.40,1287095.28,Measured,,1.0000,0,0.0000,1
 SRC_11088,At Pocatello,snake_wd01,1,HeadwaterInflow,1,13075500,0.0,0,2659582.97,1324593.75,Measured,,1.0000,0,0.0000,8
-WRA_11359,Below Blackfoot,snake_wd01,6,StreamGage,1,11359,0.0,0,2632472.04,1334262.55,Measured,,1.0000,0,0.0000,2
+WRA_11359,Below Blackfoot,snake_wd01,6,StreamGage,1,13062500,0.0,0,2632472.04,1334262.55,Measured,,1.0000,0,0.0000,2
 RES_13032450,Palisades Reservoir,snake_wd01,2,Reservoir,1,13032450,1200000.0,0,2726788.68,1351764.62,Measured,,1.0000,0,0.0000,5
 GAGE_13032500,Near Irwin Id,snake_wd01,6,StreamGage,1,13032500,0.0,0,2725359.15,1353723.22,Measured,,1.0000,0,0.0000,5
 DIV_13060500,Reservation Canal,snake_wd01,3,Diversion,1,13060500,0.0,0,2649859.23,1354282.61,Measured,,1.0000,0,0.0000,3
 DIV_13033010,Palisades  Near Irwin Id,snake_wd01,3,Diversion,1,13033010,0.0,0,2723600.34,1356871.70,Measured,,1.0000,0,0.0000,5
-WRA_11499,Near Shelley,snake_wd01,6,StreamGage,1,11499,0.0,0,2650981.68,1358535.53,Measured,,1.0000,0,0.0000,3
+WRA_11499,Near Shelley,snake_wd01,6,StreamGage,1,13060000,0.0,0,2650981.68,1358535.53,Measured,,1.0000,0,0.0000,3
 DIV_13058510,Progressive Sand Creek,snake_wd01,3,Diversion,1,13058510,0.0,0,2647036.23,1341696.91,Measured,,1.0000,0,0.0000,3
 WRA_11661,Discharge,snake_wd01,5,Confluence,1,13058550,0.0,0,2657507.20,1376721.99,Measured,,1.0000,0,0.0000,0
 RES_11669,Ririe Lake,snake_wd01,2,Reservoir,1,11669,90500.0,0,2682222.90,1378094.61,Measured,,1.0000,0,0.0000,3
-WRA_11678,"Near Ririe, Id",snake_wd01,6,StreamGage,1,11678,0.0,0,2681979.71,1378275.48,Measured,,1.0000,0,0.0000,3
+WRA_11678,"Near Ririe, Id",snake_wd01,6,StreamGage,1,13058000,0.0,0,2681979.71,1378275.48,Measured,,1.0000,0,0.0000,3
 GAGE_13057155,Near Idaho Falls,snake_wd01,6,StreamGage,1,13057155,0.0,0,2656771.85,1379986.05,Measured,,1.0000,0,0.0000,3
 GAGE_13037500,Near Heise Id,snake_wd01,6,StreamGage,1,13037500,0.0,0,2688890.82,1381725.60,Measured,,1.0000,0,0.0000,4
 DIV_13037505,Anderson,snake_wd01,3,Diversion,1,13037505,0.0,0,2688858.47,1381922.26,Measured,,1.0000,0,0.0000,0
@@ -317,7 +317,7 @@ WRA_13999,Discharge,snake_wd01,5,Confluence,1,13033015,0.0,0,2723201.65,1356128.
 SRC_14000,Source,snake_wd01,1,HeadwaterInflow,1,13034420,0.0,0,2718075.65,1362405.62,Measured,,1.0000,0,0.0000,10
 WRA_14001,Discharge,snake_wd01,5,Confluence,1,13034510,0.0,0,2710888.47,1364198.98,Measured,,1.0000,0,0.0000,5
 DIV_14003,Butte Market Lake Canal,snake_wd01,3,Diversion,1,14003,0.0,0,2662594.17,1396599.29,Measured,,1.0000,0,0.0000,4
-WRA_14005,Near Blackfoot,snake_wd01,6,StreamGage,1,14005,0.0,0,2620686.36,1326099.64,Measured,,1.0000,0,0.0000,2
+WRA_14005,Near Blackfoot,snake_wd01,6,StreamGage,1,13069500,0.0,0,2620686.36,1326099.64,Measured,,1.0000,0,0.0000,2
 SRC_14009,Above Grassy Lake Wy,snake_wd01,1,HeadwaterInflow,1,13046490,0.0,0,2756932.92,1441059.16,Measured,,1.0000,0,0.0000,13
 DIV_13058508,Keeler,snake_wd01,3,Diversion,1,13058508,0.0,0,2670003.75,1376963.94,Measured,,1.0000,0,0.0000,3
 DIV_13058310,R. Avery,snake_wd01,3,Diversion,1,13058310,0.0,0,2672480.57,1378444.92,Measured,,1.0000,0,0.0000,3
@@ -377,7 +377,7 @@ GAGE_13065500,Below Drop,snake_wd01,6,StreamGage,1,13065500,0.0,0,2647996.33,134
 WRA_14106,R Rose,snake_wd01,3,Diversion,1,13032920,0.0,0,2724978.71,1358259.90,Measured,,1.0000,0,0.0000,5
 DIV_13059525,Snake River Valley,snake_wd01,3,Diversion,1,13059525,0.0,0,2653794.00,1359631.52,Measured,,1.0000,0,0.0000,3
 WRA_14108,Idaho,snake_wd01,3,Diversion,1,13059523,0.0,0,2653876.27,1359831.37,Measured,,1.0000,0,0.0000,3
-WRA_14112,Below Fall River  S,snake_wd01,6,StreamGage,1,14112,0.0,0,2691782.15,1422186.26,Measured,,1.0000,0,0.0000,6
+WRA_14112,Below Fall River  S,snake_wd01,6,StreamGage,1,13050016,0.0,0,2691782.15,1422186.26,Measured,,1.0000,0,0.0000,6
 WRA_14113,Discharge,snake_wd01,5,Confluence,1,14113,0.0,0,2693820.49,1427075.60,Measured,,1.0000,0,0.0000,6
 WRA_14239,Discharge,snake_wd01,5,Confluence,1,13045881,0.0,0,2702182.73,1436401.06,Measured,,1.0000,0,0.0000,6
 WRA_14240,Discharge,snake_wd01,5,Confluence,1,13046076,0.0,0,2696584.60,1430525.56,Measured,,1.0000,0,0.0000,6
@@ -397,31 +397,31 @@ DIV_13061610,Aberdeen Springfield,snake_wd01,3,Diversion,1,13061610,0.0,0,264162
 DIV_14290,Lenroot Canal,snake_wd01,3,Diversion,1,14290,0.0,0,2679015.36,1389129.94,Measured,,1.0000,0,0.0000,4
 DIV_13038431,Reid,snake_wd01,3,Diversion,1,13038431,0.0,0,2675959.48,1392867.81,Measured,,1.0000,0,0.0000,4
 DIV_13038434,Texas & Liberty,snake_wd01,3,Diversion,1,13038434,0.0,0,2676464.48,1392388.41,Measured,,1.0000,0,0.0000,4
-WRA_14296,Stucki Exchange Well,snake_wd01,6,StreamGage,1,13058170,0.0,0,2679062.43,1382639.82,Measured,,1.0000,0,0.0000,4
-WRA_14297,Usbr 1 Exchange Well,snake_wd01,6,StreamGage,1,13056505,0.0,0,2665704.39,1401863.11,Measured,,1.0000,0,0.0000,4
-WRA_14298,Usbr 3 Exchange Well,snake_wd01,6,StreamGage,1,13055343,0.0,0,2675401.27,1406174.24,Measured,,1.0000,0,0.0000,5
-WRA_14299,Usbr 5 Exchange Well,snake_wd01,6,StreamGage,1,13055304,0.0,0,2672678.58,1411816.99,Measured,,1.0000,0,0.0000,5
-WRA_14300,R&J Brown Exchange Well,snake_wd01,6,StreamGage,1,13055329,0.0,0,2681480.60,1407232.68,Measured,,1.0000,0,0.0000,5
-WRA_14302,Hink Inc Exchange Well,snake_wd01,6,StreamGage,1,13055326,0.0,0,2682011.35,1407178.89,Measured,,1.0000,0,0.0000,5
-WRA_14303,Dl&R Ard Exchange Well,snake_wd01,6,StreamGage,1,13055324,0.0,0,2682072.77,1407183.86,Measured,,1.0000,0,0.0000,5
-WRA_14304,R Ricks Exchange Well,snake_wd01,6,StreamGage,1,13055317,0.0,0,2684635.07,1410210.93,Measured,,1.0000,0,0.0000,5
-WRA_14306,Hoopes Bros Exchange Well,snake_wd01,6,StreamGage,1,13055316,0.0,0,2684636.00,1410155.44,Measured,,1.0000,0,0.0000,5
-WRA_14307,Ehco Ranch Exchange Well,snake_wd01,6,StreamGage,1,13055318,0.0,0,2684638.66,1410104.28,Measured,,1.0000,0,0.0000,5
-WRA_14309,C Hoopes Exchange Well,snake_wd01,6,StreamGage,1,13055200,0.0,0,2686430.36,1413355.65,Measured,,1.0000,0,0.0000,5
-WRA_14310,B Parkinson Exchange Well,snake_wd01,6,StreamGage,1,13055043,0.0,0,2689320.41,1414171.12,Measured,,1.0000,0,0.0000,6
-WRA_14312,V Schwendiman Exchange Well,snake_wd01,6,StreamGage,1,13055044,0.0,0,2689030.48,1414166.47,Measured,,1.0000,0,0.0000,6
-WRA_14313,M Parkinson Exchange Well,snake_wd01,6,StreamGage,1,13055045,0.0,0,2688945.06,1414133.13,Measured,,1.0000,0,0.0000,6
-WRA_14314,Steveco Canyon Exchange Well,snake_wd01,6,StreamGage,1,13054588,0.0,0,2705411.17,1407731.06,Measured,,1.0000,0,0.0000,6
-WRA_14315,L Loosli Exchange Well,snake_wd01,6,StreamGage,1,13048549,0.0,0,2699004.31,1424922.22,Measured,,1.0000,0,0.0000,6
-WRA_14316,Usbr 2 Exchange Well,snake_wd01,6,StreamGage,1,13050570,0.0,0,2678081.65,1416258.85,Measured,,1.0000,0,0.0000,5
-WRA_14318,D Bott Exchange Well,snake_wd01,6,StreamGage,1,13055199,0.0,0,2686462.92,1413373.55,Measured,,1.0000,0,0.0000,5
+WRA_14296,Stucki Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13058170,0.0,0,2679062.43,1382639.82,Measured,,1.0000,0,0.0000,4
+WRA_14297,Usbr 1 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13056505,0.0,0,2665704.39,1401863.11,Measured,,1.0000,0,0.0000,4
+WRA_14298,Usbr 3 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055343,0.0,0,2675401.27,1406174.24,Measured,,1.0000,0,0.0000,5
+WRA_14299,Usbr 5 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055304,0.0,0,2672678.58,1411816.99,Measured,,1.0000,0,0.0000,5
+WRA_14300,R&J Brown Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055329,0.0,0,2681480.60,1407232.68,Measured,,1.0000,0,0.0000,5
+WRA_14302,Hink Inc Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055326,0.0,0,2682011.35,1407178.89,Measured,,1.0000,0,0.0000,5
+WRA_14303,Dl&R Ard Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055324,0.0,0,2682072.77,1407183.86,Measured,,1.0000,0,0.0000,5
+WRA_14304,R Ricks Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055317,0.0,0,2684635.07,1410210.93,Measured,,1.0000,0,0.0000,5
+WRA_14306,Hoopes Bros Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055316,0.0,0,2684636.00,1410155.44,Measured,,1.0000,0,0.0000,5
+WRA_14307,Ehco Ranch Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055318,0.0,0,2684638.66,1410104.28,Measured,,1.0000,0,0.0000,5
+WRA_14309,C Hoopes Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055200,0.0,0,2686430.36,1413355.65,Measured,,1.0000,0,0.0000,5
+WRA_14310,B Parkinson Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055043,0.0,0,2689320.41,1414171.12,Measured,,1.0000,0,0.0000,6
+WRA_14312,V Schwendiman Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055044,0.0,0,2689030.48,1414166.47,Measured,,1.0000,0,0.0000,6
+WRA_14313,M Parkinson Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055045,0.0,0,2688945.06,1414133.13,Measured,,1.0000,0,0.0000,6
+WRA_14314,Steveco Canyon Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13054588,0.0,0,2705411.17,1407731.06,Measured,,1.0000,0,0.0000,6
+WRA_14315,L Loosli Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13048549,0.0,0,2699004.31,1424922.22,Measured,,1.0000,0,0.0000,6
+WRA_14316,Usbr 2 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13050570,0.0,0,2678081.65,1416258.85,Measured,,1.0000,0,0.0000,5
+WRA_14318,D Bott Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055199,0.0,0,2686462.92,1413373.55,Measured,,1.0000,0,0.0000,5
 DIV_14319,Sand Creek,snake_wd01,3,Diversion,1,14319,0.0,0,2670934.21,1377411.53,Measured,,1.0000,0,0.0000,3
 WRA_14323,Discharge,snake_wd01,5,Confluence,1,14323,0.0,0,2653882.82,1387940.51,Measured,,1.0000,0,0.0000,3
 DIV_14335,Milner Gooding Canal,snake_wd01,3,Diversion,1,14335,0.0,0,2499567.47,1258443.95,Measured,,1.0000,0,0.0000,0
 DIV_14336,North Side Main Canal,snake_wd01,3,Diversion,1,14336,0.0,0,2499270.14,1258428.41,Measured,,1.0000,0,0.0000,0
 DIV_13087000,North Side Main Canal,snake_wd01,3,Diversion,1,13087000,0.0,0,2498305.93,1258807.19,Measured,,1.0000,0,0.0000,0
 DIV_13086512,J Brune,snake_wd01,3,Diversion,1,13086512,0.0,0,2496241.07,1260266.23,Measured,,1.0000,0,0.0000,0
-WRA_14342,Near Newdale,snake_wd01,6,StreamGage,1,14342,0.0,0,2691392.48,1417609.10,Measured,,1.0000,0,0.0000,6
+WRA_14342,Near Newdale,snake_wd01,6,StreamGage,1,13050018,0.0,0,2691392.48,1417609.10,Measured,,1.0000,0,0.0000,6
 DIV_14344,Dilts Canal,snake_wd01,3,Diversion,1,14344,0.0,0,2673020.15,1390279.16,Measured,,1.0000,0,0.0000,4
 DIV_13087500,Twin Falls Southside,snake_wd01,3,Diversion,1,13087500,0.0,0,2496727.38,1258073.65,Measured,,1.0000,0,0.0000,0
 DIV_13055206,B Hollist,snake_wd01,3,Diversion,1,13055206,0.0,0,2685979.06,1413097.95,Measured,,1.0000,0,0.0000,5

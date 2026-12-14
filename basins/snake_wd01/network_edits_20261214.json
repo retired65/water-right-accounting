@@ -1406,6 +1406,361 @@
    "old": 2,
    "new": 3,
    "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_10889",
+   "name": "Near Minidoka",
+   "field": "StationOrGageId",
+   "old": 10889,
+   "new": 13081500,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_11359",
+   "name": "Below Blackfoot",
+   "field": "StationOrGageId",
+   "old": 11359,
+   "new": 13062500,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_11499",
+   "name": "Near Shelley",
+   "field": "StationOrGageId",
+   "old": 11499,
+   "new": 13060000,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_11678",
+   "name": "Near Ririe, Id",
+   "field": "StationOrGageId",
+   "old": 11678,
+   "new": 13058000,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14005",
+   "name": "Near Blackfoot",
+   "field": "StationOrGageId",
+   "old": 14005,
+   "new": 13069500,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14112",
+   "name": "Below Fall River  S",
+   "field": "StationOrGageId",
+   "old": 14112,
+   "new": 13050016,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14296",
+   "name": "Stucki Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: no)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14297",
+   "name": "Usbr 1 Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14298",
+   "name": "Usbr 3 Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14299",
+   "name": "Usbr 5 Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14300",
+   "name": "R&J Brown Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14302",
+   "name": "Hink Inc Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14303",
+   "name": "Dl&R Ard Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14304",
+   "name": "R Ricks Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14306",
+   "name": "Hoopes Bros Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14307",
+   "name": "Ehco Ranch Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14309",
+   "name": "C Hoopes Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14310",
+   "name": "B Parkinson Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14312",
+   "name": "V Schwendiman Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14313",
+   "name": "M Parkinson Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14314",
+   "name": "Steveco Canyon Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14315",
+   "name": "L Loosli Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14316",
+   "name": "Usbr 2 Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14318",
+   "name": "D Bott Exchange Well",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 4,
+   "why": "exchange well typed StreamGage; adds pumped water to the river (2011 E records: yes)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14342",
+   "name": "Near Newdale",
+   "field": "StationOrGageId",
+   "old": 14342,
+   "new": 13050018,
+   "why": "gage station number (user-approved draft; 2011 flow records: yes)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_204",
+   "from": "DIV_13037975",
+   "to": "WRA_14296",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_205",
+   "from": "WRA_14296",
+   "to": "DIV_15233",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_206",
+   "from": "DIV_15233",
+   "to": "WRA_15173",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_207",
+   "from": "WRA_15173",
+   "to": "WRA_14019",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_209",
+   "from": "DIV_9553",
+   "to": "WRA_14287",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_211",
+   "from": "WRA_14287",
+   "to": "DIV_14938",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_212",
+   "from": "DIV_14938",
+   "to": "WRA_14112",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_312",
+   "from": "WRA_14112",
+   "to": "DIV_15353",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_313",
+   "from": "DIV_15353",
+   "to": "WRA_14342",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_315",
+   "from": "WRA_14342",
+   "to": "WRA_15116",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Crosscut Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_377",
+   "from": "WRA_15234",
+   "to": "DIV_15238",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_378",
+   "from": "DIV_15238",
+   "to": "WRA_15241",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_559",
+   "from": "DIV_15233",
+   "to": "WRA_15234",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Eagle Rock Canal path typed TributaryReach"
   }
  ]
 }

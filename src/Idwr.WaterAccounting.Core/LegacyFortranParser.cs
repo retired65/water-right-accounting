@@ -345,7 +345,8 @@ public static partial class LegacyFortranParser
                         dnAf = Math.Max(0.0, upAf - divAf - deltaS.GetValueOrDefault(r));
                         df[rDef.DownstreamGageStn] = dnAf / CfsToAf;
                     }
-                    double retAf = 0.0;
+                    // measured canal ends emptying into the reach (graph-derived reaches): non-natural inflow, netted out of the gain like a return
+                    double retAf = (rDef.CanalInflowStns?.Sum(t => df.GetValueOrDefault(t)) ?? 0.0) * CfsToAf;
                     // Bear River Rainbow (10046000) & Dingle (10044080) offstream inlets divert from Harer-Stewart into Bear Lake
                     if (rDef.UpstreamGageStn == 10044000 && rDef.DownstreamGageStn == 10046500)
                     {
