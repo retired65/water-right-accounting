@@ -114,6 +114,25 @@ public static partial class LegacySpaceholderLoader
         return map;
     }
 
+    public enum SysFileRole { None, Start, Restart }
+
+    /// <summary>Classifies a BOIWRA system file by the date in its name: BOISYS1101 / BOISYS110105 / BOISYS11-01 = Nov 1 start of run;
+    /// other dated names (BOISYS530, BOISYS6-30, BOISYS04-01) = watermaster restarts. An undated BOISYS.IND is a working copy that
+    /// duplicates one of the dated files (WY2007 = start, WY2008 = Jun 17 restart), so it is ignored.</summary>
+    public static SysFileRole ClassifySysFile(string fileName)
+    {
+        string n = Path.GetFileNameWithoutExtension(fileName.Split(';')[0]);
+        if (!n.StartsWith("BOISYS", StringComparison.OrdinalIgnoreCase)) return SysFileRole.None;
+        string tag = n[6..];
+        int month, day;
+        var dash = Regex.Match(tag, @"^(\d{1,2})-(\d{1,2})$");
+        if (dash.Success) { month = int.Parse(dash.Groups[1].Value); day = int.Parse(dash.Groups[2].Value); }
+        else if (Regex.IsMatch(tag, @"^\d{3}$")) { month = tag[0] - '0'; day = int.Parse(tag[1..]); }            // MDD: BOISYS530, BOISYS617
+        else if (Regex.IsMatch(tag, @"^\d{4}(\d{2})?$")) { month = int.Parse(tag[..2]); day = int.Parse(tag[2..4]); } // MMDD[YY]: BOISYS1101, BOISYS110105
+        else return SysFileRole.None;
+        return month == 11 && day == 1 ? SysFileRole.Start : SysFileRole.Restart;
+    }
+
     /// <summary>Reads the BOIWRA start-of-run system file (BOISYS1101.IND: CEV, GT(1..5), BRST(1..NSR) as 8F10.1 lines) and returns the
     /// reservoir-right fill counters BRST keyed by right code jr (1-based). Empty when the year has no BOISYS1101 file.</summary>
     public static Dictionary<int, double> LoadInitialRightFillCounters(string dataDir, int year)
@@ -121,7 +140,7 @@ public static partial class LegacySpaceholderLoader
         var map = new Dictionary<int, double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         var sys = Directory.Exists(yf)
-            ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").FirstOrDefault(f => f.Name.StartsWith("BOISYS1101", StringComparison.OrdinalIgnoreCase))
+            ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").FirstOrDefault(f => ClassifySysFile(f.Name) == SysFileRole.Start)
             : default;
         if (string.IsNullOrEmpty(sys.Content)) return LoadRightFillCountersFromPriorStorpt(dataDir, year);
         var lines = sys.Content.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Trim().Length > 0).ToList();
@@ -162,7 +181,7 @@ public static partial class LegacySpaceholderLoader
         var map = new Dictionary<int, double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         if (!Directory.Exists(yf)) return map;
-        var files = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").Where(f => f.Name.StartsWith("BOISYS", StringComparison.OrdinalIgnoreCase) && !f.Name.StartsWith("BOISYS1101", StringComparison.OrdinalIgnoreCase))
+        var files = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").Where(f => ClassifySysFile(f.Name) == SysFileRole.Restart)
             .Concat(LegacyBasinBuilder.EnumerateLegacyFiles(yf, "sys"));
         foreach (var f in files)
         {
