@@ -1,4 +1,5 @@
-﻿using System.IO.Compression;
+using System.Globalization;
+using System.IO.Compression;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -7,7 +8,7 @@ public static partial class LegacyFortranParser
 {
     public const double CfsToAf = 1.9834710743801653;
 
-    [GeneratedRegex(@"(\d{8})([FDWRX])(\d{7})(.*?)(?=\d{8}[FDWRX]\d{7}|$)", RegexOptions.Singleline)]
+    [GeneratedRegex(@"(\d{8})([FDWRXE])(\d{7})(.*?)(?=\d{8}[FDWRXE]\d{7}|$)", RegexOptions.Singleline)]
     private static partial Regex HstRecordRegex();
 
     public static readonly Dictionary<int, (int Up, int Dn)> MainstemGages = new()
@@ -67,7 +68,7 @@ public static partial class LegacyFortranParser
         (99999080, "ANDSN_UNCONTRACTED", 0, 41000, 0, 2),
         (99999100, "EAGLE_IS_CANALS", 0, 0, 1718, 8)
     };
-    public static DateOnly JulianToDate(int yyyyddd)
+    private static DateOnly GetPassAdjustedDate(DateOnly rawDate, bool isStor, ref DateOnly prevPri, ref int ssPass) { if (!isStor && prevPri != DateOnly.MinValue && rawDate < prevPri && (rawDate == new DateOnly(1864, 6, 1) || rawDate == new DateOnly(1894, 7, 2) || rawDate == new DateOnly(1911, 1, 13))) ssPass++; if (!isStor) prevPri = rawDate; return ssPass > 0 ? rawDate.AddYears(100 * ssPass) : rawDate; } public static DateOnly JulianToDate(int yyyyddd)
     {
         int yr = yyyyddd / 1000;
         int doy = Math.Clamp(yyyyddd % 1000, 1, 366);
@@ -114,11 +115,13 @@ public static partial class LegacyFortranParser
     private static int ParseFixedInt(string s, int start, int len, int fb = 0) => (s.Length > start && int.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), out int v)) ? v : fb;
     private static double ParseFixedDbl(string s, int start, int len, double fb = 0.0) => (s.Length > start && double.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) ? v : fb;
 
-    public static List<WaterRight> ParseRts(string text, IReadOnlyDictionary<int, int>? stationToReach = null)
+    public static List<WaterRight> ParseRts(string text, IReadOnlyDictionary<int, int>? stationToReach = null, double[]? storageRightCaps = null)
     {
         var list = new List<WaterRight>();
-        double[] caps = { 275000.0, 11600.0, 464200.0, 257402.0 };
-        int idx = 0;
+        // RST caps change by year (e.g. Lucky Peak 207,531 / last fill 56,839 in WY2004 vs 228,169 / 36,201 in WY2005): prefer the year's own DATA RST.
+        double[] caps = storageRightCaps is { Length: > 0 } ? storageRightCaps
+            : (stationToReach is not null && stationToReach.Keys.Any(k => k >= 10000000 && k < 11000000)) ? new[] { 1421000.0, 0.0, 0.0, 75000.0 } : new[] { 260624.0, 11600.0, 413770.4, 228169.0, 36259.6, 36201.0 };
+        int idx = 0, ssPass = 0; DateOnly prevPri = DateOnly.MinValue;
         var rawLines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .SelectMany(l => l.Length < 160 ? new[] { l } : System.Text.RegularExpressions.Regex.Split(l, "(?=(?:1000|18[0-9]{2}|19[0-9]{2}|20[0-9]{2})[0-9]{4}\\s)").Where(x => x.Length >= 25 && char.IsDigit(x[0])).Select(x => "  " + x));
         foreach (var raw in rawLines)
@@ -146,16 +149,38 @@ public static partial class LegacyFortranParser
             }
             if (kbg is < 1 or > 366) kbg = 1;
             if (ken is < 1 or > 366) ken = 366;
-            bool isStor = jr >= 1;
-            double maxVol = (isStor && jr is >= 1 and <= 4) ? caps.ElementAt(jr - 1) : double.PositiveInfinity;
+            bool isStor = jr >= 1; bool isInstream = jr < 0 || stn is 13201990 or 13201991;
+            double maxVol = (isStor && jr >= 1 && jr <= caps.Length) ? caps[jr - 1] : double.PositiveInfinity;
             string sStart = new DateOnly(2001, 1, 1).AddDays(Math.Min(kbg, 365) - 1).ToString("MM-dd");
             string sEnd = new DateOnly(2001, 1, 1).AddDays(Math.Min(ken, 365) - 1).ToString("MM-dd");
             list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
-                new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)),
+                GetPassAdjustedDate(new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)), isStor, ref prevPri, ref ssPass),
                 (stationToReach is not null && stationToReach.TryGetValue(stn, out int mappedR) ? mappedR : StationToReach.GetValueOrDefault(stn, 6)), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
-                SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: jr, SpecialRuleCode: iv));
+                SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: (jr == 0 && stn is 13201990 or 13201991) ? -2 : jr, SpecialRuleCode: iv));
         }
         return list;
+    }
+
+    /// <summary>BOIWRA section 18-2 reservoir evaporation (AF/day) for the reach-gain calculation: within the season, pan evaporation from the
+    /// pan reservoir's record (default when missing or out of range) times the reservoir's pan factor, lake evap = coefficient × pan − precip
+    /// (precip only if ≥ threshold, net not below 0), times surface area interpolated from the content–area curve at the previous day's contents.</summary>
+    public static double ComputeLegacyReservoirEvapAf(LegacyEvaporationConfig cfg, int reservoirStn, double prevContentAf, DateOnly date, Dictionary<int, (double Pan, double Precip)>? dayRecords)
+    {
+        var res = cfg.Reservoirs.FirstOrDefault(r => r.StationId == reservoirStn);
+        if (res is null || res.PanFactor <= 0.0 || res.ContentIntervalKaf <= 0.0 || res.SurfaceAreaKac.Length < 2) return 0.0;
+        int doy = date.DayOfYear - (DateTime.IsLeapYear(date.Year) && date.DayOfYear > 59 ? 1 : 0);
+        if (doy < cfg.SeasonStartDoy || doy > cfg.SeasonEndDoy) return 0.0;
+        double pan = -(dayRecords?.GetValueOrDefault(cfg.PanReservoirStn).Pan ?? 0.0); // pan evaporation is stored negative
+        if (pan < cfg.MinValidPanIn || pan > cfg.MaxValidPanIn) pan = cfg.DefaultPanInPerDay;
+        double ev = pan * res.PanFactor;
+        double pp = dayRecords?.GetValueOrDefault(reservoirStn).Precip ?? 0.0;
+        if (pp < cfg.MinPrecipIn) pp = 0.0;
+        double evNet = Math.Max(0.0, cfg.LakePanCoefficient * ev - pp);
+        double ri = Math.Max(0.0, prevContentAf / (res.ContentIntervalKaf * 1000.0));
+        int iw = Math.Min((int)ri, res.SurfaceAreaKac.Length - 2);
+        double frac = ri - (int)ri;
+        double areaKac = res.SurfaceAreaKac[iw] + frac * (res.SurfaceAreaKac[iw + 1] - res.SurfaceAreaKac[iw]);
+        return areaKac * evNet / 0.012;
     }
 
     public static (Dictionary<DateOnly, List<DailyReachObservation>> Obs, Dictionary<DateOnly, double> Phys, Dictionary<DateOnly, double> Fish)
@@ -165,7 +190,9 @@ public static partial class LegacyFortranParser
         var divs = new Dictionary<DateOnly, Dictionary<int, double>>();
         var res = new Dictionary<DateOnly, Dictionary<int, double>>();
         var evap = new Dictionary<DateOnly, Dictionary<int, double>>();
-        var startCutoff = new DateOnly(targetYear - 1, 10, 1);
+        var resPanPrecip = new Dictionary<DateOnly, Dictionary<int, (double Pan, double Precip)>>();
+        int startMonth = Math.Clamp(basin?.AccountingYearStartMonth ?? 10, 1, 12);
+        var startCutoff = new DateOnly(startMonth >= 10 ? targetYear - 1 : targetYear, startMonth, 1);
         var cutoff = new DateOnly(targetYear, 10, 31);
 
         foreach (Match m in HstRecordRegex().Matches(combinedText))
@@ -175,22 +202,50 @@ public static partial class LegacyFortranParser
             var date = JulianToDate(int.Parse(m.Groups.Cast<Group>().ElementAt(3).ValueSpan));
             if (date < startCutoff || date > cutoff) continue;
 
-            string rawPayload = m.Groups.Cast<Group>().ElementAt(4).Value.Trim();
+            string rawPayloadUntrimmed = m.Groups.Cast<Group>().ElementAt(4).Value;
+            string rawPayload = rawPayloadUntrimmed.Trim();
             double val = 0.0;
+            bool skipRecord = false;
             string firstTok = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
-              if (typ == 'R' && firstTok.Contains('.') && firstTok.Length >= 11)
-              {
-                  string afPart = firstTok.Substring(0, firstTok.Length - 7);
-                  double.TryParse(afPart, out val);
-              }
+            if (typ == 'R')
+            {
+                // .HST reservoir record: contents, an unused 7-char field, pan evaporation (in, stored negative), precipitation (in), 7 chars each
+                // after the date (e.g. WY2004 "13194000R2004172 219045         -0.32   0.00" → pan 0.32, which reproduces the legacy 38 cfs
+                // Anderson evaporation on Jun 20, 2004).
+                if (rawPayloadUntrimmed.Length > 7)
+                {
+                    double Fx(int s) => rawPayloadUntrimmed.Length > s && double.TryParse(rawPayloadUntrimmed.AsSpan(s, Math.Min(7, rawPayloadUntrimmed.Length - s)).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double x) ? x : 0.0;
+                    if (!resPanPrecip.TryGetValue(date, out var pp)) resPanPrecip.Add(date, pp = new());
+                    pp[stn] = (Fx(14), Fx(21));
+                }
+                if (firstTok.Contains('.') && firstTok.Length >= 11)
+                {
+                    string afPart = firstTok.Substring(0, firstTok.Length - 7);
+                    double.TryParse(afPart, out val);
+                }
+                else
+                {
+                    var nums = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => double.TryParse(s, out var v) ? v : double.NaN).Where(v => !double.IsNaN(v)).ToList();
+                    val = (nums.Count >= 5) ? nums.Last() : nums.FirstOrDefault();
+                    if (nums.Count == 1 && val < 10.0 && rawPayloadUntrimmed.IndexOf(firstTok, StringComparison.Ordinal) >= 7)
+                        skipRecord = true;
+                    if (nums.Count >= 2 && nums.Count < 5 && nums[1] >= 0.0 && nums[1] < 10.0)
+                    {
+                        if (!evap.TryGetValue(date, out var emap)) evap.Add(date, emap = new());
+                        emap[stn] = nums[1];
+                    }
+                }
+                if (val > 2500000.0) skipRecord = true;
+            }
             else
             {
                 var nums = rawPayload.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                     .Select(s => double.TryParse(s, out var v) ? v : double.NaN).Where(v => !double.IsNaN(v)).ToList();
-                val = (typ == 'R' && nums.Count >= 5) ? nums.Last() : nums.FirstOrDefault();
+                val = nums.FirstOrDefault();
             }
-            // Do not clamp Palisades (1.4M AF) or American Falls (1.67M AF); only filter sentinel 999999 / 9999999
-            if (val < 0.0 || Math.Abs(val - 999999.0) < 0.5 || val >= 9999999.0) val = 0.0;
+            if (skipRecord) continue;
+            if (val < 0.0 || Math.Abs(val - 999999.0) < 0.5 || Math.Abs(val - 99999.9) < 0.001 || val >= 9999999.0) val = 0.0;
 
             var bucket = typ == 'F' ? flows : (typ == 'R' ? res : (typ == 'E' ? evap : divs));
             if (!bucket.TryGetValue(date, out var map)) bucket.Add(date, map = new());
@@ -210,6 +265,9 @@ public static partial class LegacyFortranParser
                 stnReachMap[sh.StationId] = sh.ReachIndex;
             foreach (var resDef in basin.Reservoirs)
                 stnReachMap[resDef.StationId] = resDef.ReachIndex;
+            // The basin's own station->reach map is authoritative; the static table above uses the legacy 12-reach numbering.
+            foreach (var (stn, reach) in basin.StationToReach)
+                stnReachMap[stn] = reach;
         }
 
         var resPairs = (hasBasin && basin!.Reservoirs.Count > 0)
@@ -229,8 +287,20 @@ public static partial class LegacyFortranParser
 
         foreach (var d in flows.Keys.Order())
         {
-            var df = flows.GetValueOrDefault(d, new());
+            var df = new Dictionary<int, double>(flows.GetValueOrDefault(d, new())); // copy: estimated (negative-id) gages are written into it below
             var dd = divs.GetValueOrDefault(d, new());
+            if (basin is { DiversionDerivations.Count: > 0 })
+            {
+                dd = new Dictionary<int, double>(dd);
+                foreach (var rule in basin.DiversionDerivations)
+                {
+                    double parent = dd.GetValueOrDefault(rule.ParentStn);
+                    double child = rule.FractionOfParent is double f ? parent * f : Math.Min(dd.GetValueOrDefault(rule.ChildStn), parent);
+                    if (rule.FractionOfParent is null && !dd.ContainsKey(rule.ChildStn)) continue;
+                    dd[rule.ChildStn] = child;
+                    dd[rule.ParentStn] = parent - child;
+                }
+            }
             var dr = res.GetValueOrDefault(d, new());
             physByDate.Add(d, resPairs.Sum(p => dr.TryGetValue(p.Item1, out var rv) ? rv : prevRes.GetValueOrDefault(p.Item1, 0.0)));
             fishByDate.Add(d, (dd.GetValueOrDefault(13201990) + dd.GetValueOrDefault(13201991)) * CfsToAf);
@@ -238,8 +308,8 @@ public static partial class LegacyFortranParser
             var reachDivs = Enumerable.Range(1, maxReachNum).ToDictionary(r => r, _ => new Dictionary<string, double>());
             foreach (var (stn, cfs) in dd)
             {
-                if (stn is 13201990 or 13201991 or 13210049) continue;
                 int r = stnReachMap.GetValueOrDefault(stn, hasBasin ? 1 : 8);
+                if (stn is 13201990 or 13201991) { if (r >= 1 && r <= maxReachNum) reachDivs[r][$"INSTREAM_{stn}"] = cfs * CfsToAf; continue; } if (stn == 13210049) continue;
                 if (r >= 1 && r <= maxReachNum) reachDivs[r][$"STN_{stn}"] = cfs * CfsToAf;
             }
 
@@ -249,7 +319,9 @@ public static partial class LegacyFortranParser
             {
                 double cur = dr.TryGetValue(rstn, out var c) ? c : prevRes.GetValueOrDefault(rstn, 0.0);
                 double prv = prevRes.GetValueOrDefault(rstn, cur);
-                double evAf = de.GetValueOrDefault(rstn, 0.0) * CfsToAf;
+                double evAf = basin?.LegacyEvaporation is { } lev
+                    ? ComputeLegacyReservoirEvapAf(lev, rstn, prv, d, resPanPrecip.GetValueOrDefault(d))
+                    : de.GetValueOrDefault(rstn, 0.0) * CfsToAf;
                 deltaS[reach] = deltaS.GetValueOrDefault(reach) + (cur - prv) + evAf;
                 prevRes[rstn] = cur;
             }
@@ -259,9 +331,29 @@ public static partial class LegacyFortranParser
             {
                 foreach (var rDef in basin!.Reaches.OrderBy(x => x.ReachIndex))
                 {
-                    int r = rDef.ReachIndex;
-                    list.Add(new DailyReachObservation(d, r, df.GetValueOrDefault(rDef.UpstreamGageStn) * CfsToAf, df.GetValueOrDefault(rDef.DownstreamGageStn) * CfsToAf,
-                        reachDivs[r], 0.0, deltaS.GetValueOrDefault(r), 0.0));
+                                        int r = rDef.ReachIndex;
+                    double upAf = (df.GetValueOrDefault(rDef.UpstreamGageStn) + (rDef.TributaryInflowStns?.Sum(t => df.GetValueOrDefault(t)) ?? 0.0)) * CfsToAf;
+                    double dnAf = df.GetValueOrDefault(rDef.DownstreamGageStn) * CfsToAf;
+                    if (rDef.DownstreamGageStn < 0)
+                    {
+                        // Estimated (unmeasured) reach end, as BOIWRA's "*" reaches: outflow = inflow - diversions - storage change, so the reach
+                        // has no natural gain of its own; the next reach reads this value as its upstream inflow and carries the residual gain.
+                        double divAf = reachDivs[r].Where(kv => kv.Key.StartsWith("STN_")).Sum(kv => kv.Value);
+                        dnAf = Math.Max(0.0, upAf - divAf - deltaS.GetValueOrDefault(r));
+                        df[rDef.DownstreamGageStn] = dnAf / CfsToAf;
+                    }
+                    double retAf = 0.0;
+                    // Bear River Rainbow (10046000) & Dingle (10044080) offstream inlets divert from Harer-Stewart into Bear Lake
+                    if (rDef.UpstreamGageStn == 10044000 && rDef.DownstreamGageStn == 10046500)
+                    {
+                        double inl = (df.GetValueOrDefault(10046000) + df.GetValueOrDefault(10044080)) * CfsToAf;
+                        if (inl > 0.0) reachDivs[r]["STN_10046000_INLETS"] = inl;
+                    }
+                    else if (rDef.ReservoirStn == 10055500)
+                    {
+                        retAf = (df.GetValueOrDefault(10046000) + df.GetValueOrDefault(10044080)) * CfsToAf;
+                    }
+                    list.Add(new DailyReachObservation(d, r, upAf, dnAf, reachDivs[r], retAf, deltaS.GetValueOrDefault(r), 0.0));
                 }
             }
             else
@@ -279,6 +371,12 @@ public static partial class LegacyFortranParser
         return (obsByDate, physByDate, fishByDate);
     }
 }
+
+
+
+
+
+
 
 
 

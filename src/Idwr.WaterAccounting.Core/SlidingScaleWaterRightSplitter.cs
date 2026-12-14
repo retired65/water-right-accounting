@@ -1,4 +1,4 @@
-﻿namespace Idwr.WaterAccounting.Core;
+namespace Idwr.WaterAccounting.Core;
 
 public record SlidingScaleVerificationRow(
     int StationId,
@@ -104,7 +104,7 @@ public static class SlidingScaleWaterRightSplitter
         SlidingScaleConfig? config)
     {
         var list = rights.ToList();
-        if (config is null || !config.Enabled) return list;
+        if (config is null || !config.Enabled || !list.Any(r => r.IsSlidingScale)) return list;
 
         var fractions = (config.SplitFractions is { Length: > 0 })
             ? config.SplitFractions
@@ -125,7 +125,7 @@ public static class SlidingScaleWaterRightSplitter
                 output.Add(wr with
                 {
                     RightId = $"{wr.RightId}_SS{i + 1}",
-                    PriorityDate = wr.PriorityDate.AddDays(dayOffset),
+                    PriorityDate = i == 0 ? wr.PriorityDate : wr.PriorityDate.AddYears(100 * i),
                     MaxRateCfs = Math.Round(wr.MaxRateCfs * fractions[i], 4),
                     MaxVolumeAf = double.IsPositiveInfinity(wr.MaxVolumeAf)
                         ? double.PositiveInfinity
@@ -219,3 +219,5 @@ public static class SlidingScaleWaterRightSplitter
         return consolidated.Select(AdjudicatedWaterRight.FromFlatWaterRight).ToList();
     }
 }
+
+

@@ -50,13 +50,25 @@ if (args.Contains("--import-storpt-space"))
     return;
 }
 
+if (args.Contains("--verify-rpt"))
+{
+    string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
+    int sYr = int.TryParse(yrArg, out int yP) ? yP : 1986, eYr = int.TryParse(yrArg, out yP) ? yP : 2015;
+    var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
+    var stoChanges = StorageHistoryTracker.BuildContinuousStorageEvents(bCfg, dir);
+    for (int y = sYr; y <= eYr; y++)
+        if (LegacyRptValidator.ValidateAgainstRpt(bCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions) is { } res)
+            LegacyRptValidator.PrintSummary(res);
+    return;
+}
+
 if (args.Contains("--verify-storpt"))
 {
     string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
     int sYr = int.TryParse(yrArg, out int yParsed) ? yParsed : 1986;
     int eYr = int.TryParse(yrArg, out yParsed) ? yParsed : 2015;
     var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
-    var rows = LegacyStorptValidator.ValidateAgainstStorpt(bCfg, dir, sYr, eYr, wmTransactions, wmAuditLog);
+    var rows = LegacyStorptValidator.ValidateAgainstStorpt(bCfg, dir, sYr, eYr, wmTransactions, wmAuditLog, storageChanges: StorageHistoryTracker.BuildContinuousStorageEvents(bCfg, dir), printAllotmentUseSplit: args.Contains("--allotment-split"));
     if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
     var displayRows = int.TryParse(yrArg, out _) ? rows : rows.Take(40);
     foreach (var r in displayRows)
@@ -323,6 +335,7 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
+
 
 
 

@@ -1,0 +1,178 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Idwr.WaterAccounting.Core;
+
+/// <summary>One legacy BOIWRA .RPT reach row (cfs) for one day.</summary>
+public record LegacyRptReachRow(DateOnly Date, int Reach, string Name, double NaturalCfs, double ActualCfs, double RemainingNatCfs, double OperationalCfs, double StoredCfs, double ReservoirEvapCfs, double NaturalDivCfs, double TotalDivCfs, double GainCfs);
+
+/// <summary>One legacy .RPT diversion row for one day: diversion and storage portion (cfs), cumulative storage used and remaining (AF).</summary>
+public record LegacyRptDiversionRow(DateOnly Date, int Index, int StationId, string Name, double DivCfs, double StorCfs, double UsedAf, double RemainingAf);
+
+/// <summary>Season comparison for one diversion: volumes in AF.</summary>
+public record DiversionSeasonComparison(int StationId, string Name, double LegacyDivAf, double EngineDivAf, double LegacyNatAf, double EngineNatAf, double LegacyStorAf, double EngineStorAf, double LegacyRptUsedAf, double? LegacyStouseAf);
+
+/// <summary>Season comparison for one engine reach vs its legacy .RPT reach: mean absolute and mean signed daily differences (cfs).</summary>
+public record ReachSeasonComparison(int EngineReach, int LegacyReach, string LegacyName, int Days, double MeanLegacyNaturalCfs, double MeanEngineNaturalCfs, double MeanAbsNaturalDiffCfs, double MeanLegacyActualCfs, double MeanEngineActualCfs, double MeanAbsActualDiffCfs);
+
+public record RptValidationResult(int Year, List<ReachSeasonComparison> Reaches, List<DiversionSeasonComparison> Diversions, string ReachCsvPath, string DiversionCsvPath);
+
+/// <summary>
+/// Goal 1 / goal 2 validator: compares the engine's daily reach natural/actual flows and per-diversion natural/stored split against the
+/// legacy BOIWRA daily report (.RPT), and season storage use against .RPT "AF USED" and .STOUSE.
+/// </summary>
+public static partial class LegacyRptValidator
+{
+    private const double CfsToAf = 1.9835;
+
+    [GeneratedRegex(@"FLOW ACCOUNTING.*?-\s+([A-Z]{3})\s+(\d{1,2}),\s+(\d{4})")]
+    private static partial Regex PageDateRegex();
+
+    [GeneratedRegex(@"^\s*(\d{1,2})\s{2}(.+?)\s+\*?\s*[A-Z]{3}\s+\d{1,2}\s+((?:-?\d+\.\s+){8}-?\d+\.)")]
+    private static partial Regex ReachRowRegex();
+
+    private static readonly string[] Months = { "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC" };
+
+    /// <summary>Parses every daily page of a BOIWRA .RPT. Diversion rows are fixed-width blocks FORMAT(I4,1X,A16,I5,I5,I6,I7), three per line
+    /// (AF USED can abut the STOR column, so fields are cut by position); <paramref name="nameToStation"/> resolves the 16-character name.</summary>
+    public static (List<LegacyRptReachRow> Reaches, List<LegacyRptDiversionRow> Diversions) ParseRpt(string content, IReadOnlyDictionary<string, int> nameToStation)
+    {
+        var reaches = new List<LegacyRptReachRow>();
+        var divs = new List<LegacyRptDiversionRow>();
+        DateOnly? cur = null;
+        bool inDivTable = false;
+        foreach (var raw in content.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            var pm = PageDateRegex().Match(line);
+            if (pm.Success)
+            {
+                int mon = Array.IndexOf(Months, pm.Groups[1].Value) + 1;
+                cur = mon > 0 ? new DateOnly(int.Parse(pm.Groups[3].Value), mon, int.Parse(pm.Groups[2].Value)) : null;
+                inDivTable = false;
+                continue;
+            }
+            if (cur is null) continue;
+            if (line.Contains("DIVERSION") && line.Contains("DIVN")) { inDivTable = true; continue; }
+
+            if (!inDivTable)
+            {
+                var rm = ReachRowRegex().Match(line);
+                if (rm.Success)
+                {
+                    var v = rm.Groups[3].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => double.Parse(s.TrimEnd('.'), CultureInfo.InvariantCulture)).ToArray();
+                    reaches.Add(new LegacyRptReachRow(cur.Value, int.Parse(rm.Groups[1].Value), rm.Groups[2].Value.Trim(), v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]));
+                }
+                continue;
+            }
+
+            for (int b = 0; b + 37 <= line.Length; b += 44)
+            {
+                string blk = line.Substring(b, Math.Min(44, line.Length - b));
+                if (blk.Length < 37 || !int.TryParse(blk.AsSpan(0, 4).Trim(), out int k)) continue;
+                double F(int s, int l) => blk.Length >= s + 1 && double.TryParse(blk.AsSpan(s, Math.Min(l, blk.Length - s)).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double x) ? x : 0.0;
+                string nm = blk.Substring(5, 16).Trim();
+                divs.Add(new LegacyRptDiversionRow(cur.Value, k, nameToStation.TryGetValue(nm, out int stn) ? stn : 0, nm, F(21, 5), F(26, 5), F(31, 6), F(37, 7)));
+            }
+        }
+        return (reaches, divs);
+    }
+
+    /// <summary>Station lookup by .RPT diversion name: the .RPT prints the .DPL name (from column 26) truncated to 16 characters.
+    /// The .DPL's third field is not JC (e.g. PENITENTIARY carries a 1), so rows are matched by name rather than position.</summary>
+    public static Dictionary<string, int> BuildRptNameIndexFromDpl(string dplContent)
+    {
+        var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var raw in dplContent.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            if (line.Length < 26 || !int.TryParse(line.AsSpan(0, 10).Trim(), out int stn)) continue;
+            string nm = line[25..].Trim();
+            if (nm.Length == 0) continue;
+            map.TryAdd(nm.Length > 16 ? nm[..16].TrimEnd() : nm, stn);
+        }
+        return map;
+    }
+
+    public static RptValidationResult? ValidateAgainstRpt(BasinConfiguration basin, string dataDir, int year, string reportDir, IReadOnlyList<StorageChangeEvent>? storageChanges = null, IReadOnlyList<WatermasterTransaction>? adjustments = null)
+    {
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        var rpt = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt").Where(f => !f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Content.Length).FirstOrDefault();
+        var dpl = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "dpl").FirstOrDefault();
+        if (string.IsNullOrEmpty(rpt.Content) || string.IsNullOrEmpty(dpl.Content)) { Console.WriteLine($"[{basin.BasinId}] {year}: no .RPT/.DPL pair in {yf}"); return null; }
+
+        var (legReaches, legDivs) = ParseRpt(rpt.Content, BuildRptNameIndexFromDpl(dpl.Content));
+        foreach (var nm in legDivs.Where(x => x.StationId == 0).Select(x => x.Name).Distinct()) Console.WriteLine($"[{basin.BasinId}] {year}: .RPT diversion '{nm}' has no .DPL station");
+        var stouse = new Dictionary<int, double>();
+        foreach (var ln in (LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stouse").FirstOrDefault().Content ?? "").Split('\n'))
+            if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int su) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double uv)) stouse[su] = stouse.GetValueOrDefault(su) + uv;
+
+        bool isBoise = basin.BasinId.Contains("boise", StringComparison.OrdinalIgnoreCase);
+        if (basin.UseLegacyBoiseFillCounters) LegacySpaceholderLoader.ImportContractSpaceFromStorpt(basin, dataDir, year); // contract space varies by year
+        var run = UnifiedAccountingEngine.RunYear(basin, dataDir, year, ReconciliationMode.StorageReport, 5, true, SlidingScaleConfig.BoiseDefault(isBoise), adjustments: adjustments?.Where(t => t.WaterYear == year).ToList(), storageChanges: storageChanges);
+        if (run is null) return null;
+        var engByDate = run.Ledger.ToDictionary(e => e.Date);
+        Directory.CreateDirectory(reportDir);
+
+        // Reaches
+        var reachCsv = new StringBuilder("Date,EngineReach,LegacyReach,LegacyName,LegacyNaturalCfs,EngineNaturalCfs,LegacyActualCfs,EngineActualCfs\n");
+        var reachRows = new List<ReachSeasonComparison>();
+        foreach (var (er, lr) in basin.LegacyRptReachMap.OrderBy(kv => kv.Key))
+        {
+            var pairs = legReaches.Where(x => x.Reach == lr && engByDate.ContainsKey(x.Date)).Select(x =>
+            {
+                var e = engByDate[x.Date];
+                double en = (e.ReachNaturalFlowAf?.GetValueOrDefault(er) ?? 0.0) / CfsToAf, ea = (e.ReachStreamflowAf?.GetValueOrDefault(er) ?? 0.0) / CfsToAf;
+                reachCsv.Append(CultureInfo.InvariantCulture, $"{x.Date:yyyy-MM-dd},{er},{lr},\"{x.Name}\",{x.NaturalCfs:F0},{en:F0},{x.ActualCfs:F0},{ea:F0}\n");
+                return (x, en, ea);
+            }).ToList();
+            if (pairs.Count == 0) continue;
+            reachRows.Add(new ReachSeasonComparison(er, lr, pairs[0].x.Name, pairs.Count,
+                pairs.Average(p => p.x.NaturalCfs), pairs.Average(p => p.en), pairs.Average(p => Math.Abs(p.en - p.x.NaturalCfs)),
+                pairs.Average(p => p.x.ActualCfs), pairs.Average(p => p.ea), pairs.Average(p => Math.Abs(p.ea - p.x.ActualCfs))));
+        }
+
+        // Diversions: legacy per-day DIVN/STOR (cfs) vs engine STN_ diversion and natural-flow award; storage = diversion - natural flow.
+        var divCsv = new StringBuilder("Date,StationId,Name,LegacyDivCfs,LegacyNatCfs,LegacyStorCfs,EngineDivCfs,EngineNatCfs,EngineStorCfs\n");
+        var divRows = new List<DiversionSeasonComparison>();
+        foreach (var g in legDivs.Where(x => x.StationId > 0).GroupBy(x => x.StationId).OrderBy(g => g.Min(x => x.Index)))
+        {
+            int stn = g.Key;
+            double lDiv = 0, lStor = 0, eDiv = 0, eNat = 0, eStor = 0;
+            foreach (var x in g.Where(x => engByDate.ContainsKey(x.Date)).OrderBy(x => x.Date))
+            {
+                var e = engByDate[x.Date];
+                double ed = (e.StationDiversionsAf?.GetValueOrDefault(stn) ?? 0.0) / CfsToAf, en = (e.StationNaturalFlowAf?.GetValueOrDefault(stn) ?? 0.0) / CfsToAf;
+                if (stn is 13201990 or 13201991) ed = x.DivCfs; // instream: measured use is not a canal diversion in the engine
+                double es = Math.Max(0.0, ed - en);
+                lDiv += x.DivCfs; lStor += x.StorCfs; eDiv += ed; eNat += en; eStor += es;
+                divCsv.Append(CultureInfo.InvariantCulture, $"{x.Date:yyyy-MM-dd},{stn},\"{x.Name}\",{x.DivCfs:F0},{x.DivCfs - x.StorCfs:F0},{x.StorCfs:F0},{ed:F1},{en:F1},{es:F1}\n");
+            }
+            var last = g.MaxBy(x => x.Date)!;
+            divRows.Add(new DiversionSeasonComparison(stn, last.Name, lDiv * CfsToAf, eDiv * CfsToAf, (lDiv - lStor) * CfsToAf, eNat * CfsToAf, lStor * CfsToAf, eStor * CfsToAf, last.UsedAf, stouse.TryGetValue(stn, out double su2) ? su2 : null));
+        }
+
+        string reachPath = Path.Combine(reportDir, $"{basin.BasinId}_{year}_rpt_reach_compare.csv");
+        string divPath = Path.Combine(reportDir, $"{basin.BasinId}_{year}_rpt_diversion_compare.csv");
+        File.WriteAllText(reachPath, reachCsv.ToString());
+        File.WriteAllText(divPath, divCsv.ToString());
+        return new RptValidationResult(year, reachRows, divRows, reachPath, divPath);
+    }
+
+    public static void PrintSummary(RptValidationResult r)
+    {
+        Console.WriteLine($"\n=== {r.Year} REACH FLOWS (mean daily cfs; |d| = mean absolute daily difference) ===");
+        Console.WriteLine($"  {"eng",3} {"leg",3} {"legacy reach",-26}{"days",5} {"legNat",8}{"engNat",8}{"|dNat|",8}  {"legAct",8}{"engAct",8}{"|dAct|",8}");
+        foreach (var x in r.Reaches)
+            Console.WriteLine($"  {x.EngineReach,3} {x.LegacyReach,3} {x.LegacyName,-26}{x.Days,5} {x.MeanLegacyNaturalCfs,8:F0}{x.MeanEngineNaturalCfs,8:F0}{x.MeanAbsNaturalDiffCfs,8:F0}  {x.MeanLegacyActualCfs,8:F0}{x.MeanEngineActualCfs,8:F0}{x.MeanAbsActualDiffCfs,8:F0}");
+
+        Console.WriteLine($"\n=== {r.Year} DIVERSIONS (season AF; stor = diversion - natural flow) ===");
+        Console.WriteLine($"  {"stn",-9}{"name",-17}{"legDiv",10}{"engDiv",10}{"legNat",10}{"engNat",10}{"legStor",10}{"engStor",10}{"dStor",9}{"rptUsed",10}{"stouse",10}");
+        foreach (var x in r.Diversions.Where(x => x.LegacyDivAf > 0.5 || x.EngineDivAf > 0.5 || x.LegacyRptUsedAf > 0.5))
+            Console.WriteLine($"  {x.StationId,-9}{x.Name,-17}{x.LegacyDivAf,10:F0}{x.EngineDivAf,10:F0}{x.LegacyNatAf,10:F0}{x.EngineNatAf,10:F0}{x.LegacyStorAf,10:F0}{x.EngineStorAf,10:F0}{x.EngineStorAf - x.LegacyStorAf,9:F0}{x.LegacyRptUsedAf,10:F0}{(x.LegacyStouseAf is double s ? s.ToString("F0") : "-"),10}");
+        double tl = r.Diversions.Sum(x => x.LegacyStorAf), te = r.Diversions.Sum(x => x.EngineStorAf);
+        Console.WriteLine($"  TOTAL storage: legacy {tl:N0} AF, engine {te:N0} AF, diff {te - tl:+#,0;-#,0} AF | div legacy {r.Diversions.Sum(x => x.LegacyDivAf):N0} engine {r.Diversions.Sum(x => x.EngineDivAf):N0}");
+        Console.WriteLine($"  CSVs: {r.ReachCsvPath}\n        {r.DiversionCsvPath}");
+    }
+}

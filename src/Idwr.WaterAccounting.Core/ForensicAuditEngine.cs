@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -94,14 +94,14 @@ public static partial class ForensicAuditEngine
                     if (stocryPosSum > days[0].Value + toleranceAf)
                         anomalies.Add(new ForensicAnomaly(basin.BasinId, yr, days[0].Key.ToString("yyyy-MM-dd"), 0, "BASIN_SYSTEM", "CARRYOVER_EXCEEDS_PHYS_DAY1", days[0].Value, stocryPosSum, stocryPosSum - days[0].Value, "HIGH", "Positive STOCRY sum > Day-1 physical storage"));
 
-                    double? prevPhys = null;
+                    double? prevPhys = null; DateOnly? prevD = null;
                     foreach (var (d, phys) in days)
                     {
                         if (maxCeiling > 0 && phys > maxCeiling + toleranceAf)
                             anomalies.Add(new ForensicAnomaly(basin.BasinId, yr, d.ToString("yyyy-MM-dd"), 0, "BASIN_RESERVOIRS", "PHYSICAL_EXCEEDS_CONTRACT_CAP", maxCeiling, phys, phys - maxCeiling, "MEDIUM", "Physical storage > basin contract cap"));
-                        if (prevPhys.HasValue && Math.Abs(phys - prevPhys.Value) > 150_000.0)
+                        if (prevPhys.HasValue && prevD.HasValue && (d.DayNumber - prevD.Value.DayNumber) <= 2 && Math.Abs(phys - prevPhys.Value) > 150_000.0)
                             anomalies.Add(new ForensicAnomaly(basin.BasinId, yr, d.ToString("yyyy-MM-dd"), 0, "BASIN_RESERVOIRS", "R_RECORD_SPIKE_OR_DROP", prevPhys.Value, phys, phys - prevPhys.Value, "HIGH", "Single-day R-record jump > 150,000 AF"));
-                        prevPhys = phys;
+                        prevPhys = phys; prevD = d;
                     }
                 }
             }
@@ -120,6 +120,7 @@ public static partial class ForensicAuditEngine
         var res = new Dictionary<int, Dictionary<int, double>>();
         var f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stocry").FirstOrDefault();
         if (string.IsNullOrEmpty(f.Content)) f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "cry").FirstOrDefault();
+        if (string.IsNullOrEmpty(f.Content)) f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").Where(x => x.Name.Contains("CAN", StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.Name.Contains("Final", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
         if (string.IsNullOrEmpty(f.Content)) return res;
         foreach (var line in f.Content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {

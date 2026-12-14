@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Idwr.WaterAccounting.Core;
@@ -34,15 +34,211 @@ public static partial class LegacySpaceholderLoader
         var map = new Dictionary<(int StationId, int Tier), double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         var stocry = Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stocry").FirstOrDefault() : default;
-        if (string.IsNullOrEmpty(stocry.Content)) return map;
-
-        foreach (var rawLine in stocry.Content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        if (!string.IsNullOrEmpty(stocry.Content))
         {
-            var m = StocryLineRegex().Match(rawLine);
+            // Fortran FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1)
+            (int Start, int Len)[] cols = { (27, 5), (32, 8), (40, 8), (48, 3), (51, 3) };
+            foreach (var rawLine in stocry.Content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (rawLine.Length < 48 || !int.TryParse(rawLine.AsSpan(0, 8).Trim(), out int stn)) continue;
+                if (rawLine[8] == 'S' || rawLine[8] == 's') continue;
+                for (int t = 1; t <= 5; t++)
+                {
+                    var (s, l) = cols[t - 1];
+                    if (rawLine.Length >= s + l && double.TryParse(rawLine.AsSpan(s, l).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double val) && val > 0.0)
+                        map[(stn, t)] = val;
+                }
+            }
+        }
+        if (map.Count > 0) return map;
+
+        string? storpt = FindStorageReportContent(dataDir, year);
+        int t3Idx = storpt?.IndexOf("TABLE  3", StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (t3Idx < 0) return map;
+        string t3 = storpt![t3Idx..];
+        int t4Idx = t3.IndexOf("TABLE  4", StringComparison.OrdinalIgnoreCase);
+        if (t4Idx > 0) t3 = t3[..t4Idx];
+        int contIdx = t3.IndexOf("CONTINUED", StringComparison.OrdinalIgnoreCase);
+        string p1 = contIdx > 0 ? t3[..contIdx] : t3;
+        string p2 = contIdx > 0 ? t3[contIdx..] : "";
+
+        foreach (var rawLine in p1.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var m = StorptSpaceLineRegex().Match(rawLine);
             if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
-            for (int t = 1; t <= 5; t++)
-                if (double.TryParse(m.Groups[t + 1].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double val) && val > 0.0)
-                    map[(stn, t)] = val;
+            var n = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
+            if (n.Count >= 7)
+            {
+                if (n[0] > 0) map[(stn, 1)] = n[0];
+                if (n[1] > 0) map[(stn, 2)] = n[1];
+                if (n[4] > 0) map[(stn, 3)] = n[4];
+            }
+        }
+        foreach (var rawLine in p2.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var m = StorptSpaceLineRegex().Match(rawLine);
+            if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
+            var n = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
+            if (n.Count >= 9)
+            {
+                if (n[0] > 0) map[(stn, 4)] = n[0];
+                if (n[3] > 0) map[(stn, 5)] = n[3];
+            }
+        }
+        return map;
+    }
+
+    /// <summary>Reads the BOISTO.FOR reservoir input (.STOIND, FORMAT(9X,A18,3F10.0): name, SPACE, FILL, EVAP; one row per reservoir K = tier 1..5)
+    /// and returns each tier's evaporation yield ratio PAVAIL(K) = (FILL - EVAP) / FILL (0 when FILL is 0). Empty when no .STOIND exists.</summary>
+    public static Dictionary<int, double> LoadReservoirYieldFactors(string dataDir, int year)
+    {
+        var map = new Dictionary<int, double>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        var stoind = Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stoind").FirstOrDefault() : default;
+        if (string.IsNullOrEmpty(stoind.Content))
+        {
+            foreach (var (tier, r) in ReadStorptTable1(dataDir, year)) map[tier] = r.Fill > 0.0 ? (r.Fill - r.Evap) / r.Fill : 0.0;
+            return map;
+        }
+        int k = 0;
+        foreach (var rawLine in stoind.Content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (rawLine.Length < 47 || k >= 5) continue;
+            double Fld(int start) => rawLine.Length >= start + 10 && double.TryParse(rawLine.AsSpan(start, 10).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0;
+            if (!double.TryParse(rawLine.AsSpan(27, 10).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out _)) continue;
+            double fill = Fld(37), evap = Fld(47);
+            map[++k] = fill > 0.0 ? (fill - evap) / fill : 0.0;
+        }
+        return map;
+    }
+
+    /// <summary>Reads the BOIWRA start-of-run system file (BOISYS1101.IND: CEV, GT(1..5), BRST(1..NSR) as 8F10.1 lines) and returns the
+    /// reservoir-right fill counters BRST keyed by right code jr (1-based). Empty when the year has no BOISYS1101 file.</summary>
+    public static Dictionary<int, double> LoadInitialRightFillCounters(string dataDir, int year)
+    {
+        var map = new Dictionary<int, double>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        var sys = Directory.Exists(yf)
+            ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").FirstOrDefault(f => f.Name.StartsWith("BOISYS1101", StringComparison.OrdinalIgnoreCase))
+            : default;
+        if (string.IsNullOrEmpty(sys.Content)) return LoadRightFillCountersFromPriorStorpt(dataDir, year);
+        var lines = sys.Content.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Trim().Length > 0).ToList();
+        if (lines.Count < 3) return map;
+        string brst = lines[2];
+        for (int k = 0; k * 10 < brst.Length; k++)
+            if (double.TryParse(brst.AsSpan(k * 10, Math.Min(10, brst.Length - k * 10)).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double v))
+                map[k + 1] = v;
+        return map;
+    }
+
+    /// <summary>BOISTO operational loss factor for the year (RRTOT = RTOT × factor; 0.96433 in WY2005, 0.99260 in WY2003), derived from STORPT
+    /// Table 4 as the most common "AFTER LOSS" / "TOTAL" ratio among accounts with a loss (exempt accounts have ratio 1). Null if not found.</summary>
+    public static double? LoadOperationalLossFactor(string dataDir, int year)
+    {
+        string? storpt = FindStorageReportContent(dataDir, year);
+        int t4 = storpt?.IndexOf("TABLE  4", StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (t4 < 0) return null;
+        int t5 = storpt!.IndexOf("TABLE  5", t4, StringComparison.OrdinalIgnoreCase);
+        var ratios = new List<double>();
+        foreach (var raw in storpt[t4..(t5 > t4 ? t5 : storpt.Length)].Split('\n'))
+        {
+            var m = StorptSpaceLineRegex().Match(raw.TrimEnd('\r').Replace('*', ' ')); // STORPT flags some entries with '*'
+            if (!m.Success || m.Groups[2].Value.Contains("TOTAL", StringComparison.OrdinalIgnoreCase)) continue;
+            var n = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : double.NaN).ToList();
+            if (n.Count < 2 || n[^2] < 1000.0 || double.IsNaN(n[^1])) continue;
+            double r = n[^1] / n[^2];
+            if (r is > 0.8 and < 0.99999) ratios.Add(r);
+        }
+        return ratios.Count == 0 ? null : ratios.GroupBy(r => Math.Round(r, 4)).OrderByDescending(g => g.Count()).First().Average();
+    }
+
+    /// <summary>Watermaster restart snapshots of the reservoir-right fill counters BRST(jr): BOISYS{MMDD}.IND files other than the Nov 1 start
+    /// (BOISYS1101) and the year's *.SYS file (BRST on the third 8F10.1 line). Several snapshots are combined by taking each right's maximum;
+    /// since counters only grow during the fill season, each value is a floor on the counter at the day of allocation.</summary>
+    public static Dictionary<int, double> LoadRestartFillCounters(string dataDir, int year)
+    {
+        var map = new Dictionary<int, double>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return map;
+        var files = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").Where(f => f.Name.StartsWith("BOISYS", StringComparison.OrdinalIgnoreCase) && !f.Name.StartsWith("BOISYS1101", StringComparison.OrdinalIgnoreCase))
+            .Concat(LegacyBasinBuilder.EnumerateLegacyFiles(yf, "sys"));
+        foreach (var f in files)
+        {
+            var lines = f.Content.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Trim().Length > 0).ToList();
+            if (lines.Count < 3) continue;
+            string brst = lines[2];
+            for (int k = 0; k * 10 < brst.Length; k++)
+                if (double.TryParse(brst.AsSpan(k * 10, Math.Min(10, brst.Length - k * 10)).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double v))
+                    map[k + 1] = Math.Max(map.GetValueOrDefault(k + 1), v);
+        }
+        return map;
+    }
+
+    /// <summary>Fallback start counters when a year has no BOISYS1101.IND: the prior year's STORPT Table 6 ("RESERVOIR TOTAL STORAGE -
+    /// OCTOBER 31": carryover + late fill per reservoir). Verified against WY2005 (Anderson exact; Lucky Peak = total + unused bank and
+    /// transfers; Arrowrock 2,000 AF high, apparently a manual adjustment). Reservoir rows map to right codes ARROWROCK→1, ANDERSON RANCH→3,
+    /// LUCKY PEAK→4, ANDERSON LST FIL→5, LUCKY PEAK LST FIL→6.</summary>
+    public static Dictionary<int, double> LoadRightFillCountersFromPriorStorpt(string dataDir, int year)
+    {
+        var map = new Dictionary<int, double>();
+        string? prior = FindStorageReportContent(dataDir, year - 1);
+        int t6 = prior?.IndexOf("TABLE 6", StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (t6 < 0) return map;
+        (string Label, int Jr)[] rows = { ("ANDERSON LST FIL", 5), ("LUCKY PEAK LST FIL", 6), ("ARROWROCK", 1), ("ANDERSON RANCH", 3), ("LUCKY PEAK", 4) };
+        foreach (var raw in prior![t6..].Split('\n').Skip(1))
+        {
+            string line = raw.TrimEnd('\r');
+            if (line.Contains("TABLE", StringComparison.OrdinalIgnoreCase)) break;
+            string t = line.Trim();
+            var nums = Regex.Matches(t, @"-?\d+\.\d").Select(x => double.Parse(x.Value, CultureInfo.InvariantCulture)).ToList();
+            if (nums.Count == 0) continue;
+            if (t.StartsWith("UNUSED BANK", StringComparison.OrdinalIgnoreCase)) { map[4] = map.GetValueOrDefault(4) + nums[^1]; continue; }
+            var hit = rows.FirstOrDefault(r => t.StartsWith(r.Label, StringComparison.OrdinalIgnoreCase));
+            if (hit.Label is not null) map[hit.Jr] = map.GetValueOrDefault(hit.Jr) + nums[^1];
+        }
+        return map;
+    }
+
+    /// <summary>Reservoir storage-right caps RST(1..6) from the year's own BOIWRA source (non-comment "DATA RST/.../"), or null if absent.</summary>
+    public static double[]? LoadStorageRightCapsFromFortran(string dataDir, int year)
+    {
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return null;
+        foreach (var f in LegacyBasinBuilder.EnumerateLegacyFiles(yf, "for").Concat(LegacyBasinBuilder.EnumerateLegacyFiles(yf, "wrafor")))
+            foreach (var raw in f.Content.Split('\n'))
+            {
+                if (raw.Length == 0 || raw[0] is 'C' or 'c' or '*' or '!') continue;
+                var m = Regex.Match(raw, @"DATA\s+RST\s*/([^/]+)/", RegexOptions.IgnoreCase);
+                if (!m.Success) continue;
+                var caps = m.Groups[1].Value.Split(',').Select(s => double.TryParse(s.Trim().TrimEnd('.'), NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : double.NaN).ToArray();
+                if (caps.Length >= 4 && caps.All(c => !double.IsNaN(c))) return caps;
+            }
+        // No source for the year: STORPT Table 1 SPACE per reservoir (Arrowrock = RST1 + RST2, split 260,624 + 11,600 as in every year's RST).
+        var t1 = ReadStorptTable1(dataDir, year);
+        if (!t1.TryGetValue(1, out var arrow)) return null;
+        double jr2 = Math.Min(11600.0, arrow.Space);
+        return new[] { arrow.Space - jr2, jr2, t1.GetValueOrDefault(2).Space, t1.GetValueOrDefault(3).Space, t1.GetValueOrDefault(4).Space, t1.GetValueOrDefault(5).Space };
+    }
+
+    /// <summary>STORPT Table 1 ("STORED WATER BY RESERVOIR": SPACE, FILL, EVAPORATION, YIELD) keyed by contract tier:
+    /// ARROWROCK→1, ANDERSON RANCH→2, LUCKY PEAK→3, ANDERSON LST FIL→4, LUCKY PEAK LST FIL→5. Same data BOISTO reads from .STOIND.</summary>
+    public static Dictionary<int, (double Space, double Fill, double Evap)> ReadStorptTable1(string dataDir, int year)
+    {
+        var map = new Dictionary<int, (double, double, double)>();
+        string? storpt = FindStorageReportContent(dataDir, year);
+        int t1 = storpt?.IndexOf("TABLE  1", StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (t1 < 0) return map;
+        (string Label, int Tier)[] rows = { ("ANDERSON LST FIL", 4), ("LUCKY PEAK LST FIL", 5), ("ARROWROCK", 1), ("ANDERSON RANCH", 2), ("LUCKY PEAK", 3) };
+        foreach (var raw in storpt![t1..].Split('\n').Skip(1))
+        {
+            string t = raw.Trim();
+            if (t.StartsWith("TOTAL", StringComparison.OrdinalIgnoreCase) || t.Contains("TABLE", StringComparison.OrdinalIgnoreCase)) break;
+            var hit = rows.FirstOrDefault(r => t.StartsWith(r.Label, StringComparison.OrdinalIgnoreCase));
+            if (hit.Label is null) continue;
+            var nums = Regex.Matches(t, @"-?\d+\.\d").Select(x => double.Parse(x.Value, CultureInfo.InvariantCulture)).ToList();
+            if (nums.Count >= 3) map[hit.Tier] = (nums[0], nums[1], nums[2]);
         }
         return map;
     }
@@ -87,3 +283,4 @@ public static partial class LegacySpaceholderLoader
         return byStn.Count;
     }
 }
+

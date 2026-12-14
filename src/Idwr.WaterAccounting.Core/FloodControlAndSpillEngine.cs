@@ -1,4 +1,4 @@
-namespace Idwr.WaterAccounting.Core;
+﻿namespace Idwr.WaterAccounting.Core;
 
 public record DailyFloodAndSpillResult(
     double OutletSpillAf,
@@ -13,7 +13,7 @@ public record DailyFloodAndSpillResult(
 public static class FloodControlAndSpillEngine
 {
     /// <summary>
-    /// Routes any leftover physical fill after contracted tiers (Tier < 98) are satisfied into UNCONTRACTED_SYSTEM__T99.
+    /// Routes any leftover physical fill after contracted tiers (Tier &lt; 98) are satisfied into UNCONTRACTED_SYSTEM__T99.
     /// </summary>
     public static double AccrueUncontractedOverflow(List<SpaceholderAccount> accounts, double remainingFillAf)
     {
@@ -66,7 +66,7 @@ public static class FloodControlAndSpillEngine
             double remEvac = paperSum - curPhysStorageAf;
             bool isEvacDrop = deltaPhysStorageAf < 0;
 
-            foreach (var tierGrp in accounts.Where(a => a.Balance > 0).GroupBy(a => a.Tier).OrderByDescending(g => g.Key))
+            foreach (var tierGrp in accounts.Where(a => a.Balance > 0 && a.Tier >= 98).GroupBy(a => a.Tier).OrderByDescending(g => g.Key))
             {
                 if (remEvac <= 1e-6) break;
                 double grpBal = tierGrp.Sum(a => a.Balance);
@@ -96,14 +96,7 @@ public static class FloodControlAndSpillEngine
             paperSum = accounts.Sum(a => a.Balance);
         }
 
-        if (paperSum > 0 && Math.Abs(paperSum - curPhysStorageAf) > 0.01)
-        {
-            double scale = curPhysStorageAf / paperSum;
-            foreach (var a in accounts)
-                a.Balance = (a.ContractSpace > 0 && a.Tier < 99)
-                    ? Math.Min(a.ContractSpace, a.Balance * scale)
-                    : a.Balance * scale;
-        }
+        if (curPhysStorageAf > paperSum + 0.01) AccrueUncontractedOverflow(accounts, curPhysStorageAf - paperSum);
 
         return new DailyFloodAndSpillResult(
             Math.Round(outletSpillAf, 2),
@@ -113,3 +106,7 @@ public static class FloodControlAndSpillEngine
             0.0);
     }
 }
+
+
+
+

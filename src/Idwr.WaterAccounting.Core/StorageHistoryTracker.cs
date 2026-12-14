@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -79,9 +79,20 @@ public static partial class StorageHistoryTracker
                 {
                     var acct = accounts.FirstOrDefault(a => a.Name.Equals(ev.AccountName, StringComparison.OrdinalIgnoreCase))
                         ?? accounts.Where(a => a.Name.StartsWith($"USER_{ev.StationId}__T", StringComparison.OrdinalIgnoreCase)).OrderBy(a => a.Tier).FirstOrDefault();
-                    if (acct is null || Math.Abs(ev.TransferDeltaAf) < 0.01) break;
-                    double actual = ev.TransferDeltaAf < 0 ? -Math.Min(acct.Balance, Math.Abs(ev.TransferDeltaAf)) : Math.Min(Math.Max(0.0, acct.ContractSpace - acct.Balance), ev.TransferDeltaAf);
-                    acct.Balance += actual;
+                    if (acct is null && ev.TransferDeltaAf > 0) { acct = new SpaceholderAccount { Name = ev.AccountName, Tier = ev.Tier, ContractSpace = 0, Balance = 0, ReachIndex = ev.ReachIndex, IsStreamflowAcct = ev.IsStreamflowAcct || ev.StationId is 13201990 or 13201991 or 99999200 }; accounts.Add(acct); } if (acct is null || Math.Abs(ev.TransferDeltaAf) < 0.01) break;
+                    double actual;
+                    if (ev.TransferDeltaAf < 0)
+                    {
+                        // A user's transfer out applies to the user's total storage (BOISTO RTOT), so draw across all of its tier accounts.
+                        double need = -ev.TransferDeltaAf; actual = 0.0;
+                        foreach (var ua in accounts.Where(a => a == acct || a.Name.StartsWith($"USER_{ev.StationId}__T", StringComparison.OrdinalIgnoreCase)).Distinct().OrderBy(a => a.Tier))
+                        {
+                            double take = Math.Min(ua.Balance, need);
+                            ua.Balance -= take; need -= take; actual -= take;
+                            if (need <= 1e-6) break;
+                        }
+                    }
+                    else { actual = ev.TransferDeltaAf; acct.Balance += actual; }
                     if (uncontracted is not null) uncontracted.Balance = Math.Max(0.0, uncontracted.Balance - actual);
                     break;
                 }
@@ -142,7 +153,7 @@ public static partial class StorageHistoryTracker
                 if (t5Idx > 0) t4 = t4[..t5Idx];
                 foreach (var line in t4.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var m = TableRowRegex().Match(line);
+                    var m = TableRowRegex().Match(line.Replace('*', ' ')); // STORPT flags some entries with '*' (e.g. WY2003 "1789.0*")
                     if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
                     var nums = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
@@ -150,7 +161,7 @@ public static partial class StorageHistoryTracker
                     {
                         double netXfer = nums[^4] + nums[^3]; // TRANSFERS + RNT POOL
                         if (Math.Abs(netXfer) >= 0.5)
-                            events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 9, 15), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, netXfer, Notes: $"WY{yd.Year} STORPT Table 4 Transfers ({nums[^4]:+0.0;-0.0}) + Rental Pool ({nums[^3]:+0.0;-0.0})"));
+                            events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 6, 1), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, netXfer, Notes: $"WY{yd.Year} STORPT Table 4 Transfers ({nums[^4]:+0.0;-0.0}) + Rental Pool ({nums[^3]:+0.0;-0.0})")); if (stn is 99999200 or 99999950 or 99999300 && netXfer > 0) events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 8, 15), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, -netXfer, Notes: $"WY{yd.Year} Instream/Pool release"));
                     }
                 }
             }
@@ -168,3 +179,5 @@ public static partial class StorageHistoryTracker
         return events.Count;
     }
 }
+
+

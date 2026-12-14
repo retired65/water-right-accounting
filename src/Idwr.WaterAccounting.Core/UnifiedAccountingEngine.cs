@@ -1,4 +1,4 @@
-﻿using System.Data.OleDb;
+using System.Data.OleDb;
 using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
@@ -29,6 +29,23 @@ public static class UnifiedAccountingEngine
         return rules;
     }
 
+    /// <summary>Per reach, the gaged inflow that is natural flow entering the lumped model: the full upstream inflow of a headwater reach
+    /// (no reach drains into its upstream gage), otherwise only the tributary inflow gages (upstream inflow minus the feeding reach's outflow).</summary>
+    public static Dictionary<int, double> ComputeGagedNaturalInflows(BasinConfiguration basin, IReadOnlyList<DailyReachObservation> obs)
+    {
+        var result = new Dictionary<int, double>();
+        var obsByReach = obs.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
+        foreach (var rDef in basin.Reaches)
+        {
+            if (!obsByReach.TryGetValue(rDef.ReachIndex, out var o)) continue;
+            var feeder = basin.Reaches.FirstOrDefault(p => p.ReachIndex != rDef.ReachIndex && p.DownstreamGageStn == rDef.UpstreamGageStn);
+            double inflow = feeder is null ? o.UpstreamGageAf
+                : Math.Max(0.0, o.UpstreamGageAf - (obsByReach.TryGetValue(feeder.ReachIndex, out var fo) ? fo.DownstreamGageAf : 0.0));
+            if (inflow > 0.0) result[rDef.ReachIndex] = inflow;
+        }
+        return result;
+    }
+
     public static YearlyRunSummary? RunYear(
         BasinConfiguration basin,
         string dataDir,
@@ -45,7 +62,7 @@ public static class UnifiedAccountingEngine
         var alcTxt = (!hstTxt.Contains("R19") && !hstTxt.Contains("R20")) ? FindAnyExtForYear(dataDir, year, "alc") : null;
         if (alcTxt is not null) hstTxt += "\n" + alcTxt;
 
-        List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach)); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
+        List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : null)); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
         if (dates.Count < 30) return null;
@@ -57,6 +74,8 @@ public static class UnifiedAccountingEngine
             sh => sh.StationId,
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
 
+        var tierYield = LegacySpaceholderLoader.LoadReservoirYieldFactors(dataDir, year);
+        double opLossFactor = (basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadOperationalLossFactor(dataDir, year) : null) ?? 0.96433;
         var rentalMgr = RentalPoolManager.LoadFromFile(rentalLeasesPath);
         var rentalPools = new List<ReservoirStoragePool>();
         foreach (var tierGrp in accounts.GroupBy(a => a.Tier))
@@ -74,13 +93,41 @@ public static class UnifiedAccountingEngine
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
         int maxReach = Math.Max(1, basin.Reaches.Count);
         var cumulativeRightVolAf = new Dictionary<string, double>();
+        // BOISTO applies STORPT Table 4 transfers / rental pool after evaporation and before operational loss, so hold them for the allocation day.
+        var deferredTransfers = basin.UseLegacyBoiseFillCounters && storageChanges is { Count: > 0 }
+            ? storageChanges.Where(e => e.ChangeType == StorageChangeType.StorageTransfer && e.Notes?.Contains("STORPT Table 4", StringComparison.OrdinalIgnoreCase) == true).ToList()
+            : new List<StorageChangeEvent>();
+        var dailyStorageChanges = deferredTransfers.Count > 0 ? storageChanges!.Except(deferredTransfers).ToList() : storageChanges;
+        var restartCounters = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadRestartFillCounters(dataDir, year) : new Dictionary<int, double>();
+        var finalFills = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.ReadStorptTable1(dataDir, year) : new Dictionary<int, (double Space, double Fill, double Evap)>();
+        var gainHistory = new Dictionary<int, Queue<double>>();
+        bool boiseFill = basin.UseLegacyBoiseFillCounters;
+        double lpRightCapAf = rights.Where(r => r.IsStorageRight && r.RightTypeCode == 4).Select(r => r.MaxVolumeAf).DefaultIfEmpty(double.PositiveInfinity).Min();
+        if (boiseFill)
+        {
+            var startCounters = LegacySpaceholderLoader.LoadInitialRightFillCounters(dataDir, year);
+            foreach (var (jr, af) in startCounters)
+                cumulativeRightVolAf[$"RES_JR_{jr}"] = af;
+            // The starting counter (BRST) includes fill stored since the Aug 15 reset (late fill) on top of carryover. BOISTO allots each
+            // reservoir's FILL = final BRST, so that late fill belongs to this year's accounts: credit counter − tier balance pro rata by space,
+            // taking it from the uncontracted pool so physical storage is unchanged.
+            if (carryForwardAccounts is not { Count: > 0 })
+                foreach (var (tier, codes) in StorageAllocator.TierRightCodes)
+                {
+                    var tierAccts = accounts.Where(a => a.Tier == tier).ToList();
+                    double credit = codes.Sum(c => startCounters.GetValueOrDefault(c)) - tierAccts.Sum(a => a.Balance);
+                    if (credit <= 0.5 || tierAccts.Count == 0) continue;
+                    double placed = StorageAllocator.FillTierProRataBySpace(tierAccts, credit);
+                    if (accounts.FirstOrDefault(a => a.Name == "UNCONTRACTED_SYSTEM__T99") is { } unc) unc.Balance = Math.Max(0.0, unc.Balance - placed);
+                }
+        }
         var wmAudit = adjustmentAuditOut ?? new List<WatermasterAuditEntry>();
         var wmLeases = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in dates)
         {
             WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
-            StorageHistoryTracker.ApplyEventsForDate(accounts, storageChanges, d);
+            StorageHistoryTracker.ApplyEventsForDate(accounts, dailyStorageChanges, d); foreach (var a in accounts) if (a.Name.StartsWith("USER_") && int.TryParse(a.Name.Split("__")[0].AsSpan(5), out int aStn)) { if (!stnToSub.TryGetValue(aStn, out var sl)) stnToSub[aStn] = sl = new(); if (!sl.Contains(a.Name)) sl.Add(a.Name); }
             var obsList = obsByDate.GetValueOrDefault(d, new());
             double curPhys = physByDate.GetValueOrDefault(d);
             double deltaS = curPhys - prevPhys;
@@ -89,12 +136,40 @@ public static class UnifiedAccountingEngine
             var returnsByReach = returnCalc.ComputeDailyReturnFlows(obsList);
             var adjustedObs = obsList.Select(o => o with { ReturnFlowsAf = returnsByReach.GetValueOrDefault(o.ReachIndex, o.ReturnFlowsAf) }).ToList();
             var reachBalances = ReachGainCalculator.ComputeAllReaches(basin.Reaches, adjustedObs, router);
-            var reachGains = reachLossMode == ReachLossAllocationMode.Proportional ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+            // BOIWRA carries signed reach gains (a losing reach reduces natural flow downstream); the default write-off mode clips losses to zero.
+            var reachGains = (reachLossMode == ReachLossAllocationMode.Proportional || basin.SignedReachGains) ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+            // Natural flow at reach r = gaged headwater/tributary inflows + reach gains. Reach gains net out the upstream gage, so headwater gages
+            // (reach with no upstream reach) and tributary inflow gages must be added back or the allocator only sees local ungaged gains.
+            // BOIWRA 25-1: allocate with each reach's gain averaged over its trailing IDA(L)-day window.
+            foreach (var (gr, nDays) in basin.GainAveragingDays)
+            {
+                if (nDays <= 1 || !reachGains.ContainsKey(gr)) continue;
+                if (!gainHistory.TryGetValue(gr, out var hist)) gainHistory[gr] = hist = new Queue<double>();
+                hist.Enqueue(reachGains[gr]);
+                while (hist.Count > nDays) hist.Dequeue();
+                reachGains[gr] = hist.Average();
+            }
+            var headIn = ComputeGagedNaturalInflows(basin, adjustedObs);
+            foreach (var (hr, headAf) in headIn) reachGains[hr] = reachGains.GetValueOrDefault(hr) + headAf;
+            // Cumulative natural flow at each reach's downstream end before any allocation (legacy .RPT "NATURAL FLOW").
+            var reachNatural = new Dictionary<int, double>(); double cumNatural = 0.0;
+            for (int r = 1; r <= maxReach; r++) { cumNatural = basin.SignedReachGains ? cumNatural + reachGains.GetValueOrDefault(r) : Math.Max(0.0, cumNatural + reachGains.GetValueOrDefault(r)); reachNatural[r] = Math.Round(cumNatural, 1); }
+
+            // BOIWRA 28-2: until the Lucky Peak right fills, F&G + USBR instream releases come from carryover, so they reduce that right's
+            // fill counter and the space can refill. Skipped Jul 2 – Oct 31 (day 183–304) so the storage-use program charges them instead.
+            if (boiseFill && d.DayOfYear is <= 182 or >= 305 && Math.Abs(lpRightCapAf - cumulativeRightVolAf.GetValueOrDefault("RES_JR_4")) > 0.02)
+            {
+                double insAf = adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("INSTREAM_")).Sum(kv => kv.Value);
+                if (insAf > 0) cumulativeRightVolAf["RES_JR_4"] = cumulativeRightVolAf.GetValueOrDefault("RES_JR_4") - insAf;
+            }
 
             var nfResult = solverMode == SolverMode.Iterative
                 ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode)
                 : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode);
             totNfAccrual += nfResult.ReservoirNaturalFlowAccrualAf;
+            // BOIWRA 40-2: on Aug 15 (day 227) reset reservoir fill counters to zero to allow new (late) fill.
+            if (boiseFill && d.Month == 8 && d.Day == 15)
+                foreach (var k in cumulativeRightVolAf.Keys.Where(k => k.StartsWith("RES_JR_")).ToList()) cumulativeRightVolAf[k] = 0.0;
 
             lossHistory.Enqueue(reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.ConveyanceLossAf));
             if (lossHistory.Count > windowDays) lossHistory.Dequeue();
@@ -123,8 +198,38 @@ public static class UnifiedAccountingEngine
                 }
             }
 
+            // Final fill per reservoir (BOISTO allots FILL = final BRST, STORPT Table 1 = STOIND FILL). The legacy fill keeps counting past the
+            // model's allocation day (physical peak) and can be cut by watermaster restarts (e.g. WY2004 Arrowrock 272,224 -> 252,261), so on
+            // the allocation day, before evaporation and operational loss, each tier is set to its Table 1 fill in both directions. Years without
+            // Table 1 fall back to the restart snapshots (BOISYS{MMDD}.IND / *.SYS) as floors, since counters only grow during the fill season.
+            // Water moves between the tier's accounts (pro rata by space) and late/uncontracted storage.
+            if (d == peakDt && (finalFills.Count > 0 || restartCounters.Count > 0) && carryForwardAccounts is not { Count: > 0 })
+                foreach (var (tier, codes) in StorageAllocator.TierRightCodes)
+                {
+                    bool hasFinal = finalFills.TryGetValue(tier, out var ff);
+                    if (!hasFinal && !codes.Any(restartCounters.ContainsKey)) continue;
+                    double target = hasFinal ? ff.Fill : codes.Sum(c => restartCounters.GetValueOrDefault(c));
+                    double current = codes.Sum(c => cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{c}"));
+                    double delta = target - current;
+                    if (!hasFinal && delta <= 0.0) continue;
+                    // Counter bookkeeping: the tier's first right absorbs the change (e.g. Arrowrock jr1 before jr2).
+                    cumulativeRightVolAf[$"RES_JR_{codes[0]}"] = cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{codes[0]}") + delta;
+                    var tierAccts = accounts.Where(a => a.Tier == tier).ToList();
+                    var pool = accounts.Where(a => a.Name is "LATE_SEASON_FILL__T98" or "UNCONTRACTED_SYSTEM__T99").OrderByDescending(a => a.Tier).ToList();
+                    if (delta > 0.5)
+                    {
+                        double placed = StorageAllocator.FillTierProRataBySpace(tierAccts, delta);
+                        foreach (var src in pool) { double take = Math.Min(src.Balance, placed); src.Balance -= take; placed -= take; if (placed <= 1e-6) break; }
+                    }
+                    else if (delta < -0.5)
+                    {
+                        double removed = StorageAllocator.DrainTierProRataBySpace(tierAccts, -delta);
+                        if (pool.LastOrDefault() is { } unc) unc.Balance += removed;
+                    }
+                }
             totNfAccrual += StorageAllocator.StepDailyStorage(
-                basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt);
+                basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,
+                d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null);
             if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.ApplyTransactionsForDate(accounts, adjustments, d, wmAudit, wmLeases);
 
             double netPass = Math.Max(0.0, nfResult.PassThroughAtOutletAf);
@@ -157,7 +262,7 @@ public static class UnifiedAccountingEngine
             var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1));
             var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
-                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb);
+                dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb, reachNatural);
             ledger.Add(dayEntry);
             onDaySolved?.Invoke(dayEntry);
         }
@@ -278,4 +383,5 @@ public static class UnifiedAccountingEngine
         }
     }
 }
+
 

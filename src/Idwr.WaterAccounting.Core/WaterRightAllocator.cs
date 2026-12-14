@@ -1,8 +1,8 @@
-﻿using Idwr.WaterAccounting.Core.Accounting;
+using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 /// <summary>Captures daily natural-flow allocations by diversion station, reservoir accrual, outlet pass-through, instream flow satisfaction, and reach conveyance losses.</summary>
-public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null);
+public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null, Dictionary<int, double>? ReservoirAccrualByRightCodeAf = null);
 
 /// <summary>Allocates daily natural flow in priority-date order across legacy reach models and directed GIS river networks, supporting both NaturalFlowWriteOff and Proportional reach-loss modes.</summary>
 public static class WaterRightAllocator
@@ -26,10 +26,11 @@ public static class WaterRightAllocator
 
         double cumNat = 0.0;
         var remNat = new Dictionary<int, double>();
-        for (int r = 1; r <= maxReach; r++) { cumNat += reachGains.GetValueOrDefault(r); remNat[r] = cumNat; }
+        // With signed gains, BOIWRA carries a negative cumulative natural flow downstream (a losing reach above can zero out natural flow below).
+        for (int r = 1; r <= maxReach; r++) { cumNat = basin?.SignedReachGains == true ? cumNat + reachGains.GetValueOrDefault(r) : Math.Max(0.0, cumNat + reachGains.GetValueOrDefault(r)); remNat[r] = cumNat; }
         var nfAllocByStn = new Dictionary<int, double>();
         var instreamByStn = new Dictionary<int, double>();
-        double reservoirAccrualAf = 0.0;
+        double reservoirAccrualAf = 0.0; var resAccrualByCode = new Dictionary<int, double>();
 
         foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
         {
@@ -45,13 +46,27 @@ public static class WaterRightAllocator
                 if (wr.IsStorageRight)
                 {
                     double take = Math.Min(maxRightAf, avail);
-                    if (take > 0) { reservoirAccrualAf += take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); for (int r = rStart; r <= maxReach; r++) remNat[r] -= take; }
+                    if (take > 0) { reservoirAccrualAf += take; resAccrualByCode[wr.RightTypeCode] = resAccrualByCode.GetValueOrDefault(wr.RightTypeCode) + take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); for (int r = rStart; r <= maxReach; r++) remNat[r] -= take; }
                 }
                 else if (wr.IsInstreamFlowRight)
                 {
                     int stn = ParseStationFromOwner(wr.OwnerName);
-                    double sat = Math.Min(maxRightAf, avail);
-                    if (sat > 0 && stn > 0) { instreamByStn[stn] = instreamByStn.GetValueOrDefault(stn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); }
+                    double insTarget = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"INSTREAM_{stn}").Sum(kv => kv.Value);
+                    int insReach = Math.Clamp(basin?.StationToReach.GetValueOrDefault(stn, rStart) ?? rStart, 1, maxReach);
+                    double sat = insTarget > 0 ? Math.Min(maxRightAf, Math.Max(0.0, insTarget - instreamByStn.GetValueOrDefault(stn))) : maxRightAf;
+                    if (basin?.LegacyFlowRightLimits == true)
+                    {
+                        // BOIWRA labels 160/98/144: a flow right (JJ<0) is limited by its own reach's remaining natural flow RF(IR) only, and by
+                        // the reach's actual flow less what this station already received today (CHK = AF(IR) + RD(IC)). At the operational-flow
+                        // station (I13) the fish-flow release (F&G + USBR, stored water) is also deducted.
+                        double actualAf = obsList.Where(o => o.ReachIndex == insReach).Sum(o => o.DownstreamGageAf);
+                        double chk = actualAf - instreamByStn.GetValueOrDefault(stn);
+                        if (stn == basin.FishFlowReducedOperationalStn)
+                            chk -= obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("INSTREAM_")).Sum(kv => kv.Value);
+                        sat = Math.Min(sat, Math.Min(remNat.GetValueOrDefault(insReach), Math.Max(0.0, chk)));
+                    }
+                    else sat = Math.Min(sat, avail);
+                    if (sat > 0 && stn > 0) { instreamByStn[stn] = instreamByStn.GetValueOrDefault(stn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); remNat[insReach] = Math.Max(0.0, remNat[insReach] - sat); } // BOIWRA label 162: instream (JJ<0) reduces only its own reach's RF; upstream juniors see it via min over downstream reaches
                 }
                 else if (wr.OwnerName.StartsWith("STN_"))
                 {
@@ -69,7 +84,7 @@ public static class WaterRightAllocator
                 }
             }
         }
-        return new NaturalFlowAllocationResult(nfAllocByStn, reservoirAccrualAf, remNat.GetValueOrDefault(maxReach), null, instreamByStn);
+        return new NaturalFlowAllocationResult(nfAllocByStn, reservoirAccrualAf, remNat.GetValueOrDefault(maxReach), null, instreamByStn, ReservoirAccrualByRightCodeAf: resAccrualByCode);
     }
     /// <summary>Allocates natural flow along the directed GIS river spine with immediate loop-return crediting (GetImmediateLoopReturns) and reach-start / UpstreamGageStn fallbacks for un-gaged tributary headwaters.</summary>
     private static NaturalFlowAllocationResult AllocateAlongDirectedNetwork(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> reachGains, RiverNetwork network, DateOnly? currentDate, Dictionary<string, double>? cumulativeRightVolumeAf, BasinConfiguration? basin)
@@ -297,7 +312,7 @@ public static class WaterRightAllocator
         var nfAllocByStn = new Dictionary<int, double>();
         var instreamByStn = new Dictionary<int, double>();
         var branchRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
-        double resAccrual = 0.0;
+        double resAccrual = 0.0; var gisResAccrualByCode = new Dictionary<int, double>();
 
         foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
         {
@@ -325,6 +340,7 @@ public static class WaterRightAllocator
                     if (take > 0)
                     {
                         resAccrual += take;
+                        gisResAccrualByCode[wr.RightTypeCode] = gisResAccrualByCode.GetValueOrDefault(wr.RightTypeCode) + take;
                         RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf);
                         foreach (var n in downPath) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
                     }
@@ -333,7 +349,7 @@ public static class WaterRightAllocator
                 {
                     string targetId = (primaryStn > 0 && stnNodeMap.TryGetValue(primaryStn, out var nId)) ? nId : (reachStartMap.GetValueOrDefault(wr.ReachIndex) ?? topo[0].NodeId);
                     double sat = Math.Min(remRightAf, GetPathAvail(targetId));
-                    if (sat > 0 && primaryStn > 0) { instreamByStn[primaryStn] = instreamByStn.GetValueOrDefault(primaryStn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); }
+                    if (sat > 0 && primaryStn > 0) { instreamByStn[primaryStn] = instreamByStn.GetValueOrDefault(primaryStn) + sat; RecordSeasonalUsage(wr, sat, cumulativeRightVolumeAf); var deb = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (var n in GetDown(ResolveSourceRiverNode(targetId))) if (!IsCanalNode(n) && deb.Add(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - sat); }
                 }
                 else if (primaryStn > 0)
                 {
@@ -387,7 +403,7 @@ public static class WaterRightAllocator
             if (lastGage is not null) outletNodes.Add(lastGage);
             else if (topo.Count > 0) outletNodes.Add(topo[^1]);
         }
-        return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn);
+        return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn, ReservoirAccrualByRightCodeAf: gisResAccrualByCode);
     }
 
     /// <summary>Allocates natural flow along the GIS spine while partitioning reach conveyance losses proportionally between natural flow and stored water.</summary>
@@ -543,8 +559,11 @@ public static class WaterRightAllocator
         return new NaturalFlowAllocationResult(nfByStn, resAcc, nodes.Count > 0 ? nodes[^1].RemainingNaturalOutflowCfs : 0.0, null, insByStn, nodes.ToDictionary(n => n.ReachId, n => n.NaturalFlowLossCfs), nodes.ToDictionary(n => n.ReachId, n => n.StoredFlowLossCfs));
     }
     private static int ParseStationFromOwner(string ownerName) => (ownerName.StartsWith("STN_") && int.TryParse(ownerName.AsSpan(4), out int stn)) ? stn : 0;
-    private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) => double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf) ? double.PositiveInfinity : Math.Max(0.0, wr.SeasonalVolumeLimitAf - (cum?.GetValueOrDefault(wr.RightId, 0.0) ?? 0.0));
-    private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is not null && !double.IsPositiveInfinity(wr.SeasonalVolumeLimitAf)) cum[wr.RightId] = cum.GetValueOrDefault(wr.RightId) + takeAf; }
+    /// <summary>Seasonal volume cap: the right's SVL, further limited by MaxVolumeAf only for reservoir storage rights (RST). Diversion rights
+    /// treat MaxVolumeAf &lt;= 0 as "no volume limit", so it must not cap them.</summary>
+    private static double SeasonalCapAf(WaterRight wr) => wr.IsStorageRight && wr.MaxVolumeAf > 0.0 ? Math.Min(wr.SeasonalVolumeLimitAf, wr.MaxVolumeAf) : wr.SeasonalVolumeLimitAf;
+    private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) { double cap = SeasonalCapAf(wr); string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; return double.IsPositiveInfinity(cap) ? double.PositiveInfinity : Math.Max(0.0, cap - (cum?.GetValueOrDefault(key, 0.0) ?? 0.0)); }
+    private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is null) return; double cap = SeasonalCapAf(wr); if (!double.IsPositiveInfinity(cap)) { string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; cum[key] = cum.GetValueOrDefault(key) + takeAf; } }
 
     /// <summary>Iteratively solves daily natural-flow allocation and lagged return-flow feedback until station allocations converge within <paramref name="toleranceAf"/>.</summary>
     public static NaturalFlowAllocationResult AllocateIterative(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> baseReachGains, ReturnFlowCalculator? returnCalc, int maxReach, double toleranceAf = 0.05, int maxIterations = 25, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
@@ -568,6 +587,10 @@ public static class WaterRightAllocator
         return latest;
     }
 }
+
+
+
+
 
 
 

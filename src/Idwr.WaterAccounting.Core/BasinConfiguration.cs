@@ -6,6 +6,21 @@ namespace Idwr.WaterAccounting.Core;
 public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string ReservoirName, string PriorityDate, double CapacityAf, string OfficialWaterRight = "");
 public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity);
 public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
+public class LegacyEvaporationConfig
+{
+    public int PanReservoirStn { get; set; }
+    public double DefaultPanInPerDay { get; set; } = 0.175;
+    public double MinValidPanIn { get; set; } = 0.05;
+    public double MaxValidPanIn { get; set; } = 0.50;
+    public double LakePanCoefficient { get; set; } = 0.7;
+    public double MinPrecipIn { get; set; } = 0.1;
+    public int SeasonStartDoy { get; set; } = 91;
+    public int SeasonEndDoy { get; set; } = 304;
+    public List<LegacyEvaporationReservoir> Reservoirs { get; set; } = new();
+}
+/// <summary>Content–surface-area curve: <see cref="SurfaceAreaKac"/>[i] (1000 acres) at contents i × <see cref="ContentIntervalKaf"/> (1000 AF).</summary>
+public record LegacyEvaporationReservoir(int StationId, double PanFactor, double ContentIntervalKaf, double[] SurfaceAreaKac);
+public record DiversionDerivationRule(int ParentStn, int ChildStn, double? FractionOfParent = null, string Note = "");
 public record SpaceholderDefinition(int StationId, string Name, int ReachIndex, Dictionary<int, double> TierCapacitiesAf, double StaticShrinkageRate = 0.0, bool IsStreamflowAcct = false);
 
 public class BasinConfiguration
@@ -26,6 +41,29 @@ public class BasinConfiguration
     public int LateSeasonResetMonth { get; set; } = 11;
     public int LateSeasonResetDay { get; set; } = 1;
     public bool DefaultSlidingScale { get; set; } = false;
+    /// <summary>StorageReport mode: after the day of allocation, all fill is held as late-season fill (T98) instead of refilling contract space (Boise BOISTO).</summary>
+    public bool HoldFillAfterAllocation { get; set; } = false;
+    /// <summary>First month of the accounting year read from the .HST (run spans this month of the prior year through Oct 31). Boise BOIWRA runs Nov 1 – Oct 31.</summary>
+    public int AccountingYearStartMonth { get; set; } = 10;
+    /// <summary>Boise BOIWRA reservoir-right fill counters (BRST): seed from BOISYS1101.IND, reduce the Lucky Peak right (jr4) by F&amp;G + USBR
+    /// instream releases until it fills (section 28-2, skipped Jul 2 – Oct 31), and reset all counters on Aug 15 (section 40-2).</summary>
+    public bool UseLegacyBoiseFillCounters { get; set; } = false;
+    /// <summary>Engine reach index → legacy .RPT reach number with the same downstream end, for the daily flow validator.</summary>
+    public Dictionary<int, int> LegacyRptReachMap { get; set; } = new();
+    /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
+    /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
+    /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>
+    public List<DiversionDerivationRule> DiversionDerivations { get; set; } = new();
+    /// <summary>BOIWRA flow-right (JJ&lt;0) limits: own-reach remaining natural flow only, capped by the reach's actual flow.</summary>
+    public bool LegacyFlowRightLimits { get; set; } = false;
+    /// <summary>Operational-flow station (BOIWRA I13, Boise 13210049 at Middleton) whose cap also deducts the F&amp;G + USBR fish-flow release.</summary>
+    public int? FishFlowReducedOperationalStn { get; set; }
+    /// <summary>Pass signed reach gains (gain − loss) to the reach-order allocator, as BOIWRA does, instead of writing losses off.</summary>
+    public bool SignedReachGains { get; set; } = false;
+    /// <summary>Per-reach trailing window (days) for averaging the reach gain before allocation (BOIWRA IDA(L), section 25-1). Unlisted reaches use the daily gain.</summary>
+    public Dictionary<int, int> GainAveragingDays { get; set; } = new();
+    /// <summary>BOIWRA reservoir evaporation model used in reach gains (null = use any evaporation found on .HST reservoir records).</summary>
+    public LegacyEvaporationConfig? LegacyEvaporation { get; set; }
 
     public bool IsLateSeasonHoldbackDate(DateOnly date)
     {
