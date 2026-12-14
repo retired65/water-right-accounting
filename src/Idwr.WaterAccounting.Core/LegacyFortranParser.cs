@@ -247,6 +247,9 @@ public static partial class LegacyFortranParser
             if (skipRecord) continue;
             if (val < 0.0 || Math.Abs(val - 999999.0) < 0.5 || Math.Abs(val - 99999.9) < 0.001 || val >= 9999999.0) val = 0.0;
 
+            // Diversion records: by default every type other than F/R/E; a basin may restrict it to what its legacy program reads (Boise
+            // BOIWRA reads .HSD = D and X records only; W and Y records in the combined .HST are other gages, not diversions).
+            if (typ is not ('F' or 'R' or 'E') && basin is { DiversionRecordTypes.Length: > 0 } && !basin.DiversionRecordTypes.Contains(typ, StringComparison.OrdinalIgnoreCase)) continue;
             var bucket = typ == 'F' ? flows : (typ == 'R' ? res : (typ == 'E' ? evap : divs));
             if (!bucket.TryGetValue(date, out var map)) bucket.Add(date, map = new());
             map.Remove(stn); map.Add(stn, val);

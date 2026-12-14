@@ -62,6 +62,8 @@ public class BasinConfiguration
     public bool SignedReachGains { get; set; } = false;
     /// <summary>StorageReport: after allocation, storage use beyond a user's balance drives the account negative (BOISTO "EXCESS USED").</summary>
     public bool AllowStorageOverdraft { get; set; } = false;
+    /// <summary>.HST record types read as diversions (e.g. "DX"); empty = every type other than F, R and E.</summary>
+    public string DiversionRecordTypes { get; set; } = "";
     /// <summary>Per-reach trailing window (days) for averaging the reach gain before allocation (BOIWRA IDA(L), section 25-1). Unlisted reaches use the daily gain.</summary>
     public Dictionary<int, int> GainAveragingDays { get; set; } = new();
     /// <summary>BOIWRA reservoir evaporation model used in reach gains (null = use any evaporation found on .HST reservoir records).</summary>

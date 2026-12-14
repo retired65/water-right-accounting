@@ -100,6 +100,10 @@ public static partial class LegacyRptValidator
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         var rpt = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt").Where(f => !f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Content.Length).FirstOrDefault();
         var dpl = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "dpl").FirstOrDefault();
+        // Some years have no .DPL (WY2009); the diversion list changes little, so use the nearest year's (within 3 years) for name lookup.
+        for (int off = 1; string.IsNullOrEmpty(dpl.Content) && off <= 3; off++)
+            foreach (int y2 in new[] { year - off, year + off })
+                if (string.IsNullOrEmpty(dpl.Content)) dpl = LegacyBasinBuilder.EnumerateLegacyFiles(Path.Combine(dataDir, y2.ToString("D4")), "dpl").FirstOrDefault();
         if (string.IsNullOrEmpty(rpt.Content) || string.IsNullOrEmpty(dpl.Content)) { Console.WriteLine($"[{basin.BasinId}] {year}: no .RPT/.DPL pair in {yf}"); return null; }
 
         var (legReaches, legDivs) = ParseRpt(rpt.Content, BuildRptNameIndexFromDpl(dpl.Content));

@@ -782,5 +782,6 @@
             }
         ]
     },
-    "AllowStorageOverdraft": true
+    "AllowStorageOverdraft": true,
+    "DiversionRecordTypes": "DX"
 }
