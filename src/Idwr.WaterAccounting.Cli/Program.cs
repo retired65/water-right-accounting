@@ -26,6 +26,33 @@ if (args.Contains("--export-graphml"))
         ? new[] { explicitBasin }
         : Directory.GetDirectories("basins").Select(Path.GetFileName).Where(b => File.Exists(Path.Combine("basins", b!, "basin.json"))).ToArray();
 
+    // the network the model runs on: GIS graph with each node's graph-derived gain reach (network mode, --use-gis-network --year Y)
+    if (args.Contains("--use-gis-network") && explicitBasin is not null)
+    {
+        int gYr = int.TryParse(args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault(), out int gy) ? gy : 2011;
+        var gCfg = BasinConfiguration.LoadFromFile(Path.Combine("basins", explicitBasin, "basin.json"));
+        var gNet = RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), explicitBasin);
+        var (dBasin, dNet, dRep) = gCfg.ReachTopology == "graph" ? NetworkReachDeriver.ForYear(gCfg, gNet, dir, gYr) : (gCfg, gNet, null);
+        var endReach = dBasin.Reaches.GroupBy(r => r.DownstreamGageStn).ToDictionary(g => g.Key, g => g.First().ReachIndex);
+        static int StnOf(RiverNode n) => n switch { DiversionNode d => d.StationId, StreamGageNode s => s.GageId, HeadwaterInflowNode h => h.GageId, ConfluenceNode c => c.StationId, ReturnFlowInflowNode r => r.StationId, _ => 0 };
+        var memo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        int ReachOf(RiverNode n)
+        {
+            if (memo.TryGetValue(n.NodeId, out int m)) return m;
+            memo[n.NodeId] = 0;
+            int s = StnOf(n);
+            // a reach-end gage belongs to its reach; any station to its derived reach; otherwise the reach of the first river node below
+            int r = s > 0 && endReach.TryGetValue(s, out int er) ? er : s > 0 && dBasin.StationToReach.TryGetValue(s, out int sr) ? sr
+                  : n.OutgoingEdges.OrderBy(e => e.ReachSubtype is 1 or 2 ? 0 : 1).Select(e => ReachOf(e.ToNode)).FirstOrDefault(x => x > 0);
+            return memo[n.NodeId] = r;
+        }
+        string gOut = Path.Combine("basins", explicitBasin, $"{explicitBasin}_gis_network_{gYr}.graphml");
+        dNet.ExportToGraphMl(gOut, ReachOf);
+        var byType = dNet.Edges.GroupBy(e => e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" }).ToDictionary(g => g.Key, g => g.Count());
+        int splits = dNet.Nodes.Count(n => n.OutgoingEdges.Count > 1), joins = dNet.Nodes.Count(n => n.IncomingEdges.Count > 1);
+        Console.WriteLine($"[{explicitBasin}] {gYr}: GIS network {dNet.Nodes.Count} nodes, {dNet.Edges.Count} edges ({string.Join(", ", byType.OrderBy(kv => kv.Key).Select(kv => $"{kv.Value} {kv.Key}"))}); {splits} splits, {joins} joins; {dBasin.Reaches.Count} gain reaches; {memo.Count(kv => kv.Value > 0)} nodes in a reach -> {gOut}");
+        return;
+    }
     foreach (var b in targetBasins)
     {
         string bJson = Path.Combine("basins", b!, "basin.json");

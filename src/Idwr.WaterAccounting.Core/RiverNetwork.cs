@@ -299,7 +299,8 @@ public sealed class RiverNetwork
         return net;
     }
 
-    public string ToGraphMl()
+    /// <param name="reachOf">Optional reach number per node (e.g. graph-derived gain reaches); default the node's GIS ReachIndex.</param>
+    public string ToGraphMl(Func<RiverNode, int>? reachOf = null)
     {
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -319,6 +320,8 @@ public sealed class RiverNetwork
         sb.AppendLine("  <key id=\"e_label\" for=\"edge\" attr.name=\"label\" attr.type=\"string\"/>");
         sb.AppendLine("  <key id=\"e_lag\" for=\"edge\" attr.name=\"lag_days\" attr.type=\"int\"/>");
         sb.AppendLine("  <key id=\"e_eff\" for=\"edge\" attr.name=\"efficiency\" attr.type=\"double\"/>");
+        sb.AppendLine("  <key id=\"e_type\" for=\"edge\" attr.name=\"edge_type\" attr.type=\"string\"/>");
+        sb.AppendLine("  <key id=\"e_ret\" for=\"edge\" attr.name=\"return_fraction\" attr.type=\"double\"/>");
         sb.AppendLine("  <key id=\"e_edgegraphics\" for=\"edge\" yfiles.type=\"edgegraphics\"/>");
         sb.AppendLine("  <graph id=\"IdwrRiverNetwork\" edgedefault=\"directed\">");
 
@@ -369,7 +372,7 @@ public sealed class RiverNetwork
             sb.AppendLine($"    <node id=\"{System.Security.SecurityElement.Escape(n.NodeId)}\">");
             sb.AppendLine($"      <data key=\"d_label\">{escName}</data>");
             sb.AppendLine($"      <data key=\"d_type\">{nodeType}</data>");
-            sb.AppendLine($"      <data key=\"d_reach\">{n.ReachIndex}</data>");
+            sb.AppendLine($"      <data key=\"d_reach\">{(reachOf is null ? n.ReachIndex : reachOf(n))}</data>");
             sb.AppendLine($"      <data key=\"d_id\">{stnOrGage}</data>");
             sb.AppendLine($"      <data key=\"d_cap\">{cap:F1}</data>");
             sb.AppendLine($"      <data key=\"d_outlet\">{isOutlet.ToString().ToLowerInvariant()}</data>");
@@ -396,10 +399,14 @@ public sealed class RiverNetwork
             sb.AppendLine($"    <edge id=\"{System.Security.SecurityElement.Escape(e.EdgeId)}\" source=\"{System.Security.SecurityElement.Escape(e.FromNode.NodeId)}\" target=\"{System.Security.SecurityElement.Escape(e.ToNode.NodeId)}\">");
             sb.AppendLine($"      <data key=\"e_label\">{eLabel}</data>");
             sb.AppendLine($"      <data key=\"e_lag\">{e.LagDays}</data>");
-            sb.AppendLine($"      <data key=\"e_eff\">{e.ConveyanceEfficiency:F4}</data>");
+            sb.AppendLine($"      <data key=\"e_eff\">{e.ConveyanceEfficiency.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}</data>");
+            string eType = e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" };
+            sb.AppendLine($"      <data key=\"e_type\">{eType}</data>");
+            if (e.ReturnFraction > 0) sb.AppendLine($"      <data key=\"e_ret\">{e.ReturnFraction.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)}</data>");
+            var (eCol, eLine, eWidth) = eType switch { "river" => ("#1F4E99", "line", "2.5"), "tributary" => ("#5B9BD5", "line", "1.5"), "canal" => ("#E07B00", "dashed", "1.0"), _ => ("#2E8B57", "dotted", "1.0") };
             sb.AppendLine("      <data key=\"e_edgegraphics\">");
             sb.AppendLine("        <y:PolyLineEdge>");
-            sb.AppendLine("          <y:LineStyle color=\"#336699\" type=\"line\" width=\"1.0\"/>");
+            sb.AppendLine($"          <y:LineStyle color=\"{eCol}\" type=\"{eLine}\" width=\"{eWidth}\"/>");
             sb.AppendLine("          <y:Arrows source=\"none\" target=\"standard\"/>");
             sb.AppendLine("        </y:PolyLineEdge>");
             sb.AppendLine("      </data>");
@@ -509,10 +516,10 @@ public sealed class RiverNetwork
         File.WriteAllLines(Path.Combine(outDir, $"{basinId}_edges.csv"), edgeLines, System.Text.Encoding.UTF8);
     }
 
-    public void ExportToGraphMl(string outputPath)
+    public void ExportToGraphMl(string outputPath, Func<RiverNode, int>? reachOf = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
-        File.WriteAllText(outputPath, ToGraphMl(), System.Text.Encoding.UTF8);
+        File.WriteAllText(outputPath, ToGraphMl(reachOf), System.Text.Encoding.UTF8);
     }
 }
 
