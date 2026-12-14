@@ -166,7 +166,10 @@ public static class UnifiedAccountingEngine
             var adjustedObs = obsList.Select(o => o with { ReturnFlowsAf = returnsByReach.GetValueOrDefault(o.ReachIndex, o.ReturnFlowsAf) }).ToList();
             var reachBalances = ReachGainCalculator.ComputeAllReaches(basin.Reaches, adjustedObs, router);
             // BOIWRA carries signed reach gains (a losing reach reduces natural flow downstream); the default write-off mode clips losses to zero.
-            var reachGains = (reachLossMode == ReachLossAllocationMode.Proportional || basin.SignedReachGains) ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+            // Graph-derived reaches average the signed daily residual (as SNKWRAPC 25-1 averages G before allocating); the write-off of a
+            // losing reach, unless the basin carries signed gains, is applied to the averaged gain below rather than to each day's.
+            bool graphReaches = basin.ReachTopology == "graph";
+            var reachGains = (reachLossMode == ReachLossAllocationMode.Proportional || basin.SignedReachGains || graphReaches) ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
             // Natural flow at reach r = gaged headwater/tributary inflows + reach gains. Reach gains net out the upstream gage, so headwater gages
             // (reach with no upstream reach) and tributary inflow gages must be added back or the allocator only sees local ungaged gains.
             // BOIWRA 25-1: allocate with each reach's gain averaged over its trailing IDA(L)-day window.
@@ -178,6 +181,8 @@ public static class UnifiedAccountingEngine
                 while (hist.Count > nDays) hist.Dequeue();
                 reachGains[gr] = hist.Average();
             }
+            if (graphReaches && !basin.SignedReachGains && reachLossMode != ReachLossAllocationMode.Proportional)
+                foreach (var gr in reachGains.Keys.ToList()) reachGains[gr] = Math.Max(0.0, reachGains[gr]);
             var headIn = ComputeGagedNaturalInflows(basin, adjustedObs);
             foreach (var (hr, headAf) in headIn) reachGains[hr] = reachGains.GetValueOrDefault(hr) + headAf;
             // Cumulative natural flow at each reach's downstream end before any allocation (legacy .RPT "NATURAL FLOW").
