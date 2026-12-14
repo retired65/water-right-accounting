@@ -61,6 +61,41 @@ public static class UnifiedAccountingEngine
         return result;
     }
 
+    /// <summary>Network-mode canal deliveries (<see cref="BasinConfiguration.CanalDeliveries"/>): credits added to a station's supply not drawn
+    /// from storage, so its storage use = diversion - natural flow - credit (the legacy RD reduction; reported with the natural flow, as
+    /// SNKWRAPC's DM = DIV - RD includes it).</summary>
+    public static void ApplyCanalDeliveryCredits(BasinConfiguration basin, IReadOnlyList<DailyReachObservation> obs, Dictionary<int, double> supplyByStation)
+    {
+        var flow = new Dictionary<int, double>(); var div = new Dictionary<int, double>();
+        foreach (var (k, v) in obs.SelectMany(o => o.MeasuredDiversionsAf))
+        {
+            if (k.StartsWith("FLOW_") && int.TryParse(k.AsSpan(5), out int fs)) flow[fs] = flow.GetValueOrDefault(fs) + v;
+            else if (k.StartsWith("STN_") && int.TryParse(k.AsSpan(4), out int ds)) div[ds] = div.GetValueOrDefault(ds) + v;
+        }
+        double Unmet(int s) => Math.Max(0.0, div.GetValueOrDefault(s) - supplyByStation.GetValueOrDefault(s));
+        foreach (var rule in basin.CanalDeliveries)
+        {
+            double delivered = rule.DeliveredAt.Sum(s => Math.Max(0.0, flow.GetValueOrDefault(s)));
+            if (rule.Mode.Equals("CreditReceivers", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (int r in rule.Receivers)
+                {
+                    if (delivered <= 0.0) break;
+                    double c = Math.Min(delivered, Unmet(r));
+                    if (c <= 0.0) continue;
+                    supplyByStation[r] = supplyByStation.GetValueOrDefault(r) + c;
+                    delivered -= c;
+                }
+            }
+            else
+            {
+                double branched = rule.BranchedAboveGage is int g ? Math.Max(0.0, div.GetValueOrDefault(rule.HeadStation) - flow.GetValueOrDefault(g)) : 0.0;
+                double c = Math.Min(delivered + branched, Unmet(rule.HeadStation));
+                if (c > 0.0) supplyByStation[rule.HeadStation] = supplyByStation.GetValueOrDefault(rule.HeadStation) + c;
+            }
+        }
+    }
+
     public static YearlyRunSummary? RunYear(
         BasinConfiguration basin,
         string dataDir,
@@ -290,6 +325,7 @@ public static class UnifiedAccountingEngine
                         if (pool.LastOrDefault() is { } unc) unc.Balance += removed;
                     }
                 }
+            if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf);
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,
                 d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null, storageUseStart);

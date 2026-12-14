@@ -370,6 +370,10 @@ public static partial class LegacyFortranParser
                         reachDivs[r], ret, deltaS.GetValueOrDefault(r), 0.0));
                 }
             }
+            // canal-delivery gages (network mode credits): carried as FLOW_<stn>; every diversion consumer filters on STN_ / INSTREAM_
+            if (hasBasin && basin!.CanalDeliveries.Count > 0 && list.Count > 0)
+                foreach (int fs in basin.CanalDeliveries.SelectMany(cr => cr.DeliveredAt.Concat(cr.BranchedAboveGage is int bg ? new[] { bg } : Array.Empty<int>())).Distinct())
+                    list[0].MeasuredDiversionsAf[$"FLOW_{fs}"] = df.GetValueOrDefault(fs) * CfsToAf;
             obsByDate.Add(d, list);
         }
         return (obsByDate, physByDate, fishByDate);

@@ -6,6 +6,21 @@ namespace Idwr.WaterAccounting.Core;
 public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string ReservoirName, string PriorityDate, double CapacityAf, string OfficialWaterRight = "");
 /// <param name="CanalInflowStns">Measured canal ends that empty into the reach (e.g. the Crosscut into the Teton, the Eagle Rock Canal into Willow
 /// Creek): water already diverted upstream, so it is netted out of the reach gain like a return flow and is not natural flow of the reach.</param>
+/// <summary>How water a canal carries into another river is charged (network mode). "CreditHead": the head diversion's storage use is
+/// reduced by what the canal delivers (flows at <see cref="DeliveredAt"/>, plus the head's diversion less the flow at
+/// <see cref="BranchedAboveGage"/>: water branched off to other lands before that gage), so the head is charged its canal loss (WD01
+/// Crosscut, SNKWRAPC 16-2 / 38-1). "CreditReceivers": the delivered flow is credited to <see cref="Receivers"/> in order against their
+/// diversion not met by natural flow, so they are not charged storage for it (WD01 Eagle Rock credit, SNKWRAPC 24-1 / 37-2).</summary>
+public sealed class CanalDeliveryRule
+{
+    public string Mode { get; set; } = "CreditHead";
+    public int HeadStation { get; set; }
+    public List<int> DeliveredAt { get; set; } = new();
+    public int? BranchedAboveGage { get; set; }
+    public List<int> Receivers { get; set; } = new();
+    public string? Note { get; set; }
+}
+
 public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity, List<int>? CanalInflowStns = null);
 public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
 public class LegacyEvaporationConfig
@@ -66,6 +81,8 @@ public class BasinConfiguration
     public string? ReachTopology { get; set; }
     /// <summary>GIS station number -> history station number for the same measurement (e.g. 13087995 "At Milner" -> 13088000).</summary>
     public Dictionary<int, int> GageAliases { get; set; } = new();
+    /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
+    public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
     /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
     /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>
