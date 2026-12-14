@@ -33,7 +33,7 @@ public static partial class LegacySpaceholderLoader
     {
         var map = new Dictionary<(int StationId, int Tier), double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
-        var stocry = Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stocry").FirstOrDefault() : default;
+        var stocry = Directory.Exists(yf) ? LegacyBasinBuilder.FindStorageFile(yf, "stocry") : default;
         if (!string.IsNullOrEmpty(stocry.Content))
         {
             // Fortran FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1)
@@ -96,7 +96,7 @@ public static partial class LegacySpaceholderLoader
     {
         var map = new Dictionary<int, double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
-        var stoind = Directory.Exists(yf) ? LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stoind").FirstOrDefault() : default;
+        var stoind = Directory.Exists(yf) ? LegacyBasinBuilder.FindStorageFile(yf, "stoind") : default;
         if (string.IsNullOrEmpty(stoind.Content))
         {
             foreach (var (tier, r) in ReadStorptTable1(dataDir, year)) map[tier] = r.Fill > 0.0 ? (r.Fill - r.Evap) / r.Fill : 0.0;

@@ -105,7 +105,7 @@ public static partial class LegacyRptValidator
         var (legReaches, legDivs) = ParseRpt(rpt.Content, BuildRptNameIndexFromDpl(dpl.Content));
         foreach (var nm in legDivs.Where(x => x.StationId == 0).Select(x => x.Name).Distinct()) Console.WriteLine($"[{basin.BasinId}] {year}: .RPT diversion '{nm}' has no .DPL station");
         var stouse = new Dictionary<int, double>();
-        foreach (var ln in (LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stouse").FirstOrDefault().Content ?? "").Split('\n'))
+        foreach (var ln in (LegacyBasinBuilder.FindStorageFile(yf, "stouse").Content ?? "").Split('\n'))
             if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int su) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double uv)) stouse[su] = stouse.GetValueOrDefault(su) + uv;
 
         bool isBoise = basin.BasinId.Contains("boise", StringComparison.OrdinalIgnoreCase);

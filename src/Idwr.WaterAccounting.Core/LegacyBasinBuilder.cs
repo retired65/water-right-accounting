@@ -8,6 +8,17 @@ public static partial class LegacyBasinBuilder
     [GeneratedRegex(@"(\d{8})([FDWRX])(\d{7})(.*?)(?=\d{8}[FDWRX]\d{7}|$)", RegexOptions.Singleline)]
     private static partial Regex HstScanRegex();
 
+    /// <summary>First BOISTO storage file of a kind in a year folder, accepting the names used across years: "stocry" (*.STOCRY or
+    /// BOISTOyy.CRY), "stouse" (*.STOUSE or BOISTOyy.USE), "stoind" (*.STOIND or BOISTO.IND — WY2006 naming).</summary>
+    public static (string Name, string Content) FindStorageFile(string folder, string kind)
+    {
+        var hit = EnumerateLegacyFiles(folder, kind).FirstOrDefault();
+        if (!string.IsNullOrEmpty(hit.Content)) return hit;
+        string? altExt = kind switch { "stocry" => "cry", "stouse" => "use", "stoind" => "ind", _ => null };
+        return altExt is null ? default
+            : EnumerateLegacyFiles(folder, altExt).FirstOrDefault(f => f.Name.StartsWith("BOISTO", StringComparison.OrdinalIgnoreCase));
+    }
+
     public static IEnumerable<(string Name, string Content)> EnumerateLegacyFiles(string folder, string ext)
     {
         string targetExt = "." + ext.TrimStart('.').ToLowerInvariant();

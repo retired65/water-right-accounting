@@ -118,7 +118,7 @@ public static partial class ForensicAuditEngine
     private static Dictionary<int, Dictionary<int, double>> ParseRawStocry(string yf)
     {
         var res = new Dictionary<int, Dictionary<int, double>>();
-        var f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stocry").FirstOrDefault();
+        var f = LegacyBasinBuilder.FindStorageFile(yf, "stocry");
         if (string.IsNullOrEmpty(f.Content)) f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "cry").FirstOrDefault();
         if (string.IsNullOrEmpty(f.Content)) f = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "ind").Where(x => x.Name.Contains("CAN", StringComparison.OrdinalIgnoreCase)).OrderByDescending(x => x.Name.Contains("Final", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
         if (string.IsNullOrEmpty(f.Content)) return res;

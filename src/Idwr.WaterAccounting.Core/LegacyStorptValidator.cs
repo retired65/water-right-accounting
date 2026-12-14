@@ -71,7 +71,7 @@ public static partial class LegacyStorptValidator
                 foreach (Match m in StorptTable5StationRegex().Matches(t5 >= 0 ? content[t5..] : content))
                     if (int.TryParse(m.Groups[1].Value, out int s5) && double.TryParse(m.Groups[3].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double b5)) begByStn[s5] = b5;
                 var useByStn = new Dictionary<int, double>();
-                string? stouse = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "stouse").FirstOrDefault().Content;
+                string? stouse = LegacyBasinBuilder.FindStorageFile(yf, "stouse").Content;
                 foreach (var ln in (stouse ?? "").Split('\n'))
                     if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int su) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double uv)) useByStn[su] = useByStn.GetValueOrDefault(su) + uv;
                 var peakBal = run.Ledger.First(e => e.Date == run.DayOfAllocationPeak).Balances;
