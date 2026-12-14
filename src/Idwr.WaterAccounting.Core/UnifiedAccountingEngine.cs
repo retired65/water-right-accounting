@@ -165,6 +165,7 @@ public static class UnifiedAccountingEngine
         var restartCounters = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadRestartFillCounters(dataDir, year) : new Dictionary<int, double>();
         var finalFills = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.ReadStorptTable1(dataDir, year) : new Dictionary<int, (double Space, double Fill, double Evap)>();
         var gainHistory = new Dictionary<int, Queue<double>>();
+        var gainModelDrift = new Dictionary<int, double>();
         bool boiseFill = basin.UseLegacyBoiseFillCounters;
         double lpRightCapAf = rights.Where(r => r.IsStorageRight && r.RightTypeCode == 4).Select(r => r.MaxVolumeAf).DefaultIfEmpty(double.PositiveInfinity).Min();
         if (!boiseFill && LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year) is { } snkCaps)
@@ -222,9 +223,23 @@ public static class UnifiedAccountingEngine
                 while (hist.Count > nDays) hist.Dequeue();
                 reachGains[gr] = hist.Average();
             }
+            // modelled reach gains (network mode, e.g. WD01 American Falls): replace the averaged measured gain, carrying the drift term
+            foreach (var gm in basin.ReachGainModels)
+            {
+                var rd = basin.Reaches.FirstOrDefault(x => x.DownstreamGageStn == gm.DownstreamGage);
+                if (rd is null) continue;
+                double idx = adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"FLOW_{gm.IndexStation}").Sum(kv => kv.Value) / LegacyFortranParser.CfsToAf;
+                double model = gm.Slope * idx + gm.InterceptCfs;
+                double measured = reachGains.GetValueOrDefault(rd.ReachIndex) / LegacyFortranParser.CfsToAf;
+                double drift = gainModelDrift.GetValueOrDefault(rd.ReachIndex) + (measured - model);
+                double corr = Math.Abs(drift * gm.DriftRate) * drift;
+                gainModelDrift[rd.ReachIndex] = drift - corr;
+                reachGains[rd.ReachIndex] = (model + corr) * LegacyFortranParser.CfsToAf;
+            }
             if (graphReaches && !basin.SignedReachGains && reachLossMode != ReachLossAllocationMode.Proportional)
                 foreach (var gr in reachGains.Keys.ToList()) reachGains[gr] = Math.Max(0.0, reachGains[gr]);
             var headIn = ComputeGagedNaturalInflows(basin, adjustedObs);
+            if (Environment.GetEnvironmentVariable("IDWR_DBG_GAINS") is string dbgDays && dbgDays.Split(',').Contains(d.ToString("yyyy-MM-dd"))) foreach (var rd0 in basin.Reaches) Console.WriteLine($"DBG {d:yyyy-MM-dd} reach {rd0.ReachIndex,2} {rd0.DownstreamGageStn} gain {reachGains.GetValueOrDefault(rd0.ReachIndex) / LegacyFortranParser.CfsToAf,8:F0} headIn {headIn.GetValueOrDefault(rd0.ReachIndex) / LegacyFortranParser.CfsToAf,8:F0} dS {adjustedObs.Where(o => o.ReachIndex == rd0.ReachIndex).Sum(o => o.DeltaReservoirStorageAf) / LegacyFortranParser.CfsToAf,8:F0} up {adjustedObs.Where(o => o.ReachIndex == rd0.ReachIndex).Sum(o => o.UpstreamGageAf) / LegacyFortranParser.CfsToAf,8:F0} dn {adjustedObs.Where(o => o.ReachIndex == rd0.ReachIndex).Sum(o => o.DownstreamGageAf) / LegacyFortranParser.CfsToAf,8:F0} res {rd0.ReservoirStn}");
             foreach (var (hr, headAf) in headIn) reachGains[hr] = reachGains.GetValueOrDefault(hr) + headAf;
             // Cumulative natural flow at each reach's downstream end before any allocation (legacy .RPT "NATURAL FLOW").
             var reachNatural = new Dictionary<int, double>(); double cumNatural = 0.0;

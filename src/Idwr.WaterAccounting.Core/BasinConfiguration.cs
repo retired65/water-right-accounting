@@ -11,6 +11,20 @@ public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string Re
 /// <see cref="BranchedAboveGage"/>: water branched off to other lands before that gage), so the head is charged its canal loss (WD01
 /// Crosscut, SNKWRAPC 16-2 / 38-1). "CreditReceivers": the delivered flow is credited to <see cref="Receivers"/> in order against their
 /// diversion not met by natural flow, so they are not charged storage for it (WD01 Eagle Rock credit, SNKWRAPC 24-1 / 37-2).</summary>
+/// <summary>A modelled gain for a reach whose measured residual is dominated by a large reservoir's storage change (network mode): gain =
+/// Slope x flow at <see cref="IndexStation"/> + Intercept (cfs), nudged each day toward the reach's measured (averaged) gain by
+/// DriftRate x the running difference, which is then reduced by the same amount (WD01 American Falls: 5.2 x Spring Creek + 970,
+/// SNKWRAPC 25-2 modified Kjelstrom). Applies to the derived reach ending at <see cref="DownstreamGage"/>.</summary>
+public sealed class ReachGainModel
+{
+    public int DownstreamGage { get; set; }
+    public int IndexStation { get; set; }
+    public double Slope { get; set; }
+    public double InterceptCfs { get; set; }
+    public double DriftRate { get; set; } = 0.0001;
+    public string? Note { get; set; }
+}
+
 public sealed class CanalDeliveryRule
 {
     public string Mode { get; set; } = "CreditHead";
@@ -83,6 +97,8 @@ public class BasinConfiguration
     public Dictionary<int, int> GageAliases { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
+    /// <summary>Network-mode modelled reach gains (see <see cref="ReachGainModel"/>).</summary>
+    public List<ReachGainModel> ReachGainModels { get; set; } = new();
     /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
     /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
     /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>
