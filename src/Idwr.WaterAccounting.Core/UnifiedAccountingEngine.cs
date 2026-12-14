@@ -58,6 +58,9 @@ public static class UnifiedAccountingEngine
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
         string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff, Action<DailyLedgerEntry>? onDaySolved = null)
     {
+        // Legacy mode by a ported legacy program (WD01 SNKWRAPC): reproduce the historical Fortran output; a GIS network selects network mode.
+        if (network is null && string.Equals(basin.LegacyProgram, "SNKWRA", StringComparison.OrdinalIgnoreCase))
+            return LegacySnkwraModel.RunAsEngineYear(basin, dataDir, year, onDaySolved);
         var rtsTxt = (!string.IsNullOrWhiteSpace(rtsOverridePath) && File.Exists(rtsOverridePath)) ? File.ReadAllText(rtsOverridePath) : (FindAnyExtForYear(dataDir, year, "rts") ?? FindAnyExtFallback(dataDir, year, "rts"));
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
         if (rtsTxt is null || hstTxt is null) return null;

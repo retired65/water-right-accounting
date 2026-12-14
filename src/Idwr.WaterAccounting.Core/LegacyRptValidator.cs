@@ -107,6 +107,17 @@ public static partial class LegacyRptValidator
         if (string.IsNullOrEmpty(rpt.Content) || string.IsNullOrEmpty(dpl.Content)) { Console.WriteLine($"[{basin.BasinId}] {year}: no .RPT/.DPL pair in {yf}"); return null; }
 
         var (legReaches, legDivs) = ParseRpt(rpt.Content, BuildRptNameIndexFromDpl(dpl.Content));
+        // The .RPT prints diversion and storage flows as whole cfs (FORMAT I5), which adds up to several hundred AF a season over small
+        // pumps. Where the legacy program's own allocation file is kept (WD01 SNKWRA.NAL: DIV and RD per diversion, F and AF per reach
+        // at 0.1), use its values for the same days and stations instead.
+        string nalPath = Path.Combine(yf, "SNKWRA.NAL");
+        if (File.Exists(nalPath))
+        {
+            var nal = LegacySnkwraModel.LoadNal(nalPath);
+            legDivs = legDivs.Select(x => x.StationId > 0 && nal.TryGetValue((x.StationId, 'D', x.Date), out var v) && v.Length >= 2 ? x with { DivCfs = v[0], StorCfs = v[1] } : x).ToList();
+            legReaches = legReaches.Select(x => x.Reach < LegacySnkwraModel.JRN.Length && nal.TryGetValue((LegacySnkwraModel.JRN[x.Reach], 'F', x.Date), out var v) && v.Length >= 2 ? x with { NaturalCfs = v[0], ActualCfs = v[1] } : x).ToList();
+            Console.WriteLine($"[{basin.BasinId}] {year}: legacy daily diversion and reach values from SNKWRA.NAL (unrounded)");
+        }
         foreach (var nm in legDivs.Where(x => x.StationId == 0).Select(x => x.Name).Distinct()) Console.WriteLine($"[{basin.BasinId}] {year}: .RPT diversion '{nm}' has no .DPL station");
         var stouse = LegacySpaceholderLoader.LoadStouseUse(dataDir, year);
 

@@ -50,6 +50,11 @@ public class BasinConfiguration
     public bool UseLegacyBoiseFillCounters { get; set; } = false;
     /// <summary>Engine reach index → legacy .RPT reach number with the same downstream end, for the daily flow validator.</summary>
     public Dictionary<int, int> LegacyRptReachMap { get; set; } = new();
+    /// <summary>Legacy mode by a ported legacy program: "SNKWRA" runs WD01 through LegacySnkwraModel (the Fortran reach order and special
+    /// rules, to reproduce the historical output) whenever no GIS network is given; null = the engine's own legacy-reach allocation.</summary>
+    public string? LegacyProgram { get; set; }
+    /// <summary>Per-year run description for <see cref="LegacyProgram"/> (e.g. basins/snake_wd01/snkwra_runs.json).</summary>
+    public string? LegacyRunSpecs { get; set; }
     /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
     /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
     /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>

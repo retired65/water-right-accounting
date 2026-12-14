@@ -91,7 +91,7 @@ public sealed class SnkwraState
 
 /// <summary>One regulated day of the port: the values SNKWRAPC writes to its allocation file (SNKWRA.NAL) and the daily report.</summary>
 public sealed record SnkwraDay(DateOnly Date, double[] F, double[] AF, double[] RF, double[] PF, double[] SF, double[] TD, double[] TRD, double[] AG, int[] LastRightDate,
-    double[] DIV, double[] RD, double[] STOR, double[] SRM, double[] TDIV, double[] DRA, double[] BRST, double[] VRD);
+    double[] DIV, double[] RD, double[] STOR, double[] SRM, double[] TDIV, double[] DRA, double[] BRST, double[] VRD, double ReservoirContentAf = 0.0);
 
 /// <summary>Daily history values from SNKWRA.HST (or the per-run .HSF/.HSD/.HSE/.HSR extracts), keyed by station and date.</summary>
 public sealed class SnkwraHistory
@@ -993,7 +993,7 @@ public static class LegacySnkwraModel
             for (int l = 1; l <= NR; l++) lastRight[l] = x.IDATE[Math.Clamp(IRT[l], 1, NLL)];
             results.Add(new SnkwraDay(dates[KD], (double[])F.Clone(), (double[])AF.Clone(), (double[])RF.Clone(), (double[])PF.Clone(), (double[])SF.Clone(),
                 (double[])TD.Clone(), (double[])TRD.Clone(), (double[])AG.Clone(), lastRight, (double[])DIV.Clone(), (double[])RD.Clone(),
-                (double[])STOR.Clone(), (double[])SRM.Clone(), (double[])TDIV.Clone(), (double[])DRA.Clone(), brstOut, (double[])VRD.Clone()));
+                (double[])STOR.Clone(), (double[])SRM.Clone(), (double[])TDIV.Clone(), (double[])DRA.Clone(), brstOut, (double[])VRD.Clone(), RES2.Skip(1).Sum()));
         }
         return results;
     }
@@ -1181,5 +1181,39 @@ public static class LegacySnkwraModel
             all.AddRange(Run(xr, h, r.Start, to, state));
         }
         return (x, all, notes);
+    }
+
+    /// <summary>Legacy mode of the engine for WD01: runs the year as its final SNKWRAPC accounting was run and returns it as the engine's
+    /// yearly summary (flows by legacy reach number, diversion and natural-flow volume by station, remaining storage by canal), so the
+    /// engine's validators and report writers see Snake through the same entry point as every basin.</summary>
+    public static YearlyRunSummary? RunAsEngineYear(BasinConfiguration basin, string dataDir, int year, Action<DailyLedgerEntry>? onDaySolved = null)
+    {
+        string specPath = basin.LegacyRunSpecs ?? Path.Combine("basins", basin.BasinId, "snkwra_runs.json");
+        if (!File.Exists(specPath) || !LoadRunSpecs(specPath).TryGetValue(year, out var spec)) return null;
+        string yDir = Path.Combine(dataDir, year.ToString("D4"));
+        string nalPath = Path.Combine(yDir, "SNKWRA.NAL");
+        var nal = File.Exists(nalPath) ? LoadNal(nalPath) : new Dictionary<(int, char, DateOnly), double[]>();
+        var (x, days, _) = RunWaterYear(yDir, year, spec, nal);
+        if (days.Count == 0) return null;
+        var ledger = new List<DailyLedgerEntry>(days.Count);
+        foreach (var d in days)
+        {
+            var reachNat = new Dictionary<int, double>(); var reachAct = new Dictionary<int, double>();
+            for (int r = 1; r <= x.NR; r++) { reachNat[r] = d.F[r] * C; reachAct[r] = d.AF[r] * C; }
+            var div = new Dictionary<int, double>(); var nat = new Dictionary<int, double>(); var bal = new Dictionary<string, double>();
+            for (int l = 1; l <= x.ND; l++)
+            {
+                div[x.IDN[l]] = d.DIV[l] * C;
+                nat[x.IDN[l]] = (d.DIV[l] - d.RD[l]) * C;
+                bal[$"STN_{x.IDN[l]}"] = d.SRM[l];
+            }
+            var e = new DailyLedgerEntry(d.Date, d.ReservoirContentAf, Math.Max(0.0, d.SF[x.IFR]) * C, 0.0, bal, div, nat, reachAct, ReachNaturalFlowAf: reachNat);
+            ledger.Add(e);
+            onDaySolved?.Invoke(e);
+        }
+        var last = days[^1];
+        var peak = ledger.MaxBy(e => e.PhysStorageAf)!;
+        return new YearlyRunSummary(year, ledger.Count, ledger[0].Date, ledger[^1].Date, peak.Date, peak.PhysStorageAf, days.Sum(d => d.DRA.Sum()) * C,
+            ledger.Sum(e => e.PassThroughAf), ledger[^1].PhysStorageAf, new Dictionary<string, double>(ledger[^1].Balances), ledger);
     }
 }
