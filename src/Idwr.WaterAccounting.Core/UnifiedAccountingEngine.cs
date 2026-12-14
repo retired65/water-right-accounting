@@ -106,6 +106,7 @@ public static class UnifiedAccountingEngine
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
         int maxReach = Math.Max(1, basin.Reaches.Count);
         var cumulativeRightVolAf = new Dictionary<string, double>();
+        StorageAllocator.ResetPreAllocationDraws();
         // BOISTO applies STORPT Table 4 transfers / rental pool after evaporation and before operational loss, so hold them for the allocation day.
         var deferredTransfers = basin.UseLegacyBoiseFillCounters && storageChanges is { Count: > 0 }
             ? storageChanges.Where(e => e.ChangeType == StorageChangeType.StorageTransfer && e.Notes?.Contains("STORPT Table 4", StringComparison.OrdinalIgnoreCase) == true).ToList()
@@ -222,10 +223,14 @@ public static class UnifiedAccountingEngine
                     bool hasFinal = finalFills.TryGetValue(tier, out var ff);
                     if (!hasFinal && !codes.Any(restartCounters.ContainsKey)) continue;
                     double target = hasFinal ? ff.Fill : codes.Sum(c => restartCounters.GetValueOrDefault(c));
-                    // The counter can run past the tier's contract space (RST > space, e.g. WY2009 jr6 45,052 vs 40,932), but accounts only hold
-                    // their space, so compare the final fill with min(counter, space).
+                    // BOISTO new fill = FILL - carryover. The tier's fill so far is the larger of two lower bounds, each capped at contract space:
+                    // the right's counter (can exceed space, e.g. WY2009 jr6 45,052 vs 40,932) and the tier's balance plus storage already drawn
+                    // from it before allocation (season use, not missing fill). The counter alone runs low after the Lucky Peak instream
+                    // reductions in a year it did not fill (WY2001); the balance alone runs low when accrual found no unfilled account.
                     double tierSpace = accounts.Where(a => a.Tier == tier).Sum(a => a.ContractSpace);
-                    double current = Math.Min(codes.Sum(c => cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{c}")), tierSpace);
+                    double counterFill = Math.Min(codes.Sum(c => cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{c}")), tierSpace);
+                    double balanceFill = Math.Min(accounts.Where(a => a.Tier == tier).Sum(a => a.Balance) + StorageAllocator.PreAllocationDraws(tier), tierSpace);
+                    double current = Math.Max(counterFill, balanceFill);
                     double delta = Math.Min(target, tierSpace) - current;
                     if (!hasFinal && delta <= 0.0) continue;
                     // Counter bookkeeping: the tier's first right absorbs the change (e.g. Arrowrock jr1 before jr2).

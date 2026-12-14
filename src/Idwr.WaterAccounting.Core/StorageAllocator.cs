@@ -130,6 +130,8 @@ public static class StorageAllocator
                 double draw = Math.Min(Math.Max(0.0, acct.Balance), rem);
                 acct.Balance -= draw;
                 rem -= draw;
+                if (draw > 0 && allocationPeakDate.HasValue && date < allocationPeakDate.Value && preAllocationDrawsByTier is not null)
+                    preAllocationDrawsByTier[acct.Tier] = preAllocationDrawsByTier.GetValueOrDefault(acct.Tier) + draw;
             }
             // BOISTO "EXCESS USED": after allocation a user may use more storage than its allotment and end the season negative
             // (WY2009 EAGLE IS CANALS 686.8 allotted, 1,390.4 used, -703.6 on Oct 31).
@@ -330,6 +332,12 @@ public static class StorageAllocator
         }
         return removed;
     }
+
+    /// <summary>Storage drawn from each tier before the allocation day in the current run (reset by <see cref="ResetPreAllocationDraws"/>).
+    /// Those draws are season use, not missing fill, so the allocation-day final-fill comparison adds them back.</summary>
+    [ThreadStatic] private static Dictionary<int, double>? preAllocationDrawsByTier;
+    internal static void ResetPreAllocationDraws() => preAllocationDrawsByTier = new Dictionary<int, double>();
+    internal static double PreAllocationDraws(int tier) => preAllocationDrawsByTier?.GetValueOrDefault(tier) ?? 0.0;
 
     public static DailyFloodAndSpillResult LastFloodAndSpill => lastFloodAndSpill;
     public static double LastFloodReleaseAf => lastFloodAndSpill.FloodReleaseAf;

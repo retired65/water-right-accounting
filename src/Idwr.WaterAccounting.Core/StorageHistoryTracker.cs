@@ -152,15 +152,18 @@ public static partial class StorageHistoryTracker
                 string t4 = rpt![t4Idx..];
                 int t5Idx = t4.IndexOf("TABLE  5", StringComparison.OrdinalIgnoreCase);
                 if (t5Idx > 0) t4 = t4[..t5Idx];
+                bool hasAfterLoss = t4.Contains("AFTER LOSS", StringComparison.OrdinalIgnoreCase);
                 foreach (var line in t4.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     var m = TableRowRegex().Match(line.Replace('*', ' ')); // STORPT flags some entries with '*' (e.g. WY2003 "1789.0*")
                     if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
                     var nums = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
                         .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
-                    if (nums.Count >= 8)
+                    // Columns end "... SUBTOTAL TRANSFERS RNT POOL TOTAL [AFTER LOSS]"; WY2001 and earlier have no AFTER LOSS column.
+                    int tail = hasAfterLoss ? 4 : 3;
+                    if (nums.Count >= tail + 4)
                     {
-                        double netXfer = nums[^4] + nums[^3]; // TRANSFERS + RNT POOL
+                        double netXfer = nums[^tail] + nums[^(tail - 1)]; // TRANSFERS + RNT POOL
                         if (Math.Abs(netXfer) >= 0.5)
                             events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 6, 1), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, netXfer, Notes: $"WY{yd.Year} STORPT Table 4 Transfers ({nums[^4]:+0.0;-0.0}) + Rental Pool ({nums[^3]:+0.0;-0.0})")); // Pool accounts release what they actually used (.STOUSE); unused rental stays (e.g. WY2008 POWER GENERATION used 0 of 6,340).
                             double poolRelease = stouseUse.Count > 0 ? Math.Min(netXfer, stouseUse.GetValueOrDefault(stn)) : netXfer;

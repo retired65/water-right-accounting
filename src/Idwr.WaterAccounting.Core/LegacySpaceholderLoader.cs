@@ -40,13 +40,17 @@ public static partial class LegacySpaceholderLoader
         var stocry = Directory.Exists(yf) ? LegacyBasinBuilder.FindStorageFile(yf, "stocry") : default;
         if (!string.IsNullOrEmpty(stocry.Content))
         {
-            // Fortran FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1)
-            (int Start, int Len)[] cols = { (27, 5), (32, 8), (40, 8), (48, 3), (51, 3) };
+            // Fortran FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1) from WY2002 (the abutting 2F3.1 last-fill fields print as e.g. "0.00.0");
+            // WY2001 and earlier have only three reservoirs: FORMAT(I8,1X,A18,5F10.1) = Arrowrock, Anderson, Lucky Peak, transfers, bank.
+            bool threeReservoirLayout = !stocry.Content.Contains(".00.0");
+            (int Start, int Len)[] cols = threeReservoirLayout
+                ? new[] { (27, 10), (37, 10), (47, 10) }
+                : new[] { (27, 5), (32, 8), (40, 8), (48, 3), (51, 3) };
             foreach (var rawLine in stocry.Content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 if (rawLine.Length < 48 || !int.TryParse(rawLine.AsSpan(0, 8).Trim(), out int stn)) continue;
                 if (rawLine[8] == 'S' || rawLine[8] == 's') continue;
-                for (int t = 1; t <= 5; t++)
+                for (int t = 1; t <= cols.Length; t++)
                 {
                     var (s, l) = cols[t - 1];
                     if (rawLine.Length >= s + l && double.TryParse(rawLine.AsSpan(s, l).Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double val) && val > 0.0)
@@ -68,7 +72,7 @@ public static partial class LegacySpaceholderLoader
 
         foreach (var rawLine in p1.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            var m = StorptSpaceLineRegex().Match(rawLine);
+            var m = StorptSpaceLineRegex().Match(rawLine.Replace('*', ' ')); // STORPT flags some entries with '*'
             if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
             var n = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
@@ -81,7 +85,7 @@ public static partial class LegacySpaceholderLoader
         }
         foreach (var rawLine in p2.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            var m = StorptSpaceLineRegex().Match(rawLine);
+            var m = StorptSpaceLineRegex().Match(rawLine.Replace('*', ' ')); // STORPT flags some entries with '*'
             if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
             var n = m.Groups[3].Value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double v) ? v : 0.0).ToList();
@@ -214,6 +218,8 @@ public static partial class LegacySpaceholderLoader
         int t4 = storpt?.IndexOf("TABLE  4", StringComparison.OrdinalIgnoreCase) ?? -1;
         if (t4 < 0) return null;
         int t5 = storpt!.IndexOf("TABLE  5", t4, StringComparison.OrdinalIgnoreCase);
+        // No "AFTER LOSS" column (WY2001 and earlier): BOISTO applied no operational loss.
+        if (!storpt[t4..(t5 > t4 ? t5 : storpt.Length)].Contains("AFTER LOSS", StringComparison.OrdinalIgnoreCase)) return 1.0;
         var ratios = new List<double>();
         foreach (var raw in storpt[t4..(t5 > t4 ? t5 : storpt.Length)].Split('\n'))
         {
@@ -260,6 +266,7 @@ public static partial class LegacySpaceholderLoader
         int t6 = prior?.IndexOf("TABLE 6", StringComparison.OrdinalIgnoreCase) ?? -1;
         if (t6 < 0) return map;
         (string Label, int Jr)[] rows = { ("ANDERSON LST FIL", 5), ("LUCKY PEAK LST FIL", 6), ("ARROWROCK", 1), ("ANDERSON RANCH", 3), ("LUCKY PEAK", 4) };
+        var lateFill = new Dictionary<int, double>();
         foreach (var raw in prior![t6..].Split('\n').Skip(1))
         {
             string line = raw.TrimEnd('\r');
@@ -267,9 +274,18 @@ public static partial class LegacySpaceholderLoader
             string t = line.Trim();
             var nums = Regex.Matches(t, @"-?\d+\.\d").Select(x => double.Parse(x.Value, CultureInfo.InvariantCulture)).ToList();
             if (nums.Count == 0) continue;
-            if (t.StartsWith("UNUSED BANK", StringComparison.OrdinalIgnoreCase)) { map[4] = map.GetValueOrDefault(4) + nums[^1]; continue; }
+            if (t.StartsWith("UNUSED BANK", StringComparison.OrdinalIgnoreCase)) { lateFill[4] = lateFill.GetValueOrDefault(4) + nums[^1]; continue; }
             var hit = rows.FirstOrDefault(r => t.StartsWith(r.Label, StringComparison.OrdinalIgnoreCase));
-            if (hit.Label is not null) map[hit.Jr] = map.GetValueOrDefault(hit.Jr) + nums[^1];
+            if (hit.Label is not null && nums.Count >= 3) lateFill[hit.Jr] = lateFill.GetValueOrDefault(hit.Jr) + nums[^2];
+        }
+        // Counter = this year's carryover (the legacy can cut carryover between years, e.g. WY2001 Lucky Peak 195,414 -> 114,637) + the prior
+        // year's late fill. Reproduces WY2005 BOISYS1101 for Anderson (72,849.1) and Lucky Peak (195,448.2 incl. unused bank and transfers).
+        var carry = LoadInitialCarryoverFromStocry(dataDir, year);
+        (int Jr, int Tier)[] jrTier = { (1, 1), (3, 2), (4, 3), (5, 4), (6, 5) };
+        foreach (var (jr, tier) in jrTier)
+        {
+            double c = carry.Where(kv => kv.Key.Tier == tier).Sum(kv => kv.Value) + lateFill.GetValueOrDefault(jr);
+            if (c > 0.0) map[jr] = c;
         }
         return map;
     }
@@ -333,7 +349,7 @@ public static partial class LegacySpaceholderLoader
         var byStn = new Dictionary<int, SpaceholderDefinition>();
         foreach (var rawLine in sub.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            var m = StorptSpaceLineRegex().Match(rawLine);
+            var m = StorptSpaceLineRegex().Match(rawLine.Replace('*', ' ')); // STORPT flags some entries with '*'
             if (!m.Success || !int.TryParse(m.Groups[1].Value, out int stn)) continue;
             string rawName = Regex.Replace(m.Groups[2].Value.Trim(), @"\s+", " ");
             if (rawName.Contains("TOTAL", StringComparison.OrdinalIgnoreCase)) continue;
