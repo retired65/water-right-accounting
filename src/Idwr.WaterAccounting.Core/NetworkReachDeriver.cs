@@ -158,6 +158,28 @@ public static class NetworkReachDeriver
             canalIn++;
         }
 
+        // ---- canal channels with a measured head: their diversions (along canal edges) and the reach where they rejoin a river edge
+        var channels = new List<ComputedCanalReturn>();
+        foreach (var ch in basin.CanalChannels)
+        {
+            var head = net.GetNode(ch.HeadNode);
+            if (head is null || ReachEnd(head) is not string he || !reachOfEnd.TryGetValue(he, out int fromR)) { report.AppendLine($"  canal channel {ch.HeadNode}: head not on the graph"); continue; }
+            var divs = new List<int>(); RiverNode? rejoin = null;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var q = new Queue<RiverNode>();
+            foreach (var e in head.OutgoingEdges.Where(IsCanal)) q.Enqueue(e.ToNode);
+            while (q.Count > 0)
+            {
+                var x = q.Dequeue();
+                if (!seen.Add(x.NodeId)) continue;
+                if (x.OutgoingEdges.Any(e => !IsCanal(e)) || IsMeasured(x)) { rejoin ??= x; continue; }
+                if (x is DiversionNode dv && dv.StationId > 0) divs.Add(dv.StationId);
+                foreach (var e in x.OutgoingEdges) q.Enqueue(e.ToNode);
+            }
+            if (rejoin is null || ReachEnd(rejoin) is not string re || !reachOfEnd.TryGetValue(re, out int toR)) { report.AppendLine($"  canal channel {ch.HeadNode}: does not rejoin a river"); continue; }
+            channels.Add(new ComputedCanalReturn { HeadGage = A(ch.HeadGage), DiversionStations = divs.Distinct().ToList(), FromReach = fromR, ToReach = toR });
+            report.AppendLine($"  canal channel {ch.HeadNode} (head gage {ch.HeadGage}): {divs.Distinct().Count()} diversions; undiverted flow leaves reach {fromR}, rejoins reach {toR} at {rejoin.NodeId}");
+        }
+
         // ---- timing: a reach's lag is its downstream gage's travel time to the outlet minus that of its main upstream gage (the engine
         //      delays the upstream gage flow by it before taking the reach gain); its gain averaging is the averaging window of the gage's
         //      legacy reach. Graph edge LagDays are not used: exports carry per-node lag-to-outlet values on edges, not edge travel times.
@@ -206,6 +228,7 @@ public static class NetworkReachDeriver
         var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
         b.Reaches = reaches;
         b.GainAveragingDays = avgDays;
+        b.ComputedCanalReturns = channels;
         b.StationToReach = stnToReach;
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();

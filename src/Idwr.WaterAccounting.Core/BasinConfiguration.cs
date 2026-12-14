@@ -15,6 +15,27 @@ public record ReservoirFillTierDefinition(int FillOrderRank, int Tier, string Re
 /// Slope x flow at <see cref="IndexStation"/> + Intercept (cfs), nudged each day toward the reach's measured (averaged) gain by
 /// DriftRate x the running difference, which is then reduced by the same amount (WD01 American Falls: 5.2 x Spring Creek + 970,
 /// SNKWRAPC 25-2 modified Kjelstrom). Applies to the derived reach ending at <see cref="DownstreamGage"/>.</summary>
+/// <summary>A canal channel that leaves the river, serves diversions along its path and rejoins the river downstream, with its head flow
+/// measured (network mode): the part not diverted along the channel (head flow - the channel's diversions) leaves the head's reach and
+/// re-enters the river where the channel rejoins, as non-natural inflow (WD01 Dry Bed: SNKWRAPC 23-1 adds the Dry Bed flow in excess of
+/// the Dry Bed canals to the Heise reach gain and deducts it from the Menan reach). The path is the BranchDiversionChannel edges from
+/// <see cref="HeadNode"/>.</summary>
+public sealed class CanalChannel
+{
+    public string HeadNode { get; set; } = "";
+    public int HeadGage { get; set; }
+    public string? Note { get; set; }
+}
+
+/// <summary>A <see cref="CanalChannel"/> resolved on the graph-derived reaches (set by NetworkReachDeriver).</summary>
+public sealed class ComputedCanalReturn
+{
+    public int HeadGage { get; set; }
+    public List<int> DiversionStations { get; set; } = new();
+    public int FromReach { get; set; }
+    public int ToReach { get; set; }
+}
+
 public sealed class ReachGainModel
 {
     public int DownstreamGage { get; set; }
@@ -99,6 +120,10 @@ public class BasinConfiguration
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network-mode modelled reach gains (see <see cref="ReachGainModel"/>).</summary>
     public List<ReachGainModel> ReachGainModels { get; set; } = new();
+    /// <summary>Network-mode canal channels with a measured head (see <see cref="CanalChannel"/>).</summary>
+    public List<CanalChannel> CanalChannels { get; set; } = new();
+    /// <summary>Set by NetworkReachDeriver from <see cref="CanalChannels"/>.</summary>
+    public List<ComputedCanalReturn> ComputedCanalReturns { get; set; } = new();
     /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
     /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
     /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>

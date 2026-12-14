@@ -4601,6 +4601,9 @@
     "ReachGainModels":  [
         { "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }
     ],
+    "CanalChannels":  [
+        { "HeadNode": "DIV_13038001", "HeadGage": 13038000, "Note": "Dry Bed: flow measured at 13038000; what the Dry Bed canals do not divert leaves the Heise-Lorenzo reach and rejoins the Snake above Steinke Murdock (SNKWRAPC 23-1 DBC)" }
+    ],
     "DefaultSlidingScale":  false,
     "LateSeasonResetMonth":  11,
     "LateSeasonResetDay": 1

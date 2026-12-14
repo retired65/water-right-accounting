@@ -347,6 +347,13 @@ public static partial class LegacyFortranParser
                     }
                     // measured canal ends emptying into the reach (graph-derived reaches): non-natural inflow, netted out of the gain like a return
                     double retAf = (rDef.CanalInflowStns?.Sum(t => df.GetValueOrDefault(t)) ?? 0.0) * CfsToAf;
+                    // canal channels (graph-derived reaches): the head flow not diverted along the channel leaves the head reach and re-enters downstream
+                    foreach (var cc in basin.ComputedCanalReturns)
+                    {
+                        double tailAf = Math.Max(0.0, df.GetValueOrDefault(cc.HeadGage) - cc.DiversionStations.Sum(s => dd.GetValueOrDefault(s))) * CfsToAf;
+                        if (cc.FromReach == r) retAf -= tailAf;
+                        if (cc.ToReach == r) retAf += tailAf;
+                    }
                     // Bear River Rainbow (10046000) & Dingle (10044080) offstream inlets divert from Harer-Stewart into Bear Lake
                     if (rDef.UpstreamGageStn == 10044000 && rDef.DownstreamGageStn == 10046500)
                     {
