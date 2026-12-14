@@ -131,11 +131,29 @@ public static partial class LegacyRptValidator
         // Reaches
         var reachCsv = new StringBuilder("Date,EngineReach,LegacyReach,LegacyName,LegacyNaturalCfs,EngineNaturalCfs,LegacyActualCfs,EngineActualCfs\n");
         var reachRows = new List<ReachSeasonComparison>();
+        // Network mode on WD01: SNKWRAPC reports every reach in Milner time (the gage's flow LAG(L) days earlier, LAG <= 0), the engine in
+        // gage time; compare the engine's reach on the legacy page date + LAG(L). Legacy mode runs the port, already in Milner time.
+        var milnerLag = new Dictionary<int, int>();
+        if (network is not null && File.Exists(Path.Combine(yf, "SNKWRA.IND")))
+        {
+            var ind = LegacySnkwraModel.LoadInputs(yf, null, File.Exists(Path.Combine(yf, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yf, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS");
+            for (int l = 1; l <= ind.NR; l++) milnerLag[l] = ind.LAG[l];
+            Console.WriteLine($"[{basin.BasinId}] {year}: network-mode reach flows compared in Milner time (engine date = legacy date + legacy LAG)");
+        }
         foreach (var (er, lr) in basin.LegacyRptReachMap.OrderBy(kv => kv.Key))
         {
-            var pairs = legReaches.Where(x => x.Reach == lr && engByDate.ContainsKey(x.Date)).Select(x =>
+            int shift = milnerLag.GetValueOrDefault(lr);
+            if (milnerLag.Count > 0)
             {
-                var e = engByDate[x.Date];
+                // best-fit shift for the record (diagnostic): the day offset that minimises the mean |natural flow difference|
+                var legByDate = legReaches.Where(x => x.Reach == lr).ToDictionary(x => x.Date, x => x.NaturalCfs);
+                var fits = Enumerable.Range(-8, 11).Select(k => (k, d: legByDate.Where(kv => engByDate.ContainsKey(kv.Key.AddDays(k)))
+                    .Select(kv => Math.Abs((engByDate[kv.Key.AddDays(k)].ReachNaturalFlowAf?.GetValueOrDefault(er) ?? 0.0) / CfsToAf - kv.Value)).DefaultIfEmpty(double.NaN).Average())).Where(t => !double.IsNaN(t.d)).ToList();
+                if (fits.Count > 0) { var best = fits.MinBy(t => t.d); if (best.k != shift) Console.WriteLine($"  reach {er,2} (legacy {lr,2}): legacy LAG {shift} d, best-fit shift {best.k} d (mean |dNat| {fits.First(t => t.k == shift).d:F0} -> {best.d:F0} cfs)"); }
+            }
+            var pairs = legReaches.Where(x => x.Reach == lr && engByDate.ContainsKey(x.Date.AddDays(shift))).Select(x =>
+            {
+                var e = engByDate[x.Date.AddDays(shift)];
                 double en = (e.ReachNaturalFlowAf?.GetValueOrDefault(er) ?? 0.0) / CfsToAf, ea = (e.ReachStreamflowAf?.GetValueOrDefault(er) ?? 0.0) / CfsToAf;
                 reachCsv.Append(CultureInfo.InvariantCulture, $"{x.Date:yyyy-MM-dd},{er},{lr},\"{x.Name}\",{x.NaturalCfs:F0},{en:F0},{x.ActualCfs:F0},{ea:F0}\n");
                 return (x, en, ea);

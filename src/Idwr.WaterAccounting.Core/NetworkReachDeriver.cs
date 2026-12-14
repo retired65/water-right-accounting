@@ -18,7 +18,7 @@ public static class NetworkReachDeriver
 
     public static Result Derive(BasinConfiguration basin, RiverNetwork source, ISet<int> flowStations, ISet<int> diversionStations,
         IReadOnlyDictionary<int, double> meanFlowCfs, IEnumerable<int> accountingStations, Func<int, IEnumerable<int>>? offGraphGages = null,
-        IReadOnlyDictionary<int, int>? legacyReachGages = null)
+        IReadOnlyDictionary<int, int>? legacyReachGages = null, Func<int, (int LagToOutlet, int AvgDays)?>? gageTiming = null)
     {
         var report = new StringBuilder();
         var alias = basin.GageAliases;
@@ -117,6 +117,27 @@ public static class NetworkReachDeriver
             if (res is int rs) resInReach[rs] = r;
         }
 
+        // ---- timing: a reach's lag is its downstream gage's travel time to the outlet minus that of its main upstream gage (the engine
+        //      delays the upstream gage flow by it before taking the reach gain); its gain averaging is the averaging window of the gage's
+        //      legacy reach. Graph edge LagDays are not used: exports carry per-node lag-to-outlet values on edges, not edge travel times.
+        var avgDays = new Dictionary<int, int>();
+        int timed = 0;
+        if (gageTiming is not null)
+            for (int i = 0; i < reaches.Count; i++)
+            {
+                var rd = reaches[i];
+                var dn = gageTiming(rd.DownstreamGageStn);
+                if (dn is null) continue;
+                timed++;
+                var up = rd.UpstreamGageStn > 0 ? gageTiming(rd.UpstreamGageStn) : null;
+                int lag = up is null ? 0 : Math.Max(0, dn.Value.LagToOutlet - up.Value.LagToOutlet);
+                reaches[i] = rd with { LagDays = lag };
+                if (dn.Value.AvgDays > 1) avgDays[rd.ReachIndex] = Math.Min(15, dn.Value.AvgDays);
+            }
+        report.AppendLine(gageTiming is null
+            ? "  no gage timing source: reaches have no lag and no gain averaging"
+            : $"  timing from the legacy gages for {timed} of {reaches.Count} reaches ({reaches.Count(r => r.LagDays > 0)} lagged, {avgDays.Count} with gain averaging)");
+
         // ---- stations not on the graph (or not on a node with a station number)
         var gageReach = ends.ToDictionary(e => Stn(e)!.Value, e => reachOfEnd[e.NodeId]);
         var nodeReachByStn = topo.Where(n => Stn(n) is > 0).GroupBy(n => Stn(n)!.Value).ToDictionary(g => g.Key, g => ReachEnd(g.First()) is string e ? reachOfEnd[e] : 0);
@@ -133,7 +154,7 @@ public static class NetworkReachDeriver
             if (r > 0) { stnToReach[s] = r; placed++; } else unplaced.Add(s);
         }
         foreach (var rd in reaches)
-            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes");
+            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes, lag {rd.LagDays} d, gain avg {avgDays.GetValueOrDefault(rd.ReachIndex, 1)} d");
         foreach (var rv in basin.Reservoirs)
             report.AppendLine($"  reservoir {rv.StationId} {rv.Name}: {(resInReach.TryGetValue(rv.StationId, out int rr) ? $"reach {rr} ({reaches[rr - 1].Name})" : "NOT ON THE GRAPH")}");
         report.AppendLine($"  {reaches.Count} reaches ending at measured nodes; {stnToReach.Count} stations placed ({placed} off the graph, by their legacy reach); outlet {(outlet is null ? "?" : Name(outlet))}");
@@ -143,6 +164,7 @@ public static class NetworkReachDeriver
         var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
         b.Reaches = reaches;
+        b.GainAveragingDays = avgDays;
         b.StationToReach = stnToReach;
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();
@@ -171,6 +193,7 @@ public static class NetworkReachDeriver
         if (string.IsNullOrEmpty(hst)) return (basin, network, $"  {year}: no history file in {yDir}; basin.json reaches used");
         var (flowSt, divSt, meanQ) = ScanHistory(hst);
         Func<int, IEnumerable<int>>? chain = null; IEnumerable<int> acct = basin.StationToReach.Keys; Dictionary<int, int>? legGages = null;
+        Func<int, (int LagToOutlet, int AvgDays)?>? timing = null;
         if (File.Exists(Path.Combine(yDir, "SNKWRA.IND")) && File.Exists(Path.Combine(yDir, "SNKWRA.DPL")))
         {
             string rts = File.Exists(Path.Combine(yDir, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yDir, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS";
@@ -178,8 +201,12 @@ public static class NetworkReachDeriver
             chain = LegacySnkwraModel.LegacyGageChain(sx);
             acct = sx.IDN.Skip(1).Take(sx.ND);
             legGages = basin.LegacyRptReachMap.Values.Distinct().Where(l => l < LegacySnkwraModel.JRN.Length).ToDictionary(l => l, l => LegacySnkwraModel.JRN[l]);
+            // SNKWRA.IND: LAG(L) = days from reach L's gage to Milner (<= 0), IDA(L) = days its gain is averaged over
+            var byGage = new Dictionary<int, (int, int)>();
+            for (int l = 1; l <= sx.NR && l < LegacySnkwraModel.JRN.Length; l++) byGage.TryAdd(LegacySnkwraModel.JRN[l], (sx.LAG[l], sx.IDA[l]));
+            timing = g => byGage.TryGetValue(g, out var t) ? t : null;
         }
-        var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages);
+        var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages, timing);
         return (r.Basin, r.Network, r.Report);
     }
 
