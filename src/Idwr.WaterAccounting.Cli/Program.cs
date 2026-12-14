@@ -133,8 +133,11 @@ if (args.Contains("--verify-rpt"))
     int sYr = int.TryParse(yrArg, out int yP) ? yP : 1986, eYr = int.TryParse(yrArg, out yP) ? yP : 2015;
     var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
     var stoChanges = StorageHistoryTracker.BuildContinuousStorageEvents(bCfg, dir);
+    // network mode: route on the GIS export instead of the legacy reach order (legacy mode when absent)
+    var vNet = args.Contains("--use-gis-network") ? RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), basinId) : null;
+    if (vNet is not null) Console.WriteLine($"[network mode: GIS export {vNet.Nodes.Count} nodes, {vNet.Edges.Count} edges]");
     for (int y = sYr; y <= eYr; y++)
-        if (LegacyRptValidator.ValidateAgainstRpt(bCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions) is { } res)
+        if (LegacyRptValidator.ValidateAgainstRpt(bCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions, vNet) is { } res)
             LegacyRptValidator.PrintSummary(res);
     return;
 }

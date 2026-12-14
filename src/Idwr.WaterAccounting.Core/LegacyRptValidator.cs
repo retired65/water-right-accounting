@@ -95,7 +95,7 @@ public static partial class LegacyRptValidator
         return map;
     }
 
-    public static RptValidationResult? ValidateAgainstRpt(BasinConfiguration basin, string dataDir, int year, string reportDir, IReadOnlyList<StorageChangeEvent>? storageChanges = null, IReadOnlyList<WatermasterTransaction>? adjustments = null)
+    public static RptValidationResult? ValidateAgainstRpt(BasinConfiguration basin, string dataDir, int year, string reportDir, IReadOnlyList<StorageChangeEvent>? storageChanges = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, RiverNetwork? network = null)
     {
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         var rpt = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt").Where(f => !f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Content.Length).FirstOrDefault();
@@ -123,7 +123,7 @@ public static partial class LegacyRptValidator
 
         bool isBoise = basin.BasinId.Contains("boise", StringComparison.OrdinalIgnoreCase);
         if (basin.UseLegacyBoiseFillCounters) LegacySpaceholderLoader.ImportContractSpaceFromStorpt(basin, dataDir, year); // contract space varies by year
-        var run = UnifiedAccountingEngine.RunYear(basin, dataDir, year, ReconciliationMode.StorageReport, 5, true, SlidingScaleConfig.BoiseDefault(isBoise), adjustments: adjustments?.Where(t => t.WaterYear == year).ToList(), storageChanges: storageChanges);
+        var run = UnifiedAccountingEngine.RunYear(basin, dataDir, year, ReconciliationMode.StorageReport, 5, true, SlidingScaleConfig.BoiseDefault(isBoise), adjustments: adjustments?.Where(t => t.WaterYear == year).ToList(), storageChanges: storageChanges, network: network);
         if (run is null) return null;
         var engByDate = run.Ledger.ToDictionary(e => e.Date);
         Directory.CreateDirectory(reportDir);
