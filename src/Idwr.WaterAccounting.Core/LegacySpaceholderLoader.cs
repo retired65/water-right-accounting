@@ -143,6 +143,37 @@ public static partial class LegacySpaceholderLoader
         return set;
     }
 
+    /// <summary>Date from which BOISTO charges storage use: the latest day on which BOIWRA's cumulative "AF USED" restarts for several
+    /// diversions at once in the season's daily report (.RPT). That happens when a run is restarted with the canal accounts reloaded
+    /// (WY2010: the 7-2to10-31 run, NEW YORK 6,267 -> 48 on Jul 2); storage diverted before it is not charged. A BOICAN{date}.IND file
+    /// alone does not imply this (WY2007-2009 and 2011 have them without a restart of the use count). Null = charged all season.</summary>
+    public static DateOnly? LoadStorageUseResetDate(string dataDir, int year)
+    {
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return null;
+        var rpt = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt").Where(f => !f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Content.Length).FirstOrDefault();
+        if (string.IsNullOrEmpty(rpt.Content)) return null;
+        var (_, divs) = LegacyRptValidator.ParseRpt(rpt.Content, new Dictionary<string, int>());
+        DateOnly? reset = null;
+        foreach (var day in divs.GroupBy(x => x.Name).SelectMany(g =>
+                 {
+                     var ordered = g.OrderBy(x => x.Date).ToList();
+                     return ordered.Skip(1).Select((x, k) => (x.Date, Drop: ordered[k].UsedAf - x.UsedAf, x.UsedAf)).Where(t => t.Drop > 50.0 && t.UsedAf < 0.1 * (t.Drop + t.UsedAf));
+                 }).GroupBy(t => t.Date).Where(gd => gd.Count() >= 3).Select(gd => gd.Key))
+            if (reset is null || day > reset) reset = day;
+        return reset;
+    }
+
+    /// <summary>Month/day from a legacy file-name date tag: M-D (6-30), MDD (530), MMDD or MMDDYY (1101, 110105). Null if not a date.</summary>
+    private static (int Month, int Day)? ParseNameDate(string tag)
+    {
+        var dash = Regex.Match(tag, @"^(\d{1,2})-(\d{1,2})$");
+        if (dash.Success) return (int.Parse(dash.Groups[1].Value), int.Parse(dash.Groups[2].Value));
+        if (Regex.IsMatch(tag, @"^\d{3}$")) return (tag[0] - '0', int.Parse(tag[1..]));
+        if (Regex.IsMatch(tag, @"^\d{4}(\d{2})?$")) return (int.Parse(tag[..2]), int.Parse(tag[2..4]));
+        return null;
+    }
+
     public enum SysFileRole { None, Start, Restart }
 
     /// <summary>Classifies a BOIWRA system file by the date in its name: BOISYS1101 / BOISYS110105 / BOISYS11-01 = Nov 1 start of run;
@@ -152,13 +183,7 @@ public static partial class LegacySpaceholderLoader
     {
         string n = Path.GetFileNameWithoutExtension(fileName.Split(';')[0]);
         if (!n.StartsWith("BOISYS", StringComparison.OrdinalIgnoreCase)) return SysFileRole.None;
-        string tag = n[6..];
-        int month, day;
-        var dash = Regex.Match(tag, @"^(\d{1,2})-(\d{1,2})$");
-        if (dash.Success) { month = int.Parse(dash.Groups[1].Value); day = int.Parse(dash.Groups[2].Value); }
-        else if (Regex.IsMatch(tag, @"^\d{3}$")) { month = tag[0] - '0'; day = int.Parse(tag[1..]); }            // MDD: BOISYS530, BOISYS617
-        else if (Regex.IsMatch(tag, @"^\d{4}(\d{2})?$")) { month = int.Parse(tag[..2]); day = int.Parse(tag[2..4]); } // MMDD[YY]: BOISYS1101, BOISYS110105
-        else return SysFileRole.None;
+        if (ParseNameDate(n[6..]) is not (int month, int day)) return SysFileRole.None;
         return month == 11 && day == 1 ? SysFileRole.Start : SysFileRole.Restart;
     }
 

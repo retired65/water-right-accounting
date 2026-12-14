@@ -78,6 +78,7 @@ public static class UnifiedAccountingEngine
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
 
         var tierYield = LegacySpaceholderLoader.LoadReservoirYieldFactors(dataDir, year);
+        var storageUseStart = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageUseResetDate(dataDir, year) : null;
         if (basin.UseLegacyBoiseFillCounters)
         {
             // BOISTO rolls the 'E'-flagged canals' use into EAGLE IS CANALS; the flagged set is read from the year's carryover file. Years
@@ -244,7 +245,7 @@ public static class UnifiedAccountingEngine
                 }
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,
-                d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null);
+                d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null, storageUseStart);
             if (adjustments is { Count: > 0 }) WatermasterLedgerEngine.ApplyTransactionsForDate(accounts, adjustments, d, wmAudit, wmLeases);
 
             double netPass = Math.Max(0.0, nfResult.PassThroughAtOutletAf);

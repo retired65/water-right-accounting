@@ -88,7 +88,8 @@ public static class StorageAllocator
         DateOnly? allocationPeakDate = null,
         IReadOnlyDictionary<int, double>? tierYieldFactors = null,
         double operationalLossFactor = 0.96433,
-        Action? afterEvaporation = null)
+        Action? afterEvaporation = null,
+        DateOnly? storageUseStartDate = null)
     {
         double extraWwsAccrual = 0.0;
 
@@ -112,6 +113,10 @@ public static class StorageAllocator
 
         var storByParent = Idwr.WaterAccounting.Core.Accounting.CombinedDiversionManager.RollupDailyStorageDraws(
             obsList, nfResult.AllocatedByStationAf, basin.CanalRollups);
+        // A mid-season canal-account reset (BOICAN{date}.IND) restarts BOIWRA's use count, so storage diverted before it is not charged
+        // against BOISTO allotments (WY2010 NEW YORK: 6,267 AF of Apr-Jun storage dropped at the Jul 2 reset).
+        if (mode == ReconciliationMode.StorageReport && storageUseStartDate.HasValue && date < storageUseStartDate.Value)
+            storByParent.Clear();
 
         // BOIWRA.FOR JC=-2: measured instream use net of natural flow is charged to storage (SRM) only once storage accounts are allocated; pre-allocation winter releases are not charged.
         bool chargeInstream = mode != ReconciliationMode.StorageReport || !allocationPeakDate.HasValue || date >= allocationPeakDate.Value;
