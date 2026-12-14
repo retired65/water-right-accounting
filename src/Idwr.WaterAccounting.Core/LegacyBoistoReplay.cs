@@ -273,6 +273,121 @@ public static partial class LegacyBoistoReplay
     /// <summary>BOISTO RRTOT = RTOT exemptions (instream, Anderson Dam power, uncontracted, water bank, flow augmentation, flood release).</summary>
     private static bool LossExempt(int stn) => stn is 13201990 or 13201991 or 99999050 or 99999080 or 99999090 or 99999950 or 99999200 or 99999300;
 
+    /// <summary>One diversion's season-end values from the daily accounting report (AF for USED/RMNG). Glued = a fused token was split.</summary>
+    public record WraDiversionEnd(int Index, string Name, double Used, double Remaining, bool Glued);
+
+    /// <summary>
+    /// Reads the last daily page (Oct 31) of the WY water-right accounting report text ("&lt;yr&gt;-boise-wr-accounting-report.pdf.txt"):
+    /// the diversion block has 30 lines "L  L NAME DIVN STOR USED RMNG  L+N NAME ...  L+2N NAME ...  L" (N = rows per column). The PDF text sometimes fuses
+    /// two fixed-width fields ("0 0364950" = STOR 0, USED 364950; "4684-4684"); a fused token is split only at a leading zero or an
+    /// internal minus sign. Rows where the split is ambiguous are left out (Ambiguous lists them).
+    /// </summary>
+    public static (List<WraDiversionEnd> Rows, List<string> Ambiguous)? LoadWraSeasonEnd(string dataDir, int year)
+    {
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        string? path = Directory.Exists(yf) ? Directory.EnumerateFiles(yf, "*-boise-wr-accounting-report.pdf.txt").FirstOrDefault() : null;
+        if (path is null) return null;
+        var lines = File.ReadAllLines(path);
+        int start = Array.FindLastIndex(lines, l => l.Contains("FLOW ACCOUNTING"));
+        int block = Array.FindIndex(lines, Math.Max(start, 0), l => l.Contains("DIVERSION DIVN STOR"));
+        if (block < 0) return null;
+        var rows = new List<WraDiversionEnd>();
+        var ambiguous = new List<string>();
+        // Rows per column: the block's last numbered line (30 through WY2021, about 40 from WY2022 as diversions were added).
+        int end = Array.FindIndex(lines, block + 1, l => l.Contains("NOTES:") || l.Contains("FLOW ACCOUNTING"));
+        if (end < 0) end = lines.Length;
+        int perCol = lines[(block + 1)..end].Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(t => t.Length > 3 && t[0] == t[1] && t[^1] == t[0] && int.TryParse(t[0], out _)).Select(t => int.Parse(t[0])).DefaultIfEmpty(30).Max();
+        for (int i = block + 1; i < end; i++)
+        {
+            var tok = lines[i].Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+            if (tok.Count < 4 || !int.TryParse(tok[0], out int L) || tok[1] != tok[0] || tok[^1] != tok[0]) continue;
+            tok = tok.GetRange(1, tok.Count - 2);
+            // Entry boundaries: the tokens equal to L, L+30, L+60 that follow a numeric token (or begin the line).
+            var starts = new List<int> { 0 };
+            for (int k = 1; k < tok.Count; k++)
+                foreach (int want in new[] { L + perCol, L + 2 * perCol })
+                    if (tok[k] == want.ToString(CultureInfo.InvariantCulture) && starts.Count == (want - L) / perCol && Regex.IsMatch(tok[k - 1], @"^-?\d+$")
+                        && k + 1 < tok.Count && !Regex.IsMatch(tok[k + 1], @"^-?\d+$"))
+                        starts.Add(k);
+            for (int e = 0; e < starts.Count; e++)
+            {
+                var ent = tok.GetRange(starts[e], (e + 1 < starts.Count ? starts[e + 1] : tok.Count) - starts[e]);
+                int idx = int.Parse(ent[0]);
+                int firstNum = ent.Count;
+                while (firstNum > 1 && Regex.IsMatch(ent[firstNum - 1], @"^-?\d+(-\d+)?$")) firstNum--;
+                var nums = ent.Skip(firstNum).ToList();
+                var nameToks = ent.GetRange(1, firstNum - 1);
+                while (nums.Count > 4) { nameToks.Add(nums[0]); nums.RemoveAt(0); } // names ending in a digit ("BID No 1")
+                string name = string.Join(' ', nameToks);
+                bool glued = false;
+                if (nums.Count == 3)
+                {
+                    int g = nums.FindIndex(t => t.IndexOf('-', 1) > 0);
+                    if (g >= 0) { int p = nums[g].IndexOf('-', 1); nums.Insert(g + 1, nums[g][p..]); nums[g] = nums[g][..p]; glued = true; }
+                    else
+                    {
+                        var cand = Enumerable.Range(0, 3).Where(j => nums[j].Length > 1 && nums[j][0] == '0').ToList();
+                        if (cand.Count == 1) { int j = cand[0]; nums.Insert(j + 1, nums[j][1..]); nums[j] = "0"; glued = true; }
+                    }
+                }
+                if (nums.Count != 4) { ambiguous.Add($"{idx} {name}: {string.Join(' ', ent.Skip(firstNum))}"); continue; }
+                rows.Add(new WraDiversionEnd(idx, name, double.Parse(nums[2], CultureInfo.InvariantCulture), double.Parse(nums[3], CultureInfo.InvariantCulture), glued));
+            }
+        }
+        return (rows, ambiguous);
+    }
+
+    private static string NormName(string s) => Regex.Replace(Regex.Replace(s.ToUpperInvariant(), @"\(\d+\)", ""), @"[^A-Z0-9]", "");
+
+    /// <summary>
+    /// Storage use per user: Table 5 STORAGE USED vs the daily report's season-end USED. Each daily-report diversion is resolved to a
+    /// station through the year's .DPL names (16-character names), else by a unique name match to a storage user (the daily report
+    /// truncates names, so a shared prefix of at least 6 characters, or the whole name, counts). Stations in <paramref name="rollups"/>
+    /// are added to their parent (Penitentiary -> New York, Caldwell Highline -> Phyllis, ...) before comparing.
+    /// </summary>
+    public static string CompareUseWithWra(BoistoReport rep, string dataDir, IReadOnlyDictionary<string, int>? dplNames = null, IReadOnlyDictionary<int, int>? rollups = null)
+    {
+        var wra = LoadWraSeasonEnd(dataDir, rep.Year);
+        if (wra is null) return "";
+        var (rows, ambiguous) = wra.Value;
+        var users = rep.Users.Values.Where(u => u.Oct31.Length >= 3 && u.Space.Length >= 2).ToList();
+        bool NameMatch(string a, string b) { string x = NormName(a), y = NormName(b); int n = Math.Min(x.Length, y.Length); return x == y || (n >= 6 && x[..n] == y[..n]); }
+
+        var usedByStn = new Dictionary<int, (double Used, List<string> From, bool Split)>();
+        var unresolved = new List<string>();
+        foreach (var r in rows)
+        {
+            int stn = dplNames is not null && dplNames.TryGetValue(r.Name, out int s) ? s : 0;
+            if (stn == 0 && users.Where(u => NameMatch(u.Name, r.Name)).ToList() is { Count: 1 } one) stn = one[0].StationId;
+            if (stn == 0) { if (r.Used != 0) unresolved.Add($"{r.Name} {r.Used:F0}"); continue; }
+            int target = rollups is not null && rollups.TryGetValue(stn, out int parent) && users.Any(u => u.StationId == parent) ? parent : stn; // only when the report carries the parent account (Eagle Island members are listed separately)
+            var cur = usedByStn.TryGetValue(target, out var prev) ? prev : (Used: 0.0, From: new List<string>(), Split: false);
+            cur.From.Add(target == stn ? r.Name : $"{r.Name} {r.Used:F0}");
+            usedByStn[target] = (cur.Used + r.Used, cur.From, cur.Split || r.Glued);
+        }
+
+        int matched = 0, agree = 0;
+        var diffs = new List<string>();
+        var missing = new List<string>();
+        foreach (var u in users)
+        {
+            if (!usedByStn.TryGetValue(u.StationId, out var w)) { if (u.Oct31[1] != 0) missing.Add($"{u.StationId} {u.Name} {u.Oct31[1]:F1}"); continue; }
+            matched++;
+            double d = w.Used - u.Oct31[1];
+            string from = w.From.Count > 1 ? $" (= {string.Join(" + ", w.From)})" : "";
+            if (Math.Abs(d) <= 1.0) { agree++; if (w.From.Count > 1) diffs.Add($"    ok  {u.StationId} {u.Name,-22} {u.Oct31[1],10:F1}{from}"); continue; }
+            diffs.Add($"    {u.StationId} {u.Name,-22} Table 5 used {u.Oct31[1],10:F1}  daily USED {w.Used,9:F0}{from}{(w.Split ? " [split]" : "")}  diff {d,+9:F1}{(u.Footnotes.Count > 0 ? $"  [footnote {string.Join(",", u.Footnotes.Order())}]" : "")}");
+        }
+        var sb = new StringBuilder();
+        sb.AppendLine($"  5 use vs daily report     {agree,4}/{matched,-4} within 1 AF ({rows.Count} daily-report diversions read)");
+        foreach (var l in diffs) sb.AppendLine(l);
+        if (missing.Count > 0) sb.AppendLine($"    storage use with no daily-report diversion: {string.Join("; ", missing)}");
+        if (unresolved.Count > 0) sb.AppendLine($"    daily-report use with no station: {string.Join("; ", unresolved)}");
+        if (ambiguous.Count > 0) sb.AppendLine($"    unparsed (ambiguous fused fields): {string.Join("; ", ambiguous)}");
+        return sb.ToString();
+    }
+
     public static string Format(BoistoReplayResult r, int maxDetail = 25)
     {
         var sb = new StringBuilder();

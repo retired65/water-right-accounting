@@ -57,7 +57,13 @@ if (args.Contains("--replay-storage"))
     int sYr = int.TryParse(yrArg, out int yP) ? yP : 1986, eYr = int.TryParse(yrArg, out yP) ? yP : 2026;
     for (int y = sYr; y <= eYr; y++)
         if (LegacyBoistoReplay.Load(dir, y) is { Users.Count: > 0 } rep)
+        {
             Console.Write(LegacyBoistoReplay.Format(LegacyBoistoReplay.Replay(rep)));
+            var dpl = LegacyBasinBuilder.EnumerateLegacyFiles(Path.Combine(dir, y.ToString("D4")), "dpl").FirstOrDefault();
+            var dplNames = string.IsNullOrEmpty(dpl.Content) ? null : LegacyRptValidator.BuildRptNameIndexFromDpl(dpl.Content);
+            var rollups = File.Exists(basinJsonPath) ? BasinConfiguration.LoadFromFile(basinJsonPath).CanalRollups : null;
+            Console.Write(LegacyBoistoReplay.CompareUseWithWra(rep, dir, dplNames, rollups));
+        }
     return;
 }
 
