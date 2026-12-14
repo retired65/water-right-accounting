@@ -16,7 +16,9 @@ public record DiversionSeasonComparison(int StationId, string Name, double Legac
 /// <summary>Season comparison for one engine reach vs its legacy .RPT reach: mean absolute and mean signed daily differences (cfs).</summary>
 public record ReachSeasonComparison(int EngineReach, int LegacyReach, string LegacyName, int Days, double MeanLegacyNaturalCfs, double MeanEngineNaturalCfs, double MeanAbsNaturalDiffCfs, double MeanLegacyActualCfs, double MeanEngineActualCfs, double MeanAbsActualDiffCfs);
 
-public record RptValidationResult(int Year, List<ReachSeasonComparison> Reaches, List<DiversionSeasonComparison> Diversions, string ReachCsvPath, string DiversionCsvPath);
+/// <param name="MainOf">Secondary station -> main station of the legacy combined (common-right) canal groups, whose storage use the legacy
+/// report shows under the main canal (WD01 SNKWRAPC 27-2); null when the year has no such grouping.</param>
+public record RptValidationResult(int Year, List<ReachSeasonComparison> Reaches, List<DiversionSeasonComparison> Diversions, string ReachCsvPath, string DiversionCsvPath, Dictionary<int, int>? MainOf = null);
 
 /// <summary>
 /// Goal 1 / goal 2 validator: compares the engine's daily reach natural/actual flows and per-diversion natural/stored split against the
@@ -188,7 +190,17 @@ public static partial class LegacyRptValidator
         string divPath = Path.Combine(reportDir, $"{basin.BasinId}_{year}_rpt_diversion_compare.csv");
         File.WriteAllText(reachPath, reachCsv.ToString());
         File.WriteAllText(divPath, divCsv.ToString());
-        return new RptValidationResult(year, reachRows, divRows, reachPath, divPath);
+        // WD01: legacy combined canal groups, to compare storage use the way the report shows it (secondaries under the main canal)
+        Dictionary<int, int>? mainOf = null;
+        if (File.Exists(Path.Combine(yf, "SNKWRA.IND")) && File.Exists(Path.Combine(yf, "SNKWRA.DPL")))
+        {
+            var sx = LegacySnkwraModel.LoadInputs(yf, null, File.Exists(Path.Combine(yf, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yf, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS");
+            mainOf = new Dictionary<int, int>();
+            foreach (var (m, others) in sx.V.Combines)
+                foreach (int o in others)
+                    if (sx.I[o] <= sx.ND && sx.I[m] <= sx.ND) mainOf[sx.IDN[sx.I[o]]] = sx.IDN[sx.I[m]];
+        }
+        return new RptValidationResult(year, reachRows, divRows, reachPath, divPath, mainOf);
     }
 
     public static void PrintSummary(RptValidationResult r)
@@ -204,6 +216,17 @@ public static partial class LegacyRptValidator
             Console.WriteLine($"  {x.StationId,-9}{x.Name,-17}{x.LegacyDivAf,10:F0}{x.EngineDivAf,10:F0}{x.LegacyNatAf,10:F0}{x.EngineNatAf,10:F0}{x.LegacyStorAf,10:F0}{x.EngineStorAf,10:F0}{x.EngineStorAf - x.LegacyStorAf,9:F0}{x.LegacyRptUsedAf,10:F0}{(x.LegacyStouseAf is double s ? s.ToString("F0") : "-"),10}");
         double tl = r.Diversions.Sum(x => x.LegacyStorAf), te = r.Diversions.Sum(x => x.EngineStorAf);
         Console.WriteLine($"  TOTAL storage: legacy {tl:N0} AF, engine {te:N0} AF, diff {te - tl:+#,0;-#,0} AF | div legacy {r.Diversions.Sum(x => x.LegacyDivAf):N0} engine {r.Diversions.Sum(x => x.EngineDivAf):N0}");
+        if (r.MainOf is { Count: > 0 })
+        {
+            // grouped as the legacy report shows storage use: combined canals under their main canal
+            var g = r.Diversions.GroupBy(x => r.MainOf.GetValueOrDefault(x.StationId, x.StationId))
+                .Select(grp => (Main: grp.Key, Name: grp.FirstOrDefault(x => x.StationId == grp.Key)?.Name ?? grp.First().Name, Members: grp.Count(),
+                                Leg: grp.Sum(x => x.LegacyStorAf), Eng: grp.Sum(x => x.EngineStorAf))).ToList();
+            int close = g.Count(x => Math.Abs(x.Eng - x.Leg) <= Math.Max(100.0, 0.10 * x.Leg));
+            Console.WriteLine($"\n  STORAGE USE BY LEGACY CANAL GROUP (combined canals under the main): {close} of {g.Count} within 10% or 100 AF; largest differences:");
+            foreach (var x in g.OrderByDescending(x => Math.Abs(x.Eng - x.Leg)).Take(15))
+                Console.WriteLine($"    {x.Main,-9}{x.Name,-17}{(x.Members > 1 ? $"({x.Members} canals)" : ""),-12}{x.Leg,10:F0}{x.Eng,10:F0}{x.Eng - x.Leg,10:+0;-0;0}");
+        }
         Console.WriteLine($"  CSVs: {r.ReachCsvPath}\n        {r.DiversionCsvPath}");
     }
 }

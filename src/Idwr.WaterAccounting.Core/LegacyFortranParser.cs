@@ -8,7 +8,9 @@ public static partial class LegacyFortranParser
 {
     public const double CfsToAf = 1.9834710743801653;
 
-    [GeneratedRegex(@"(\d{8})([FDWRXE])(\d{7})(.*?)(?=\d{8}[FDWRXE]\d{7}|$)", RegexOptions.Singleline)]
+    // Record types: F flow, R reservoir, E exchange well / evaporation, and diversions D, X, W and P (WD01 pumps: without P every Snake pump record
+    // was swallowed into the preceding record's payload and pumps read as zero diversion).
+    [GeneratedRegex(@"(\d{8})([FDWRXEP])(\d{7})(.*?)(?=\d{8}[FDWRXEP]\d{7}|$)", RegexOptions.Singleline)]
     private static partial Regex HstRecordRegex();
 
     public static readonly Dictionary<int, (int Up, int Dn)> MainstemGages = new()
