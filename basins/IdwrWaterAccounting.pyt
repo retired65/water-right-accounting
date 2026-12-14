@@ -990,11 +990,18 @@ class ValidateAccountingNetwork(object):
             hstn = {nid: aliases.get(s, s) for nid, s in station.items()}
             is_div = lambda nid: nodes[nid][1] == 3
 
+            # Sink nodes (named "Sink...") are intentional end points (canal tails, seepage, the ends of reaches kept inactive for display):
+            # never reported as extra outlets or as nodes that do not drain, and never deleted by this tool.
+            is_sink = lambda nid: str(nodes[nid][0] or "").strip().lower().startswith("sink")
+            sinks = [n for n in nodes if is_sink(n)]
+            if sinks:
+                arcpy.AddMessage(f"{len(sinks)} Sink node(s) kept as intentional end points.")
             # 1. one outlet: the IsOutlet flag, and the non-diversion nodes where water leaves the graph
-            ends = [nid for nid in nodes if out_deg[nid] == 0 and not is_div(nid)]
-            if len(outlet_flag) != 1:
-                warn("Nodes flagged IsOutlet (expected exactly 1)" if outlet_flag else "No node flagged IsOutlet (expected 1)",
-                     [lbl(n) for n in sorted(outlet_flag)] or ["none"], outlet_flag)
+            ends = [nid for nid in nodes if out_deg[nid] == 0 and not is_div(nid) and not is_sink(nid)]
+            main_flags = sorted(n for n in outlet_flag if not is_sink(n))
+            if len(main_flags) != 1:
+                warn("Non-sink nodes flagged IsOutlet (expected exactly 1)" if main_flags else "No non-sink node flagged IsOutlet (expected 1)",
+                     [lbl(n) for n in main_flags] or ["none"], main_flags)
             if len(ends) > 1:
                 warn("Non-diversion nodes with no downstream reach (water leaves the graph; expected only the outlet)", [lbl(n) for n in sorted(ends)], ends)
 
@@ -1008,14 +1015,14 @@ class ValidateAccountingNetwork(object):
                             seen.add(p)
                             stack.append(p)
                 return seen
-            cands = sorted(set(outlet_flag) | set(ends))
+            cands = sorted(set(main_flags) | set(ends))
             catch = {c: upstream_of(c) for c in cands}
             outlet = max(cands, key=lambda c: len(catch[c])) if cands else None
             if outlet:
                 if len(cands) > 1:
                     arcpy.AddMessage(f"Main outlet taken as {lbl(outlet)}: {len(catch[outlet])} of {len(nodes)} nodes drain to it.")
                 drains = catch[outlet]
-                not_draining = [n for n in nodes if n not in drains and not is_div(n)]
+                not_draining = [n for n in nodes if n not in drains and not is_div(n) and not is_sink(n)]
                 warn("Non-diversion nodes that do not drain to the outlet (canal measurement or broken link; the engine will not end a reach there)",
                      [lbl(n) for n in sorted(not_draining)], not_draining)
 
