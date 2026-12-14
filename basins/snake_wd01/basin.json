@@ -4604,6 +4604,9 @@
     "CanalChannels":  [
         { "HeadNode": "DIV_13038001", "HeadGage": 13038000, "Note": "Dry Bed: flow measured at 13038000; what the Dry Bed canals do not divert leaves the Heise-Lorenzo reach and rejoins the Snake above Steinke Murdock (SNKWRAPC 23-1 DBC)" }
     ],
+    "DiversionDerivations":  [
+        { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" }
+    ],
     "DefaultSlidingScale":  false,
     "LateSeasonResetMonth":  11,
     "LateSeasonResetDay": 1

@@ -18,7 +18,7 @@ public static class NetworkReachDeriver
 
     public static Result Derive(BasinConfiguration basin, RiverNetwork source, ISet<int> flowStations, ISet<int> diversionStations,
         IReadOnlyDictionary<int, double> meanFlowCfs, IEnumerable<int> accountingStations, Func<int, IEnumerable<int>>? offGraphGages = null,
-        IReadOnlyDictionary<int, int>? legacyReachGages = null, Func<int, (int LagToOutlet, int AvgDays)?>? gageTiming = null)
+        IReadOnlyDictionary<int, int>? legacyReachGages = null, Func<int, (int LagToOutlet, int AvgDays)?>? gageTiming = null, ISet<int>? exchangeStations = null)
     {
         var report = new StringBuilder();
         var alias = basin.GageAliases;
@@ -42,7 +42,7 @@ public static class NetworkReachDeriver
                 HeadwaterInflowNode h => new HeadwaterInflowNode { NodeId = h.NodeId, Name = h.Name, ReachIndex = h.ReachIndex, GageId = A(h.GageId), X = h.X, Y = h.Y },
                 DiversionNode d => new DiversionNode { NodeId = d.NodeId, Name = d.Name, ReachIndex = d.ReachIndex, StationId = A(d.StationId), X = d.X, Y = d.Y, UnmeasuredMode = d.UnmeasuredMode, IndexStationId = d.IndexStationId, IndexMultiplier = d.IndexMultiplier },
                 _ => n.GetType() == typeof(ReservoirNode) ? new ReservoirNode { NodeId = n.NodeId, Name = n.Name, ReachIndex = n.ReachIndex, CapacityAf = ((ReservoirNode)n).CapacityAf, ReservoirTier = ((ReservoirNode)n).ReservoirTier, X = n.X, Y = n.Y }
-                   : n is ReturnFlowInflowNode r ? new ReturnFlowInflowNode { NodeId = r.NodeId, Name = r.Name, ReachIndex = r.ReachIndex, SourceStationId = r.SourceStationId, ReturnFraction = r.ReturnFraction, ReachSubtype = r.ReachSubtype, ReturnLagDays = r.ReturnLagDays, X = r.X, Y = r.Y }
+                   : n is ReturnFlowInflowNode r ? new ReturnFlowInflowNode { NodeId = r.NodeId, Name = r.Name, ReachIndex = r.ReachIndex, StationId = r.StationId, SourceStationId = r.SourceStationId, ReturnFraction = r.ReturnFraction, ReachSubtype = r.ReachSubtype, ReturnLagDays = r.ReturnLagDays, X = r.X, Y = r.Y }
                    : new ConfluenceNode { NodeId = n.NodeId, Name = n.Name, ReachIndex = n.ReachIndex, StationId = (n as ConfluenceNode)?.StationId ?? 0, X = n.X, Y = n.Y }
             };
             net.AddNode(m);
@@ -54,7 +54,7 @@ public static class NetworkReachDeriver
 
         var topo = net.GetTopologicalOrder();
         var topoIndex = topo.Select((n, i) => (n, i)).ToDictionary(t => t.n.NodeId, t => t.i, StringComparer.OrdinalIgnoreCase);
-        int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, ConfluenceNode c when c.StationId > 0 => A(c.StationId), _ => null };
+        int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, ConfluenceNode c when c.StationId > 0 => A(c.StationId), ReturnFlowInflowNode rf when rf.StationId > 0 => A(rf.StationId), _ => null };
         // canal edges: headgate stubs and canal paths (BranchDiversionChannel, 3) and return-flow paths (4); river edges are mainstem (1) and tributary (2)
         static bool IsCanal(RiverEdge e) => e.ReachSubtype is 3 or 4 || e.IsReturnFlowPath;
         // one reach end per measured station: when several nodes carry it (a gage node and a WRA node at the same site), the most downstream
@@ -157,6 +157,20 @@ public static class NetworkReachDeriver
             report.AppendLine($"  canal inflow {Stn(cm)} ({Name(cm)}) empties into reach {rr} ({rd0.Name}) at {join.NodeId}");
             canalIn++;
         }
+
+        // ---- exchange wells (stations with E records on the graph): their pumping enters the river in the node's reach as non-natural inflow,
+        //      netted out of the reach gain (SNKWRAPC 23-1: G = AF + dS - RIN + TRD - TRE)
+        int exch = 0;
+        if (exchangeStations is { Count: > 0 })
+            foreach (var n in topo)
+                if (Stn(n) is int es && exchangeStations.Contains(es) && ReachEnd(n) is string ee && reachOfEnd.TryGetValue(ee, out int er))
+                {
+                    var rdx = reaches[reachIdx[er]];
+                    if (rdx.CanalInflowStns?.Contains(es) == true) continue;
+                    reaches[reachIdx[er]] = rdx with { CanalInflowStns = (rdx.CanalInflowStns ?? new List<int>()).Append(es).ToList() };
+                    exch++;
+                }
+        if (exch > 0) report.AppendLine($"  {exch} exchange wells add their pumping to their reach as non-natural inflow");
 
         // ---- canal channels with a measured head: their diversions (along canal edges) and the reach where they rejoin a river edge
         var channels = new List<ComputedCanalReturn>();
@@ -270,12 +284,21 @@ public static class NetworkReachDeriver
             for (int l = 1; l <= sx.NR && l < LegacySnkwraModel.JRN.Length; l++) byGage.TryAdd(LegacySnkwraModel.JRN[l], (sx.LAG[l], sx.IDA[l]));
             timing = g => byGage.TryGetValue(g, out var t) ? t : null;
         }
-        var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages, timing);
+        var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages, timing, StationsWithRecordType(hst, 'E'));
         return (r.Basin, r.Network, r.Report);
     }
 
     /// <summary>Stations with F (flow) and D/P (diversion) records and the mean of each flow station, from history text (SNKWRA.HST style:
     /// I8 station, A1 type, I7 yyyyddd, F7 value).</summary>
+    /// <summary>Stations with at least one record of <paramref name="type"/> (e.g. 'E' exchange wells) in history text.</summary>
+    public static HashSet<int> StationsWithRecordType(string hstText, char type)
+    {
+        var set = new HashSet<int>();
+        foreach (var raw in hstText.Split('\n'))
+            if (raw.Length > 9 && raw[8] == type && int.TryParse(raw.AsSpan(0, 8), out int stn)) set.Add(stn);
+        return set;
+    }
+
     public static (HashSet<int> Flow, HashSet<int> Div, Dictionary<int, double> MeanFlow) ScanHistory(string hstText)
     {
         var flow = new HashSet<int>(); var div = new HashSet<int>(); var sum = new Dictionary<int, (double S, int N)>();
