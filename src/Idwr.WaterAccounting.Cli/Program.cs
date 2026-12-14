@@ -67,6 +67,20 @@ if (args.Contains("--replay-storage"))
     return;
 }
 
+if (args.Contains("--snkwra"))
+{
+    // Port of the WD01 Upper Snake legacy program SNKWRAPC, run from the year folder's own inputs and compared with its SNKWRA.NAL.
+    int yr = int.TryParse(args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault(), out int yS) ? yS : 2011;
+    string yDir = Path.Combine(dir, yr.ToString("D4"));
+    var (sx, sDays, sNotes) = LegacySnkwraModel.RunWaterYear(yDir, yr);
+    sNotes.ForEach(Console.WriteLine);
+    var sNal = LegacySnkwraModel.LoadNal(Path.Combine(yDir, "SNKWRA.NAL"));
+    Console.Write(LegacySnkwraModel.Compare(sx, sDays, sNal));
+    foreach (var s in (args.SkipWhile(a => a != "--detail").Skip(1).FirstOrDefault() ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        Console.Write(LegacySnkwraModel.DetailDiversion(sx, sDays, sNal, int.Parse(s)));
+    return;
+}
+
 if (args.Contains("--verify-rpt"))
 {
     string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
