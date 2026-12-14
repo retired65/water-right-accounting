@@ -50,6 +50,17 @@ if (args.Contains("--import-storpt-space"))
     return;
 }
 
+if (args.Contains("--replay-storage"))
+{
+    // Replays the BOISTO storage-accounting steps from each year's published storage report (legacy STORPT or the original PDF text).
+    string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
+    int sYr = int.TryParse(yrArg, out int yP) ? yP : 1986, eYr = int.TryParse(yrArg, out yP) ? yP : 2026;
+    for (int y = sYr; y <= eYr; y++)
+        if (LegacyBoistoReplay.Load(dir, y) is { Users.Count: > 0 } rep)
+            Console.Write(LegacyBoistoReplay.Format(LegacyBoistoReplay.Replay(rep)));
+    return;
+}
+
 if (args.Contains("--verify-rpt"))
 {
     string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
