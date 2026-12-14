@@ -781,5 +781,6 @@
                 ]
             }
         ]
-    }
+    },
+    "AllowStorageOverdraft": true
 }

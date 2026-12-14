@@ -119,12 +119,17 @@ public static class StorageAllocator
         {
             if (!stationToSubAccounts.TryGetValue(parent, out var subs) || usedAf <= 0) continue;
             double rem = usedAf;
-            foreach (var acct in (mode == ReconciliationMode.StorageReport ? accounts.Where(a => subs.Contains(a.Name)).OrderBy(a => a.Tier) : accounts.Where(a => subs.Contains(a.Name)).OrderByDescending(a => a.Tier)))
+            var userAccts = (mode == ReconciliationMode.StorageReport ? accounts.Where(a => subs.Contains(a.Name)).OrderBy(a => a.Tier) : accounts.Where(a => subs.Contains(a.Name)).OrderByDescending(a => a.Tier)).ToList();
+            foreach (var acct in userAccts)
             {
-                double draw = Math.Min(acct.Balance, rem);
+                double draw = Math.Min(Math.Max(0.0, acct.Balance), rem);
                 acct.Balance -= draw;
                 rem -= draw;
             }
+            // BOISTO "EXCESS USED": after allocation a user may use more storage than its allotment and end the season negative
+            // (WY2009 EAGLE IS CANALS 686.8 allotted, 1,390.4 used, -703.6 on Oct 31).
+            if (rem > 1e-6 && basin.AllowStorageOverdraft && mode == ReconciliationMode.StorageReport && allocationPeakDate.HasValue && date >= allocationPeakDate.Value && userAccts.Count > 0)
+                userAccts[0].Balance -= rem;
         }
         // BOISTO: contract space fills only up to the day of allocation; later accrual is "late fill" (STORPT Table 6) carried to next year.
         bool afterAllocation = mode == ReconciliationMode.StorageReport && basin.HoldFillAfterAllocation && allocationPeakDate.HasValue && date > allocationPeakDate.Value;

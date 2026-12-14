@@ -4,6 +4,9 @@ namespace Idwr.WaterAccounting.Core;
 
 public static class UnifiedAccountingEngine
 {
+    /// <summary>Boise EAGLE IS CANALS rollup account (BOISTO IEG).</summary>
+    private const int EagleIslandCanalsStn = 99999100;
+
         public static List<ReturnFlowRule> BuildEffectiveReturnFlowRules(BasinConfiguration basin, RiverNetwork? network)
     {
         var rules = new List<ReturnFlowRule>(basin.ReturnFlowRules);
@@ -75,6 +78,15 @@ public static class UnifiedAccountingEngine
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
 
         var tierYield = LegacySpaceholderLoader.LoadReservoirYieldFactors(dataDir, year);
+        if (basin.UseLegacyBoiseFillCounters)
+        {
+            // BOISTO rolls the 'E'-flagged canals' use into EAGLE IS CANALS; the flagged set is read from the year's carryover file. Years
+            // without the account (WY2010+, canals hold their own accounts) get no Eagle Island rollup at all.
+            foreach (var k in basin.CanalRollups.Where(kv => kv.Value == EagleIslandCanalsStn).Select(kv => kv.Key).ToList()) basin.CanalRollups.Remove(k);
+            if (basin.Spaceholders.Any(s => s.StationId == EagleIslandCanalsStn))
+                foreach (var stn in LegacySpaceholderLoader.LoadEagleIslandStations(dataDir, year))
+                if (!basin.Spaceholders.Any(s => s.StationId == stn)) basin.CanalRollups[stn] = EagleIslandCanalsStn;
+        }
         double opLossFactor = (basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadOperationalLossFactor(dataDir, year) : null) ?? 0.96433;
         var rentalMgr = RentalPoolManager.LoadFromFile(rentalLeasesPath);
         var rentalPools = new List<ReservoirStoragePool>();

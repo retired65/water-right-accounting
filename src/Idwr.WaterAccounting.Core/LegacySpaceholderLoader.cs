@@ -131,6 +131,18 @@ public static partial class LegacySpaceholderLoader
         return map;
     }
 
+    /// <summary>Stations whose storage use BOISTO rolls into EAGLE IS CANALS (99999100): carryover-file rows flagged 'E' after the station
+    /// number (IK(I) = 'E'). The set changes by year (WY2009 adds 13206274; WY2010+ have no flags — those canals hold their own accounts).</summary>
+    public static HashSet<int> LoadEagleIslandStations(string dataDir, int year)
+    {
+        var set = new HashSet<int>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return set;
+        foreach (var ln in (LegacyBasinBuilder.FindStorageFile(yf, "stocry").Content ?? "").Split('\n'))
+            if (ln.Length > 8 && (ln[8] == 'E' || ln[8] == 'e') && int.TryParse(ln.AsSpan(0, 8), out int stn)) set.Add(stn);
+        return set;
+    }
+
     public enum SysFileRole { None, Start, Restart }
 
     /// <summary>Classifies a BOIWRA system file by the date in its name: BOISYS1101 / BOISYS110105 / BOISYS11-01 = Nov 1 start of run;
