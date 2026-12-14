@@ -46,8 +46,12 @@ public static class UnifiedAccountingEngine
             {
                 // graph-derived reaches: every inflow gage that ends an upstream reach is already natural flow of that reach
                 var inGages = new HashSet<int>(rDef.TributaryInflowStns ?? new List<int>()) { rDef.UpstreamGageStn };
-                double fed = basin.Reaches.Where(p => p.ReachIndex != rDef.ReachIndex && inGages.Contains(p.DownstreamGageStn))
-                    .Sum(p => obsByReach.TryGetValue(p.ReachIndex, out var po) ? po.DownstreamGageAf : 0.0);
+                var feeders = basin.Reaches.Where(p => p.ReachIndex != rDef.ReachIndex && inGages.Contains(p.DownstreamGageStn)).ToList();
+                // every inflow gage ends an upstream reach: nothing is a headwater inflow. (Subtracting the feeders' outflow, read on their
+                // own outlet-time day, from this reach's lagged inflow left a one-day hydrograph difference that the clip turned into a
+                // positive bias: +300..700 cfs at Idaho Falls-Shelley on the April rise.)
+                if (inGages.All(g => g <= 0 || feeders.Any(p => p.DownstreamGageStn == g))) continue;
+                double fed = feeders.Sum(p => obsByReach.TryGetValue(p.ReachIndex, out var po) ? po.DownstreamGageAf : 0.0);
                 inflow = Math.Max(0.0, o.UpstreamGageAf - fed);
             }
             else
