@@ -145,6 +145,7 @@ public static partial class StorageHistoryTracker
 
             // Extract official Table 4 TRANSFERS & RNT POOL entries for this water year
             string? rpt = LegacySpaceholderLoader.FindStorageReportContent(dataDir, yd.Year);
+            var stouseUse = LegacySpaceholderLoader.LoadStouseUse(dataDir, yd.Year);
             int t4Idx = rpt?.IndexOf("TABLE  4", StringComparison.OrdinalIgnoreCase) ?? -1;
             if (t4Idx >= 0)
             {
@@ -161,7 +162,9 @@ public static partial class StorageHistoryTracker
                     {
                         double netXfer = nums[^4] + nums[^3]; // TRANSFERS + RNT POOL
                         if (Math.Abs(netXfer) >= 0.5)
-                            events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 6, 1), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, netXfer, Notes: $"WY{yd.Year} STORPT Table 4 Transfers ({nums[^4]:+0.0;-0.0}) + Rental Pool ({nums[^3]:+0.0;-0.0})")); if (stn is 99999200 or 99999950 or 99999300 or 99999060 && netXfer > 0) events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 8, 15), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, -netXfer, Notes: $"WY{yd.Year} Instream/Pool release"));
+                            events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 6, 1), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, netXfer, Notes: $"WY{yd.Year} STORPT Table 4 Transfers ({nums[^4]:+0.0;-0.0}) + Rental Pool ({nums[^3]:+0.0;-0.0})")); // Pool accounts release what they actually used (.STOUSE); unused rental stays (e.g. WY2008 POWER GENERATION used 0 of 6,340).
+                            double poolRelease = stouseUse.Count > 0 ? Math.Min(netXfer, stouseUse.GetValueOrDefault(stn)) : netXfer;
+                            if (stn is 99999200 or 99999950 or 99999300 or 99999060 && netXfer > 0 && poolRelease > 0.05) events.Add(new($"STC_{yd.Year}_{seq++:D3}", new DateOnly(yd.Year, 8, 15), StorageChangeType.StorageTransfer, stn, $"USER_{stn}__T1", 1, basin.StationToReach.GetValueOrDefault(stn, 1), 0.0, 0.0, -poolRelease, Notes: $"WY{yd.Year} Instream/Pool release"));
                     }
                 }
             }

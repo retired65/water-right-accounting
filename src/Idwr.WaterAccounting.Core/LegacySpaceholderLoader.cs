@@ -114,6 +114,18 @@ public static partial class LegacySpaceholderLoader
         return map;
     }
 
+    /// <summary>Season storage use per station from the year's BOISTO use file (.STOUSE / BOISTOyy.USE / BOISTO.USE: "stnDyyyyddd  AF").</summary>
+    public static Dictionary<int, double> LoadStouseUse(string dataDir, int year)
+    {
+        var map = new Dictionary<int, double>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return map;
+        foreach (var ln in (LegacyBasinBuilder.FindStorageFile(yf, "stouse").Content ?? "").Split('\n'))
+            if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int stn) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double af))
+                map[stn] = map.GetValueOrDefault(stn) + af;
+        return map;
+    }
+
     public enum SysFileRole { None, Start, Restart }
 
     /// <summary>Classifies a BOIWRA system file by the date in its name: BOISYS1101 / BOISYS110105 / BOISYS11-01 = Nov 1 start of run;
