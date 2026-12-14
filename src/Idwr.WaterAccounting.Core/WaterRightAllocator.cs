@@ -332,7 +332,23 @@ public static class WaterRightAllocator
                 double remCap = GetRemainingSeasonalCapAf(wr, cumulativeRightVolumeAf);
                 if (remCap <= 0.0) continue;
                 int primaryStn = ParseStationFromOwner(wr.OwnerName);
-                double remRightAf = Math.Min(wr.MaxRateCfs * LegacyFortranParser.CfsToAf, remCap);
+                double rateCfs = wr.MaxRateCfs;
+                if (currentDate is DateOnly cd && basin?.RightRateSchedules is { Count: > 0 } rsched
+                    && rsched.FirstOrDefault(x => x.Station == primaryStn && x.SpecialRuleCode == wr.SpecialRuleCode) is { } sch)
+                {
+                    int ld = cd.DayOfYear - (DateTime.IsLeapYear(cd.Year) && cd.DayOfYear > 59 ? 1 : 0);
+                    if (sch.Steps.Where(st => st.FromDoy <= ld).OrderBy(st => st.FromDoy).LastOrDefault() is { } step) rateCfs = step.Cfs;
+                }
+                double remRightAf = Math.Min(rateCfs * LegacyFortranParser.CfsToAf, remCap);
+                if (remRightAf <= 0.0) continue;
+                // a transferred right: checked at its original point of diversion and carried down the river to the receiving canal
+                string? originId = null;
+                if (!wr.IsStorageRight && basin?.RightTransfers is { Count: > 0 } rtr
+                    && rtr.FirstOrDefault(x => x.FromStn == primaryStn && x.SpecialRuleCode == wr.SpecialRuleCode) is { } tr)
+                {
+                    originId = stnNodeMap.TryGetValue(tr.FromStn, out var oId) ? oId : null;
+                    primaryStn = tr.ToStn;
+                }
 
                 if (wr.IsStorageRight)
                 {
@@ -401,12 +417,21 @@ public static class WaterRightAllocator
                             targetId = upGageId;
                             avail = GetPathAvail(targetId);
                         }
+                        if (originId is not null) avail = Math.Min(avail, GetPathAvail(originId));
                         if (avail <= 0.0) continue;
                         double req = measuredByStn.GetValueOrDefault(stn, 0.0);
                         if (req <= 0.0 && divNodeByStn.TryGetValue(stn, out var dNode))
                             req = dNode.UnmeasuredMode switch { UnmeasuredDemandMode.FullDecreedRate => nfAllocByStn.GetValueOrDefault(stn) + remRightAf, UnmeasuredDemandMode.ProportionalToIndexStation when dNode.IndexStationId is int idxStn => measuredByStn.GetValueOrDefault(idxStn, 0.0) * dNode.IndexMultiplier, _ => 0.0 };
                         double take = Math.Min(Math.Min(remRightAf, Math.Max(0.0, req - nfAllocByStn.GetValueOrDefault(stn))), avail);
-                        if (take > 0) { nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted); }
+                        if (take > 0) { nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted);
+                            if (originId is not null)
+                            {
+                                // the water passes down the river from the original headgate: juniors in between can't take it
+                                var below = GetDown(ResolveSourceRiverNode(targetId)).Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                                foreach (var n in GetDown(ResolveSourceRiverNode(originId)))
+                                    if (!IsCanalNode(n) && !below.Contains(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
+                            }
+                        }
                     }
                 }
             }

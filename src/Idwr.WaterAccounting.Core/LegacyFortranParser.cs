@@ -156,7 +156,7 @@ public static partial class LegacyFortranParser
             string sStart = new DateOnly(2001, 1, 1).AddDays(Math.Min(kbg, 365) - 1).ToString("MM-dd");
             string sEnd = new DateOnly(2001, 1, 1).AddDays(Math.Min(ken, 365) - 1).ToString("MM-dd");
             list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
-                GetPassAdjustedDate(new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, 28)), isStor, ref prevPri, ref ssPass),
+                GetPassAdjustedDate(new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, DateTime.DaysInMonth(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12)))), isStor, ref prevPri, ref ssPass),
                 (stationToReach is not null && stationToReach.TryGetValue(stn, out int mappedR) ? mappedR : StationToReach.GetValueOrDefault(stn, 6)), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
                 SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: (jr == 0 && stn is 13201990 or 13201991) ? -2 : jr, SpecialRuleCode: iv));
         }

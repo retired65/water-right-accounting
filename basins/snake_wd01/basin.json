@@ -4606,6 +4606,18 @@
     ],
     "MeasuredInstreamStations":  [],
     "UnmeasuredInstreamRightsKeptAt":  [ 13081400 ],
+    "RightRateSchedules":  [
+        { "Station": 13086530, "SpecialRuleCode": 10, "Steps": [ { "FromDoy": 1, "Cfs": 0 }, { "FromDoy": 121, "Cfs": 850 }, { "FromDoy": 258, "Cfs": 0 } ], "Note": "Res Dist #2 1921-03-30: from May 1 to Sep 14 only (SNKWRAPC 29-2 IV=10)" },
+        { "Station": 13086530, "SpecialRuleCode": 11, "Steps": [ { "FromDoy": 121, "Cfs": 850 }, { "FromDoy": 258, "Cfs": 0 } ], "Note": "Res Dist #2 1921-04-01: 1,700 cfs to Apr 30, then 850 cfs to Sep 14 (SNKWRAPC 29-2 IV=11)" }
+    ],
+    "RightTransfers":  [
+        { "FromStn": 13061625, "SpecialRuleCode": 13, "ToStn": 13080000, "Note": "SWID 1895 right to Minidoka (Burley), Apr 21-May 5 (SNKWRAPC 29-3)" },
+        { "FromStn": 13061625, "SpecialRuleCode": 14, "ToStn": 13087500, "Note": "SWID 1895 right to Twin Falls South, Apr 21-May 5" },
+        { "FromStn": 13061625, "SpecialRuleCode": 15, "ToStn": 13086000, "Note": "SWID 1895 right to Milner Low Lift, Apr 21-May 5" },
+        { "FromStn": 13061625, "SpecialRuleCode": 16, "ToStn": 13080000, "Note": "SWID 1895 right to Minidoka (Burley), May 6-Oct 31, 3,713.9 AF" },
+        { "FromStn": 13061625, "SpecialRuleCode": 17, "ToStn": 13087500, "Note": "SWID 1895 right to Twin Falls South, May 6-Oct 31" },
+        { "FromStn": 13061625, "SpecialRuleCode": 18, "ToStn": 13086000, "Note": "SWID 1895 right to Milner Low Lift, May 6-Oct 31, 3,011.1 AF" }
+    ],
     "DiversionDerivations":  [
         { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" }
     ],

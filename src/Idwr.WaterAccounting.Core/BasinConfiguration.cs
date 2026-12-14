@@ -46,6 +46,16 @@ public sealed class ReachGainModel
     public string? Note { get; set; }
 }
 
+/// <summary>One step of a right's seasonal rate: from legacy (non-leap) day of year <see cref="FromDoy"/> the right's rate is <see cref="Cfs"/>.</summary>
+public record RateStep(int FromDoy, double Cfs);
+/// <summary>Network mode: a right (station + RTS special code IV) whose rate changes by day of year, e.g. WD01 Res Dist #2's 1921 rights
+/// (SNKWRAPC 29-2 IV=10/11). Before the first step the decreed rate applies.</summary>
+public record RightRateSchedule(int Station, int SpecialRuleCode, List<RateStep> Steps, string Note = "");
+/// <summary>Network mode: a right (station + RTS special code IV) used by another canal. Its natural flow is limited at the original
+/// point of diversion and along the river down to the receiving canal (WD01 SWID 1895 rights to Minidoka, Twin Falls South and Milner
+/// Low Lift, SNKWRAPC 29-3 / 37-1 part 8).</summary>
+public record RightTransfer(int FromStn, int SpecialRuleCode, int ToStn, string Note = "");
+
 public sealed class CanalDeliveryRule
 {
     public string Mode { get; set; } = "CreditHead";
@@ -118,6 +128,8 @@ public class BasinConfiguration
     public Dictionary<int, int> GageAliases { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
+    public List<RightRateSchedule> RightRateSchedules { get; set; } = new();
+    public List<RightTransfer> RightTransfers { get; set; } = new();
     /// <summary>Network-mode modelled reach gains (see <see cref="ReachGainModel"/>).</summary>
     public List<ReachGainModel> ReachGainModels { get; set; } = new();
     /// <summary>Network-mode canal channels with a measured head (see <see cref="CanalChannel"/>).</summary>
