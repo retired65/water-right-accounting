@@ -1,0 +1,181 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Idwr.WaterAccounting.Core;
+
+/// <summary>
+/// Network mode's gain reaches taken from the GIS graph instead of basin.json's reach list. A reach ends at every node on the river
+/// whose station has flow records in the year's history (any node subtype, after <see cref="BasinConfiguration.GageAliases"/>); its
+/// inflows are the nearest measured nodes upstream (the largest is the upstream gage, the rest tributary inflows); every other node
+/// belongs to the reach of the first measured node downstream of it, and an off-reach headgate diversion (a dead-end branch) to the reach
+/// of its junction. Stations that are not on the graph are placed through <paramref name="offGraphGages"/> (candidate gage stations in
+/// downstream order, e.g. from the legacy reach of the diversion). Reaches are numbered in downstream (topological) order.
+/// </summary>
+public static class NetworkReachDeriver
+{
+    public sealed record Result(BasinConfiguration Basin, RiverNetwork Network, string Report);
+
+    public static Result Derive(BasinConfiguration basin, RiverNetwork source, ISet<int> flowStations, ISet<int> diversionStations,
+        IReadOnlyDictionary<int, double> meanFlowCfs, IEnumerable<int> accountingStations, Func<int, IEnumerable<int>>? offGraphGages = null,
+        IReadOnlyDictionary<int, int>? legacyReachGages = null)
+    {
+        var report = new StringBuilder();
+        var alias = basin.GageAliases;
+        int A(int s) => alias.TryGetValue(s, out int a) ? a : s;
+
+        // ---- rebuild the graph: station numbers through the aliases; a "gage" node whose station is measured only as a diversion becomes a
+        //      diversion node; a measured confluence becomes a gage node (gains are injected at gage and headwater nodes)
+        var net = new RiverNetwork();
+        int asDiversion = 0;
+        foreach (var n in source.Nodes)
+        {
+            RiverNode m = n switch
+            {
+                StreamGageNode g when !flowStations.Contains(A(g.GageId)) && diversionStations.Contains(A(g.GageId)) =>
+                    Count(ref asDiversion, new DiversionNode { NodeId = g.NodeId, Name = g.Name, ReachIndex = g.ReachIndex, StationId = A(g.GageId), X = g.X, Y = g.Y }),
+                StreamGageNode g => new StreamGageNode { NodeId = g.NodeId, Name = g.Name, ReachIndex = g.ReachIndex, GageId = A(g.GageId), IsOutlet = g.IsOutlet, X = g.X, Y = g.Y },
+                HeadwaterInflowNode h => new HeadwaterInflowNode { NodeId = h.NodeId, Name = h.Name, ReachIndex = h.ReachIndex, GageId = A(h.GageId), X = h.X, Y = h.Y },
+                DiversionNode d => new DiversionNode { NodeId = d.NodeId, Name = d.Name, ReachIndex = d.ReachIndex, StationId = A(d.StationId), X = d.X, Y = d.Y, UnmeasuredMode = d.UnmeasuredMode, IndexStationId = d.IndexStationId, IndexMultiplier = d.IndexMultiplier },
+                _ => n.GetType() == typeof(ReservoirNode) ? new ReservoirNode { NodeId = n.NodeId, Name = n.Name, ReachIndex = n.ReachIndex, CapacityAf = ((ReservoirNode)n).CapacityAf, ReservoirTier = ((ReservoirNode)n).ReservoirTier, X = n.X, Y = n.Y }
+                   : n is ReturnFlowInflowNode r ? new ReturnFlowInflowNode { NodeId = r.NodeId, Name = r.Name, ReachIndex = r.ReachIndex, SourceStationId = r.SourceStationId, ReturnFraction = r.ReturnFraction, ReachSubtype = r.ReachSubtype, ReturnLagDays = r.ReturnLagDays, X = r.X, Y = r.Y }
+                   : new ConfluenceNode { NodeId = n.NodeId, Name = n.Name, ReachIndex = n.ReachIndex, StationId = (n as ConfluenceNode)?.StationId ?? 0, X = n.X, Y = n.Y }
+            };
+            net.AddNode(m);
+        }
+        foreach (var e in source.Edges)
+            net.Connect(e.FromNode.NodeId, e.ToNode.NodeId, e.LagDays, e.ConveyanceEfficiency, e.IsReturnFlowPath, e.ReturnFraction, e.ReachSubtype, e.EdgeId);
+        if (asDiversion > 0) report.AppendLine($"  {asDiversion} StreamGage nodes whose station has only diversion records treated as diversions");
+
+        var topo = net.GetTopologicalOrder();
+        var topoIndex = topo.Select((n, i) => (n, i)).ToDictionary(t => t.n.NodeId, t => t.i, StringComparer.OrdinalIgnoreCase);
+        int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, _ => null };
+        // one reach end per measured station: when several nodes carry it (a gage node and a WRA node at the same site), the most downstream
+        var measuredNode = topo.Where(n => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && flowStations.Contains(s))
+            .GroupBy(n => Stn(n)!.Value).ToDictionary(g => g.Key, g => g.MaxBy(n => topoIndex[n.NodeId])!.NodeId);
+        foreach (var g in topo.Where(n => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && measuredNode.TryGetValue(s, out var keep) && keep != n.NodeId))
+            report.AppendLine($"  {g.NodeId} ({Name(g)}) shares station {Stn(g)} with {measuredNode[Stn(g)!.Value]}; the downstream node ends the reach");
+        // a measured node ends a river reach only if water passing it reaches the basin outlet (the most downstream measured node); a gage on
+        // a canal that leaves the river (e.g. a canal "below drop" measurement) is a canal measurement and stays a plain node
+        var outletNode = topo.Where(n => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && measuredNode.TryGetValue(s, out var k) && k == n.NodeId).MaxBy(n => topoIndex[n.NodeId]);
+        var drains = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (outletNode is not null)
+        {
+            var q = new Queue<RiverNode>(); q.Enqueue(outletNode); drains.Add(outletNode.NodeId);
+            while (q.Count > 0) foreach (var e in q.Dequeue().IncomingEdges) if (drains.Add(e.FromNode.NodeId)) q.Enqueue(e.FromNode);
+        }
+        foreach (var (st, id) in measuredNode.Where(kv => !drains.Contains(kv.Value)).ToList())
+        {
+            report.AppendLine($"  {id} ({Name(net.GetNode(id)!)}, {st}) does not drain to the outlet: a canal measurement, not a reach end");
+            measuredNode.Remove(st);
+        }
+        bool IsMeasured(RiverNode n) => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && measuredNode.TryGetValue(s, out var keep) && keep == n.NodeId;
+
+        // ---- first measured node downstream of each node (river paths first: a dead-end headgate branch never reaches one)
+        var endOf = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        for (int i = topo.Count - 1; i >= 0; i--)
+        {
+            var n = topo[i];
+            string? best = null; int bestIdx = int.MaxValue;
+            foreach (var e in n.OutgoingEdges)
+            {
+                string? cand = IsMeasured(e.ToNode) ? e.ToNode.NodeId : endOf.GetValueOrDefault(e.ToNode.NodeId);
+                if (cand is not null && topoIndex[cand] < bestIdx) { best = cand; bestIdx = topoIndex[cand]; }
+            }
+            endOf[n.NodeId] = best;
+        }
+        var ends = topo.Where(IsMeasured).ToList();
+        var outlet = ends.LastOrDefault(e => endOf[e.NodeId] is null);
+        string? ReachEnd(RiverNode n)
+        {
+            if (IsMeasured(n)) return n.NodeId;
+            if (endOf[n.NodeId] is string s) return s;
+            // dead-end headgate branch: the reach of the node it branches from
+            foreach (var e in n.IncomingEdges) if (ReachEnd(e.FromNode) is string p) return p;
+            return outlet?.NodeId;
+        }
+
+        // ---- reaches in topological order
+        var reachOfEnd = ends.Select((n, i) => (n, i + 1)).ToDictionary(t => t.n.NodeId, t => t.Item2, StringComparer.OrdinalIgnoreCase);
+        var members = topo.GroupBy(n => ReachEnd(n) ?? "").Where(g => g.Key.Length > 0).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        var reaches = new List<ReachDefinition>();
+        var stnToReach = new Dictionary<int, int>();
+        var resInReach = new Dictionary<int, int>();
+        foreach (var end in ends)
+        {
+            int r = reachOfEnd[end.NodeId];
+            var inflowGages = ends.Where(u => u.NodeId != end.NodeId && endOf[u.NodeId] == end.NodeId).Select(u => Stn(u)!.Value)
+                .OrderByDescending(s => meanFlowCfs.GetValueOrDefault(s)).ToList();
+            var nodes = members.GetValueOrDefault(end.NodeId) ?? new List<RiverNode>();
+            int? res = nodes.Where(n => n is ReservoirNode).Select(Stn).FirstOrDefault(s => s is not null);
+            if (nodes.Count(n => n is ReservoirNode) > 1) report.AppendLine($"  reach {r} ({Name(end)}) holds {nodes.Count(n => n is ReservoirNode)} reservoirs; gain injected at the first");
+            // no measured inflow: inject the reach gain at its farthest headwater so every diversion in the reach sees it
+            int up = inflowGages.Count > 0 ? inflowGages[0] : nodes.OfType<HeadwaterInflowNode>().OrderBy(h => topoIndex[h.NodeId]).Select(h => h.GageId).FirstOrDefault();
+            reaches.Add(new ReachDefinition(r, $"Reach_{r}_{Name(end)}", up, Stn(end)!.Value, inflowGages.Skip(1).ToList(), res, 0));
+            foreach (var n in nodes)
+                if (n != end && Stn(n) is int s && s > 0 && !flowStations.Contains(s)) stnToReach.TryAdd(s, r);
+            if (res is int rs) resInReach[rs] = r;
+        }
+
+        // ---- stations not on the graph (or not on a node with a station number)
+        var gageReach = ends.ToDictionary(e => Stn(e)!.Value, e => reachOfEnd[e.NodeId]);
+        var nodeReachByStn = topo.Where(n => Stn(n) is > 0).GroupBy(n => Stn(n)!.Value).ToDictionary(g => g.Key, g => ReachEnd(g.First()) is string e ? reachOfEnd[e] : 0);
+        int placed = 0; var unplaced = new List<int>();
+        foreach (int s in accountingStations.Distinct())
+        {
+            if (stnToReach.ContainsKey(s) || flowStations.Contains(s) && gageReach.ContainsKey(s)) continue;
+            int r = 0;
+            foreach (int g in offGraphGages?.Invoke(s) ?? [])
+            {
+                if (gageReach.TryGetValue(g, out r) || nodeReachByStn.TryGetValue(g, out r) && r > 0) break;
+                r = 0;
+            }
+            if (r > 0) { stnToReach[s] = r; placed++; } else unplaced.Add(s);
+        }
+        foreach (var rd in reaches)
+            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes");
+        foreach (var rv in basin.Reservoirs)
+            report.AppendLine($"  reservoir {rv.StationId} {rv.Name}: {(resInReach.TryGetValue(rv.StationId, out int rr) ? $"reach {rr} ({reaches[rr - 1].Name})" : "NOT ON THE GRAPH")}");
+        report.AppendLine($"  {reaches.Count} reaches ending at measured nodes; {stnToReach.Count} stations placed ({placed} off the graph, by their legacy reach); outlet {(outlet is null ? "?" : Name(outlet))}");
+        if (unplaced.Count > 0) report.AppendLine($"  {unplaced.Count} stations not placed: {string.Join(", ", unplaced.Take(15))}{(unplaced.Count > 15 ? ", ..." : "")}");
+
+        // ---- derived basin configuration (a copy; the legacy-mode basin.json is untouched)
+        var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
+        var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
+        b.Reaches = reaches;
+        b.StationToReach = stnToReach;
+        b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
+        b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();
+        b.ReachTopology = "graph";
+        b.LegacyProgram = null; // network mode never runs the legacy program
+        // compare derived reaches with legacy report reaches that end at the same gage
+        b.LegacyRptReachMap = legacyReachGages is null ? new() :
+            reaches.Where(r => legacyReachGages.Any(kv => kv.Value == r.DownstreamGageStn)).ToDictionary(r => r.ReachIndex, r => legacyReachGages.First(kv => kv.Value == r.DownstreamGageStn).Key);
+        return new Result(b, net, report.ToString());
+
+        static T Count<T>(ref int c, T v) { c++; return v; }
+        static string Name(RiverNode n) => n.Name.Length > 24 ? n.Name[..24].TrimEnd() : n.Name;
+    }
+
+    private static int? ResStn(RiverNode n) => n.NodeId.StartsWith("RES_", StringComparison.OrdinalIgnoreCase) && int.TryParse(n.NodeId.AsSpan(4), out int s) ? s : null;
+
+    /// <summary>Stations with F (flow) and D/P (diversion) records and the mean of each flow station, from history text (SNKWRA.HST style:
+    /// I8 station, A1 type, I7 yyyyddd, F7 value).</summary>
+    public static (HashSet<int> Flow, HashSet<int> Div, Dictionary<int, double> MeanFlow) ScanHistory(string hstText)
+    {
+        var flow = new HashSet<int>(); var div = new HashSet<int>(); var sum = new Dictionary<int, (double S, int N)>();
+        foreach (var raw in hstText.Split('\n'))
+        {
+            if (raw.Length < 23 || !int.TryParse(raw.AsSpan(0, 8), out int stn)) continue;
+            char t = raw[8];
+            if (t == 'F')
+            {
+                flow.Add(stn);
+                if (double.TryParse(raw.AsSpan(16, 7), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v))
+                { var (s, n) = sum.GetValueOrDefault(stn); sum[stn] = (s + v, n + 1); }
+            }
+            else if (t is 'D' or 'P') div.Add(stn);
+        }
+        return (flow, div, sum.ToDictionary(kv => kv.Key, kv => kv.Value.S / Math.Max(1, kv.Value.N)));
+    }
+}

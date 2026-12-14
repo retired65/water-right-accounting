@@ -55,6 +55,11 @@ public class BasinConfiguration
     public string? LegacyProgram { get; set; }
     /// <summary>Per-year run description for <see cref="LegacyProgram"/> (e.g. basins/snake_wd01/snkwra_runs.json).</summary>
     public string? LegacyRunSpecs { get; set; }
+    /// <summary>Network mode gain reaches: "graph" derives them from the GIS network (NetworkReachDeriver); null uses <see cref="Reaches"/>.
+    /// A derived configuration also carries "graph", which switches reach natural-flow accumulation and gaged-inflow netting to the tree.</summary>
+    public string? ReachTopology { get; set; }
+    /// <summary>GIS station number -> history station number for the same measurement (e.g. 13087995 "At Milner" -> 13088000).</summary>
+    public Dictionary<int, int> GageAliases { get; set; } = new();
     /// <summary>Diversions not directly measured, applied in order to each day's .HST diversions (BOIWRA section 16-2). Without
     /// <see cref="DiversionDerivationRule.FractionOfParent"/> the child is measured and is subtracted from the parent's headgate total
     /// (child capped at parent); with it, the child is computed as that fraction of the parent's record and the parent keeps the rest.</summary>

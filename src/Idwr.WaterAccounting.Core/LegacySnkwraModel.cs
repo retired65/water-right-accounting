@@ -1183,6 +1183,21 @@ public static class LegacySnkwraModel
         return (x, all, notes);
     }
 
+    /// <summary>For network mode: a diversion's legacy reach gage and the gages below it (IDS chain), used to place stations that are not on
+    /// the GIS graph into the graph-derived reach holding the first of those gages.</summary>
+    public static Func<int, IEnumerable<int>> LegacyGageChain(SnkwraInputs x)
+    {
+        var reachOf = new Dictionary<int, int>();
+        for (int l = 1; l <= x.ND; l++) reachOf.TryAdd(x.IDN[l], x.IRCH[l]);
+        return stn =>
+        {
+            var chain = new List<int>();
+            if (!reachOf.TryGetValue(stn, out int r)) return chain;
+            for (int k = 0; r > 0 && k < 60; k++, r = x.IDS[r]) chain.Add(JRN[r]);
+            return chain;
+        };
+    }
+
     /// <summary>Legacy mode of the engine for WD01: runs the year as its final SNKWRAPC accounting was run and returns it as the engine's
     /// yearly summary (flows by legacy reach number, diversion and natural-flow volume by station, remaining storage by canal), so the
     /// engine's validators and report writers see Snake through the same entry point as every basin.</summary>

@@ -41,9 +41,21 @@ public static class UnifiedAccountingEngine
         foreach (var rDef in basin.Reaches)
         {
             if (!obsByReach.TryGetValue(rDef.ReachIndex, out var o)) continue;
-            var feeder = basin.Reaches.FirstOrDefault(p => p.ReachIndex != rDef.ReachIndex && p.DownstreamGageStn == rDef.UpstreamGageStn);
-            double inflow = feeder is null ? o.UpstreamGageAf
-                : Math.Max(0.0, o.UpstreamGageAf - (obsByReach.TryGetValue(feeder.ReachIndex, out var fo) ? fo.DownstreamGageAf : 0.0));
+            double inflow;
+            if (basin.ReachTopology == "graph")
+            {
+                // graph-derived reaches: every inflow gage that ends an upstream reach is already natural flow of that reach
+                var inGages = new HashSet<int>(rDef.TributaryInflowStns ?? new List<int>()) { rDef.UpstreamGageStn };
+                double fed = basin.Reaches.Where(p => p.ReachIndex != rDef.ReachIndex && inGages.Contains(p.DownstreamGageStn))
+                    .Sum(p => obsByReach.TryGetValue(p.ReachIndex, out var po) ? po.DownstreamGageAf : 0.0);
+                inflow = Math.Max(0.0, o.UpstreamGageAf - fed);
+            }
+            else
+            {
+                var feeder = basin.Reaches.FirstOrDefault(p => p.ReachIndex != rDef.ReachIndex && p.DownstreamGageStn == rDef.UpstreamGageStn);
+                inflow = feeder is null ? o.UpstreamGageAf
+                    : Math.Max(0.0, o.UpstreamGageAf - (obsByReach.TryGetValue(feeder.ReachIndex, out var fo) ? fo.DownstreamGageAf : 0.0));
+            }
             if (inflow > 0.0) result[rDef.ReachIndex] = inflow;
         }
         return result;
@@ -170,6 +182,19 @@ public static class UnifiedAccountingEngine
             foreach (var (hr, headAf) in headIn) reachGains[hr] = reachGains.GetValueOrDefault(hr) + headAf;
             // Cumulative natural flow at each reach's downstream end before any allocation (legacy .RPT "NATURAL FLOW").
             var reachNatural = new Dictionary<int, double>(); double cumNatural = 0.0;
+            if (basin.ReachTopology == "graph")
+            {
+                // tree: a reach's natural flow is its own gain plus the natural flow of every reach ending at one of its inflow gages
+                var nat = new Dictionary<int, double>();
+                foreach (var rd in basin.Reaches.OrderBy(x => x.ReachIndex))
+                {
+                    var inG = new HashSet<int>(rd.TributaryInflowStns ?? new List<int>()) { rd.UpstreamGageStn };
+                    double v = reachGains.GetValueOrDefault(rd.ReachIndex) + basin.Reaches.Where(p => p.ReachIndex < rd.ReachIndex && inG.Contains(p.DownstreamGageStn)).Sum(p => nat.GetValueOrDefault(p.ReachIndex));
+                    nat[rd.ReachIndex] = basin.SignedReachGains ? v : Math.Max(0.0, v);
+                    reachNatural[rd.ReachIndex] = Math.Round(nat[rd.ReachIndex], 1);
+                }
+            }
+            else
             for (int r = 1; r <= maxReach; r++) { cumNatural = basin.SignedReachGains ? cumNatural + reachGains.GetValueOrDefault(r) : Math.Max(0.0, cumNatural + reachGains.GetValueOrDefault(r)); reachNatural[r] = Math.Round(cumNatural, 1); }
 
             // BOIWRA 28-2: until the Lucky Peak right fills, F&G + USBR instream releases come from carryover, so they reduce that right's

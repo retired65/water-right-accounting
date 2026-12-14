@@ -137,8 +137,30 @@ if (args.Contains("--verify-rpt"))
     var vNet = args.Contains("--use-gis-network") ? RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), basinId) : null;
     if (vNet is not null) Console.WriteLine($"[network mode: GIS export {vNet.Nodes.Count} nodes, {vNet.Edges.Count} edges]");
     for (int y = sYr; y <= eYr; y++)
-        if (LegacyRptValidator.ValidateAgainstRpt(bCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions, vNet) is { } res)
+    {
+        var (yCfg, yNet) = (bCfg, vNet);
+        if (vNet is not null && bCfg.ReachTopology == "graph")
+        {
+            // gain reaches from the graph: reach ends at the year's measured stations (history F records)
+            string yDir = Path.Combine(dir, y.ToString("D4"));
+            var hst = LegacyBasinBuilder.EnumerateLegacyFiles(yDir, "hst").OrderByDescending(f => f.Content.Length).FirstOrDefault().Content;
+            if (string.IsNullOrEmpty(hst)) continue;
+            var (flowSt, divSt, meanQ) = NetworkReachDeriver.ScanHistory(hst);
+            Func<int, IEnumerable<int>>? chain = null; IEnumerable<int> acct = bCfg.StationToReach.Keys; Dictionary<int, int>? legGages = null;
+            if (File.Exists(Path.Combine(yDir, "SNKWRA.IND")) && File.Exists(Path.Combine(yDir, "SNKWRA.DPL")))
+            {
+                var sx = LegacySnkwraModel.LoadInputs(yDir, null, File.Exists(Path.Combine(yDir, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yDir, "*.RTS").Select(Path.GetFileName).First()!);
+                chain = LegacySnkwraModel.LegacyGageChain(sx);
+                acct = sx.IDN.Skip(1).Take(sx.ND);
+                legGages = bCfg.LegacyRptReachMap.Values.Distinct().ToDictionary(l => l, l => LegacySnkwraModel.JRN[l]);
+            }
+            var dr = NetworkReachDeriver.Derive(bCfg, vNet, flowSt, divSt, meanQ, acct, chain, legGages);
+            Console.Write($"[{basinId}] {y}: graph-derived gain reaches\n{dr.Report}");
+            (yCfg, yNet) = (dr.Basin, dr.Network);
+        }
+        if (LegacyRptValidator.ValidateAgainstRpt(yCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions, yNet) is { } res)
             LegacyRptValidator.PrintSummary(res);
+    }
     return;
 }
 

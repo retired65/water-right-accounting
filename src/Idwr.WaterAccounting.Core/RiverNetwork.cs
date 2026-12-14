@@ -56,6 +56,8 @@ public sealed class HeadwaterInflowNode : RiverNode
 
 public sealed class ConfluenceNode : RiverNode
 {
+    /// <summary>Station number carried by the GIS export (StationOrGageId), e.g. a measured canal end; 0 for a plain junction.</summary>
+    public int StationId { get; init; }
     public override double EvaluateDailyStep(double localTributaryAf = 0.0, double diversionOrAccrualAf = 0.0)
     {
         DailyInflowAf = IncomingEdges.Sum(e => e.FromNode.DailyOutflowAf) + localTributaryAf;
@@ -438,7 +440,7 @@ public sealed class RiverNetwork
                 1 => new HeadwaterInflowNode { NodeId = id, Name = name, ReachIndex = reach, GageId = stnOrGage, X = x, Y = y },
                 2 => new ReservoirNode { NodeId = id, Name = name, ReachIndex = reach, CapacityAf = cap, X = x, Y = y },
                 4 => new ReturnFlowInflowNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y, SourceStationId = (cols.Length > 14 && int.TryParse(cols[14], out var srcS)) ? srcS : null, ReturnFraction = (cols.Length > 15 && double.TryParse(cols[15], inv, out var rFrac)) ? rFrac : 0.0, ReturnLagDays = (cols.Length > 16 && int.TryParse(cols[16], out var rLag)) ? rLag : 0 },
-                5 => new ConfluenceNode { NodeId = id, Name = name, ReachIndex = reach, X = x, Y = y },
+                5 => new ConfluenceNode { NodeId = id, Name = name, ReachIndex = reach, StationId = stnOrGage, X = x, Y = y },
                 6 => new StreamGageNode { NodeId = id, Name = name, ReachIndex = reach, GageId = stnOrGage, IsOutlet = isOut, X = x, Y = y },
                 _ => new DiversionNode { NodeId = id, Name = name, ReachIndex = reach, StationId = stnOrGage, X = x, Y = y, UnmeasuredMode = (cols.Length > 11 && Enum.TryParse<UnmeasuredDemandMode>(cols[11], true, out var um)) ? um : UnmeasuredDemandMode.Measured, IndexStationId = (cols.Length > 12 && int.TryParse(cols[12], out var idxS)) ? idxS : null, IndexMultiplier = (cols.Length > 13 && double.TryParse(cols[13], inv, out var idxM)) ? idxM : 1.0 }
             };
