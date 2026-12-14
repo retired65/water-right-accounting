@@ -1,0 +1,1411 @@
+{
+ "gdb": "D:/WRA/c4Basins/gis/UpperSnake.gdb",
+ "backup": "D:/WRA/c4Basins/gis/UpperSnake_backup_20261214.gdb",
+ "date": "2026-12-14",
+ "edits": [
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9723",
+   "name": "W Stevens",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9743",
+   "name": "M Osborn",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9745",
+   "name": "S Bollaert",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9746",
+   "name": "F Vandersloot #1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9747",
+   "name": "F Vandersloot #2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9748",
+   "name": "F Vandersloot #3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9750",
+   "name": "R Lee",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9751",
+   "name": "Z J Egbert Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9752",
+   "name": "R Ritchey",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9753",
+   "name": "N Miller #1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9754",
+   "name": "N Miller #2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9755",
+   "name": "Z J Egbert Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9757",
+   "name": "D Larson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9760",
+   "name": "D Seeley",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9761",
+   "name": "Z J Egbert Number 3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9762",
+   "name": "Z J Egbert Number 4",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9763",
+   "name": "Z J Egbert #5",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9764",
+   "name": "G Nedrow",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9765",
+   "name": "R D Baker Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9766",
+   "name": "M Reynolds Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9769",
+   "name": "W Scaffe, Reinke",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9771",
+   "name": "R Sturm",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9772",
+   "name": "M Griffel",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9773",
+   "name": "C Loosli Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9774",
+   "name": "L Loosli #4",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9775",
+   "name": "C Loosli Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9776",
+   "name": "J Hill",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9777",
+   "name": "D Reynolds",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9778",
+   "name": "C Loosli Number 3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9779",
+   "name": "T Potter",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9781",
+   "name": "G Marotz",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9782",
+   "name": "L Cherry",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9784",
+   "name": "F Howell",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9786",
+   "name": "F And L Griffel",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9787",
+   "name": "R Baum",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9788",
+   "name": "G 6 Corporation, Griffel",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9789",
+   "name": "D Harshbarger",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9790",
+   "name": "D Zundell",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9791",
+   "name": "R And C Baum",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9792",
+   "name": "J Mcculloch",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9793",
+   "name": "M Reynolds Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9795",
+   "name": "A Nedrow Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9796",
+   "name": "A Nedrow Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9797",
+   "name": "J Nedrow",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9800",
+   "name": "L Loosli Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9801",
+   "name": "J Seeley",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9802",
+   "name": "C Atchley",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9804",
+   "name": "G Belowanchard",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9805",
+   "name": "K Nyborg",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9807",
+   "name": "R D Miller",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9809",
+   "name": "Canyon Creek Lateral",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9812",
+   "name": "H Bischoff",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9813",
+   "name": "N Birch",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9814",
+   "name": "B Leavitt",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9816",
+   "name": "B Parkinson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9817",
+   "name": "V Schwendiman",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9819",
+   "name": "J Harris",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9820",
+   "name": "L Loosli Number 3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9823",
+   "name": "J Flemming",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9828",
+   "name": "Lloyd Jacobson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9830",
+   "name": "I Spaulding",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9831",
+   "name": "B Foster",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9832",
+   "name": "M And M Cattle Company South",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9834",
+   "name": "M Newby Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9835",
+   "name": "M Newby Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9836",
+   "name": "M Newby Number 3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9837",
+   "name": "C Hickman",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9839",
+   "name": "B Covington",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9841",
+   "name": "T Parkinson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9842",
+   "name": "R Grover",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9843",
+   "name": "M H Hill",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9844",
+   "name": "White Island",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9846",
+   "name": "M Cheney",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9848",
+   "name": "R Burns",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9850",
+   "name": "R Roth",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9851",
+   "name": "Jeff Hills Electric",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9853",
+   "name": "J W Jones Number 1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9854",
+   "name": "J T Jones",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9856",
+   "name": "B Johnson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9857",
+   "name": "Lovell",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9858",
+   "name": "Lovell Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9859",
+   "name": "Wallace Reid",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9860",
+   "name": "Durtschi S",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9861",
+   "name": "Reed S",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9862",
+   "name": "Sperry",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9863",
+   "name": "Stucki S",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9864",
+   "name": "Orval Avery",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9868",
+   "name": "Teton Pipeline Number 4",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9869",
+   "name": "J Ricks",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9870",
+   "name": "Teton Pipeline Number 3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9874",
+   "name": "R And J Brown",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9876",
+   "name": "G Crapo",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9878",
+   "name": "T Brunson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9879",
+   "name": "J S Wright",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9882",
+   "name": "A Gunderson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9883",
+   "name": "Miller-Barn",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9885",
+   "name": "Boyle And Sons Number 2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9888",
+   "name": "Walker Farms",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9889",
+   "name": "W Dabell, Hunter",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9891",
+   "name": "D Stoker, Hunter",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9892",
+   "name": "J N Erickson",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_9893",
+   "name": "H Tomchak",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_10390",
+   "name": "Bar U Ranch #1 Pump",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_10391",
+   "name": "Bar U Ranch #2 Pump",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_13978",
+   "name": "Squirrel #1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14024",
+   "name": "Sturm #2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14025",
+   "name": "W C Davis",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14038",
+   "name": "Jones C",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14042",
+   "name": "G Holman",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14043",
+   "name": "Zaugg",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14044",
+   "name": "Tyler",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14050",
+   "name": "Woodville  #1",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14051",
+   "name": "Woodville  #2",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14055",
+   "name": "Foster K",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14074",
+   "name": "J Brown",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14075",
+   "name": "Idaho Fresh Pac",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14096",
+   "name": "A Rostad",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14098",
+   "name": "H Schodde",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14106",
+   "name": "R Rose",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_14108",
+   "name": "Idaho",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_15250",
+   "name": "Squirrel Pump #3",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_15254",
+   "name": "R D Baker",
+   "field": "NodeSubtype",
+   "old": 6,
+   "new": 3,
+   "why": "pump typed StreamGage; station has only diversion (P/D) records"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13048050",
+   "name": "Orme River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13047900",
+   "name": "Boom Creek River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13047681",
+   "name": "Conant Creek River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13037980",
+   "name": "Farmers Friend River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13058380",
+   "name": "Roy Cooper Willow Creek River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13054515",
+   "name": "Canyon Creek River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13055323",
+   "name": "City Of Rexburg River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13057030",
+   "name": "Bear Trap River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13061650",
+   "name": "Corbett Slough River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13061670",
+   "name": "Nielson Hansen River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13080500",
+   "name": "South Side Minidoka River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13080000",
+   "name": "North Side Minidoka River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13033010",
+   "name": "Palisades  Near Irwin Id River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13055321",
+   "name": "R Ricks River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13058530",
+   "name": "Progressive Willow Creek River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13048070",
+   "name": "L Orme Pump River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13057938",
+   "name": "Loertscher River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_DIV_13084690",
+   "name": "Amalgamated Sugar River Turnout",
+   "field": "NodeSubtype",
+   "old": 1,
+   "new": 5,
+   "why": "river turnout junction typed HeadwaterInflow"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13048050",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13047900",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13047681",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13037980",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13058380",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13054515",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13055323",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13057030",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13061650",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13061670",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13080500",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13080000",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13033010",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13055321",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13058530",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13048070",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13057938",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13084690",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "headgate stub typed TributaryReach"
+  }
+ ]
+}

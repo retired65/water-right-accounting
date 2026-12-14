@@ -79,129 +79,129 @@ DIV_13086510,Northside A Lateral,snake_wd01,3,Diversion,1,13086510,0.0,0,2496401
 DIV_13086530,Milner Gooding,snake_wd01,3,Diversion,1,13086530,0.0,0,2495867.37,1262298.45,Measured,,1.0000,0,0.0000,0
 DIV_9717,Twin Falls Southside Canal,snake_wd01,3,Diversion,1,9717,0.0,0,2499381.04,1258429.90,Measured,,1.0000,0,0.0000,0
 DIV_13038340,White,snake_wd01,3,Diversion,1,13038340,0.0,0,2669775.50,1390955.71,Measured,,1.0000,0,0.0000,4
-WRA_9723,W Stevens,snake_wd01,6,StreamGage,1,13054590,0.0,0,2705329.69,1408047.70,Measured,,1.0000,0,0.0000,6
+WRA_9723,W Stevens,snake_wd01,3,Diversion,1,13054590,0.0,0,2705329.69,1408047.70,Measured,,1.0000,0,0.0000,6
 DIV_13055295,Saurey-Sommers,snake_wd01,3,Diversion,1,13055295,0.0,0,2675269.99,1411820.43,Measured,,1.0000,0,0.0000,5
 DIV_13057139,Bear Island & Smith,snake_wd01,3,Diversion,1,13057139,0.0,0,2656515.97,1383466.44,Measured,,1.0000,0,0.0000,3
-WRA_9743,M Osborn,snake_wd01,6,StreamGage,1,13077652,0.0,0,2577719.44,1271874.50,Measured,,1.0000,0,0.0000,1
-WRA_9745,S Bollaert,snake_wd01,6,StreamGage,1,13045710,0.0,0,2708595.61,1436155.93,Measured,,1.0000,0,0.0000,6
-WRA_9746,F Vandersloot #1,snake_wd01,6,StreamGage,1,13045721,0.0,0,2708247.80,1437208.90,Measured,,1.0000,0,0.0000,6
-WRA_9747,F Vandersloot #2,snake_wd01,6,StreamGage,1,13045724,0.0,0,2707862.97,1437021.15,Measured,,1.0000,0,0.0000,6
-WRA_9748,F Vandersloot #3,snake_wd01,6,StreamGage,1,13045727,0.0,0,2707162.62,1436430.91,Measured,,1.0000,0,0.0000,6
-WRA_9750,R Lee,snake_wd01,6,StreamGage,1,13045780,0.0,0,2704893.82,1437443.61,Measured,,1.0000,0,0.0000,6
-WRA_9751,Z J Egbert Number 1,snake_wd01,6,StreamGage,1,13045805,0.0,0,2703701.89,1437595.87,Measured,,1.0000,0,0.0000,6
-WRA_9752,R Ritchey,snake_wd01,6,StreamGage,1,13045807,0.0,0,2703537.98,1437559.01,Measured,,1.0000,0,0.0000,6
-WRA_9753,N Miller #1,snake_wd01,6,StreamGage,1,13045810,0.0,0,2703287.00,1437394.09,Measured,,1.0000,0,0.0000,6
-WRA_9754,N Miller #2,snake_wd01,6,StreamGage,1,13045811,0.0,0,2703051.22,1436998.99,Measured,,1.0000,0,0.0000,6
-WRA_9755,Z J Egbert Number 2,snake_wd01,6,StreamGage,1,13045813,0.0,0,2702933.80,1436789.67,Measured,,1.0000,0,0.0000,6
-WRA_9757,D Larson,snake_wd01,6,StreamGage,1,13045829,0.0,0,2703691.20,1435379.16,Measured,,1.0000,0,0.0000,6
-WRA_9760,D Seeley,snake_wd01,6,StreamGage,1,13045849,0.0,0,2702882.21,1438020.74,Measured,,1.0000,0,0.0000,6
-WRA_9761,Z J Egbert Number 3,snake_wd01,6,StreamGage,1,13045860,0.0,0,2703051.20,1436009.58,Measured,,1.0000,0,0.0000,6
-WRA_9762,Z J Egbert Number 4,snake_wd01,6,StreamGage,1,13045880,0.0,0,2702335.62,1436272.53,Measured,,1.0000,0,0.0000,6
-WRA_9763,Z J Egbert #5,snake_wd01,6,StreamGage,1,13045930,0.0,0,2700733.35,1436010.58,Measured,,1.0000,0,0.0000,6
-WRA_9764,G Nedrow,snake_wd01,6,StreamGage,1,13045940,0.0,0,2700276.67,1435171.92,Measured,,1.0000,0,0.0000,6
-WRA_9765,R D Baker Number 1,snake_wd01,6,StreamGage,1,13045950,0.0,0,2700655.79,1434763.12,Measured,,1.0000,0,0.0000,6
-WRA_9766,M Reynolds Number 1,snake_wd01,6,StreamGage,1,13045960,0.0,0,2700397.45,1433889.95,Measured,,1.0000,0,0.0000,6
-WRA_9769,"W Scaffe, Reinke",snake_wd01,6,StreamGage,1,13047605,0.0,0,2709576.74,1431209.37,Measured,,1.0000,0,0.0000,6
-WRA_9771,R Sturm,snake_wd01,6,StreamGage,1,13047616,0.0,0,2709193.03,1430973.84,Measured,,1.0000,0,0.0000,6
-WRA_9772,M Griffel,snake_wd01,6,StreamGage,1,13047625,0.0,0,2708011.54,1430058.22,Measured,,1.0000,0,0.0000,6
-WRA_9773,C Loosli Number 1,snake_wd01,6,StreamGage,1,13047635,0.0,0,2707567.34,1429549.86,Measured,,1.0000,0,0.0000,6
-WRA_9774,L Loosli #4,snake_wd01,6,StreamGage,1,13048280,0.0,0,2708104.78,1427220.83,Measured,,1.0000,0,0.0000,6
-WRA_9775,C Loosli Number 2,snake_wd01,6,StreamGage,1,13048290,0.0,0,2707301.63,1427574.25,Measured,,1.0000,0,0.0000,6
-WRA_9776,J Hill,snake_wd01,6,StreamGage,1,13048350,0.0,0,2706050.35,1427758.12,Measured,,1.0000,0,0.0000,6
-WRA_9777,D Reynolds,snake_wd01,6,StreamGage,1,13048430,0.0,0,2704456.26,1426399.59,Measured,,1.0000,0,0.0000,6
-WRA_9778,C Loosli Number 3,snake_wd01,6,StreamGage,1,13048440,0.0,0,2703659.98,1425996.67,Measured,,1.0000,0,0.0000,6
-WRA_9779,T Potter,snake_wd01,6,StreamGage,1,13048470,0.0,0,2700802.00,1425655.89,Measured,,1.0000,0,0.0000,6
+WRA_9743,M Osborn,snake_wd01,3,Diversion,1,13077652,0.0,0,2577719.44,1271874.50,Measured,,1.0000,0,0.0000,1
+WRA_9745,S Bollaert,snake_wd01,3,Diversion,1,13045710,0.0,0,2708595.61,1436155.93,Measured,,1.0000,0,0.0000,6
+WRA_9746,F Vandersloot #1,snake_wd01,3,Diversion,1,13045721,0.0,0,2708247.80,1437208.90,Measured,,1.0000,0,0.0000,6
+WRA_9747,F Vandersloot #2,snake_wd01,3,Diversion,1,13045724,0.0,0,2707862.97,1437021.15,Measured,,1.0000,0,0.0000,6
+WRA_9748,F Vandersloot #3,snake_wd01,3,Diversion,1,13045727,0.0,0,2707162.62,1436430.91,Measured,,1.0000,0,0.0000,6
+WRA_9750,R Lee,snake_wd01,3,Diversion,1,13045780,0.0,0,2704893.82,1437443.61,Measured,,1.0000,0,0.0000,6
+WRA_9751,Z J Egbert Number 1,snake_wd01,3,Diversion,1,13045805,0.0,0,2703701.89,1437595.87,Measured,,1.0000,0,0.0000,6
+WRA_9752,R Ritchey,snake_wd01,3,Diversion,1,13045807,0.0,0,2703537.98,1437559.01,Measured,,1.0000,0,0.0000,6
+WRA_9753,N Miller #1,snake_wd01,3,Diversion,1,13045810,0.0,0,2703287.00,1437394.09,Measured,,1.0000,0,0.0000,6
+WRA_9754,N Miller #2,snake_wd01,3,Diversion,1,13045811,0.0,0,2703051.22,1436998.99,Measured,,1.0000,0,0.0000,6
+WRA_9755,Z J Egbert Number 2,snake_wd01,3,Diversion,1,13045813,0.0,0,2702933.80,1436789.67,Measured,,1.0000,0,0.0000,6
+WRA_9757,D Larson,snake_wd01,3,Diversion,1,13045829,0.0,0,2703691.20,1435379.16,Measured,,1.0000,0,0.0000,6
+WRA_9760,D Seeley,snake_wd01,3,Diversion,1,13045849,0.0,0,2702882.21,1438020.74,Measured,,1.0000,0,0.0000,6
+WRA_9761,Z J Egbert Number 3,snake_wd01,3,Diversion,1,13045860,0.0,0,2703051.20,1436009.58,Measured,,1.0000,0,0.0000,6
+WRA_9762,Z J Egbert Number 4,snake_wd01,3,Diversion,1,13045880,0.0,0,2702335.62,1436272.53,Measured,,1.0000,0,0.0000,6
+WRA_9763,Z J Egbert #5,snake_wd01,3,Diversion,1,13045930,0.0,0,2700733.35,1436010.58,Measured,,1.0000,0,0.0000,6
+WRA_9764,G Nedrow,snake_wd01,3,Diversion,1,13045940,0.0,0,2700276.67,1435171.92,Measured,,1.0000,0,0.0000,6
+WRA_9765,R D Baker Number 1,snake_wd01,3,Diversion,1,13045950,0.0,0,2700655.79,1434763.12,Measured,,1.0000,0,0.0000,6
+WRA_9766,M Reynolds Number 1,snake_wd01,3,Diversion,1,13045960,0.0,0,2700397.45,1433889.95,Measured,,1.0000,0,0.0000,6
+WRA_9769,"W Scaffe, Reinke",snake_wd01,3,Diversion,1,13047605,0.0,0,2709576.74,1431209.37,Measured,,1.0000,0,0.0000,6
+WRA_9771,R Sturm,snake_wd01,3,Diversion,1,13047616,0.0,0,2709193.03,1430973.84,Measured,,1.0000,0,0.0000,6
+WRA_9772,M Griffel,snake_wd01,3,Diversion,1,13047625,0.0,0,2708011.54,1430058.22,Measured,,1.0000,0,0.0000,6
+WRA_9773,C Loosli Number 1,snake_wd01,3,Diversion,1,13047635,0.0,0,2707567.34,1429549.86,Measured,,1.0000,0,0.0000,6
+WRA_9774,L Loosli #4,snake_wd01,3,Diversion,1,13048280,0.0,0,2708104.78,1427220.83,Measured,,1.0000,0,0.0000,6
+WRA_9775,C Loosli Number 2,snake_wd01,3,Diversion,1,13048290,0.0,0,2707301.63,1427574.25,Measured,,1.0000,0,0.0000,6
+WRA_9776,J Hill,snake_wd01,3,Diversion,1,13048350,0.0,0,2706050.35,1427758.12,Measured,,1.0000,0,0.0000,6
+WRA_9777,D Reynolds,snake_wd01,3,Diversion,1,13048430,0.0,0,2704456.26,1426399.59,Measured,,1.0000,0,0.0000,6
+WRA_9778,C Loosli Number 3,snake_wd01,3,Diversion,1,13048440,0.0,0,2703659.98,1425996.67,Measured,,1.0000,0,0.0000,6
+WRA_9779,T Potter,snake_wd01,3,Diversion,1,13048470,0.0,0,2700802.00,1425655.89,Measured,,1.0000,0,0.0000,6
 WRA_9780,L Martindale Number 2,snake_wd01,6,StreamGage,1,13048480,0.0,0,2700503.67,1425516.45,Measured,,1.0000,0,0.0000,6
-WRA_9781,G Marotz,snake_wd01,6,StreamGage,1,13045655,0.0,0,2711462.49,1436712.82,Measured,,1.0000,0,0.0000,6
-WRA_9782,L Cherry,snake_wd01,6,StreamGage,1,13045675,0.0,0,2711269.08,1439613.57,Measured,,1.0000,0,0.0000,6
-WRA_9784,F Howell,snake_wd01,6,StreamGage,1,13045705,0.0,0,2710428.13,1437566.29,Measured,,1.0000,0,0.0000,6
+WRA_9781,G Marotz,snake_wd01,3,Diversion,1,13045655,0.0,0,2711462.49,1436712.82,Measured,,1.0000,0,0.0000,6
+WRA_9782,L Cherry,snake_wd01,3,Diversion,1,13045675,0.0,0,2711269.08,1439613.57,Measured,,1.0000,0,0.0000,6
+WRA_9784,F Howell,snake_wd01,3,Diversion,1,13045705,0.0,0,2710428.13,1437566.29,Measured,,1.0000,0,0.0000,6
 WRA_9785,E Griffel,snake_wd01,6,StreamGage,1,13047510,0.0,0,2719426.79,1433606.62,Measured,,1.0000,0,0.0000,6
-WRA_9786,F And L Griffel,snake_wd01,6,StreamGage,1,13047515,0.0,0,2718621.13,1433420.37,Measured,,1.0000,0,0.0000,6
-WRA_9787,R Baum,snake_wd01,6,StreamGage,1,13047565,0.0,0,2714043.37,1432590.51,Measured,,1.0000,0,0.0000,6
-WRA_9788,"G 6 Corporation, Griffel",snake_wd01,6,StreamGage,1,13047570,0.0,0,2713090.26,1432395.47,Measured,,1.0000,0,0.0000,6
-WRA_9789,D Harshbarger,snake_wd01,6,StreamGage,1,13048080,0.0,0,2716481.23,1427578.81,Measured,,1.0000,0,0.0000,8
-WRA_9790,D Zundell,snake_wd01,6,StreamGage,1,13048265,0.0,0,2710924.88,1426998.92,Measured,,1.0000,0,0.0000,7
-WRA_9791,R And C Baum,snake_wd01,6,StreamGage,1,13046015,0.0,0,2699512.97,1433063.37,Measured,,1.0000,0,0.0000,6
-WRA_9792,J Mcculloch,snake_wd01,6,StreamGage,1,13046020,0.0,0,2699383.65,1432692.80,Measured,,1.0000,0,0.0000,6
-WRA_9793,M Reynolds Number 2,snake_wd01,6,StreamGage,1,13046025,0.0,0,2699386.13,1432664.61,Measured,,1.0000,0,0.0000,6
+WRA_9786,F And L Griffel,snake_wd01,3,Diversion,1,13047515,0.0,0,2718621.13,1433420.37,Measured,,1.0000,0,0.0000,6
+WRA_9787,R Baum,snake_wd01,3,Diversion,1,13047565,0.0,0,2714043.37,1432590.51,Measured,,1.0000,0,0.0000,6
+WRA_9788,"G 6 Corporation, Griffel",snake_wd01,3,Diversion,1,13047570,0.0,0,2713090.26,1432395.47,Measured,,1.0000,0,0.0000,6
+WRA_9789,D Harshbarger,snake_wd01,3,Diversion,1,13048080,0.0,0,2716481.23,1427578.81,Measured,,1.0000,0,0.0000,8
+WRA_9790,D Zundell,snake_wd01,3,Diversion,1,13048265,0.0,0,2710924.88,1426998.92,Measured,,1.0000,0,0.0000,7
+WRA_9791,R And C Baum,snake_wd01,3,Diversion,1,13046015,0.0,0,2699512.97,1433063.37,Measured,,1.0000,0,0.0000,6
+WRA_9792,J Mcculloch,snake_wd01,3,Diversion,1,13046020,0.0,0,2699383.65,1432692.80,Measured,,1.0000,0,0.0000,6
+WRA_9793,M Reynolds Number 2,snake_wd01,3,Diversion,1,13046025,0.0,0,2699386.13,1432664.61,Measured,,1.0000,0,0.0000,6
 WRA_9794,"E Lenz, R Hess",snake_wd01,6,StreamGage,1,13046030,0.0,0,2698950.37,1431839.58,Measured,,1.0000,0,0.0000,6
-WRA_9795,A Nedrow Number 1,snake_wd01,6,StreamGage,1,13046070,0.0,0,2698210.02,1431419.85,Measured,,1.0000,0,0.0000,6
-WRA_9796,A Nedrow Number 2,snake_wd01,6,StreamGage,1,13046072,0.0,0,2697777.22,1431365.20,Measured,,1.0000,0,0.0000,6
-WRA_9797,J Nedrow,snake_wd01,6,StreamGage,1,13046075,0.0,0,2696939.18,1430761.12,Measured,,1.0000,0,0.0000,6
-WRA_9800,L Loosli Number 1,snake_wd01,6,StreamGage,1,13046095,0.0,0,2697554.27,1430626.50,Measured,,1.0000,0,0.0000,6
-WRA_9801,J Seeley,snake_wd01,6,StreamGage,1,13046315,0.0,0,2695108.17,1428910.13,Measured,,1.0000,0,0.0000,6
-WRA_9802,C Atchley,snake_wd01,6,StreamGage,1,13048551,0.0,0,2700384.44,1425463.58,Measured,,1.0000,0,0.0000,6
-WRA_9804,G Belowanchard,snake_wd01,6,StreamGage,1,13049495,0.0,0,2695410.86,1427111.38,Measured,,1.0000,0,0.0000,6
-WRA_9805,K Nyborg,snake_wd01,6,StreamGage,1,13047710,0.0,0,2717590.58,1425292.14,Measured,,1.0000,0,0.0000,8
-WRA_9807,R D Miller,snake_wd01,6,StreamGage,1,13048485,0.0,0,2699740.94,1424850.91,Measured,,1.0000,0,0.0000,6
-WRA_9809,Canyon Creek Lateral,snake_wd01,6,StreamGage,1,13054801,0.0,0,2697139.19,1414603.68,Measured,,1.0000,0,0.0000,6
-WRA_9812,H Bischoff,snake_wd01,6,StreamGage,1,13054940,0.0,0,2691620.87,1417908.49,Measured,,1.0000,0,0.0000,0
-WRA_9813,N Birch,snake_wd01,6,StreamGage,1,13055193,0.0,0,2686477.83,1413383.93,Measured,,1.0000,0,0.0000,5
-WRA_9814,B Leavitt,snake_wd01,6,StreamGage,1,13055195,0.0,0,2686488.53,1413391.38,Measured,,1.0000,0,0.0000,5
-WRA_9816,B Parkinson,snake_wd01,6,StreamGage,1,13054420,0.0,0,2703470.92,1415971.59,Measured,,1.0000,0,0.0000,6
-WRA_9817,V Schwendiman,snake_wd01,6,StreamGage,1,13054705,0.0,0,2703416.00,1415961.10,Measured,,1.0000,0,0.0000,6
-WRA_9819,J Harris,snake_wd01,6,StreamGage,1,13055263,0.0,0,2678790.90,1411615.94,Measured,,1.0000,0,0.0000,5
-WRA_9820,L Loosli Number 3,snake_wd01,6,StreamGage,1,13048275,0.0,0,2709491.35,1426997.46,Measured,,1.0000,0,0.0000,7
+WRA_9795,A Nedrow Number 1,snake_wd01,3,Diversion,1,13046070,0.0,0,2698210.02,1431419.85,Measured,,1.0000,0,0.0000,6
+WRA_9796,A Nedrow Number 2,snake_wd01,3,Diversion,1,13046072,0.0,0,2697777.22,1431365.20,Measured,,1.0000,0,0.0000,6
+WRA_9797,J Nedrow,snake_wd01,3,Diversion,1,13046075,0.0,0,2696939.18,1430761.12,Measured,,1.0000,0,0.0000,6
+WRA_9800,L Loosli Number 1,snake_wd01,3,Diversion,1,13046095,0.0,0,2697554.27,1430626.50,Measured,,1.0000,0,0.0000,6
+WRA_9801,J Seeley,snake_wd01,3,Diversion,1,13046315,0.0,0,2695108.17,1428910.13,Measured,,1.0000,0,0.0000,6
+WRA_9802,C Atchley,snake_wd01,3,Diversion,1,13048551,0.0,0,2700384.44,1425463.58,Measured,,1.0000,0,0.0000,6
+WRA_9804,G Belowanchard,snake_wd01,3,Diversion,1,13049495,0.0,0,2695410.86,1427111.38,Measured,,1.0000,0,0.0000,6
+WRA_9805,K Nyborg,snake_wd01,3,Diversion,1,13047710,0.0,0,2717590.58,1425292.14,Measured,,1.0000,0,0.0000,8
+WRA_9807,R D Miller,snake_wd01,3,Diversion,1,13048485,0.0,0,2699740.94,1424850.91,Measured,,1.0000,0,0.0000,6
+WRA_9809,Canyon Creek Lateral,snake_wd01,3,Diversion,1,13054801,0.0,0,2697139.19,1414603.68,Measured,,1.0000,0,0.0000,6
+WRA_9812,H Bischoff,snake_wd01,3,Diversion,1,13054940,0.0,0,2691620.87,1417908.49,Measured,,1.0000,0,0.0000,0
+WRA_9813,N Birch,snake_wd01,3,Diversion,1,13055193,0.0,0,2686477.83,1413383.93,Measured,,1.0000,0,0.0000,5
+WRA_9814,B Leavitt,snake_wd01,3,Diversion,1,13055195,0.0,0,2686488.53,1413391.38,Measured,,1.0000,0,0.0000,5
+WRA_9816,B Parkinson,snake_wd01,3,Diversion,1,13054420,0.0,0,2703470.92,1415971.59,Measured,,1.0000,0,0.0000,6
+WRA_9817,V Schwendiman,snake_wd01,3,Diversion,1,13054705,0.0,0,2703416.00,1415961.10,Measured,,1.0000,0,0.0000,6
+WRA_9819,J Harris,snake_wd01,3,Diversion,1,13055263,0.0,0,2678790.90,1411615.94,Measured,,1.0000,0,0.0000,5
+WRA_9820,L Loosli Number 3,snake_wd01,3,Diversion,1,13048275,0.0,0,2709491.35,1426997.46,Measured,,1.0000,0,0.0000,7
 DIV_13032510,Mrs. Paul Byrd,snake_wd01,3,Diversion,1,13032510,0.0,0,2724388.87,1354649.22,Measured,,1.0000,0,0.0000,5
-WRA_9823,J Flemming,snake_wd01,6,StreamGage,1,13033643,0.0,0,2720590.52,1358037.15,Measured,,1.0000,0,0.0000,0
+WRA_9823,J Flemming,snake_wd01,3,Diversion,1,13033643,0.0,0,2720590.52,1358037.15,Measured,,1.0000,0,0.0000,0
 WRA_9824,T Lott Number 1,snake_wd01,6,StreamGage,1,13033646,0.0,0,2720476.67,1358116.35,Measured,,1.0000,0,0.0000,5
 DIV_13033650,Jay Weeks,snake_wd01,3,Diversion,1,13033650,0.0,0,2719879.53,1358359.07,Measured,,1.0000,0,0.0000,5
 WRA_9826,"R Jacobson, Beasley",snake_wd01,6,StreamGage,1,13033670,0.0,0,2718495.78,1358815.18,Measured,,1.0000,0,0.0000,5
 WRA_9827,T Lott Number 2,snake_wd01,6,StreamGage,1,13033690,0.0,0,2717401.43,1359942.63,Measured,,1.0000,0,0.0000,5
-WRA_9828,Lloyd Jacobson,snake_wd01,6,StreamGage,1,13034460,0.0,0,2715842.65,1364343.97,Measured,,1.0000,0,0.0000,5
+WRA_9828,Lloyd Jacobson,snake_wd01,3,Diversion,1,13034460,0.0,0,2715842.65,1364343.97,Measured,,1.0000,0,0.0000,5
 WRA_9829,Wellington Bitten,snake_wd01,6,StreamGage,1,13034480,0.0,0,2713403.00,1364596.68,Measured,,1.0000,0,0.0000,5
-WRA_9830,I Spaulding,snake_wd01,6,StreamGage,1,13037305,0.0,0,2695878.95,1380715.24,Measured,,1.0000,0,0.0000,4
-WRA_9831,B Foster,snake_wd01,6,StreamGage,1,13037490,0.0,0,2689464.08,1381004.57,Measured,,1.0000,0,0.0000,0
-WRA_9832,M And M Cattle Company South,snake_wd01,6,StreamGage,1,13037510,0.0,0,2688907.32,1382000.92,Measured,,1.0000,0,0.0000,4
-WRA_9834,M Newby Number 1,snake_wd01,6,StreamGage,1,13037855,0.0,0,2688108.12,1383833.99,Measured,,1.0000,0,0.0000,0
-WRA_9835,M Newby Number 2,snake_wd01,6,StreamGage,1,13037860,0.0,0,2687706.08,1383877.70,Measured,,1.0000,0,0.0000,4
-WRA_9836,M Newby Number 3,snake_wd01,6,StreamGage,1,13037880,0.0,0,2687049.82,1383668.00,Measured,,1.0000,0,0.0000,0
-WRA_9837,C Hickman,snake_wd01,6,StreamGage,1,13037997,0.0,0,2684207.49,1384510.04,Measured,,1.0000,0,0.0000,0
-WRA_9839,B Covington,snake_wd01,6,StreamGage,1,13038393,0.0,0,2684571.26,1386092.80,Measured,,1.0000,0,0.0000,4
+WRA_9830,I Spaulding,snake_wd01,3,Diversion,1,13037305,0.0,0,2695878.95,1380715.24,Measured,,1.0000,0,0.0000,4
+WRA_9831,B Foster,snake_wd01,3,Diversion,1,13037490,0.0,0,2689464.08,1381004.57,Measured,,1.0000,0,0.0000,0
+WRA_9832,M And M Cattle Company South,snake_wd01,3,Diversion,1,13037510,0.0,0,2688907.32,1382000.92,Measured,,1.0000,0,0.0000,4
+WRA_9834,M Newby Number 1,snake_wd01,3,Diversion,1,13037855,0.0,0,2688108.12,1383833.99,Measured,,1.0000,0,0.0000,0
+WRA_9835,M Newby Number 2,snake_wd01,3,Diversion,1,13037860,0.0,0,2687706.08,1383877.70,Measured,,1.0000,0,0.0000,4
+WRA_9836,M Newby Number 3,snake_wd01,3,Diversion,1,13037880,0.0,0,2687049.82,1383668.00,Measured,,1.0000,0,0.0000,0
+WRA_9837,C Hickman,snake_wd01,3,Diversion,1,13037997,0.0,0,2684207.49,1384510.04,Measured,,1.0000,0,0.0000,0
+WRA_9839,B Covington,snake_wd01,3,Diversion,1,13038393,0.0,0,2684571.26,1386092.80,Measured,,1.0000,0,0.0000,4
 WRA_9840,Arnsberger,snake_wd01,6,StreamGage,1,13038398,0.0,0,2684370.22,1386028.61,Measured,,1.0000,0,0.0000,4
-WRA_9841,T Parkinson,snake_wd01,6,StreamGage,1,13038405,0.0,0,2684178.10,1386352.39,Measured,,1.0000,0,0.0000,4
-WRA_9842,R Grover,snake_wd01,6,StreamGage,1,13038410,0.0,0,2683602.32,1387037.74,Measured,,1.0000,0,0.0000,4
-WRA_9843,M H Hill,snake_wd01,6,StreamGage,1,13038113,0.0,0,2679323.59,1386275.36,Measured,,1.0000,0,0.0000,4
-WRA_9844,White Island,snake_wd01,6,StreamGage,1,13038201,0.0,0,2674437.30,1389214.98,Measured,,1.0000,0,0.0000,4
+WRA_9841,T Parkinson,snake_wd01,3,Diversion,1,13038405,0.0,0,2684178.10,1386352.39,Measured,,1.0000,0,0.0000,4
+WRA_9842,R Grover,snake_wd01,3,Diversion,1,13038410,0.0,0,2683602.32,1387037.74,Measured,,1.0000,0,0.0000,4
+WRA_9843,M H Hill,snake_wd01,3,Diversion,1,13038113,0.0,0,2679323.59,1386275.36,Measured,,1.0000,0,0.0000,4
+WRA_9844,White Island,snake_wd01,3,Diversion,1,13038201,0.0,0,2674437.30,1389214.98,Measured,,1.0000,0,0.0000,4
 DIV_13038416,Theron Cheney,snake_wd01,3,Diversion,1,13038416,0.0,0,2679304.56,1389374.44,Measured,,1.0000,0,0.0000,4
-WRA_9846,M Cheney,snake_wd01,6,StreamGage,1,13038417,0.0,0,2679224.84,1389569.14,Measured,,1.0000,0,0.0000,4
+WRA_9846,M Cheney,snake_wd01,3,Diversion,1,13038417,0.0,0,2679224.84,1389569.14,Measured,,1.0000,0,0.0000,4
 DIV_13038422,Lyle Robison,snake_wd01,3,Diversion,1,13038422,0.0,0,2678634.51,1389776.61,Measured,,1.0000,0,0.0000,4
-WRA_9848,R Burns,snake_wd01,6,StreamGage,1,13038428,0.0,0,2676356.86,1391413.21,Measured,,1.0000,0,0.0000,4
-WRA_9850,R Roth,snake_wd01,6,StreamGage,1,13038438,0.0,0,2673850.21,1392793.08,Measured,,1.0000,0,0.0000,4
-WRA_9851,Jeff Hills Electric,snake_wd01,6,StreamGage,1,13038331,0.0,0,2670090.41,1390777.51,Measured,,1.0000,0,0.0000,4
+WRA_9848,R Burns,snake_wd01,3,Diversion,1,13038428,0.0,0,2676356.86,1391413.21,Measured,,1.0000,0,0.0000,4
+WRA_9850,R Roth,snake_wd01,3,Diversion,1,13038438,0.0,0,2673850.21,1392793.08,Measured,,1.0000,0,0.0000,4
+WRA_9851,Jeff Hills Electric,snake_wd01,3,Diversion,1,13038331,0.0,0,2670090.41,1390777.51,Measured,,1.0000,0,0.0000,4
 WRA_9852,Jeff Hills Engine,snake_wd01,6,StreamGage,1,13038332,0.0,0,2670268.03,1390797.19,Measured,,1.0000,0,0.0000,4
-WRA_9853,J W Jones Number 1,snake_wd01,6,StreamGage,1,13038352,0.0,0,2669536.41,1390667.56,Measured,,1.0000,0,0.0000,4
-WRA_9854,J T Jones,snake_wd01,6,StreamGage,1,13038371,0.0,0,2663032.62,1391668.58,Measured,,1.0000,0,0.0000,3
+WRA_9853,J W Jones Number 1,snake_wd01,3,Diversion,1,13038352,0.0,0,2669536.41,1390667.56,Measured,,1.0000,0,0.0000,4
+WRA_9854,J T Jones,snake_wd01,3,Diversion,1,13038371,0.0,0,2663032.62,1391668.58,Measured,,1.0000,0,0.0000,3
 WRA_9855,N Taylor,snake_wd01,6,StreamGage,1,13038373,0.0,0,2662455.92,1391888.43,Measured,,1.0000,0,0.0000,3
-WRA_9856,B Johnson,snake_wd01,6,StreamGage,1,13058090,0.0,0,2677257.95,1380224.49,Measured,,1.0000,0,0.0000,3
-WRA_9857,Lovell,snake_wd01,6,StreamGage,1,13058105,0.0,0,2676770.42,1379958.81,Measured,,1.0000,0,0.0000,3
-WRA_9858,Lovell Number 2,snake_wd01,6,StreamGage,1,13058145,0.0,0,2676074.09,1380164.53,Measured,,1.0000,0,0.0000,3
-WRA_9859,Wallace Reid,snake_wd01,6,StreamGage,1,13058165,0.0,0,2674091.31,1379182.70,Measured,,1.0000,0,0.0000,3
-WRA_9860,Durtschi S,snake_wd01,6,StreamGage,1,13058230,0.0,0,2674857.19,1379743.44,Measured,,1.0000,0,0.0000,3
-WRA_9861,Reed S,snake_wd01,6,StreamGage,1,13058250,0.0,0,2674803.77,1379450.80,Measured,,1.0000,0,0.0000,3
-WRA_9862,Sperry,snake_wd01,6,StreamGage,1,13058270,0.0,0,2673494.83,1378814.98,Measured,,1.0000,0,0.0000,3
-WRA_9863,Stucki S,snake_wd01,6,StreamGage,1,13058330,0.0,0,2672410.79,1378298.23,Measured,,1.0000,0,0.0000,3
-WRA_9864,Orval Avery,snake_wd01,6,StreamGage,1,13058350,0.0,0,2670682.32,1377183.32,Measured,,1.0000,0,0.0000,3
-WRA_9868,Teton Pipeline Number 4,snake_wd01,6,StreamGage,1,13053951,0.0,0,2721632.43,1407993.80,Measured,,1.0000,0,0.0000,6
-WRA_9869,J Ricks,snake_wd01,6,StreamGage,1,13053971,0.0,0,2720800.28,1409178.46,Measured,,1.0000,0,0.0000,6
-WRA_9870,Teton Pipeline Number 3,snake_wd01,6,StreamGage,1,13054031,0.0,0,2720761.72,1410705.79,Measured,,1.0000,0,0.0000,6
-WRA_9874,R And J Brown,snake_wd01,6,StreamGage,1,13054111,0.0,0,2717958.06,1415653.97,Measured,,1.0000,0,0.0000,6
-WRA_9876,G Crapo,snake_wd01,6,StreamGage,1,13054577,0.0,0,2705877.19,1406938.28,Measured,,1.0000,0,0.0000,6
+WRA_9856,B Johnson,snake_wd01,3,Diversion,1,13058090,0.0,0,2677257.95,1380224.49,Measured,,1.0000,0,0.0000,3
+WRA_9857,Lovell,snake_wd01,3,Diversion,1,13058105,0.0,0,2676770.42,1379958.81,Measured,,1.0000,0,0.0000,3
+WRA_9858,Lovell Number 2,snake_wd01,3,Diversion,1,13058145,0.0,0,2676074.09,1380164.53,Measured,,1.0000,0,0.0000,3
+WRA_9859,Wallace Reid,snake_wd01,3,Diversion,1,13058165,0.0,0,2674091.31,1379182.70,Measured,,1.0000,0,0.0000,3
+WRA_9860,Durtschi S,snake_wd01,3,Diversion,1,13058230,0.0,0,2674857.19,1379743.44,Measured,,1.0000,0,0.0000,3
+WRA_9861,Reed S,snake_wd01,3,Diversion,1,13058250,0.0,0,2674803.77,1379450.80,Measured,,1.0000,0,0.0000,3
+WRA_9862,Sperry,snake_wd01,3,Diversion,1,13058270,0.0,0,2673494.83,1378814.98,Measured,,1.0000,0,0.0000,3
+WRA_9863,Stucki S,snake_wd01,3,Diversion,1,13058330,0.0,0,2672410.79,1378298.23,Measured,,1.0000,0,0.0000,3
+WRA_9864,Orval Avery,snake_wd01,3,Diversion,1,13058350,0.0,0,2670682.32,1377183.32,Measured,,1.0000,0,0.0000,3
+WRA_9868,Teton Pipeline Number 4,snake_wd01,3,Diversion,1,13053951,0.0,0,2721632.43,1407993.80,Measured,,1.0000,0,0.0000,6
+WRA_9869,J Ricks,snake_wd01,3,Diversion,1,13053971,0.0,0,2720800.28,1409178.46,Measured,,1.0000,0,0.0000,6
+WRA_9870,Teton Pipeline Number 3,snake_wd01,3,Diversion,1,13054031,0.0,0,2720761.72,1410705.79,Measured,,1.0000,0,0.0000,6
+WRA_9874,R And J Brown,snake_wd01,3,Diversion,1,13054111,0.0,0,2717958.06,1415653.97,Measured,,1.0000,0,0.0000,6
+WRA_9876,G Crapo,snake_wd01,3,Diversion,1,13054577,0.0,0,2705877.19,1406938.28,Measured,,1.0000,0,0.0000,6
 DIV_13055319,Mccormick Rowe,snake_wd01,3,Diversion,1,13055319,0.0,0,2685074.28,1411286.33,Measured,,1.0000,0,0.0000,5
-WRA_9878,T Brunson,snake_wd01,6,StreamGage,1,13055325,0.0,0,2681920.98,1407212.82,Measured,,1.0000,0,0.0000,5
-WRA_9879,J S Wright,snake_wd01,6,StreamGage,1,13055327,0.0,0,2681849.77,1407278.26,Measured,,1.0000,0,0.0000,5
+WRA_9878,T Brunson,snake_wd01,3,Diversion,1,13055325,0.0,0,2681920.98,1407212.82,Measured,,1.0000,0,0.0000,5
+WRA_9879,J S Wright,snake_wd01,3,Diversion,1,13055327,0.0,0,2681849.77,1407278.26,Measured,,1.0000,0,0.0000,5
 DIV_13057012,L A Hartert,snake_wd01,3,Diversion,1,13057012,0.0,0,2661808.65,1397818.22,Measured,,1.0000,0,0.0000,4
-WRA_9882,A Gunderson,snake_wd01,6,StreamGage,1,13057013,0.0,0,2661716.21,1397779.85,Measured,,1.0000,0,0.0000,4
-WRA_9883,Miller-Barn,snake_wd01,6,StreamGage,1,13057014,0.0,0,2661620.00,1397757.73,Measured,,1.0000,0,0.0000,4
+WRA_9882,A Gunderson,snake_wd01,3,Diversion,1,13057013,0.0,0,2661716.21,1397779.85,Measured,,1.0000,0,0.0000,4
+WRA_9883,Miller-Barn,snake_wd01,3,Diversion,1,13057014,0.0,0,2661620.00,1397757.73,Measured,,1.0000,0,0.0000,4
 WRA_9884,R Miller,snake_wd01,6,StreamGage,1,13057015,0.0,0,2661414.18,1397628.11,Measured,,1.0000,0,0.0000,4
-WRA_9885,Boyle And Sons Number 2,snake_wd01,6,StreamGage,1,13057021,0.0,0,2660780.81,1398146.32,Measured,,1.0000,0,0.0000,4
+WRA_9885,Boyle And Sons Number 2,snake_wd01,3,Diversion,1,13057021,0.0,0,2660780.81,1398146.32,Measured,,1.0000,0,0.0000,4
 WRA_9886,Boyle And S Number 1,snake_wd01,6,StreamGage,1,13057018,0.0,0,2660664.26,1398308.26,Measured,,1.0000,0,0.0000,4
 DIV_13057030,Bear Trap,snake_wd01,3,Diversion,1,13057030,0.0,0,2659651.12,1396782.84,Measured,,1.0000,0,0.0000,3
-WRA_9888,Walker Farms,snake_wd01,6,StreamGage,1,13057038,0.0,0,2657623.80,1399209.32,Measured,,1.0000,0,0.0000,3
-WRA_9889,"W Dabell, Hunter",snake_wd01,6,StreamGage,1,13038382,0.0,0,2656197.23,1391122.58,Measured,,1.0000,0,0.0000,3
-WRA_9891,"D Stoker, Hunter",snake_wd01,6,StreamGage,1,13038384,0.0,0,2655554.30,1390920.75,Measured,,1.0000,0,0.0000,0
-WRA_9892,J N Erickson,snake_wd01,6,StreamGage,1,13038386,0.0,0,2654408.51,1388929.52,Measured,,1.0000,0,0.0000,3
-WRA_9893,H Tomchak,snake_wd01,6,StreamGage,1,13057046,0.0,0,2653020.89,1395261.04,Measured,,1.0000,0,0.0000,3
+WRA_9888,Walker Farms,snake_wd01,3,Diversion,1,13057038,0.0,0,2657623.80,1399209.32,Measured,,1.0000,0,0.0000,3
+WRA_9889,"W Dabell, Hunter",snake_wd01,3,Diversion,1,13038382,0.0,0,2656197.23,1391122.58,Measured,,1.0000,0,0.0000,3
+WRA_9891,"D Stoker, Hunter",snake_wd01,3,Diversion,1,13038384,0.0,0,2655554.30,1390920.75,Measured,,1.0000,0,0.0000,0
+WRA_9892,J N Erickson,snake_wd01,3,Diversion,1,13038386,0.0,0,2654408.51,1388929.52,Measured,,1.0000,0,0.0000,3
+WRA_9893,H Tomchak,snake_wd01,3,Diversion,1,13057046,0.0,0,2653020.89,1395261.04,Measured,,1.0000,0,0.0000,3
 DIV_13057097,N Fullmer,snake_wd01,3,Diversion,1,13057097,0.0,0,2655787.09,1392886.50,Measured,,1.0000,0,0.0000,3
 DIV_13057105,D Boyce,snake_wd01,3,Diversion,1,13057105,0.0,0,2653968.42,1391262.07,Measured,,1.0000,0,0.0000,3
 DIV_13057106,B Tomchak Number 1,snake_wd01,3,Diversion,1,13057106,0.0,0,2653895.32,1391113.17,Measured,,1.0000,0,0.0000,3
@@ -225,8 +225,8 @@ DIV_13077755,"Call Farms, Barkdull",snake_wd01,3,Diversion,1,13077755,0.0,0,2568
 DIV_13077775,R Evans,snake_wd01,3,Diversion,1,13077775,0.0,0,2564039.22,1270050.12,Measured,,1.0000,0,0.0000,1
 DIV_13084650,City Of Burley,snake_wd01,3,Diversion,1,13084650,0.0,0,2519320.15,1260866.14,Measured,,1.0000,0,0.0000,1
 DIV_13084725,Coors Pump,snake_wd01,3,Diversion,1,13084725,0.0,0,2511373.21,1260567.72,Measured,,1.0000,0,0.0000,0
-WRA_10390,Bar U Ranch #1 Pump,snake_wd01,6,StreamGage,1,13085275,0.0,0,2509837.01,1261048.53,Measured,,1.0000,0,0.0000,0
-WRA_10391,Bar U Ranch #2 Pump,snake_wd01,6,StreamGage,1,13085300,0.0,0,2509187.23,1261027.38,Measured,,1.0000,0,0.0000,0
+WRA_10390,Bar U Ranch #1 Pump,snake_wd01,3,Diversion,1,13085275,0.0,0,2509837.01,1261048.53,Measured,,1.0000,0,0.0000,0
+WRA_10391,Bar U Ranch #2 Pump,snake_wd01,3,Diversion,1,13085300,0.0,0,2509187.23,1261027.38,Measured,,1.0000,0,0.0000,0
 DIV_13085400,V Hobson,snake_wd01,3,Diversion,1,13085400,0.0,0,2506000.77,1259491.10,Measured,,1.0000,0,0.0000,0
 DIV_13063507,Lark Shrader,snake_wd01,3,Diversion,1,13063507,0.0,0,2622412.22,1328877.36,Measured,,1.0000,0,0.0000,2
 DIV_13061995,Danskin,snake_wd01,3,Diversion,1,13061995,0.0,0,2632673.02,1336305.18,Measured,,1.0000,0,0.0000,2
@@ -299,7 +299,7 @@ WRA_13974,Discharge,snake_wd01,5,Confluence,1,13047640,0.0,0,2706438.29,1428384.
 WRA_13975,Discharge,snake_wd01,5,Confluence,1,13048090,0.0,0,2713209.18,1426374.23,Measured,,1.0000,0,0.0000,8
 SRC_13976,Canyon Creek Source,snake_wd01,1,HeadwaterInflow,1,13054430,0.0,0,2704190.37,1393813.87,Measured,,1.0000,0,0.0000,12
 WRA_13977,Discharge,snake_wd01,5,Confluence,1,13054700,0.0,0,2703763.62,1415988.42,Measured,,1.0000,0,0.0000,6
-WRA_13978,Squirrel #1,snake_wd01,6,StreamGage,1,13048255,0.0,0,2711288.87,1427078.43,Measured,,1.0000,0,0.0000,7
+WRA_13978,Squirrel #1,snake_wd01,3,Diversion,1,13048255,0.0,0,2711288.87,1427078.43,Measured,,1.0000,0,0.0000,7
 SRC_13979,Source,snake_wd01,1,HeadwaterInflow,1,13047800,0.0,0,2738701.58,1431375.68,Measured,,1.0000,0,0.0000,11
 SRC_13981,Source,snake_wd01,1,HeadwaterInflow,1,13981,0.0,0,2701904.54,1433516.73,Measured,,1.0000,0,0.0000,11
 SRC_13984,Source,snake_wd01,1,HeadwaterInflow,1,13984,0.0,0,2701298.05,1432131.01,Measured,,1.0000,0,0.0000,11
@@ -326,8 +326,8 @@ DIV_13058125,Ferguson,snake_wd01,3,Diversion,1,13058125,0.0,0,2676589.69,1379934
 WRA_14019,Discharge,snake_wd01,5,Confluence,1,13037977,0.0,0,2677357.33,1380256.05,Measured,,1.0000,0,0.0000,3
 DIV_13058015,Foster Land & Cattle,snake_wd01,3,Diversion,1,13058015,0.0,0,2681344.18,1378709.02,Measured,,1.0000,0,0.0000,3
 DIV_13054042,Clementsville S,snake_wd01,3,Diversion,1,13054042,0.0,0,2721163.45,1411770.26,Measured,,1.0000,0,0.0000,6
-WRA_14024,Sturm #2,snake_wd01,6,StreamGage,1,13047615,0.0,0,2708911.56,1430850.74,Measured,,1.0000,0,0.0000,6
-WRA_14025,W C Davis,snake_wd01,6,StreamGage,1,13048556,0.0,0,2698295.57,1425114.42,Measured,,1.0000,0,0.0000,6
+WRA_14024,Sturm #2,snake_wd01,3,Diversion,1,13047615,0.0,0,2708911.56,1430850.74,Measured,,1.0000,0,0.0000,6
+WRA_14025,W C Davis,snake_wd01,3,Diversion,1,13048556,0.0,0,2698295.57,1425114.42,Measured,,1.0000,0,0.0000,6
 DIV_13049505,D Blanchard Pump,snake_wd01,3,Diversion,1,13049505,0.0,0,2694766.32,1427032.33,Measured,,1.0000,0,0.0000,6
 SRC_14027,Source,snake_wd01,1,HeadwaterInflow,1,13038700,0.0,0,2701386.74,1502007.01,Measured,,1.0000,0,0.0000,15
 DIV_13061677,R Lambert,snake_wd01,3,Diversion,1,13061677,0.0,0,2638470.58,1342256.54,Measured,,1.0000,0,0.0000,2
@@ -335,19 +335,19 @@ DIV_13057144,Mackay,snake_wd01,3,Diversion,1,13057144,0.0,0,2656674.39,1383049.3
 DIV_13061685,K Christensen,snake_wd01,3,Diversion,1,13061685,0.0,0,2638207.39,1342074.79,Measured,,1.0000,0,0.0000,2
 DIV_13061521,C Adams Propane,snake_wd01,3,Diversion,1,13061521,0.0,0,2643003.66,1344577.71,Measured,,1.0000,0,0.0000,3
 DIV_13057132,Great Western Spillback Canal,snake_wd01,3,Diversion,1,13057132,0.0,0,2656375.66,1379586.92,Measured,,1.0000,0,0.0000,3
-WRA_14038,Jones C,snake_wd01,6,StreamGage,1,13038372,0.0,0,2662877.91,1391939.97,Measured,,1.0000,0,0.0000,3
+WRA_14038,Jones C,snake_wd01,3,Diversion,1,13038372,0.0,0,2662877.91,1391939.97,Measured,,1.0000,0,0.0000,3
 DIV_13038179,Rigby Lateral,snake_wd01,3,Diversion,1,13038179,0.0,0,2673186.38,1389237.88,Measured,,1.0000,0,0.0000,4
 DIV_13038151,Blair Grover,snake_wd01,3,Diversion,1,13038151,0.0,0,2676798.71,1388105.15,Measured,,1.0000,0,0.0000,4
-WRA_14042,G Holman,snake_wd01,6,StreamGage,1,13038148,0.0,0,2677317.06,1387647.79,Measured,,1.0000,0,0.0000,4
-WRA_14043,Zaugg,snake_wd01,6,StreamGage,1,13038147,0.0,0,2677342.67,1387507.98,Measured,,1.0000,0,0.0000,4
-WRA_14044,Tyler,snake_wd01,6,StreamGage,1,13038149,0.0,0,2677047.30,1387988.63,Measured,,1.0000,0,0.0000,4
+WRA_14042,G Holman,snake_wd01,3,Diversion,1,13038148,0.0,0,2677317.06,1387647.79,Measured,,1.0000,0,0.0000,4
+WRA_14043,Zaugg,snake_wd01,3,Diversion,1,13038147,0.0,0,2677342.67,1387507.98,Measured,,1.0000,0,0.0000,4
+WRA_14044,Tyler,snake_wd01,3,Diversion,1,13038149,0.0,0,2677047.30,1387988.63,Measured,,1.0000,0,0.0000,4
 DIV_13038084,G Scott,snake_wd01,3,Diversion,1,13038084,0.0,0,2679835.63,1385961.50,Measured,,1.0000,0,0.0000,4
 DIV_13038065,Cheney 2,snake_wd01,3,Diversion,1,13038065,0.0,0,2681889.09,1385529.48,Measured,,1.0000,0,0.0000,0
-WRA_14050,Woodville  #1,snake_wd01,6,StreamGage,1,13059510,0.0,0,2654036.18,1361101.97,Measured,,1.0000,0,0.0000,3
-WRA_14051,Woodville  #2,snake_wd01,6,StreamGage,1,13059515,0.0,0,2654080.38,1360393.69,Measured,,1.0000,0,0.0000,3
+WRA_14050,Woodville  #1,snake_wd01,3,Diversion,1,13059510,0.0,0,2654036.18,1361101.97,Measured,,1.0000,0,0.0000,3
+WRA_14051,Woodville  #2,snake_wd01,3,Diversion,1,13059515,0.0,0,2654080.38,1360393.69,Measured,,1.0000,0,0.0000,3
 DIV_13059520,Woodville Siphon,snake_wd01,3,Diversion,1,13059520,0.0,0,2654032.51,1360131.54,Measured,,1.0000,0,0.0000,3
 WRA_14054,Atchley,snake_wd01,6,StreamGage,1,13047480,0.0,0,2721432.72,1433287.65,Measured,,1.0000,0,0.0000,6
-WRA_14055,Foster K,snake_wd01,6,StreamGage,1,13038183,0.0,0,2675016.02,1388518.08,Measured,,1.0000,0,0.0000,4
+WRA_14055,Foster K,snake_wd01,3,Diversion,1,13038183,0.0,0,2675016.02,1388518.08,Measured,,1.0000,0,0.0000,4
 DIV_13038204,Dilts Lateral,snake_wd01,3,Diversion,1,13038204,0.0,0,2673013.48,1390275.30,Measured,,1.0000,0,0.0000,4
 DIV_13058210,Sargent & Summers,snake_wd01,3,Diversion,1,13058210,0.0,0,2675427.56,1380244.84,Measured,,1.0000,0,0.0000,3
 WRA_14058,Minidoka Power,snake_wd01,6,StreamGage,1,13081400,0.0,0,2542439.96,1274394.56,Measured,,1.0000,0,0.0000,1
@@ -363,20 +363,20 @@ DIV_13057124,Bear Island West,snake_wd01,3,Diversion,1,13057124,0.0,0,2655458.63
 DIV_14071,Idaho Canal,snake_wd01,3,Diversion,1,14071,0.0,0,2656506.62,1383546.84,Measured,,1.0000,0,0.0000,3
 WRA_14072,Ashton Dam Hydropower,snake_wd01,6,StreamGage,1,13042600,0.0,0,2700387.82,1433873.47,Measured,,1.0000,0,0.0000,0
 DIV_13057938,Loertscher,snake_wd01,3,Diversion,1,13057938,0.0,0,2683683.17,1364763.29,Measured,,1.0000,0,0.0000,3
-WRA_14074,J Brown,snake_wd01,6,StreamGage,1,13038079,0.0,0,2679817.44,1385958.85,Measured,,1.0000,0,0.0000,4
-WRA_14075,Idaho Fresh Pac,snake_wd01,6,StreamGage,1,13038365,0.0,0,2665296.43,1391672.64,Measured,,1.0000,0,0.0000,4
+WRA_14074,J Brown,snake_wd01,3,Diversion,1,13038079,0.0,0,2679817.44,1385958.85,Measured,,1.0000,0,0.0000,4
+WRA_14075,Idaho Fresh Pac,snake_wd01,3,Diversion,1,13038365,0.0,0,2665296.43,1391672.64,Measured,,1.0000,0,0.0000,4
 DIV_14077,Island Canal,snake_wd01,3,Diversion,1,14077,0.0,0,2673459.79,1389824.61,Measured,,1.0000,0,0.0000,4
 DIV_14080,Rigby Canal,snake_wd01,3,Diversion,1,14080,0.0,0,2674450.22,1388847.39,Measured,,1.0000,0,0.0000,4
-WRA_14096,A Rostad,snake_wd01,6,StreamGage,1,13032520,0.0,0,2723665.89,1355880.10,Measured,,1.0000,0,0.0000,5
+WRA_14096,A Rostad,snake_wd01,3,Diversion,1,13032520,0.0,0,2723665.89,1355880.10,Measured,,1.0000,0,0.0000,5
 DIV_13061625,Southwest Irrigatiion District Pump,snake_wd01,3,Diversion,1,13061625,0.0,0,2508230.88,1260609.75,Measured,,1.0000,0,0.0000,0
-WRA_14098,H Schodde,snake_wd01,6,StreamGage,1,13085270,0.0,0,2510113.99,1261021.91,Measured,,1.0000,0,0.0000,0
+WRA_14098,H Schodde,snake_wd01,3,Diversion,1,13085270,0.0,0,2510113.99,1261021.91,Measured,,1.0000,0,0.0000,0
 DIV_13054772,R Brent  Ricks,snake_wd01,3,Diversion,1,13054772,0.0,0,2699069.40,1416399.66,Measured,,1.0000,0,0.0000,6
 DIV_14102,Lavaside Peoples Division Canal,snake_wd01,3,Diversion,1,14102,0.0,0,2645837.70,1346832.02,Measured,,1.0000,0,0.0000,3
 DIV_13061705,Riverside,snake_wd01,3,Diversion,1,13061705,0.0,0,2637777.91,1341640.86,Measured,,1.0000,0,0.0000,2
 GAGE_13065500,Below Drop,snake_wd01,6,StreamGage,1,13065500,0.0,0,2647996.33,1341852.32,Measured,,1.0000,0,0.0000,0
-WRA_14106,R Rose,snake_wd01,6,StreamGage,1,13032920,0.0,0,2724978.71,1358259.90,Measured,,1.0000,0,0.0000,5
+WRA_14106,R Rose,snake_wd01,3,Diversion,1,13032920,0.0,0,2724978.71,1358259.90,Measured,,1.0000,0,0.0000,5
 DIV_13059525,Snake River Valley,snake_wd01,3,Diversion,1,13059525,0.0,0,2653794.00,1359631.52,Measured,,1.0000,0,0.0000,3
-WRA_14108,Idaho,snake_wd01,6,StreamGage,1,13059523,0.0,0,2653876.27,1359831.37,Measured,,1.0000,0,0.0000,3
+WRA_14108,Idaho,snake_wd01,3,Diversion,1,13059523,0.0,0,2653876.27,1359831.37,Measured,,1.0000,0,0.0000,3
 WRA_14112,Below Fall River  S,snake_wd01,6,StreamGage,1,14112,0.0,0,2691782.15,1422186.26,Measured,,1.0000,0,0.0000,6
 WRA_14113,Discharge,snake_wd01,5,Confluence,1,14113,0.0,0,2693820.49,1427075.60,Measured,,1.0000,0,0.0000,6
 WRA_14239,Discharge,snake_wd01,5,Confluence,1,13045881,0.0,0,2702182.73,1436401.06,Measured,,1.0000,0,0.0000,6
@@ -487,30 +487,30 @@ WRA_15234,Discharge_15234,snake_wd01,5,Confluence,1,15234,0.0,0,2677894.18,13815
 DIV_15238,Progressive Anderson,snake_wd01,3,Diversion,1,15238,0.0,0,2677848.08,1381590.49,Measured,,1.0000,0,0.0000,0
 WRA_15241,Discharge_15241,snake_wd01,5,Confluence,1,15241,0.0,0,2657161.14,1370930.47,Measured,,1.0000,0,0.0000,0
 WRA_15249,Minimumflow 15249,snake_wd01,6,StreamGage,1,15249,0.0,0,2707385.58,1471285.60,Measured,,1.0000,0,0.0000,0
-WRA_15250,Squirrel Pump #3,snake_wd01,6,StreamGage,1,13048060,0.0,0,2716978.29,1428692.33,Measured,,1.0000,0,0.0000,0
+WRA_15250,Squirrel Pump #3,snake_wd01,3,Diversion,1,13048060,0.0,0,2716978.29,1428692.33,Measured,,1.0000,0,0.0000,0
 DIV_13048070,L Orme Pump,snake_wd01,3,Diversion,1,13048070,0.0,0,2716704.51,1428254.96,Measured,,1.0000,0,0.0000,0
-WRA_15254,R D Baker,snake_wd01,6,StreamGage,1,13045823,0.0,0,2704517.70,1434769.53,Measured,,1.0000,0,0.0000,0
+WRA_15254,R D Baker,snake_wd01,3,Diversion,1,13045823,0.0,0,2704517.70,1434769.53,Measured,,1.0000,0,0.0000,0
 WRA_15255,K Sandman,snake_wd01,6,StreamGage,1,15255,0.0,0,2510862.21,1260809.36,Measured,,1.0000,0,0.0000,0
 DIV_13084690,Amalgamated Sugar,snake_wd01,3,Diversion,1,13084690,0.0,0,2515531.28,1260939.57,Measured,,1.0000,0,0.0000,0
 WRA_15258,Gem State Dam,snake_wd01,6,StreamGage,1,15258,0.0,0,2653718.63,1359574.57,Measured,,1.0000,0,0.0000,0
 WRA_15267,Sink 15267,snake_wd01,6,StreamGage,1,15267,0.0,1,2648322.40,1338666.25,Measured,,1.0000,0,0.0000,0
 GAGE_13058520,Willow Creek Floodway,snake_wd01,6,StreamGage,1,13058520,0.0,0,2668277.31,1377157.09,Measured,,1.0000,0,0.0000,0
 DIV_15353,South Branch Fall River From Cross Cut,snake_wd01,3,Diversion,1,15353,0.0,0,2691009.95,1418125.44,Measured,,1.0000,0,0.0000,0
-JCT_DIV_13048050,Orme River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2716171.04,1432850.95,Measured,,1.0000,,0.0000,0
-JCT_DIV_13047900,Boom Creek River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2719020.24,1433376.02,Measured,,1.0000,,0.0000,0
-JCT_DIV_13047681,Conant Creek River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2722160.82,1425814.31,Measured,,1.0000,,0.0000,0
-JCT_DIV_13037980,Farmers Friend River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2686518.65,1383715.46,Measured,,1.0000,,0.0000,0
-JCT_DIV_13058380,Roy Cooper Willow Creek River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2670934.13,1377408.02,Measured,,1.0000,,0.0000,0
-JCT_DIV_13054515,Canyon Creek River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2705447.47,1397157.42,Measured,,1.0000,,0.0000,0
-JCT_DIV_13055323,City Of Rexburg River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2682367.07,1408097.60,Measured,,1.0000,,0.0000,0
-JCT_DIV_13057030,Bear Trap River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2659717.55,1397631.66,Measured,,1.0000,,0.0000,0
-JCT_DIV_13061650,Corbett Slough River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2641355.21,1341889.83,Measured,,1.0000,,0.0000,0
-JCT_DIV_13061670,Nielson Hansen River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2640651.71,1341714.82,Measured,,1.0000,,0.0000,0
-JCT_DIV_13080500,South Side Minidoka River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2542896.16,1274069.50,Measured,,1.0000,,0.0000,0
-JCT_DIV_13080000,North Side Minidoka River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2542770.38,1274042.85,Measured,,1.0000,,0.0000,0
-JCT_DIV_13033010,Palisades  Near Irwin Id River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2723214.47,1356190.24,Measured,,1.0000,,0.0000,0
-JCT_DIV_13055321,R Ricks River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2684797.77,1410685.27,Measured,,1.0000,,0.0000,0
-JCT_DIV_13058530,Progressive Willow Creek River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2670934.13,1377408.02,Measured,,1.0000,,0.0000,0
-JCT_DIV_13048070,L Orme Pump River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2715398.74,1432587.75,Measured,,1.0000,,0.0000,0
-JCT_DIV_13057938,Loertscher River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2683536.12,1365895.55,Measured,,1.0000,,0.0000,0
-JCT_DIV_13084690,Amalgamated Sugar River Turnout,snake_wd01,1,HeadwaterInflow,1,,0.0,0,2515708.97,1260722.11,Measured,,1.0000,,0.0000,0
+JCT_DIV_13048050,Orme River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2716171.04,1432850.95,Measured,,1.0000,,0.0000,0
+JCT_DIV_13047900,Boom Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2719020.24,1433376.02,Measured,,1.0000,,0.0000,0
+JCT_DIV_13047681,Conant Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2722160.82,1425814.31,Measured,,1.0000,,0.0000,0
+JCT_DIV_13037980,Farmers Friend River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2686518.65,1383715.46,Measured,,1.0000,,0.0000,0
+JCT_DIV_13058380,Roy Cooper Willow Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2670934.13,1377408.02,Measured,,1.0000,,0.0000,0
+JCT_DIV_13054515,Canyon Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2705447.47,1397157.42,Measured,,1.0000,,0.0000,0
+JCT_DIV_13055323,City Of Rexburg River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2682367.07,1408097.60,Measured,,1.0000,,0.0000,0
+JCT_DIV_13057030,Bear Trap River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2659717.55,1397631.66,Measured,,1.0000,,0.0000,0
+JCT_DIV_13061650,Corbett Slough River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2641355.21,1341889.83,Measured,,1.0000,,0.0000,0
+JCT_DIV_13061670,Nielson Hansen River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2640651.71,1341714.82,Measured,,1.0000,,0.0000,0
+JCT_DIV_13080500,South Side Minidoka River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2542896.16,1274069.50,Measured,,1.0000,,0.0000,0
+JCT_DIV_13080000,North Side Minidoka River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2542770.38,1274042.85,Measured,,1.0000,,0.0000,0
+JCT_DIV_13033010,Palisades  Near Irwin Id River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2723214.47,1356190.24,Measured,,1.0000,,0.0000,0
+JCT_DIV_13055321,R Ricks River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2684797.77,1410685.27,Measured,,1.0000,,0.0000,0
+JCT_DIV_13058530,Progressive Willow Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2670934.13,1377408.02,Measured,,1.0000,,0.0000,0
+JCT_DIV_13048070,L Orme Pump River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2715398.74,1432587.75,Measured,,1.0000,,0.0000,0
+JCT_DIV_13057938,Loertscher River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2683536.12,1365895.55,Measured,,1.0000,,0.0000,0
+JCT_DIV_13084690,Amalgamated Sugar River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2515708.97,1260722.11,Measured,,1.0000,,0.0000,0
