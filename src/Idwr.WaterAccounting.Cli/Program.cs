@@ -139,24 +139,12 @@ if (args.Contains("--verify-rpt"))
     for (int y = sYr; y <= eYr; y++)
     {
         var (yCfg, yNet) = (bCfg, vNet);
-        if (vNet is not null && bCfg.ReachTopology == "graph")
+        if (vNet is not null)
         {
-            // gain reaches from the graph: reach ends at the year's measured stations (history F records)
-            string yDir = Path.Combine(dir, y.ToString("D4"));
-            var hst = LegacyBasinBuilder.EnumerateLegacyFiles(yDir, "hst").OrderByDescending(f => f.Content.Length).FirstOrDefault().Content;
-            if (string.IsNullOrEmpty(hst)) continue;
-            var (flowSt, divSt, meanQ) = NetworkReachDeriver.ScanHistory(hst);
-            Func<int, IEnumerable<int>>? chain = null; IEnumerable<int> acct = bCfg.StationToReach.Keys; Dictionary<int, int>? legGages = null;
-            if (File.Exists(Path.Combine(yDir, "SNKWRA.IND")) && File.Exists(Path.Combine(yDir, "SNKWRA.DPL")))
-            {
-                var sx = LegacySnkwraModel.LoadInputs(yDir, null, File.Exists(Path.Combine(yDir, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yDir, "*.RTS").Select(Path.GetFileName).First()!);
-                chain = LegacySnkwraModel.LegacyGageChain(sx);
-                acct = sx.IDN.Skip(1).Take(sx.ND);
-                legGages = bCfg.LegacyRptReachMap.Values.Distinct().ToDictionary(l => l, l => LegacySnkwraModel.JRN[l]);
-            }
-            var dr = NetworkReachDeriver.Derive(bCfg, vNet, flowSt, divSt, meanQ, acct, chain, legGages);
-            Console.Write($"[{basinId}] {y}: graph-derived gain reaches\n{dr.Report}");
-            (yCfg, yNet) = (dr.Basin, dr.Network);
+            // network mode: gain reaches from the graph when the basin asks for it (ReachTopology = "graph")
+            var (dBasin, dNet, dRep) = NetworkReachDeriver.ForYear(bCfg, vNet, dir, y);
+            if (dRep is not null) Console.Write($"[{basinId}] {y}: graph-derived gain reaches\n{dRep}");
+            (yCfg, yNet) = (dBasin, dNet);
         }
         if (LegacyRptValidator.ValidateAgainstRpt(yCfg, dir, y, Path.Combine("basins", "reports"), stoChanges, wmTransactions, yNet) is { } res)
             LegacyRptValidator.PrintSummary(res);
@@ -327,7 +315,10 @@ int runEndYr   = int.TryParse(singleYrArg, out parsedSingleYr) ? parsedSingleYr
                : int.TryParse(endYrArg, out int parsedEndYr) ? parsedEndYr : 2025;
 for (int yr = runStartYr; yr <= runEndYr; yr++)
 {
-    var res = UnifiedAccountingEngine.RunYear(basin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: activeNetwork, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
+    // network mode: per-year gain reaches from the graph when the basin asks for it (ReachTopology = "graph")
+    var (yrBasin, yrNet, yrRep) = activeNetwork is not null && args.Contains("--use-gis-network") ? NetworkReachDeriver.ForYear(basin, activeNetwork, dir, yr) : (basin, activeNetwork, null);
+    if (yrRep is not null) Console.Write($"[{basinId}] {yr}: graph-derived gain reaches\n{yrRep}");
+    var res = UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
         if (!exportTs) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         if (!watchOnly) {

@@ -1,4 +1,4 @@
-﻿import arcpy, csv, os, subprocess
+import arcpy, csv, os, subprocess
 
 
 GDB_TO_BASIN = {
@@ -63,7 +63,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "IDWR Water Accounting Suite"
         self.alias = "idwr_water_accounting"
-        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs, TraceAndAddNewNhdReach, FilterChartToSelectedNode, PlotBasinMassBalance]
+        self.tools = [SyncAndRunWaterAccounting, ApplyBasinMapSymbology, TraceReachesAlongNhd, ValidateAccountingNetwork, LocateDiversionsFromWrpod, ConvertOffRiverDiversionsToStubs, TraceAndAddNewNhdReach, FilterChartToSelectedNode, PlotBasinMassBalance, SnapRiverNodesToNhd]
 
 class SyncAndRunWaterAccounting(object):
     def __init__(self):
@@ -139,34 +139,51 @@ class SyncAndRunWaterAccounting(object):
         if ddir and os.path.isdir(ddir):
             for _fn in os.listdir(ddir):
                 _full = os.path.join(ddir, _fn)
-                # Case 1: Year subfolder (e.g. D:\Data\BoiseRiver\2011) containing .RTS/.HST files
+                _clean = _fn.split(";")[0]
+                _low = _clean.lower()
                 if os.path.isdir(_full) and _re.fullmatch(r"(?:19|20)\d{2}", _fn):
                     try:
-                        if any(f.lower().endswith((".rts", ".hst")) for f in os.listdir(_full)):
+                        if any(f.lower().split(";")[0].endswith((".rts", ".hst", ".accdb")) for f in os.listdir(_full)):
                             yrs.add(_fn)
                     except Exception:
                         pass
-                # Case 2: Flat .RTS/.HST file with 4-digit year in filename
-                elif _fn.lower().endswith((".rts", ".hst")):
-                    for _m in _re.findall(r"(?:19|20)\d{2}", _fn):
-                        yrs.add(_m)
+                elif _low.endswith((".rts", ".hst")) and not any(x in _low for x in (".orig", ".$$", "_2.")):
+                    m4 = _re.findall(r"(?:19|20)\d{2}", _clean)
+                    if m4:
+                        yrs.update(m4)
+                    else:
+                        m2 = _re.search(r"[a-z]+(\d{2})\.(?:rts|hst)$", _low)
+                        if m2:
+                            yy = int(m2.group(1))
+                            yrs.add(str(1900 + yy if yy >= 70 else 2000 + yy))
         return sorted(yrs)
 
     def _refresh_year_list(self, parameters):
         ddir = parameters[2].valueAsText
         valid_list = ["ALL"] + self._scan_valid_years(ddir)
-        for idx in (15, 16):
+        for idx in (16, 17):
             if len(parameters) > idx and parameters[idx].filter.list != valid_list:
                 parameters[idx].filter.list = valid_list
                 if not parameters[idx].valueAsText or parameters[idx].valueAsText not in valid_list:
                     parameters[idx].value = "ALL"
 
     def updateParameters(self, parameters):
+        _basin_dirs = {
+            "boise_wd63": r"D:\Data\BoiseRiver",
+            "payette_wd65": r"D:\Data\PayetteRiver",
+            "snake_wd01": r"D:\Data\SnakeRiver",
+            "bear_wd11": r"D:\Data\BearRiver",
+            "biglost_wd34": r"D:\Data\BigLostRiver",
+        }
+        if len(parameters) > 2 and parameters[1].altered and not parameters[2].altered:
+            b_sel = (parameters[1].valueAsText or "").strip().lower()
+            if b_sel in _basin_dirs and os.path.isdir(_basin_dirs[b_sel]):
+                parameters[2].value = _basin_dirs[b_sel]
         if len(parameters) > 11:
             is_fixed = (parameters[10].valueAsText == "Fixed Dates")
             parameters[11].enabled = is_fixed
             parameters[12].enabled = is_fixed
-        if len(parameters) > 16:
+        if len(parameters) > 17:
             self._refresh_year_list(parameters)
             s_val = (parameters[16].valueAsText or "ALL").strip()
             e_val = (parameters[17].valueAsText or "ALL").strip()
@@ -275,6 +292,8 @@ class SyncAndRunWaterAccounting(object):
             cmd.extend(["--start-year", str(start_year)])
         elif end_year is not None:
             cmd.extend(["--end-year", str(end_year)])
+        elif avail_yrs:
+            cmd.extend(["--start-year", str(avail_yrs[0]), "--end-year", str(avail_yrs[-1])])
         if continuous_mode:
             cmd.append("--continuous")
         if climate_csv:
@@ -612,7 +631,7 @@ class TraceReachesAlongNhd(object):
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = (parameters[2].valueAsText or "").strip()
-        snap_tol = float(parameters[4].value)
+        snap_tol = float(parameters[3].value)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
@@ -934,7 +953,7 @@ class LocateDiversionsFromWrpod(object):
         gdb_path = parameters[0].valueAsText
         wrpod_shp = parameters[1].valueAsText
         basin_id = parameters[2].valueAsText
-        max_dist_m = float(parameters[4].value or 45.0) * 1000.0
+        max_dist_m = float(parameters[3].value or 45.0) * 1000.0
 
         repo_root = r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting"
         ur_path = os.path.join(repo_root, "basins", basin_id, "unified_rights.json")
@@ -1032,10 +1051,172 @@ class LocateDiversionsFromWrpod(object):
 
 
 
+class SnapRiverNodesToNhd(object):
+    # NodeSubtype codes written by the export (Tool #1): 1 Headwater, 2 Reservoir, 3 Diversion, 4 ReturnFlowInflow, 5 Confluence/Junction, 6 StreamGage
+    SUBTYPES = {"1 - Headwater Inflow": 1, "2 - Reservoir": 2, "4 - Return Flow Inflow": 4, "5 - Confluence / Junction": 5, "6 - Stream Gage": 6}
+
+    def __init__(self):
+        self.label = "10. Snap River Nodes to NHD Flowlines"
+        self.description = ("Moves river nodes (stream gages, junctions/confluences, reservoirs, return-flow inflows, headwaters) onto the nearest NHD river "
+                            "flowline within a maximum distance. Diversion nodes are never moved: they keep the IDWR headgate location and connect to the "
+                            "river through a junction and stub (Tool #6). Records SnapDistM, SnapFlowline and SnapStatus on each node, and moves the end "
+                            "vertices of attached AccountingReaches with their nodes. Preview mode reports without editing. Run Tool #3 afterwards to retrace.")
+        self.canRunInBackground = False
+
+    def getParameterInfo(self):
+        p_gdb = arcpy.Parameter(displayName="Accounting File Geodatabase", name="gdb_path", datatype="DEWorkspace", parameterType="Required", direction="Input")
+        p_nhd = arcpy.Parameter(displayName="NHD Flowlines Feature Class or Layer", name="nhd_flowlines", datatype=["GPFeatureLayer", "DEFeatureClass"], parameterType="Required", direction="Input")
+        p_basin = arcpy.Parameter(displayName="Basin ID", name="basin_id", datatype="GPString", parameterType="Required", direction="Input")
+        p_basin.filter.type = "ValueList"
+        p_basin.filter.list = ["boise_wd63", "payette_wd65", "snake_wd01", "bear_wd11", "biglost_wd34"]
+        p_dist = arcpy.Parameter(displayName="Maximum Snap Distance (Meters)", name="max_snap_m", datatype="GPDouble", parameterType="Required", direction="Input")
+        p_dist.value = 500.0
+        p_types = arcpy.Parameter(displayName="Node Types to Snap", name="node_types", datatype="GPString", parameterType="Required", direction="Input", multiValue=True)
+        p_types.filter.type = "ValueList"
+        p_types.filter.list = list(self.SUBTYPES.keys())
+        p_types.value = list(self.SUBTYPES.keys())
+        p_prev = arcpy.Parameter(displayName="Preview Only (Report, Do Not Move Nodes)", name="preview_only", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_prev.value = True
+        return _apply_active_context([p_gdb, p_nhd, p_basin, p_dist, p_types, p_prev])
+
+    def execute(self, parameters, messages):
+        import math
+        gdb_path = parameters[0].valueAsText
+        nhd_fc = parameters[1].valueAsText
+        basin_id = (parameters[2].valueAsText or "").strip()
+        max_m = float(parameters[3].value or 500.0)
+        types = {self.SUBTYPES[t.strip("'\"")] for t in (parameters[4].valueAsText or "").split(";") if t.strip("'\"") in self.SUBTYPES}
+        preview = bool(parameters[5].value) if parameters[5].value is not None else True
+
+        nodes_fc = os.path.join(gdb_path, "AccountingNodes")
+        edges_fc = os.path.join(gdb_path, "AccountingReaches")
+        target_sr = arcpy.Describe(nodes_fc).spatialReference
+        where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
+        if not types:
+            arcpy.AddError("Choose at least one node type to snap.")
+            return
+
+        # Only the selected AccountingNodes when the map has a selection on them
+        selected = None
+        try:
+            m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+            if m:
+                for lyr in m.listLayers():
+                    if lyr.isFeatureLayer and lyr.supports("DATASOURCE") and lyr.dataSource.lower().endswith("accountingnodes"):
+                        sel = lyr.getSelectionSet()
+                        if sel:
+                            oid_fld = arcpy.Describe(lyr).OIDFieldName
+                            selected = {r[0] for r in arcpy.da.SearchCursor(nodes_fc, ["NodeId"], f"{oid_fld} IN ({','.join(str(o) for o in sel)})")}
+                            arcpy.AddMessage(f"Selection active: considering only {len(selected)} selected node(s).")
+                        break
+        except Exception:
+            selected = None
+
+        # River flowline segments (no canals, ditches, drains, pipelines or connectors), bucketed on a 2 km grid
+        nhd_fnames = {fld.name.upper(): fld.name for fld in arcpy.ListFields(nhd_fc)}
+        ftype_fld, fcode_fld, gnis_fld = nhd_fnames.get("FTYPE"), nhd_fnames.get("FCODE"), nhd_fnames.get("GNIS_NAME")
+        read_cols = ["SHAPE@"] + [c for c in (ftype_fld, fcode_fld, gnis_fld) if c]
+        skip_ft = ("428", "334", "566", "420", "336", "pipeline", "connector", "coastline", "underground", "canal", "ditch")
+        segs, grid = [], {}
+        with arcpy.da.SearchCursor(nhd_fc, read_cols, spatial_reference=target_sr) as cur:
+            for row in cur:
+                if not row[0]:
+                    continue
+                ci = 1
+                ft = str(row[ci]).lower().strip() if ftype_fld and row[ci] is not None else ""
+                if ftype_fld: ci += 1
+                fc = str(row[ci]).lower().strip() if fcode_fld and row[ci] is not None else ""
+                if fcode_fld: ci += 1
+                if any(ft.startswith(s) or s in ft for s in skip_ft) or fc.startswith("46006"):
+                    continue
+                gn = str(row[ci]).strip() if gnis_fld and row[ci] is not None else ""
+                if any(w in gn.lower() for w in ("canal", "ditch", "drain", "wasteway", "lateral")):
+                    continue
+                for part in row[0]:
+                    pts = [pt for pt in part if pt is not None]
+                    for a, b in zip(pts[:-1], pts[1:]):
+                        idx = len(segs)
+                        segs.append((a.X, a.Y, b.X, b.Y, gn))
+                        for gx in range(int(min(a.X, b.X) // 2000), int(max(a.X, b.X) // 2000) + 1):
+                            for gy in range(int(min(a.Y, b.Y) // 2000), int(max(a.Y, b.Y) // 2000) + 1):
+                                grid.setdefault((gx, gy), []).append(idx)
+        arcpy.AddMessage(f"Indexed {len(segs)} NHD river segments.")
+
+        def nearest(px, py):
+            best_d, best_xy, best_gn = float("inf"), None, ""
+            rad = int(max_m // 2000) + 1
+            gx0, gy0 = int(px // 2000), int(py // 2000)
+            for gx in range(gx0 - rad, gx0 + rad + 1):
+                for gy in range(gy0 - rad, gy0 + rad + 1):
+                    for idx in grid.get((gx, gy), []):
+                        x1, y1, x2, y2, gn = segs[idx]
+                        dx, dy = x2 - x1, y2 - y1
+                        l2 = dx * dx + dy * dy
+                        t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2)) if l2 > 0 else 0.0
+                        qx, qy = x1 + t * dx, y1 + t * dy
+                        d = math.hypot(px - qx, py - qy)
+                        if d < best_d:
+                            best_d, best_xy, best_gn = d, (qx, qy), gn
+            return best_d, best_xy, best_gn
+
+        if not preview:
+            have = {f.name.upper() for f in arcpy.ListFields(nodes_fc)}
+            if "SNAPDISTM" not in have: arcpy.AddField_management(nodes_fc, "SnapDistM", "DOUBLE", field_alias="Snap Distance (m)")
+            if "SNAPFLOWLINE" not in have: arcpy.AddField_management(nodes_fc, "SnapFlowline", "TEXT", field_length=120, field_alias="Snapped NHD Flowline")
+            if "SNAPSTATUS" not in have: arcpy.AddField_management(nodes_fc, "SnapStatus", "TEXT", field_length=20, field_alias="Snap Status")
+
+        moved, too_far, already, report = {}, [], 0, []
+        cols = ["NodeId", "NodeName", "NodeSubtype", "SHAPE@XY"] + ([] if preview else ["SnapDistM", "SnapFlowline", "SnapStatus"])
+        cur_cls = arcpy.da.SearchCursor if preview else arcpy.da.UpdateCursor
+        with cur_cls(nodes_fc, cols, where) as cur:
+            for row in cur:
+                nid, nm, sub, xy = row[0], row[1], row[2], row[3]
+                if sub not in types or (selected is not None and nid not in selected) or not xy or xy[0] is None:
+                    continue
+                d, q, gn = nearest(xy[0], xy[1])
+                if q is None or d > max_m:
+                    too_far.append(f"{nid} ({nm}): {'no river within search' if q is None else f'{d:,.0f} m'}")
+                    if not preview: cur.updateRow([nid, nm, sub, xy, (None if q is None else round(d, 1)), (gn or "")[:120], "TOO_FAR"])
+                    continue
+                if d < 0.5:
+                    already += 1
+                    if not preview: cur.updateRow([nid, nm, sub, xy, round(d, 1), (gn or "")[:120], "ON_RIVER"])
+                    continue
+                moved[nid] = q
+                report.append(f"{nid} ({nm}) -> {gn or 'unnamed flowline'}: {d:,.0f} m")
+                if not preview: cur.updateRow([nid, nm, sub, q, round(d, 1), (gn or "")[:120], "SNAPPED"])
+
+        verb = "Would move" if preview else "Moved"
+        arcpy.AddMessage(f"{verb} {len(moved)} node(s); {already} already on a river flowline; {len(too_far)} beyond {max_m:,.0f} m left in place.")
+        for line in sorted(report, key=lambda s: -float(s.rsplit(": ", 1)[1].replace(",", "").split()[0]))[:40]:
+            arcpy.AddMessage("  " + line)
+        if too_far:
+            arcpy.AddWarning("Not snapped (check location or raise the distance): " + "; ".join(too_far[:25]) + (" ..." if len(too_far) > 25 else ""))
+        if preview or not moved:
+            if preview: arcpy.AddMessage("Preview only: no edits made. Uncheck 'Preview Only' to apply.")
+            return
+
+        # Move the end vertices of attached reaches with their nodes (interior traced vertices kept)
+        n_edges = 0
+        with arcpy.da.UpdateCursor(edges_fc, ["FromNodeId", "ToNodeId", "SHAPE@"], where) as cur:
+            for f_id, t_id, geom in cur:
+                if f_id not in moved and t_id not in moved or geom is None:
+                    continue
+                parts = [[pt for pt in part if pt is not None] for part in geom]
+                if not parts or not parts[0]:
+                    continue
+                if f_id in moved: parts[0][0] = arcpy.Point(*moved[f_id])
+                if t_id in moved: parts[-1][-1] = arcpy.Point(*moved[t_id])
+                cur.updateRow([f_id, t_id, arcpy.Polyline(arcpy.Array([arcpy.Array(p) for p in parts]), target_sr)])
+                n_edges += 1
+        arcpy.AddMessage(f"Updated the end vertices of {n_edges} attached AccountingReaches.")
+        arcpy.AddMessage("Tip: run Tool #3 (Snap & Trace Accounting Reaches Along NHD Flowlines) to retrace the reaches between the snapped nodes, then Tool #4 to validate.")
+
+
 class ConvertOffRiverDiversionsToStubs(object):
     def __init__(self):
         self.label = "6. Convert Off-River Inline Diversions to Lateral Stubs"
-        self.description = "Finds Diversion nodes wired inline on MainstemReach edges that sit farther than the threshold from the mainstem river, inserts a Junction node on the river, routes the mainstem cleanly through the junction, and connects the diversion via a BranchDiversionChannel (Subtype=2) lateral stub."
+        self.description = "Finds Diversion nodes wired inline on MainstemReach edges that sit farther than the threshold from the mainstem river, inserts a Junction node on the river, routes the mainstem cleanly through the junction, and connects the diversion via a BranchDiversionChannel (ReachSubtype=3) lateral stub."
         self.canRunInBackground = False
 
     def getParameterInfo(self):
@@ -1060,14 +1241,14 @@ class ConvertOffRiverDiversionsToStubs(object):
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = (parameters[2].valueAsText or "").strip()
-        thresh_m = float(parameters[4].value)
+        thresh_m = float(parameters[3].value)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         target_sr = arcpy.Describe(edges_fc).spatialReference
         where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
 
-        jct_sub = 1
+        jct_sub = 5  # Confluence/junction (export subtype map); replaced by the domain's junction code when one exists
         for dom in arcpy.da.ListDomains(gdb_path):
             if "node" in dom.name.lower() and dom.domainType == "CodedValue":
                 for k, v in dom.codedValues.items():
@@ -1154,7 +1335,7 @@ class ConvertOffRiverDiversionsToStubs(object):
             jct_name = f"{nm or nid} River Turnout"[:120]
             new_nodes.append((jct_id, jct_name, basin_id, jct_sub, ridx, 0, arcpy.PointGeometry(arcpy.Point(qx, qy), target_sr)))
             stub_line = arcpy.Polyline(arcpy.Array([arcpy.Point(qx, qy), arcpy.Point(px, py)]), target_sr)
-            stub_edges.append((f"STUB_{nid}", jct_id, nid, basin_id, 2, ridx, 0, 1.0, 0.0, (gn or "Lateral Turnout")[:120], stub_line))
+            stub_edges.append((f"STUB_{nid}", jct_id, nid, basin_id, 3, ridx, 0, 1.0, 0.0, (gn or "Lateral Turnout")[:120], stub_line))
             rewire_to[nid] = (jct_id, qx, qy)
             rewire_from[nid] = (jct_id, qx, qy)
 
@@ -1214,21 +1395,21 @@ class TraceAndAddNewNhdReach(object):
             nodes_fc = os.path.join(gdb_path, "AccountingNodes")
             where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
             nids = sorted({r[0] for r in arcpy.da.SearchCursor(nodes_fc, ["NodeId"], where) if r[0]})
+            parameters[3].filter.type = "ValueList"
+            parameters[3].filter.list = nids
             parameters[4].filter.type = "ValueList"
             parameters[4].filter.list = nids
-            parameters[5].filter.type = "ValueList"
-            parameters[5].filter.list = nids
 
     def execute(self, parameters, messages):
         import heapq, math
         gdb_path = parameters[0].valueAsText
         nhd_fc = parameters[1].valueAsText
         basin_id = parameters[2].valueAsText.strip()
-        from_id = parameters[4].valueAsText.strip()
-        to_id = parameters[5].valueAsText.strip()
-        rsub = int(parameters[6].valueAsText.split("-")[0].strip())
-        edge_id = (parameters[7].valueAsText or "").strip() or f"WRA_E_TR_{from_id.split('_')[-1]}_{to_id.split('_')[-1]}"
-        ridx = int(parameters[8].value or 1)
+        from_id = parameters[3].valueAsText.strip()
+        to_id = parameters[4].valueAsText.strip()
+        rsub = int(parameters[5].valueAsText.split("-")[0].strip())
+        edge_id = (parameters[6].valueAsText or "").strip() or f"WRA_E_TR_{from_id.split('_')[-1]}_{to_id.split('_')[-1]}"
+        ridx = int(parameters[7].value or 1)
 
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
@@ -1381,7 +1562,7 @@ class FilterChartToSelectedNode(object):
         sql = "NodeId IN (" + ",".join(f"'{nid}'" for nid in node_ids) + ")"
 
         # Pick appropriate Y-axis fields: StreamflowAf for gages (Subtype 6), Diversion fields for canals (Subtype 3)
-        is_gage = all(sub == 6 for _, _, sub, _ in sel_nodes)
+        is_gage = all(sub == 6 or nid == "WRA_10990" or any(t.startswith("GAGE_") for t in node_ids) for nid, _, sub, _ in sel_nodes)
         y_fields = ["StreamflowAf"] if is_gage else ["MeasuredDiversionAf", "NaturalFlowAllocAf", "StorageDrawAf"]
 
         updated = 0
@@ -1557,7 +1738,7 @@ class FilterChartToSelectedNode(object):
 class PlotBasinMassBalance(object):
     def __init__(self):
         self.label = "9. Plot Basin Mass Balance Chart (Daily & Water-Year)"
-        self.description = "Opens a 2-panel Basin Mass Balance window (daily stacked components + water-year summary bars with Save PNG) from the latest accounting run."
+        self.description = "Renders a 3-panel Basin Mass Balance chart (daily components, closure residual, and water-year summary bars) and opens it immediately."
         self.canRunInBackground = False
 
     def getParameterInfo(self):
@@ -1572,7 +1753,6 @@ class PlotBasinMassBalance(object):
         return _apply_active_context([p_gdb, p_basin, p_swy, p_ewy])
 
     def execute(self, parameters, messages):
-        import sys
         basin_id = (parameters[1].valueAsText or "boise_wd63").strip()
         start_wy = int(parameters[2].value) if (len(parameters) > 2 and parameters[2].value is not None) else 0
         end_wy = int(parameters[3].value) if (len(parameters) > 3 and parameters[3].value is not None) else 0
@@ -1581,14 +1761,20 @@ class PlotBasinMassBalance(object):
         script_py = os.path.join(base_dir, "mass_balance_chart.py")
         mb_csv = os.path.join(gis_dir, f"{basin_id}_mass_balance_timeseries.csv")
         if not os.path.exists(mb_csv):
-            arcpy.AddError(f"Missing {mb_csv}. Run Tool #1 first (with Live Plot Only unchecked for full basin mass balance).")
+            arcpy.AddError(f"Missing {mb_csv}. Run Tool #1 first.")
             return
-        py_exe = os.path.join(sys.exec_prefix, "pythonw.exe")
-        if not os.path.exists(py_exe):
-            py_exe = os.path.join(sys.exec_prefix, "python.exe")
-        flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-        cmd = [py_exe, script_py, "--basin", basin_id, "--gis-dir", gis_dir]
-        if start_wy > 0: cmd.extend(["--start-wy", str(start_wy)])
-        if end_wy > 0: cmd.extend(["--end-wy", str(end_wy)])
-        subprocess.Popen(cmd, creationflags=flags, close_fds=True)
-        arcpy.AddMessage(f"Opened 2-panel Basin Mass Balance chart for {basin_id}.")
+        png_out = os.path.join(gis_dir, f"{basin_id}_mass_balance_closure.png")
+        ns = {"__name__": "__main__"}
+        import sys
+        old_argv = sys.argv
+        try:
+            sys.argv = [script_py, "--basin", basin_id, "--gis-dir", gis_dir, "--save-png", png_out, "--no-gui"]
+            if start_wy > 0: sys.argv.extend(["--start-wy", str(start_wy)])
+            if end_wy > 0: sys.argv.extend(["--end-wy", str(end_wy)])
+            with open(script_py, "r", encoding="utf-8", errors="replace") as sf:
+                exec(compile(sf.read(), script_py, "exec"), ns)
+        finally:
+            sys.argv = old_argv
+        if os.path.exists(png_out):
+            os.startfile(png_out)
+            arcpy.AddMessage(f"Saved and opened Basin Mass Balance chart -> {png_out}")

@@ -9,7 +9,7 @@ namespace Idwr.WaterAccounting.Core;
 /// whose station has flow records in the year's history (any node subtype, after <see cref="BasinConfiguration.GageAliases"/>); its
 /// inflows are the nearest measured nodes upstream (the largest is the upstream gage, the rest tributary inflows); every other node
 /// belongs to the reach of the first measured node downstream of it, and an off-reach headgate diversion (a dead-end branch) to the reach
-/// of its junction. Stations that are not on the graph are placed through <paramref name="offGraphGages"/> (candidate gage stations in
+/// of its junction. Stations that are not on the graph are placed through the offGraphGages callback (candidate gage stations in
 /// downstream order, e.g. from the legacy reach of the diversion). Reaches are numbered in downstream (topological) order.
 /// </summary>
 public static class NetworkReachDeriver
@@ -158,6 +158,30 @@ public static class NetworkReachDeriver
     }
 
     private static int? ResStn(RiverNode n) => n.NodeId.StartsWith("RES_", StringComparison.OrdinalIgnoreCase) && int.TryParse(n.NodeId.AsSpan(4), out int s) ? s : null;
+
+    /// <summary>Network mode for one water year: when <paramref name="basin"/> asks for graph-derived reaches (ReachTopology = "graph"),
+    /// derive them from <paramref name="network"/> and the year's history (stations with F records end reaches); otherwise return the
+    /// inputs unchanged. Where the year folder keeps the WD01 legacy inputs (SNKWRA.IND/.DPL), diversions that are not on the graph are
+    /// placed by their legacy reach and the derived reaches are mapped to the legacy report reaches.</summary>
+    public static (BasinConfiguration Basin, RiverNetwork Network, string? Report) ForYear(BasinConfiguration basin, RiverNetwork network, string dataDir, int year)
+    {
+        if (basin.ReachTopology != "graph") return (basin, network, null);
+        string yDir = Path.Combine(dataDir, year.ToString("D4"));
+        var hst = LegacyBasinBuilder.EnumerateLegacyFiles(yDir, "hst").OrderByDescending(f => f.Content.Length).FirstOrDefault().Content;
+        if (string.IsNullOrEmpty(hst)) return (basin, network, $"  {year}: no history file in {yDir}; basin.json reaches used");
+        var (flowSt, divSt, meanQ) = ScanHistory(hst);
+        Func<int, IEnumerable<int>>? chain = null; IEnumerable<int> acct = basin.StationToReach.Keys; Dictionary<int, int>? legGages = null;
+        if (File.Exists(Path.Combine(yDir, "SNKWRA.IND")) && File.Exists(Path.Combine(yDir, "SNKWRA.DPL")))
+        {
+            string rts = File.Exists(Path.Combine(yDir, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yDir, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS";
+            var sx = LegacySnkwraModel.LoadInputs(yDir, null, rts);
+            chain = LegacySnkwraModel.LegacyGageChain(sx);
+            acct = sx.IDN.Skip(1).Take(sx.ND);
+            legGages = basin.LegacyRptReachMap.Values.Distinct().Where(l => l < LegacySnkwraModel.JRN.Length).ToDictionary(l => l, l => LegacySnkwraModel.JRN[l]);
+        }
+        var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages);
+        return (r.Basin, r.Network, r.Report);
+    }
 
     /// <summary>Stations with F (flow) and D/P (diversion) records and the mean of each flow station, from history text (SNKWRA.HST style:
     /// I8 station, A1 type, I7 yyyyddd, F7 value).</summary>
