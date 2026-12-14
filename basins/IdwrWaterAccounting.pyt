@@ -1035,6 +1035,10 @@ class ValidateAccountingNetwork(object):
             warn("Stations carried by more than one node (after GageAliases)", [f"{s}: {', '.join(ids)}" for s, ids in sorted(shared.items())],
                  [n for ids in shared.values() for n in ids])
 
+            # 3b. a headwater node has no reach flowing into it; one that does is a junction (older Tool #6 wrote river turnouts as subtype 1)
+            hw_in = [n for n in nodes if nodes[n][1] == 1 and in_deg[n] > 0]
+            warn("HeadwaterInflow nodes with reaches flowing into them (change NodeSubtype to 5 - Confluence/Junction)", [lbl(n) for n in sorted(hw_in)], hw_in)
+
             # 4. off-reach headgate stubs: a reach into a dead-end diversion should be a BranchDiversionChannel (ReachSubtype 3)
             bad_stub = [eid for eid, (f_id, t_id, rsub) in edge_sub.items() if is_div(t_id) and out_deg[t_id] == 0 and rsub not in (3, 4)]
             warn("Reaches into dead-end diversions not typed BranchDiversionChannel (ReachSubtype 3)",

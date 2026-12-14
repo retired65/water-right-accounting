@@ -80,7 +80,7 @@ public static class UnifiedAccountingEngine
         var alcTxt = (!hstTxt.Contains("R19") && !hstTxt.Contains("R20")) ? FindAnyExtForYear(dataDir, year, "alc") : null;
         if (alcTxt is not null) hstTxt += "\n" + alcTxt;
 
-        List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : null)); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
+        List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year))); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
         if (dates.Count < 30) return null;
@@ -132,6 +132,12 @@ public static class UnifiedAccountingEngine
         var gainHistory = new Dictionary<int, Queue<double>>();
         bool boiseFill = basin.UseLegacyBoiseFillCounters;
         double lpRightCapAf = rights.Where(r => r.IsStorageRight && r.RightTypeCode == 4).Select(r => r.MaxVolumeAf).DefaultIfEmpty(double.PositiveInfinity).Min();
+        if (!boiseFill && LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year) is { } snkCaps)
+        {
+            // WD01: storage-right fill counters start from the Nov 1 reset file's fill since Sep 15
+            foreach (var (jr, af) in LegacySpaceholderLoader.LoadSnakeInitialFillCounters(dataDir, year, snkCaps.Length))
+                cumulativeRightVolAf[$"RES_JR_{jr}"] = af;
+        }
         if (boiseFill)
         {
             var startCounters = LegacySpaceholderLoader.LoadInitialRightFillCounters(dataDir, year);
@@ -216,6 +222,9 @@ public static class UnifiedAccountingEngine
             totNfAccrual += nfResult.ReservoirNaturalFlowAccrualAf;
             // BOIWRA 40-2: on Aug 15 (day 227) reset reservoir fill counters to zero to allow new (late) fill.
             if (boiseFill && d.Month == 8 && d.Day == 15)
+                foreach (var k in cumulativeRightVolAf.Keys.Where(k => k.StartsWith("RES_JR_")).ToList()) cumulativeRightVolAf[k] = 0.0;
+            // Other basins: storage rights fill again from the configured day (WD01 SNKWRAPC 40-2: Sep 15)
+            if (!boiseFill && basin.StorageRightFillResetMonth is int frm && d.Month == frm && d.Day == (basin.StorageRightFillResetDay ?? 1))
                 foreach (var k in cumulativeRightVolAf.Keys.Where(k => k.StartsWith("RES_JR_")).ToList()) cumulativeRightVolAf[k] = 0.0;
 
             lossHistory.Enqueue(reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.ConveyanceLossAf));

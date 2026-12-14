@@ -132,6 +132,7 @@ if (args.Contains("--verify-rpt"))
     string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();
     int sYr = int.TryParse(yrArg, out int yP) ? yP : 1986, eYr = int.TryParse(yrArg, out yP) ? yP : 2015;
     var bCfg = BasinConfiguration.LoadFromFile(basinJsonPath);
+    if (args.Contains("--signed-reach-gains")) bCfg.SignedReachGains = true; // experiment: carry losing reaches as negative gains
     var stoChanges = StorageHistoryTracker.BuildContinuousStorageEvents(bCfg, dir);
     // network mode: route on the GIS export instead of the legacy reach order (legacy mode when absent)
     var vNet = args.Contains("--use-gis-network") ? RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), basinId) : null;

@@ -371,5 +371,39 @@ public static partial class LegacySpaceholderLoader
         if (byStn.Count > 0) { basin.Spaceholders.Clear(); basin.Spaceholders.AddRange(byStn.Values.OrderBy(s => s.StationId)); }
         return byStn.Count;
     }
-}
 
+    /// <summary>WD01 reservoir storage rights for the year from SNKRRT.IND (FORMAT(A18,I4,F10.0): name, reservoir, AF right), in right
+    /// order (the .RTS reservoir code JR). Null when the year folder has none.</summary>
+    public static double[]? LoadSnakeStorageRightCaps(string dataDir, int year)
+    {
+        string p = Path.Combine(dataDir, year.ToString("D4"), "SNKRRT.IND");
+        if (!File.Exists(p)) return null;
+        var caps = File.ReadAllLines(p, System.Text.Encoding.Latin1).Where(l => l.Trim().Length > 0)
+            .Select(l => l.Length > 22 && double.TryParse(l.Substring(22, Math.Min(10, l.Length - 22)).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : double.NaN)
+            .Where(v => !double.IsNaN(v)).ToArray();
+        return caps.Length > 0 ? caps : null;
+    }
+
+    /// <summary>WD01 storage-right fill counters (BRST) at the start of the water year: the "AF STORED" section of the year's Nov 1 reset
+    /// file (SNKSYS ... 11-01-YYYY ....IND: reservoir evaporation lines, then one line per storage right, then system totals). Rights fill
+    /// again from Sep 15, so on Nov 1 the counters already hold the late-season fill. Empty when no Nov 1 reset file is archived.</summary>
+    public static Dictionary<int, double> LoadSnakeInitialFillCounters(string dataDir, int year, int rightCount)
+    {
+        var result = new Dictionary<int, double>();
+        string yf = Path.Combine(dataDir, year.ToString("D4"));
+        if (!Directory.Exists(yf)) return result;
+        var file = Directory.GetFiles(yf, "SNKSYS*.IND").FirstOrDefault(f => Regex.IsMatch(Path.GetFileName(f), @"(?<!\d)11-0?1-" + (year - 1) + @"(?!\d)"));
+        if (file is null) return result;
+        var lines = File.ReadAllLines(file, System.Text.Encoding.Latin1);
+        int start = Array.FindIndex(lines, l => l.TrimStart().StartsWith("--RESERVOIR", StringComparison.OrdinalIgnoreCase));
+        if (start < 0) return result;
+        for (int k = 1; k <= rightCount && start + k < lines.Length; k++)
+        {
+            string l = lines[start + k];
+            int bar = l.IndexOf('|');
+            if (bar < 0 || l.TrimStart().StartsWith("--")) break;
+            if (double.TryParse(l[(bar + 1)..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) result[k] = v;
+        }
+        return result;
+    }
+}

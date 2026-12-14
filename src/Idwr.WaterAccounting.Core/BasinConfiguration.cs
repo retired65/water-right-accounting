@@ -40,6 +40,10 @@ public class BasinConfiguration
     public int LateSeasonHoldbackStartDay { get; set; } = 15;
     public int LateSeasonResetMonth { get; set; } = 11;
     public int LateSeasonResetDay { get; set; } = 1;
+    /// <summary>Day the reservoir storage-right fill counters restart (after that day's allocation) so the rights may fill again, for basins
+    /// other than Boise (whose BOIWRA Aug 15 reset is built in): WD01 SNKWRAPC 40-2 resets BRST on Sep 15 (day 258). Null = no restart.</summary>
+    public int? StorageRightFillResetMonth { get; set; }
+    public int? StorageRightFillResetDay { get; set; }
     public bool DefaultSlidingScale { get; set; } = false;
     /// <summary>StorageReport mode: after the day of allocation, all fill is held as late-season fill (T98) instead of refilling contract space (Boise BOISTO).</summary>
     public bool HoldFillAfterAllocation { get; set; } = false;

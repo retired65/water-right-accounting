@@ -27,7 +27,8 @@ public static class NetworkReachDeriver
         // ---- rebuild the graph: station numbers through the aliases; a "gage" node whose station is measured only as a diversion becomes a
         //      diversion node; a measured confluence becomes a gage node (gains are injected at gage and headwater nodes)
         var net = new RiverNetwork();
-        int asDiversion = 0;
+        int asDiversion = 0, asJunction = 0;
+        var hasInflow = new HashSet<string>(source.Edges.Select(e => e.ToNode.NodeId), StringComparer.OrdinalIgnoreCase);
         foreach (var n in source.Nodes)
         {
             RiverNode m = n switch
@@ -35,6 +36,9 @@ public static class NetworkReachDeriver
                 StreamGageNode g when !flowStations.Contains(A(g.GageId)) && diversionStations.Contains(A(g.GageId)) =>
                     Count(ref asDiversion, new DiversionNode { NodeId = g.NodeId, Name = g.Name, ReachIndex = g.ReachIndex, StationId = A(g.GageId), X = g.X, Y = g.Y }),
                 StreamGageNode g => new StreamGageNode { NodeId = g.NodeId, Name = g.Name, ReachIndex = g.ReachIndex, GageId = A(g.GageId), IsOutlet = g.IsOutlet, X = g.X, Y = g.Y },
+                // a "headwater" with reaches flowing into it is a junction (river turnouts written as subtype 1 by an older Tool #6)
+                HeadwaterInflowNode h when hasInflow.Contains(h.NodeId) && !flowStations.Contains(A(h.GageId)) =>
+                    Count(ref asJunction, new ConfluenceNode { NodeId = h.NodeId, Name = h.Name, ReachIndex = h.ReachIndex, StationId = h.GageId, X = h.X, Y = h.Y }),
                 HeadwaterInflowNode h => new HeadwaterInflowNode { NodeId = h.NodeId, Name = h.Name, ReachIndex = h.ReachIndex, GageId = A(h.GageId), X = h.X, Y = h.Y },
                 DiversionNode d => new DiversionNode { NodeId = d.NodeId, Name = d.Name, ReachIndex = d.ReachIndex, StationId = A(d.StationId), X = d.X, Y = d.Y, UnmeasuredMode = d.UnmeasuredMode, IndexStationId = d.IndexStationId, IndexMultiplier = d.IndexMultiplier },
                 _ => n.GetType() == typeof(ReservoirNode) ? new ReservoirNode { NodeId = n.NodeId, Name = n.Name, ReachIndex = n.ReachIndex, CapacityAf = ((ReservoirNode)n).CapacityAf, ReservoirTier = ((ReservoirNode)n).ReservoirTier, X = n.X, Y = n.Y }
@@ -45,6 +49,7 @@ public static class NetworkReachDeriver
         }
         foreach (var e in source.Edges)
             net.Connect(e.FromNode.NodeId, e.ToNode.NodeId, e.LagDays, e.ConveyanceEfficiency, e.IsReturnFlowPath, e.ReturnFraction, e.ReachSubtype, e.EdgeId);
+        if (asJunction > 0) report.AppendLine($"  {asJunction} HeadwaterInflow nodes with reaches flowing into them treated as junctions");
         if (asDiversion > 0) report.AppendLine($"  {asDiversion} StreamGage nodes whose station has only diversion records treated as diversions");
 
         var topo = net.GetTopologicalOrder();
