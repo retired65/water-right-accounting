@@ -1,0 +1,154 @@
+NodeId,NodeName,BasinId,NodeSubtype,SubtypeName,ReachIndex,StationOrGageId,CapacityAf,IsOutlet,LonX,LatY,UnmeasuredMode,IndexStationId,IndexMultiplier,SourceStationId,ReturnFraction,ReturnLagDays
+DIV_13202995,Penitentiary,boise_wd63,3,Diversion,1,13202995,0.0,0,2330877.33,1372903.50,Measured,,1.0000,0,0.0000,0
+DIV_13203000,New York,boise_wd63,3,Diversion,1,13203000,0.0,0,2330888.60,1372849.90,Measured,,1.0000,0,0.0000,2
+DIV_13203527,Surprise Valley Farms,boise_wd63,3,Diversion,1,13203527,0.0,0,2330379.08,1373620.34,Measured,,1.0000,0,0.0000,0
+DIV_13203760,Ridenbaugh,boise_wd63,3,Diversion,1,13203760,0.0,0,2327846.13,1375985.44,Measured,,1.0000,0,0.0000,2
+DIV_13204005,Bubb,boise_wd63,3,Diversion,1,13204005,0.0,0,2326846.47,1376540.02,Measured,,1.0000,0,0.0000,0
+DIV_13204020,Meeves,boise_wd63,3,Diversion,1,13204020,0.0,0,2325680.79,1377897.16,Measured,,1.0000,0,0.0000,0
+DIV_13204060,Rossi Mill,boise_wd63,3,Diversion,1,13204060,0.0,0,2326351.21,1377172.26,Measured,,1.0000,0,0.0000,2
+DIV_13204190,Boise City,boise_wd63,3,Diversion,1,13204190,0.0,0,2325565.08,1378460.58,Measured,,1.0000,0,0.0000,2
+DIV_13205515,Settlers,boise_wd63,3,Diversion,1,13205515,0.0,0,2320259.27,1381885.66,Measured,,1.0000,0,0.0000,2
+DIV_13205517,Davis,boise_wd63,3,Diversion,1,13205517,0.0,0,2318866.23,1382544.47,Measured,,1.0000,0,0.0000,2
+DIV_13205640,Farmers Union,boise_wd63,3,Diversion,1,13205640,0.0,0,2318667.00,1385592.25,Measured,,1.0000,0,0.0000,2
+DIV_13205622,Thurman Mill,boise_wd63,3,Diversion,1,13205622,0.0,0,2319709.59,1382879.76,Measured,,1.0000,0,0.0000,2
+DIV_13206090,Dry Creek,boise_wd63,3,Diversion,1,13206090,0.0,0,2313536.43,1389223.96,Measured,,1.0000,0,0.0000,2
+DIV_13206205,Lemp,boise_wd63,3,Diversion,1,13206205,0.0,0,2312888.35,1388336.78,Measured,,1.0000,0,0.0000,2
+DIV_13206220,Warm Springs,boise_wd63,3,Diversion,1,13206220,0.0,0,2312443.54,1388298.61,Measured,,1.0000,0,0.0000,2
+DIV_13206260,Graham-Gilbert,boise_wd63,3,Diversion,1,13206260,0.0,0,2311664.57,1388428.05,Measured,,1.0000,0,0.0000,0
+DIV_13206270,Conway Hamming,boise_wd63,3,Diversion,1,13206270,0.0,0,2311800.73,1388363.60,Measured,,1.0000,0,0.0000,2
+DIV_13206290,Thomas Aiken,boise_wd63,3,Diversion,1,13206290,0.0,0,2310629.15,1389008.03,Measured,,1.0000,0,0.0000,2
+DIV_13206292,Mace-Catlin,boise_wd63,3,Diversion,1,13206292,0.0,0,2310601.63,1388996.78,Measured,,1.0000,0,0.0000,2
+DIV_13206265,Ballentyne,boise_wd63,3,Diversion,1,13206265,0.0,0,2311679.68,1389641.78,Measured,,1.0000,0,0.0000,2
+DIV_13206295,Mace-Mace,boise_wd63,3,Diversion,1,13206295,0.0,0,2310407.10,1389867.49,Measured,,1.0000,0,0.0000,2
+DIV_13211725,Eureka #2,boise_wd63,3,Diversion,1,13211725,0.0,0,2277982.99,1391904.96,Measured,,1.0000,0,0.0000,1
+DIV_13211735,Upper Center Point,boise_wd63,3,Diversion,1,13211735,0.0,0,2277980.13,1391910.27,Measured,,1.0000,0,0.0000,1
+DIV_13211825,Lower Center Point Can,boise_wd63,3,Diversion,1,13211825,0.0,0,2277138.83,1393032.39,Measured,,1.0000,0,0.0000,0
+DIV_13212548,Bowman & Swisher,boise_wd63,3,Diversion,1,13212548,0.0,0,2273716.30,1395186.66,Measured,,1.0000,0,0.0000,0
+DIV_13210984,Riverside,boise_wd63,3,Diversion,1,13210984,0.0,0,2283583.08,1391395.12,Measured,,1.0000,0,0.0000,1
+DIV_13210992,Sebree,boise_wd63,3,Diversion,1,13210992,0.0,0,2283386.90,1391020.99,Measured,,1.0000,0,0.0000,1
+DIV_13210993,West Canyon Canal,boise_wd63,3,Diversion,1,13210993,0.0,0,2283391.29,1391027.83,Measured,,1.0000,0,0.0000,1
+DIV_13211745,Mcmanus & Teater,boise_wd63,3,Diversion,1,13211745,0.0,0,2278816.64,1391655.61,Measured,,1.0000,0,0.0000,1
+DIV_13212832,Andrews,boise_wd63,3,Diversion,1,13212832,0.0,0,2268205.24,1396648.68,Measured,,1.0000,0,0.0000,0
+DIV_13212938,Haas,boise_wd63,3,Diversion,1,13212938,0.0,0,2264542.77,1398200.71,Measured,,1.0000,0,0.0000,0
+DIV_13212966,Island Highline,boise_wd63,3,Diversion,1,13212966,0.0,0,2263497.49,1400096.76,Measured,,1.0000,0,0.0000,0
+DIV_13212954,Parma,boise_wd63,3,Diversion,1,13212954,0.0,0,2264463.87,1399092.77,Measured,,1.0000,0,0.0000,0
+DIV_13212994,Mcconnel Island,boise_wd63,3,Diversion,1,13212994,0.0,0,2260800.56,1401975.45,Measured,,1.0000,0,0.0000,0
+DIV_13212896,Mammon,boise_wd63,3,Diversion,1,13212896,0.0,0,2266556.17,1396740.57,Measured,,1.0000,0,0.0000,0
+DIV_13208450,Hart-Davis,boise_wd63,3,Diversion,1,13208450,0.0,0,2308849.83,1390525.53,Measured,,1.0000,0,0.0000,2
+DIV_13208710,Middleton,boise_wd63,3,Diversion,1,13208710,0.0,0,2306905.27,1390634.59,Measured,,1.0000,0,0.0000,2
+DIV_13208738,Barber S,boise_wd63,3,Diversion,1,13208738,0.0,0,2308194.66,1388906.04,Measured,,1.0000,0,0.0000,2
+DIV_13208740,Seven Suckers,boise_wd63,3,Diversion,1,13208740,0.0,0,2306744.02,1388942.07,Measured,,1.0000,0,0.0000,2
+DIV_13209480,Phyllis,boise_wd63,3,Diversion,1,13209480,0.0,0,2305543.78,1388624.50,Measured,,1.0000,0,0.0000,2
+DIV_13209630,Little Pioneer,boise_wd63,3,Diversion,1,13209630,0.0,0,2304681.36,1390346.01,Measured,,1.0000,0,0.0000,2
+DIV_13209990,Canyon County,boise_wd63,3,Diversion,1,13209990,0.0,0,2299167.06,1389680.39,Measured,,1.0000,0,0.0000,1
+DIV_13210005,Caldwell Highline Cana,boise_wd63,3,Diversion,1,13210005,0.0,0,2299139.16,1389654.49,Measured,,1.0000,0,0.0000,1
+DIV_13201050,Lucky Peak Nursery,boise_wd63,3,Diversion,1,13201050,0.0,0,2340003.28,1377736.15,Measured,,1.0000,0,0.0000,2
+DIV_13205613,Ann Morrison,boise_wd63,3,Diversion,1,13205613,0.0,0,2320907.41,1381564.66,Measured,,1.0000,0,0.0000,2
+DIV_13211001,Shipley S,boise_wd63,3,Diversion,1,13211001,0.0,0,2283029.71,1390138.12,Measured,,1.0000,0,0.0000,1
+DIV_13211003,Wagner,boise_wd63,3,Diversion,1,13211003,0.0,0,2282908.94,1390120.58,Measured,,1.0000,0,0.0000,1
+DIV_13211603,Simplot S,boise_wd63,3,Diversion,1,13211603,0.0,0,2280042.87,1390914.73,Measured,,1.0000,0,0.0000,1
+DIV_13212992,Crawforth S,boise_wd63,3,Diversion,1,13212992,0.0,0,2261183.80,1401574.85,Measured,,1.0000,0,0.0000,0
+GAGE_13190500,At Anderson Ranch Dam Id,boise_wd63,6,StreamGage,1,13190500,0.0,0,2380142.89,1350037.96,Measured,,1.0000,0,0.0000,4
+RES_13190000,Anderson Ranch Res,boise_wd63,2,Reservoir,1,13190000,493161.0,0,2382562.09,1351776.96,Measured,,1.0000,0,0.0000,4
+SRC_11562,Near Featherville Id,boise_wd63,1,HeadwaterInflow,1,1318600,0.0,0,2394319.60,1366791.31,Measured,,1.0000,0,0.0000,0
+RES_13201500,Lucky Peak Lake,boise_wd63,2,Reservoir,1,13201500,293050.0,0,2333910.65,1371455.29,Measured,,1.0000,0,0.0000,2
+GAGE_13202000,Near Boise Id,boise_wd63,6,StreamGage,1,13202000,0.0,0,2333603.60,1371786.32,Measured,,1.0000,0,0.0000,2
+GAGE_13203600,Below Div Dam,boise_wd63,6,StreamGage,1,13203600,0.0,0,2330766.88,1373061.97,Measured,,1.0000,0,0.0000,2
+RES_13194000,Arrowrock Res,boise_wd63,2,Reservoir,1,13194000,286600.0,0,2344837.02,1378921.46,Measured,,1.0000,0,0.0000,2
+GAGE_13194100,At Arrowrock Id,boise_wd63,6,StreamGage,1,13194100,0.0,0,2344015.91,1379516.88,Measured,,1.0000,0,0.0000,2
+GAGE_13205500,At Boise Id,boise_wd63,6,StreamGage,1,13205500,0.0,0,2321782.06,1381017.24,Measured,,1.0000,0,0.0000,2
+DIV_13205643,Capitol View,boise_wd63,3,Diversion,1,13205643,0.0,0,2319111.42,1384697.67,Measured,,1.0000,0,0.0000,2
+SRC_11823,Near Twin Springs,boise_wd63,1,HeadwaterInflow,1,13185000,0.0,0,2360646.93,1385325.85,Measured,,1.0000,0,0.0000,0
+GAGE_13206000,At Glenwood Bridge,boise_wd63,6,StreamGage,1,13206000,0.0,0,2316233.84,1386937.89,Measured,,1.0000,0,0.0000,2
+SRC_11841,Source,boise_wd63,1,HeadwaterInflow,1,13208750,0.0,0,2310139.26,1387791.16,Measured,,1.0000,0,0.0000,0
+SRC_11867,Fifteen Mile Creek,boise_wd63,1,HeadwaterInflow,1,13210810,0.0,0,2299508.09,1385759.07,Measured,,1.0000,0,0.0000,0
+GAGE_13206305,At Eagle Id,boise_wd63,6,StreamGage,1,13206305,0.0,0,2310251.30,1388711.34,Measured,,1.0000,0,0.0000,2
+GAGE_13211450,Near Caldwell Id,boise_wd63,6,StreamGage,1,13211450,0.0,0,2283224.46,1390161.08,Measured,,1.0000,0,0.0000,1
+SRC_11897,Mason Creek At Caldwell Id,boise_wd63,1,HeadwaterInflow,1,13210980,0.0,0,2286792.72,1389442.32,Measured,,1.0000,0,0.0000,0
+GAGE_13210050,Near Middleton Id,boise_wd63,6,StreamGage,1,13210050,0.0,0,2292570.63,1390300.18,Measured,,1.0000,0,0.0000,1
+SRC_11908,Mason Slough Near Caldwell Id,boise_wd63,1,HeadwaterInflow,1,13210849,0.0,0,2288213.93,1390605.30,Measured,,1.0000,0,0.0000,0
+SRC_11924,Hartley Drain Near Caldwell Id,boise_wd63,1,HeadwaterInflow,1,13210988,0.0,0,2285675.51,1393565.33,Measured,,1.0000,0,0.0000,0
+SRC_11933,W Hartley Gulch Near Caldwell Id,boise_wd63,1,HeadwaterInflow,1,13210986,0.0,0,2283070.01,1398655.61,Measured,,1.0000,0,0.0000,0
+SRC_11947,N Middleton Drain (Mill Slough) At Middleton Id,boise_wd63,1,HeadwaterInflow,1,13210824,0.0,0,2291096.05,1393356.58,Measured,,1.0000,0,0.0000,0
+SRC_11948,Willow Creek At Hwy 44 At Middleton Id,boise_wd63,1,HeadwaterInflow,1,13210834,0.0,0,2315514.43,1407923.58,Measured,,1.0000,0,0.0000,0
+GAGE_13212500,At Notus Id,boise_wd63,6,StreamGage,1,13212500,0.0,0,2274957.57,1395046.68,Measured,,1.0000,0,0.0000,0
+SRC_11969,Conway Gulch At Notus Id,boise_wd63,1,HeadwaterInflow,1,13212550,0.0,0,2283220.29,1400647.31,Measured,,1.0000,0,0.0000,0
+SRC_11973,Near Wilder Id,boise_wd63,1,HeadwaterInflow,1,11973,0.0,0,2271618.81,1391442.61,Measured,,1.0000,0,0.0000,0
+WRA_12017,Near Parma Id,boise_wd63,6,StreamGage,1,13213000,0.0,1,2260818.60,1402145.54,Measured,,1.0000,0,0.0000,0
+WRA_14560,At Middle Fork,boise_wd63,5,Confluence,1,14560,0.0,0,2350113.93,1379514.53,Measured,,1.0000,0,0.0000,2
+DIV_14569,South Channel Canal,boise_wd63,3,Diversion,1,1,0.0,0,2313943.10,1388114.70,Measured,,1.0000,0,0.0000,2
+WRA_14570,Boise River South Channel,boise_wd63,5,Confluence,1,1,0.0,0,2304601.65,1389642.53,Measured,,1.0000,0,0.0000,1
+DIV_14571,Eureka Canal,boise_wd63,3,Diversion,1,0,0.0,0,2280384.64,1390757.33,Measured,,1.0000,0,0.0000,1
+DIV_13205641,Boise Valley,boise_wd63,3,Diversion,1,13205641,0.0,0,2314233.20,1389081.64,Measured,,1.0000,0,0.0000,0
+DIV_13209482,Eureka #1,boise_wd63,3,Diversion,1,13209482,0.0,0,2305627.60,1388638.27,Measured,,1.0000,0,0.0000,0
+DIV_13204015,Herrick,boise_wd63,3,Diversion,1,13204015,0.0,0,2325900.51,1377772.78,Measured,,1.0000,0,0.0000,2
+DIV_14587,Boisevalley,boise_wd63,3,Diversion,1,0,0.0,0,2319737.74,1383245.65,Measured,,1.0000,0,0.0000,2
+DIV_14589,At Boise River,boise_wd63,3,Diversion,1,35,0.0,0,2314637.94,1387741.48,Measured,,1.0000,0,0.0000,2
+DIV_14590,Phylis Canal,boise_wd63,3,Diversion,1,0,0.0,0,2305905.14,1388708.34,Measured,,1.0000,0,0.0000,0
+DIV_13210989,Dixie,boise_wd63,3,Diversion,1,13210989,0.0,0,2283558.87,1391281.18,Measured,,1.0000,0,0.0000,1
+DIV_13206274,Eagle Island Park,boise_wd63,3,Diversion,1,13206274,0.0,0,2311428.95,1388595.69,Measured,,1.0000,0,0.0000,2
+WRA_14593,Fish And Game Flow,boise_wd63,6,StreamGage,1,13201990,0.0,0,2333555.98,1371802.20,Measured,,1.0000,0,0.0000,0
+WRA_14594,Usbr Fish Flow,boise_wd63,6,StreamGage,1,13201991,0.0,0,2260809.46,1402059.36,Measured,,1.0000,0,0.0000,0
+DIV_14597,Riverside Canal,boise_wd63,3,Diversion,1,0,0.0,0,2283698.45,1391685.68,Measured,,1.0000,0,0.0000,1
+WRA_14604,Discharge,boise_wd63,5,Confluence,1,14604,0.0,0,2267297.76,1396426.18,Measured,,1.0000,0,0.0000,0
+WRA_14605,Discharge,boise_wd63,5,Confluence,1,14605,0.0,0,2273856.58,1395108.19,Measured,,1.0000,0,0.0000,0
+WRA_14606,Discharge,boise_wd63,5,Confluence,1,14606,0.0,0,2284191.30,1391459.52,Measured,,1.0000,0,0.0000,1
+WRA_14607,Mason Creek Slough,boise_wd63,5,Confluence,1,1,0.0,0,2285043.98,1391371.79,Measured,,1.0000,0,0.0000,1
+WRA_14608,Discharge,boise_wd63,5,Confluence,1,14608,0.0,0,2283447.06,1391731.75,Measured,,1.0000,0,0.0000,1
+WRA_14609,Discharge,boise_wd63,5,Confluence,1,14609,0.0,0,2283457.74,1391783.96,Measured,,1.0000,0,0.0000,1
+WRA_14610,Discharge,boise_wd63,5,Confluence,1,1,0.0,0,2291237.09,1390756.85,Measured,,1.0000,0,0.0000,1
+WRA_14611,Willow Creek,boise_wd63,5,Confluence,1,1,0.0,0,2287036.07,1391910.57,Measured,,1.0000,0,0.0000,1
+WRA_14612,Mill Slough,boise_wd63,5,Confluence,1,1,0.0,0,2287417.38,1391744.13,Measured,,1.0000,0,0.0000,1
+DIV_14615,Marden Street Treatment Plant,boise_wd63,3,Diversion,1,14615,0.0,0,2324261.15,1379942.63,Measured,,1.0000,0,0.0000,2
+DIV_13210993_14633,Canyon,boise_wd63,3,Diversion,1,13210993,0.0,0,2280199.59,1393009.38,Measured,,1.0000,0,0.0000,1
+WRA_14640,Sink,boise_wd63,6,StreamGage,1,14640,0.0,1,2301954.51,1383148.83,Measured,,1.0000,0,0.0000,2
+DIV_14651,Seidenberd,boise_wd63,3,Diversion,1,0,0.0,0,2283051.27,1390509.45,Measured,,1.0000,0,0.0000,1
+WRA_14677,Discharge 14677,boise_wd63,5,Confluence,1,14677,0.0,0,2277329.35,1392670.26,Measured,,1.0000,0,0.0000,0
+WRA_14679,Discharge14679,boise_wd63,5,Confluence,1,14679,0.0,0,2278940.52,1391993.06,Measured,,1.0000,0,0.0000,1
+WRA_14719,Sink 14719,boise_wd63,6,StreamGage,1,14719,0.0,1,2314154.59,1389038.79,Measured,,1.0000,0,0.0000,2
+WRA_14721,Sink 14721,boise_wd63,6,StreamGage,1,14721,0.0,1,2313518.72,1389235.00,Measured,,1.0000,0,0.0000,2
+WRA_14722,Sink 14722,boise_wd63,6,StreamGage,1,14722,0.0,1,2290217.28,1378686.57,Measured,,1.0000,0,0.0000,2
+WRA_14724,Sink 14724,boise_wd63,6,StreamGage,1,14724,0.0,1,2271177.38,1391773.41,Measured,,1.0000,0,0.0000,1
+WRA_14725,Sink 14725,boise_wd63,6,StreamGage,1,14725,0.0,1,2280149.25,1393018.94,Measured,,1.0000,0,0.0000,1
+DIV_14745,Sebree Canal,boise_wd63,3,Diversion,1,14745,0.0,0,2283410.31,1391129.91,Measured,,1.0000,0,0.0000,1
+WRA_14746,Sink_14746,boise_wd63,6,StreamGage,1,14746,0.0,1,2262146.01,1409260.84,Measured,,1.0000,0,0.0000,1
+SRC_14762,Indian Creek,boise_wd63,1,HeadwaterInflow,1,14762,0.0,0,2300660.57,1372990.96,Measured,,1.0000,0,0.0000,0
+WRA_14765,Discharge 14765,boise_wd63,5,Confluence,1,14765,0.0,0,2281913.06,1389875.01,Measured,,1.0000,0,0.0000,1
+DIV_14767,To Riverside Canal,boise_wd63,3,Diversion,1,14767,0.0,0,2282146.93,1389433.38,Measured,,1.0000,0,0.0000,0
+RES_13203550,Diversion Dam,boise_wd63,2,Reservoir,1,13203550,0.0,0,2330816.71,1372990.48,Measured,,1.0000,0,0.0000,2
+DIV_15341,Branchdiversion_15341,boise_wd63,3,Diversion,1,15341,0.0,0,2278839.07,1391531.19,Measured,,1.0000,0,0.0000,0
+DIV_13205514,Albertson Park,boise_wd63,3,Diversion,1,13205514,0.0,0,2320569.87,1381784.38,Measured,,1.0000,0,0.0000,0
+DIV_15396,Settlers,boise_wd63,3,Diversion,1,15396,0.0,0,2320780.15,1381701.26,Measured,,1.0000,0,0.0000,0
+SRC_15402,Source,boise_wd63,1,HeadwaterInflow,1,15402,0.0,0,2321862.58,1380314.56,Measured,,1.0000,0,0.0000,0
+WRA_15405,Discharge,boise_wd63,5,Confluence,1,15405,0.0,0,2306561.58,1388753.37,Measured,,1.0000,0,0.0000,2
+WRA_15407,Discharge_15407,boise_wd63,5,Confluence,1,15407,0.0,0,2321155.61,1381389.83,Measured,,1.0000,0,0.0000,2
+DIV_15408,Pointofdiversion 15408,boise_wd63,3,Diversion,1,15408,0.0,0,2321173.30,1380862.00,Measured,,1.0000,0,0.0000,2
+DIV_15409,Pointofdiversion 15409,boise_wd63,3,Diversion,1,15409,0.0,0,2308485.58,1388370.50,Measured,,1.0000,0,0.0000,-1
+JCT_DIV_13205515,Settlers River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2320356.49,1382058.07,Measured,,1.0000,,0.0000,0
+JCT_DIV_13205517,Davis River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2319725.14,1382666.05,Measured,,1.0000,,0.0000,0
+JCT_DIV_13205640,Farmers Union River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2318289.78,1385033.55,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206090,Dry Creek River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2313354.28,1388699.30,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206205,Lemp River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2313025.51,1388721.58,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206220,Warm Springs River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2312647.15,1388961.22,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206260,Graham-Gilbert River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2312348.68,1389078.56,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206270,Conway Hamming River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2312348.68,1389078.56,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206290,Thomas Aiken River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2310725.58,1389742.77,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206292,Mace-Catlin River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2310725.58,1389742.77,Measured,,1.0000,,0.0000,0
+JCT_DIV_13211725,Eureka #2 River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2278194.43,1392214.68,Measured,,1.0000,,0.0000,0
+JCT_DIV_13211735,Upper Center Point River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2278190.00,1392217.70,Measured,,1.0000,,0.0000,0
+JCT_DIV_13210984,Riverside River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2283428.12,1391374.22,Measured,,1.0000,,0.0000,0
+JCT_DIV_13211745,Mcmanus & Teater River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2279025.44,1391768.64,Measured,,1.0000,,0.0000,0
+JCT_DIV_13208738,Barber S River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2308295.61,1390312.47,Measured,,1.0000,,0.0000,0
+JCT_DIV_13208740,Seven Suckers River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2306694.16,1390383.28,Measured,,1.0000,,0.0000,0
+JCT_DIV_13209480,Phyllis River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2304609.05,1389630.62,Measured,,1.0000,,0.0000,0
+JCT_DIV_13205643,Capitol View River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2318883.50,1384516.96,Measured,,1.0000,,0.0000,0
+JCT_DIV_13205641,Boise Valley River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2313806.19,1388272.39,Measured,,1.0000,,0.0000,0
+JCT_DIV_13209482,Eureka #1 River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2304609.05,1389630.62,Measured,,1.0000,,0.0000,0
+JCT_DIV_14590,Phylis Canal River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2305772.92,1390255.47,Measured,,1.0000,,0.0000,0
+JCT_DIV_13206274,Eagle Island Park River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2311987.64,1389400.27,Measured,,1.0000,,0.0000,0
+JCT_DIV_13210993_14633,Canyon River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2278914.96,1392092.01,Measured,,1.0000,,0.0000,0
+JCT_DIV_14651,Seidenberd River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2283156.04,1390162.28,Measured,,1.0000,,0.0000,0
+JCT_DIV_14767,To Riverside Canal River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2282141.28,1389831.61,Measured,,1.0000,,0.0000,0
+JCT_DIV_15341,Branchdiversion_15341 River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2279066.09,1391669.55,Measured,,1.0000,,0.0000,0
+JCT_DIV_15408,Pointofdiversion 15408 River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2321337.27,1381297.17,Measured,,1.0000,,0.0000,0
+JCT_DIV_15409,Pointofdiversion 15409 River Turnout,boise_wd63,1,HeadwaterInflow,1,,0.0,0,2308295.61,1390312.47,Measured,,1.0000,,0.0000,0

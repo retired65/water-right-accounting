@@ -22,3 +22,7 @@ basins/reports/carryover_2005/*_storage.csv
 basins/gis_export/*.csv
 
 basins/reports/*.RPT
+
+# ...but track the network the model reads (Tool #1 exports it from the ArcGIS gdb), so each run's network is on record
+!basins/gis_export/*_nodes.csv
+!basins/gis_export/*_edges.csv

@@ -1,0 +1,157 @@
+NodeId,NodeName,BasinId,NodeSubtype,SubtypeName,ReachIndex,StationOrGageId,CapacityAf,IsOutlet,LonX,LatY,UnmeasuredMode,IndexStationId,IndexMultiplier,SourceStationId,ReturnFraction,ReturnLagDays
+GAGE_13250000,Near Letha,payette_wd65,6,StreamGage,1,13250000,0.0,0,2288980.77,1413966.80,Measured,,1.0000,,0.0000,0
+GAGE_13249500,Near Emmett,payette_wd65,6,StreamGage,1,13249500,0.0,0,2303922.95,1417262.71,Measured,,1.0000,,0.0000,0
+GAGE_13247500,Near Horseshoe Bend,payette_wd65,6,StreamGage,1,13247500,0.0,0,2323686.71,1418168.90,Measured,,1.0000,,0.0000,1
+WRA_12368,Near Payette,payette_wd65,6,StreamGage,1,13251000,0.0,1,2263643.35,1436482.55,Measured,,1.0000,,0.0000,0
+SRC_12439,At Lowman,payette_wd65,1,HeadwaterInflow,1,13235000,0.0,0,2370131.85,1432847.63,Measured,,1.0000,,0.0000,1
+WRA_12455,At Mouth Near Garden Valley Id,payette_wd65,5,Confluence,1,13237940,0.0,0,2339855.83,1435554.80,Measured,,1.0000,,0.0000,1
+GAGE_13246000,Near Banks,payette_wd65,6,StreamGage,1,13246000,0.0,0,2331419.73,1436907.57,Measured,,1.0000,,0.0000,1
+GAGE_13236500,Below Deadwood Res,payette_wd65,6,StreamGage,1,13236500,0.0,0,2369005.31,1455833.98,Measured,,1.0000,,0.0000,1
+RES_13236000,Deadwood Reservoir,payette_wd65,2,Reservoir,1,13236000,163000.0,0,2368656.74,1456030.49,Measured,,1.0000,,0.0000,1
+RES_13244500,Cascade Res At Cascade Id,payette_wd65,2,Reservoir,1,13244500,697500.0,0,2337022.16,1482490.70,Measured,,1.0000,,0.0000,1
+GAGE_13245000,At Cascade,payette_wd65,6,StreamGage,1,13245000,0.0,0,2337399.43,1482419.51,Measured,,1.0000,,0.0000,1
+GAGE_13239000,At Mccall,payette_wd65,6,StreamGage,1,13239000,0.0,0,2332705.49,1525051.28,Measured,,1.0000,,0.0000,1
+DIV_13239500,Fish Hatchery Div At Mccall Id,payette_wd65,3,Diversion,1,13239500,0.0,0,2332518.65,1525245.89,Measured,,1.0000,,0.0000,1
+RES_13238500,Payette Lake At Mccall Id,payette_wd65,2,Reservoir,1,13238500,27750.0,0,2332734.87,1525521.07,Measured,,1.0000,,0.0000,1
+WRA_14363,At Mouth,payette_wd65,5,Confluence,1,1,0.0,0,2330628.34,1433619.72,Measured,,1.0000,,0.0000,1
+SRC_14365,At Head,payette_wd65,1,HeadwaterInflow,1,1,0.0,0,2346545.70,1564405.29,Measured,,1.0000,,0.0000,3
+DIV_13249425,Black Canyon South Side,payette_wd65,3,Diversion,1,13249425,0.0,0,2304492.63,1417179.65,Measured,,1.0000,,0.0000,0
+RES_13249450,Black Canyon Reservoir,payette_wd65,2,Reservoir,1,13249450,100000.0,0,2304424.76,1417248.68,Measured,,1.0000,,0.0000,0
+DIV_13249505,Last Chance,payette_wd65,3,Diversion,1,13249505,0.0,0,2303804.60,1416538.16,Measured,,1.0000,,0.0000,0
+DIV_13249507,Fowler,payette_wd65,3,Diversion,1,13249507,0.0,0,2303771.33,1416001.98,Measured,,1.0000,,0.0000,0
+DIV_13249509,Hodgins,payette_wd65,3,Diversion,1,13249509,0.0,0,2303691.25,1415404.60,Measured,,1.0000,,0.0000,0
+DIV_13249518,Brown #2,payette_wd65,3,Diversion,1,13249518,0.0,0,2302362.18,1414243.49,Measured,,1.0000,,0.0000,0
+DIV_13249512,Borwn #1,payette_wd65,3,Diversion,1,13249512,0.0,0,2302880.12,1414777.45,Measured,,1.0000,,0.0000,0
+DIV_13249535,Farmers Cooperative,payette_wd65,3,Diversion,1,13249535,0.0,0,2301358.17,1412873.79,Measured,,1.0000,,0.0000,0
+DIV_13249562,Nebeker-Stokely,payette_wd65,3,Diversion,1,13249562,0.0,0,2299041.89,1412086.98,Measured,,1.0000,,0.0000,0
+DIV_13249586,Gill Slough,payette_wd65,3,Diversion,1,13249586,0.0,0,2298555.66,1412045.87,Measured,,1.0000,,0.0000,0
+DIV_13249612,Smith Ditch,payette_wd65,3,Diversion,1,13249612,0.0,0,2298463.62,1411365.11,Measured,,1.0000,,0.0000,0
+DIV_13249736,Enterprise,payette_wd65,3,Diversion,1,13249736,0.0,0,2295356.03,1410761.79,Measured,,1.0000,,0.0000,0
+DIV_13249742,Bilbrey,payette_wd65,3,Diversion,1,13249742,0.0,0,2295345.43,1410769.24,Measured,,1.0000,,0.0000,0
+DIV_13249778,Reed,payette_wd65,3,Diversion,1,13249778,0.0,0,2292337.91,1410692.41,Measured,,1.0000,,0.0000,0
+DIV_13249805,O'turley Ditch,payette_wd65,3,Diversion,1,13249805,0.0,0,2291226.41,1411299.57,Measured,,1.0000,,0.0000,0
+DIV_13249808,Seitz,payette_wd65,3,Diversion,1,13249808,0.0,0,2290501.72,1411691.24,Measured,,1.0000,,0.0000,0
+DIV_13249795,Kesgard-Tschudyditchesnot Assigned,payette_wd65,3,Diversion,1,13249795,0.0,0,2291742.02,1411287.95,Measured,,1.0000,,0.0000,0
+DIV_13249984,Payette River Ranch Ditch,payette_wd65,3,Diversion,1,13249984,0.0,0,2292860.43,1411329.30,Measured,,1.0000,,0.0000,0
+WRA_14389,Seven Mile Slough,payette_wd65,3,Diversion,1,3,0.0,0,2293510.42,1410883.59,Measured,,1.0000,,0.0000,0
+DIV_13250217,Patton-Riggs Ditch,payette_wd65,3,Diversion,1,13250217,0.0,0,2288364.35,1413224.24,Measured,,1.0000,,0.0000,0
+DIV_13250220,Noble,payette_wd65,3,Diversion,1,13250220,0.0,0,2287182.50,1413234.39,Measured,,1.0000,,0.0000,0
+DIV_13250222,Rosebury,payette_wd65,3,Diversion,1,13250222,0.0,0,2287187.52,1413233.08,Measured,,1.0000,,0.0000,0
+DIV_13250235,Pulley Ditch,payette_wd65,3,Diversion,1,13250235,0.0,0,2285826.74,1415034.39,Measured,,1.0000,,0.0000,0
+DIV_13249799,Stewart,payette_wd65,3,Diversion,1,13249799,0.0,0,2285475.54,1414894.03,Measured,,1.0000,,0.0000,0
+WRA_14395,Discharge,payette_wd65,5,Confluence,1,13250245,0.0,0,2283197.78,1418302.32,Measured,,1.0000,,0.0000,0
+DIV_13250427,Cooper,payette_wd65,3,Diversion,1,13250427,0.0,0,2283673.20,1418247.79,Measured,,1.0000,,0.0000,0
+DIV_13250558,Eagle Island Farms Ditch,payette_wd65,3,Diversion,1,13250558,0.0,0,2278819.12,1421908.51,Measured,,1.0000,,0.0000,0
+DIV_13250572,Johnson-Higby Ditch,payette_wd65,3,Diversion,1,13250572,0.0,0,2276951.79,1423842.01,Measured,,1.0000,,0.0000,0
+DIV_13250518,Nesbitt-Mcfarland,payette_wd65,3,Diversion,1,13250518,0.0,0,2281103.86,1420812.73,Measured,,1.0000,,0.0000,0
+DIV_13250906,Foiles,payette_wd65,3,Diversion,1,13250906,0.0,0,2267505.17,1429728.39,Measured,,1.0000,,0.0000,0
+DIV_13250864,B May,payette_wd65,3,Diversion,1,13250864,0.0,0,2268597.56,1428978.49,Measured,,1.0000,,0.0000,0
+DIV_13250990,Washoe,payette_wd65,3,Diversion,1,13250990,0.0,0,2265769.25,1430549.74,Measured,,1.0000,,0.0000,0
+DIV_13250527,Burt,payette_wd65,3,Diversion,1,13250527,0.0,0,2277902.63,1425393.25,Measured,,1.0000,,0.0000,0
+DIV_13250552,Lower Payette,payette_wd65,3,Diversion,1,13250552,0.0,0,2279850.83,1421349.80,Measured,,1.0000,,0.0000,0
+DIV_13248980,R Hunter,payette_wd65,3,Diversion,1,13248980,0.0,0,2311277.50,1418503.39,Measured,,1.0000,,0.0000,0
+DIV_13249275,Kuenzli #3,payette_wd65,3,Diversion,1,13249275,0.0,0,2308006.25,1416466.28,Measured,,1.0000,,0.0000,0
+DIV_13249280,Kuenzli #2,payette_wd65,3,Diversion,1,13249280,0.0,0,2307376.75,1416232.12,Measured,,1.0000,,0.0000,0
+DIV_13249285,Kuenzli #1,payette_wd65,3,Diversion,1,13249285,0.0,0,2307373.09,1415865.64,Measured,,1.0000,,0.0000,0
+DIV_13249270,Kuenzli #4,payette_wd65,3,Diversion,1,13249270,0.0,0,2308569.24,1416341.94,Measured,,1.0000,,0.0000,0
+DIV_13248975,D Heffnernot Assigned,payette_wd65,3,Diversion,1,13248975,0.0,0,2312140.78,1416948.68,Measured,,1.0000,,0.0000,0
+DIV_13248947,M Canaday,payette_wd65,3,Diversion,1,13248947,0.0,0,2315199.99,1417382.38,Measured,,1.0000,,0.0000,0
+DIV_13248965,Curtis-Mcconnel,payette_wd65,3,Diversion,1,13248965,0.0,0,2313305.72,1417653.72,Measured,,1.0000,,0.0000,0
+DIV_13248957,H Gatfield,payette_wd65,3,Diversion,1,13248957,0.0,0,2313853.90,1417775.31,Measured,,1.0000,,0.0000,0
+DIV_13248959,H Frost,payette_wd65,3,Diversion,1,13248959,0.0,0,2313957.36,1417786.78,Measured,,1.0000,,0.0000,0
+DIV_13248960,F Charters,payette_wd65,3,Diversion,1,13248960,0.0,0,2313881.68,1417778.61,Measured,,1.0000,,0.0000,0
+DIV_13248945,Mcdonough-Newell,payette_wd65,3,Diversion,1,13248945,0.0,0,2315692.01,1417589.57,Measured,,1.0000,,0.0000,0
+DIV_13248920,Montour Farmers Ditch,payette_wd65,3,Diversion,1,13248920,0.0,0,2316875.16,1415406.31,Measured,,1.0000,,0.0000,0
+DIV_13248918,G Brown,payette_wd65,3,Diversion,1,13248918,0.0,0,2317432.52,1414861.14,Measured,,1.0000,,0.0000,0
+DIV_13248915,D Shoemaker,payette_wd65,3,Diversion,1,13248915,0.0,0,2319516.78,1413916.96,Measured,,1.0000,,0.0000,0
+DIV_13248928,B Jenkins South,payette_wd65,3,Diversion,1,13248928,0.0,0,2317040.85,1415179.42,Measured,,1.0000,,0.0000,0
+DIV_13248940,W Shobel,payette_wd65,3,Diversion,1,13248940,0.0,0,2316853.44,1416651.49,Measured,,1.0000,,0.0000,0
+DIV_13248937,B Jenkins North,payette_wd65,3,Diversion,1,13248937,0.0,0,2316800.52,1415913.84,Measured,,1.0000,,0.0000,0
+DIV_13248933,E Gatfield,payette_wd65,3,Diversion,1,13248933,0.0,0,2316812.47,1415730.23,Measured,,1.0000,,0.0000,0
+DIV_13248935,L Mcconnel,payette_wd65,3,Diversion,1,13248935,0.0,0,2316807.99,1415782.48,Measured,,1.0000,,0.0000,0
+DIV_13248905,J Fry,payette_wd65,3,Diversion,1,13248905,0.0,0,2322962.10,1414508.87,Measured,,1.0000,,0.0000,0
+DIV_13248650,Boise Cascade,payette_wd65,3,Diversion,1,13248650,0.0,0,2323944.85,1414042.01,Measured,,1.0000,,0.0000,0
+DIV_13248950,J Saad,payette_wd65,3,Diversion,1,13248950,0.0,0,2322993.79,1414151.62,Measured,,1.0000,,0.0000,0
+DIV_13248715,Double Diamond #3,payette_wd65,3,Diversion,1,13248715,0.0,0,2323801.30,1413776.75,Measured,,1.0000,,0.0000,0
+DIV_13248710,City Of Horseshoe Bend,payette_wd65,3,Diversion,1,13248710,0.0,0,2323965.98,1414080.31,Measured,,1.0000,,0.0000,0
+DIV_13248325,Double Diamond #2,payette_wd65,3,Diversion,1,13248325,0.0,0,2324836.65,1416312.67,Measured,,1.0000,,0.0000,1
+DIV_13248320,Drake #2,payette_wd65,3,Diversion,1,13248320,0.0,0,2324994.26,1416482.41,Measured,,1.0000,,0.0000,1
+DIV_13247540,Drake #1,payette_wd65,3,Diversion,1,13247540,0.0,0,2324921.52,1417224.99,Measured,,1.0000,,0.0000,1
+DIV_13247530,Hasbrouck,payette_wd65,3,Diversion,1,13247530,0.0,0,2324329.18,1417288.28,Measured,,1.0000,,0.0000,1
+DIV_13246935,Double Diamond #1,payette_wd65,3,Diversion,1,13246935,0.0,0,2324402.02,1421139.91,Measured,,1.0000,,0.0000,1
+DIV_13246905,E K Allen,payette_wd65,3,Diversion,1,13246905,0.0,0,2323896.80,1422099.01,Measured,,1.0000,,0.0000,1
+DIV_13246970,Heffner,payette_wd65,3,Diversion,1,13246970,0.0,0,2324376.18,1420451.58,Measured,,1.0000,,0.0000,1
+DIV_13246975,Dobson-Oliver,payette_wd65,3,Diversion,1,13246975,0.0,0,2324293.33,1420320.40,Measured,,1.0000,,0.0000,1
+DIV_13246880,S Dobson,payette_wd65,3,Diversion,1,13246880,0.0,0,2324634.55,1423171.45,Measured,,1.0000,,0.0000,1
+DIV_13240100,Lb Industries,payette_wd65,3,Diversion,1,13240100,0.0,0,2330564.97,1520397.50,Measured,,1.0000,,0.0000,1
+DIV_13240050,Rowland Brothers,payette_wd65,3,Diversion,1,13240050,0.0,0,2331365.21,1520576.83,Measured,,1.0000,,0.0000,1
+SRC_14445,Source,payette_wd65,1,HeadwaterInflow,1,3,0.0,0,2367616.64,1461366.24,Measured,,1.0000,,0.0000,1
+WRA_14446,At Mouth,payette_wd65,5,Confluence,1,3,0.0,0,2367256.84,1432225.72,Measured,,1.0000,,0.0000,1
+DIV_13249300,North Side,payette_wd65,3,Diversion,1,13249300,0.0,0,2304368.78,1417437.79,Measured,,1.0000,,0.0000,0
+DIV_13250506,Upper Accord Ditch,payette_wd65,3,Diversion,1,13250506,0.0,0,2281707.52,1420821.11,Measured,,1.0000,,0.0000,0
+DIV_13250515,Lower Accord Ditch,payette_wd65,3,Diversion,1,13250515,0.0,0,2281599.28,1420853.85,Measured,,1.0000,,0.0000,0
+DIV_13250512,Accord Pump,payette_wd65,3,Diversion,1,13250512,0.0,0,2281657.70,1420838.61,Measured,,1.0000,,0.0000,0
+DIV_13250530,Pence,payette_wd65,3,Diversion,1,13250530,0.0,0,2277648.80,1425854.36,Measured,,1.0000,,0.0000,0
+DIV_13250526,Barker,payette_wd65,3,Diversion,1,13250526,0.0,0,2279901.65,1421221.86,Measured,,1.0000,,0.0000,0
+DIV_13250739,Fish And Game,payette_wd65,3,Diversion,1,13250739,0.0,0,2274477.03,1426849.66,Measured,,1.0000,,0.0000,0
+DIV_13248949,N Hyde,payette_wd65,3,Diversion,1,13248949,0.0,0,2314465.82,1417616.74,Measured,,1.0000,,0.0000,0
+DIV_13248910,C Cooper,payette_wd65,3,Diversion,1,13248910,0.0,0,2322898.71,1415004.41,Measured,,1.0000,,0.0000,0
+DIV_13248410,Fry & Sons,payette_wd65,3,Diversion,1,13248410,0.0,0,2324304.67,1415606.56,Measured,,1.0000,,0.0000,1
+DIV_13247532,D & L Reay,payette_wd65,3,Diversion,1,13247532,0.0,0,2324397.16,1417312.89,Measured,,1.0000,,0.0000,1
+DIV_13237675,Project Patch,payette_wd65,3,Diversion,1,13237675,0.0,0,2341773.22,1433934.69,Measured,,1.0000,,0.0000,1
+DIV_13237685,Project Patch,payette_wd65,3,Diversion,1,13237685,0.0,0,2341939.01,1433804.86,Measured,,1.0000,,0.0000,1
+DIV_13237650,Mills Mtn View,payette_wd65,3,Diversion,1,13237650,0.0,0,2341992.69,1433412.21,Measured,,1.0000,,0.0000,1
+DIV_13237575,L Barnes,payette_wd65,3,Diversion,1,13237575,0.0,0,2343940.90,1431902.84,Measured,,1.0000,,0.0000,1
+DIV_13237490,State Of Idaho,payette_wd65,3,Diversion,1,13237490,0.0,0,2344857.31,1431178.46,Measured,,1.0000,,0.0000,1
+DIV_13237500,State Of Idaho,payette_wd65,3,Diversion,1,13237500,0.0,0,2346197.10,1430665.27,Measured,,1.0000,,0.0000,1
+DIV_13237750,Rivers Pt Assoc,payette_wd65,3,Diversion,1,13237750,0.0,0,2340175.31,1435462.88,Measured,,1.0000,,0.0000,1
+DIV_13237250,J Wasson #1,payette_wd65,3,Diversion,1,13237250,0.0,0,2351436.76,1428715.59,Measured,,1.0000,,0.0000,1
+DIV_13237270,J Ward #2,payette_wd65,3,Diversion,1,13237270,0.0,0,2351726.37,1428657.75,Measured,,1.0000,,0.0000,1
+DIV_13237300,D Donley,payette_wd65,3,Diversion,1,13237300,0.0,0,2354292.99,1430358.11,Measured,,1.0000,,0.0000,1
+DIV_13237100,Hoven,payette_wd65,3,Diversion,1,13237100,0.0,0,2359127.83,1431611.32,Measured,,1.0000,,0.0000,1
+DIV_13245600,D Pancheri,payette_wd65,3,Diversion,1,13245600,0.0,0,2330622.52,1441668.14,Measured,,1.0000,,0.0000,1
+DIV_13245500,F Bilbao,payette_wd65,3,Diversion,1,13245500,0.0,0,2334890.31,1453677.99,Measured,,1.0000,,0.0000,1
+DIV_13245450,R Russi,payette_wd65,3,Diversion,1,13245450,0.0,0,2334023.35,1455660.49,Measured,,1.0000,,0.0000,1
+DIV_13245400,D Pancheri,payette_wd65,3,Diversion,1,13245400,0.0,0,2333608.63,1457530.05,Measured,,1.0000,,0.0000,1
+DIV_13245150,R Nissula,payette_wd65,3,Diversion,1,13245150,0.0,0,2339839.01,1472623.48,Measured,,1.0000,,0.0000,1
+DIV_13245250,Boise Cascade,payette_wd65,3,Diversion,1,13245250,0.0,0,2338431.13,1481127.84,Measured,,1.0000,,0.0000,1
+DIV_13245650,E Hasbrouck,payette_wd65,3,Diversion,1,13245650,0.0,0,2338608.20,1470509.08,Measured,,1.0000,,0.0000,1
+DIV_13245675,E Hasbrouck,payette_wd65,3,Diversion,1,13245675,0.0,0,2338536.16,1470363.65,Measured,,1.0000,,0.0000,1
+DIV_13240200,Hammond,payette_wd65,3,Diversion,1,13240200,0.0,0,2330086.48,1519884.98,Measured,,1.0000,,0.0000,1
+DIV_13240075,Lb Industries,payette_wd65,3,Diversion,1,13240075,0.0,0,2330084.72,1519901.41,Measured,,1.0000,,0.0000,1
+DIV_13238650,Mccall - Davis Div,payette_wd65,3,Diversion,1,13238650,0.0,0,2334834.17,1526674.69,Measured,,1.0000,,0.0000,1
+DIV_13238600,M Resorts #2,payette_wd65,3,Diversion,1,13238600,0.0,0,2332582.56,1525796.27,Measured,,1.0000,,0.0000,1
+DIV_13238580,Pay Lake Club,payette_wd65,3,Diversion,1,13238580,0.0,0,2332371.52,1526815.51,Measured,,1.0000,,0.0000,1
+DIV_13238590,Payette Lake Trust,payette_wd65,3,Diversion,1,13238590,0.0,0,2332376.18,1526926.04,Measured,,1.0000,,0.0000,1
+DIV_13238575,Tamarack Bay,payette_wd65,3,Diversion,1,13238575,0.0,0,2337927.15,1530246.57,Measured,,1.0000,,0.0000,1
+RES_13238300,Upper Lakes,payette_wd65,2,Reservoir,1,13238300,6500.0,0,2340599.56,1547524.27,Measured,,1.0000,,0.0000,1
+SRC_14537,Above Lower Payette Lake,payette_wd65,1,HeadwaterInflow,1,1,0.0,0,2346920.50,1527106.62,Measured,,1.0000,,0.0000,2
+WRA_14538,Lake Fork At Mouth,payette_wd65,5,Confluence,1,1,0.0,0,2333209.88,1500168.90,Measured,,1.0000,,0.0000,1
+RES_13250999,Little Payette Lake,payette_wd65,2,Reservoir,1,13250999,100000.0,0,2338846.44,1524469.84,Measured,,1.0000,,0.0000,1
+DIV_13249812,Woods,payette_wd65,3,Diversion,1,13249812,0.0,0,2290475.38,1411707.71,Measured,,1.0000,,0.0000,0
+DIV_13250240,Pulley,payette_wd65,3,Diversion,1,13250240,0.0,0,2284361.32,1416422.58,Measured,,1.0000,,0.0000,0
+DIV_13237450,Usda Fs,payette_wd65,3,Diversion,1,13237450,0.0,0,2345932.51,1430677.98,Measured,,1.0000,,0.0000,1
+DIV_13250528,Hendrickson,payette_wd65,3,Diversion,1,13250528,0.0,0,2277865.97,1425505.29,Measured,,1.0000,,0.0000,0
+DIV_13250735,J R Simplot Co,payette_wd65,3,Diversion,1,13250735,0.0,0,2275441.40,1426150.03,Measured,,1.0000,,0.0000,0
+DIV_13240200_14556,Lowell D Hammond,payette_wd65,3,Diversion,1,13240200,0.0,0,2329186.00,1514989.68,Measured,,1.0000,,0.0000,1
+DIV_13237260,J Wasson #2,payette_wd65,3,Diversion,1,13237260,0.0,0,2351405.81,1428719.10,Measured,,1.0000,,0.0000,1
+DIV_13245100,Davis Land And Cattle Co,payette_wd65,3,Diversion,1,13245100,0.0,0,2337125.38,1482508.49,Measured,,1.0000,,0.0000,1
+DIV_13237480,State Of Idaho,payette_wd65,3,Diversion,1,13237480,0.0,0,2345187.11,1431286.89,Measured,,1.0000,,0.0000,1
+SRC_14678,At Head,payette_wd65,1,HeadwaterInflow,1,0,0.0,0,2356458.65,1473690.61,Measured,,1.0000,,0.0000,1
+WRA_14679,Discharge,payette_wd65,5,Confluence,1,0,0.0,0,2351210.97,1457556.59,Measured,,1.0000,,0.0000,1
+SRC_14680,Source,payette_wd65,1,HeadwaterInflow,1,0,0.0,0,2358935.12,1464687.79,Measured,,1.0000,,0.0000,1
+WRA_14681,Not Assigned,payette_wd65,3,Diversion,1,0,0.0,0,2357520.30,1461931.59,Measured,,1.0000,,0.0000,1
+WRA_14727,Sink_14727,payette_wd65,6,StreamGage,1,14727,0.0,1,2266845.01,1426360.04,Measured,,1.0000,,0.0000,0
+DIV_14729,Nobel Canal,payette_wd65,3,Diversion,1,14729,0.0,0,2287201.34,1413229.26,Measured,,1.0000,,0.0000,0
+DIV_14761,Moregnsen Branch Canal,payette_wd65,3,Diversion,1,14761,0.0,0,2267354.89,1429719.93,Measured,,1.0000,,0.0000,0
+WRA_14762,Discharge_14762,payette_wd65,5,Confluence,1,14762,0.0,0,2265761.61,1430659.18,Measured,,1.0000,,0.0000,0
+DIV_14763,Eagle Island Ditch,payette_wd65,3,Diversion,1,14763,0.0,0,2279416.32,1421380.32,Measured,,1.0000,,0.0000,0
+WRA_14765,Sink,payette_wd65,6,StreamGage,1,14765,0.0,1,2265386.03,1453172.43,Measured,,1.0000,,0.0000,0
+DIV_14766,Branchdiversion_14766 Canal,payette_wd65,3,Diversion,1,14766,0.0,0,2277279.22,1423369.61,Measured,,1.0000,,0.0000,0
+WRA_14767,Discharge_14767,payette_wd65,5,Confluence,1,14767,0.0,0,2276003.99,1424450.25,Measured,,1.0000,,0.0000,0
+DIV_14768,Smith Ditch,payette_wd65,3,Diversion,1,14768,0.0,0,2298970.46,1412091.74,Measured,,1.0000,,0.0000,0
+WRA_14769,Discharge_14769,payette_wd65,5,Confluence,1,14769,0.0,0,2297782.42,1411650.39,Measured,,1.0000,,0.0000,0
+WRA_14772,Sink_14772,payette_wd65,6,StreamGage,1,14772,0.0,1,2282107.56,1420096.06,Measured,,1.0000,,0.0000,0
+DIV_14774,Stewart Ditch,payette_wd65,3,Diversion,1,14774,0.0,0,2285591.12,1414927.94,Measured,,1.0000,,0.0000,0
+WRA_14789,Discharge 14789,payette_wd65,5,Confluence,1,14789,0.0,0,2278475.19,1423921.52,Measured,,1.0000,,0.0000,0
+DIV_14790,Lower Payette Ditch,payette_wd65,3,Diversion,1,14790,0.0,0,2279865.15,1421298.33,Measured,,1.0000,,0.0000,0
