@@ -136,7 +136,8 @@ public static partial class LegacyRptValidator
         // Network mode on WD01: SNKWRAPC reports every reach in Milner time (the gage's flow LAG(L) days earlier, LAG <= 0), the engine in
         // gage time; compare the engine's reach on the legacy page date + LAG(L). Legacy mode runs the port, already in Milner time.
         var milnerLag = new Dictionary<int, int>();
-        if (network is not null && File.Exists(Path.Combine(yf, "SNKWRA.IND")))
+        // an engine already in outlet time (graph reaches carrying OutletLagDays) is compared on the same date
+        if (network is not null && File.Exists(Path.Combine(yf, "SNKWRA.IND")) && !basin.Reaches.Any(r => r.OutletLagDays > 0))
         {
             var ind = LegacySnkwraModel.LoadInputs(yf, null, File.Exists(Path.Combine(yf, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yf, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS");
             for (int l = 1; l <= ind.NR; l++) milnerLag[l] = ind.LAG[l];

@@ -66,7 +66,7 @@ public sealed class CanalDeliveryRule
     public string? Note { get; set; }
 }
 
-public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity, List<int>? CanalInflowStns = null);
+public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity, List<int>? CanalInflowStns = null, int OutletLagDays = 0);
 public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
 public class LegacyEvaporationConfig
 {

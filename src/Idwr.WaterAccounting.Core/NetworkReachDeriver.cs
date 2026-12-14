@@ -208,7 +208,8 @@ public static class NetworkReachDeriver
                 timed++;
                 var up = rd.UpstreamGageStn > 0 ? gageTiming(rd.UpstreamGageStn) : null;
                 int lag = up is null ? 0 : Math.Max(0, dn.Value.LagToOutlet - up.Value.LagToOutlet);
-                reaches[i] = rd with { LagDays = lag };
+                // outlet time (SNKWRAPC 19-1: every reach read LAG(L) <= 0 days before the outlet day): the reach's travel time to the outlet
+                reaches[i] = rd with { LagDays = lag, OutletLagDays = Math.Max(0, -dn.Value.LagToOutlet) };
                 if (dn.Value.AvgDays > 1) avgDays[rd.ReachIndex] = Math.Min(15, dn.Value.AvgDays);
             }
         report.AppendLine(gageTiming is null

@@ -118,6 +118,28 @@ public static class UnifiedAccountingEngine
         List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year))); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
+        // Outlet time (graph reaches with travel times): natural flow accumulates down the tree on the same day, so each reach's
+        // observations (gages, diversions, reservoir change) for outlet day d are those of day d - its travel time to the outlet, as
+        // SNKWRAPC reads every reach in Milner time. Without it the natural flow at the outlet leads the river by the travel time.
+        if (basin.ReachTopology == "graph" && basin.Reaches.Any(r => r.OutletLagDays > 0) && dates.Count > 0)
+        {
+            var outletLag = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.OutletLagDays);
+            var byDateReach = obsByDate.ToDictionary(kv => kv.Key, kv => kv.Value.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.ToList()));
+            DateOnly first = dates[0];
+            var shifted = new Dictionary<DateOnly, List<DailyReachObservation>>();
+            foreach (var d in dates)
+            {
+                var list = new List<DailyReachObservation>();
+                foreach (var (r, _) in byDateReach[d])
+                {
+                    var src = d.AddDays(-outletLag.GetValueOrDefault(r));
+                    if (src < first) src = first;
+                    if (byDateReach.TryGetValue(src, out var sr) && sr.TryGetValue(r, out var obs)) list.AddRange(obs.Select(o => o with { Date = d }));
+                }
+                shifted[d] = list;
+            }
+            obsByDate = shifted;
+        }
         if (dates.Count < 30) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());

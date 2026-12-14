@@ -4606,6 +4606,7 @@
     ],
     "MeasuredInstreamStations":  [],
     "UnmeasuredInstreamRightsKeptAt":  [ 13081400 ],
+    "SignedReachGains":  true,
     "RightRateSchedules":  [
         { "Station": 13086530, "SpecialRuleCode": 10, "Steps": [ { "FromDoy": 1, "Cfs": 0 }, { "FromDoy": 121, "Cfs": 850 }, { "FromDoy": 258, "Cfs": 0 } ], "Note": "Res Dist #2 1921-03-30: from May 1 to Sep 14 only (SNKWRAPC 29-2 IV=10)" },
         { "Station": 13086530, "SpecialRuleCode": 11, "Steps": [ { "FromDoy": 121, "Cfs": 850 }, { "FromDoy": 258, "Cfs": 0 } ], "Note": "Res Dist #2 1921-04-01: 1,700 cfs to Apr 30, then 850 cfs to Sep 14 (SNKWRAPC 29-2 IV=11)" }
