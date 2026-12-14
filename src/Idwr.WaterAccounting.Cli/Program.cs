@@ -319,7 +319,8 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
     // network mode: per-year gain reaches from the graph when the basin asks for it (ReachTopology = "graph")
     var (yrBasin, yrNet, yrRep) = activeNetwork is not null && args.Contains("--use-gis-network") ? NetworkReachDeriver.ForYear(basin, activeNetwork, dir, yr) : (basin, activeNetwork, null);
     if (yrRep is not null) Console.Write($"[{basinId}] {yr}: graph-derived gain reaches\n{yrRep}");
-    var res = UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
+    var yrIns = new List<InstreamDay>();
+    var res = UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, instreamReportOut: yrIns, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
         if (!exportTs) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         if (!watchOnly) {
@@ -366,6 +367,7 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
             mbWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{mb.HeadwaterInflowAf.ToString("F1", inv)},{mb.NaturalGainAf.ToString("F1", inv)},{mb.ReturnFlowAf.ToString("F1", inv)},{mb.MeasuredDiversionAf.ToString("F1", inv)},{mb.AllocatedDiversionAf.ToString("F1", inv)},{mb.OutletPassThroughAf.ToString("F1", inv)},{mb.FloodReleaseAf.ToString("F1", inv)},{mb.ConveyanceLossAf.ToString("F1", inv)},{mb.DeltaStorageAf.ToString("F1", inv)},{mb.ObservedResidualAf.ToString("F1", inv)},{mb.AccountingResidualAf.ToString("F1", inv)}");
     }); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
+    if (yrIns.Count > 0) Console.WriteLine($"[{basinId}] {yr}: instream flows -> {InstreamFlowReport.WriteCsv(Path.Combine("basins", "reports", $"{basinId}_{yr}_instream.csv"), yrIns)}");
     if (!string.IsNullOrWhiteSpace(connStr)) SqlRepository.SaveRun(connStr, res, ReconciliationMode.NestedDownstream);
     if (exportTs)
     {

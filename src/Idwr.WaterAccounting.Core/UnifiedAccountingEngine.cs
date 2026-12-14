@@ -103,7 +103,7 @@ public static class UnifiedAccountingEngine
         ReconciliationMode mode = ReconciliationMode.NestedDownstream,
         int windowDays = 5,
         bool useLags = true, SlidingScaleConfig? slidingScale = null, string? rtsOverridePath = null, SolverMode solverMode = SolverMode.DirectPass, string? rentalLeasesPath = null,
-        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff, Action<DailyLedgerEntry>? onDaySolved = null)
+        string? climateCsvPath = null, RiverNetwork? network = null, IReadOnlyList<WatermasterTransaction>? adjustments = null, List<WatermasterAuditEntry>? adjustmentAuditOut = null, Dictionary<(int StationId, int Tier), double>? carryForwardFromPreviousYear = null, IReadOnlyList<WaterRightChangeEvent>? waterRightChanges = null, List<WaterRight>? carryForwardRights = null, List<WaterRight>? endingRightsOut = null, List<WaterRightAuditEntry>? waterRightAuditOut = null, IReadOnlyList<StorageChangeEvent>? storageChanges = null, List<SpaceholderAccount>? carryForwardAccounts = null, List<SpaceholderAccount>? endingAccountsOut = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff, Action<DailyLedgerEntry>? onDaySolved = null, List<InstreamDay>? instreamReportOut = null)
     {
         // Legacy mode by a ported legacy program (WD01 SNKWRAPC): reproduce the historical Fortran output; a GIS network selects network mode.
         if (network is null && string.Equals(basin.LegacyProgram, "SNKWRA", StringComparison.OrdinalIgnoreCase))
@@ -217,6 +217,7 @@ public static class UnifiedAccountingEngine
         var wmAudit = adjustmentAuditOut ?? new List<WatermasterAuditEntry>();
         var wmLeases = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
+        Dictionary<int, int>? instreamStations = null;
         foreach (var d in dates)
         {
             WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
@@ -292,6 +293,11 @@ public static class UnifiedAccountingEngine
                 ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode)
                 : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode);
             totNfAccrual += nfResult.ReservoirNaturalFlowAccrualAf;
+            if (instreamReportOut is not null)
+            {
+                instreamStations ??= InstreamFlowReport.Stations(rights, basin);
+                instreamReportOut.AddRange(InstreamFlowReport.Day(d, instreamStations, rights, basin, adjustedObs, nfResult));
+            }
             // BOIWRA 40-2: on Aug 15 (day 227) reset reservoir fill counters to zero to allow new (late) fill.
             if (boiseFill && d.Month == 8 && d.Day == 15)
                 foreach (var k in cumulativeRightVolAf.Keys.Where(k => k.StartsWith("RES_JR_")).ToList()) cumulativeRightVolAf[k] = 0.0;

@@ -18,7 +18,8 @@ public record ReachSeasonComparison(int EngineReach, int LegacyReach, string Leg
 
 /// <param name="MainOf">Secondary station -> main station of the legacy combined (common-right) canal groups, whose storage use the legacy
 /// report shows under the main canal (WD01 SNKWRAPC 27-2); null when the year has no such grouping.</param>
-public record RptValidationResult(int Year, List<ReachSeasonComparison> Reaches, List<DiversionSeasonComparison> Diversions, string ReachCsvPath, string DiversionCsvPath, Dictionary<int, int>? MainOf = null);
+public record RptValidationResult(int Year, List<ReachSeasonComparison> Reaches, List<DiversionSeasonComparison> Diversions, string ReachCsvPath, string DiversionCsvPath, Dictionary<int, int>? MainOf = null,
+    List<InstreamDay>? Instream = null, Dictionary<int, string>? InstreamNames = null, string? InstreamCsvPath = null);
 
 /// <summary>
 /// Goal 1 / goal 2 validator: compares the engine's daily reach natural/actual flows and per-diversion natural/stored split against the
@@ -124,8 +125,9 @@ public static partial class LegacyRptValidator
         var stouse = LegacySpaceholderLoader.LoadStouseUse(dataDir, year);
 
         bool isBoise = basin.BasinId.Contains("boise", StringComparison.OrdinalIgnoreCase);
+        var instream = new List<InstreamDay>();
         if (basin.UseLegacyBoiseFillCounters) LegacySpaceholderLoader.ImportContractSpaceFromStorpt(basin, dataDir, year); // contract space varies by year
-        var run = UnifiedAccountingEngine.RunYear(basin, dataDir, year, ReconciliationMode.StorageReport, 5, true, SlidingScaleConfig.BoiseDefault(isBoise), adjustments: adjustments?.Where(t => t.WaterYear == year).ToList(), storageChanges: storageChanges, network: network);
+        var run = UnifiedAccountingEngine.RunYear(basin, dataDir, year, ReconciliationMode.StorageReport, 5, true, SlidingScaleConfig.BoiseDefault(isBoise), adjustments: adjustments?.Where(t => t.WaterYear == year).ToList(), storageChanges: storageChanges, network: network, instreamReportOut: instream);
         if (run is null) return null;
         var engByDate = run.Ledger.ToDictionary(e => e.Date);
         Directory.CreateDirectory(reportDir);
@@ -201,7 +203,10 @@ public static partial class LegacyRptValidator
                 foreach (int o in others)
                     if (sx.I[o] <= sx.ND && sx.I[m] <= sx.ND) mainOf[sx.IDN[sx.I[o]]] = sx.IDN[sx.I[m]];
         }
-        return new RptValidationResult(year, reachRows, divRows, reachPath, divPath, mainOf);
+        var insNames = legDivs.Where(x => x.StationId > 0).GroupBy(x => x.StationId).ToDictionary(g => g.Key, g => g.First().Name);
+        foreach (var (nm, st) in BuildRptNameIndexFromDpl(dpl.Content)) insNames.TryAdd(st, nm);
+        string? insPath = instream.Count > 0 ? InstreamFlowReport.WriteCsv(Path.Combine(reportDir, $"{basin.BasinId}_{year}_instream.csv"), instream, insNames) : null;
+        return new RptValidationResult(year, reachRows, divRows, reachPath, divPath, mainOf, instream, insNames, insPath);
     }
 
     public static void PrintSummary(RptValidationResult r)
@@ -228,6 +233,7 @@ public static partial class LegacyRptValidator
             foreach (var x in g.OrderByDescending(x => Math.Abs(x.Eng - x.Leg)).Take(15))
                 Console.WriteLine($"    {x.Main,-9}{x.Name,-17}{(x.Members > 1 ? $"({x.Members} canals)" : ""),-12}{x.Leg,10:F0}{x.Eng,10:F0}{x.Eng - x.Leg,10:+0;-0;0}");
         }
-        Console.WriteLine($"  CSVs: {r.ReachCsvPath}\n        {r.DiversionCsvPath}");
+        if (r.Instream is { Count: > 0 }) InstreamFlowReport.PrintSummary(r.Instream, r.InstreamNames);
+        Console.WriteLine($"  CSVs: {r.ReachCsvPath}\n        {r.DiversionCsvPath}{(r.InstreamCsvPath is null ? "" : "\n        " + r.InstreamCsvPath)}");
     }
 }

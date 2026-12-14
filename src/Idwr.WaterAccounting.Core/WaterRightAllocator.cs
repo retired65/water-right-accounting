@@ -379,7 +379,9 @@ public static class WaterRightAllocator
                     if (!measured && basin?.UnmeasuredInstreamRightsKeptAt is { } keptAt && !keptAt.Contains(primaryStn)) continue;
                     // a right whose station is not on the graph sits at its reach's downstream end (e.g. Boise 13210049 just above the Middleton
                     // gage), so every diverter in the reach sees the reservation, as the legacy reach accounting does
-                    string targetId = (primaryStn > 0 && stnNodeMap.TryGetValue(primaryStn, out var nId)) ? nId : ReachEndNode(wr.ReachIndex);
+                    // the right's own node: a diversion node, or a gage-typed node carrying the station (WD01 power plants are typed StreamGage)
+                    string targetId = primaryStn > 0 && stnNodeMap.TryGetValue(primaryStn, out var nId) ? nId
+                                    : primaryStn > 0 && gageNodeByStn.TryGetValue(primaryStn, out var gId) ? gId : ReachEndNode(wr.ReachIndex);
                     string srcId = ResolveSourceRiverNode(targetId);
                     double already = instreamByStn.GetValueOrDefault(primaryStn);
                     double sat = Math.Min(remRightAf, remNat.GetValueOrDefault(srcId));
@@ -389,7 +391,8 @@ public static class WaterRightAllocator
                         var recs = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"INSTREAM_{primaryStn}").ToList();
                         if (recs.Count > 0) sat = Math.Min(sat, Math.Max(0.0, recs.Sum(kv => kv.Value) - already));
                     }
-                    int nodeReach = network.GetNode(srcId)?.ReachIndex ?? wr.ReachIndex;
+                    // the reach whose downstream gage measures the flow at the right's point (the basin's station map; graph node ReachIndex is the GIS value)
+                    int nodeReach = primaryStn > 0 && stnToReach.TryGetValue(primaryStn, out int sr) ? sr : effReach.GetValueOrDefault(srcId, wr.ReachIndex);
                     var reachObs = obsList.Where(o => o.ReachIndex == nodeReach).ToList();
                     if (reachObs.Count > 0) sat = Math.Min(sat, Math.Max(0.0, reachObs.Sum(o => o.DownstreamGageAf) - already));
                     if (sat > 0 && primaryStn > 0)
@@ -614,7 +617,7 @@ public static class WaterRightAllocator
         }
         return new NaturalFlowAllocationResult(nfByStn, resAcc, nodes.Count > 0 ? nodes[^1].RemainingNaturalOutflowCfs : 0.0, null, insByStn, nodes.ToDictionary(n => n.ReachId, n => n.NaturalFlowLossCfs), nodes.ToDictionary(n => n.ReachId, n => n.StoredFlowLossCfs));
     }
-    private static int ParseStationFromOwner(string ownerName) => (ownerName.StartsWith("STN_") && int.TryParse(ownerName.AsSpan(4), out int stn)) ? stn : 0;
+    internal static int ParseStationFromOwner(string ownerName) => (ownerName.StartsWith("STN_") && int.TryParse(ownerName.AsSpan(4), out int stn)) ? stn : 0;
     /// <summary>Seasonal volume cap: the right's SVL, further limited by MaxVolumeAf only for reservoir storage rights (RST). Diversion rights
     /// treat MaxVolumeAf &lt;= 0 as "no volume limit", so it must not cap them.</summary>
     private static double SeasonalCapAf(WaterRight wr) => wr.IsStorageRight && wr.MaxVolumeAf > 0.0 ? Math.Min(wr.SeasonalVolumeLimitAf, wr.MaxVolumeAf) : wr.SeasonalVolumeLimitAf;
