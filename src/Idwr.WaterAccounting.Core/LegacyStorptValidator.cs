@@ -22,13 +22,7 @@ public static partial class LegacyStorptValidator
             string yf = Path.Combine(dataDir, yr.ToString("D4"));
             if (!Directory.Exists(yf)) continue;
 
-            string? content = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "storpt").FirstOrDefault().Content;
-            if (string.IsNullOrEmpty(content))
-                content = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt")
-                    .Where(f => f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase) && !f.Name.Contains("doa", StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(f => f.Name.Contains("final", StringComparison.OrdinalIgnoreCase))
-                    .ThenBy(f => f.Name.Length)
-                    .FirstOrDefault().Content;
+            string? content = LegacySpaceholderLoader.FindStorageReportContent(dataDir, yr);
             if (string.IsNullOrEmpty(content)) continue;
 
             bool isBoise = basin.BasinId.Contains("boise", StringComparison.OrdinalIgnoreCase);
@@ -70,19 +64,20 @@ public static partial class LegacyStorptValidator
                 int t5 = content.IndexOf("OCTOBER 31", StringComparison.OrdinalIgnoreCase);
                 foreach (Match m in StorptTable5StationRegex().Matches(t5 >= 0 ? content[t5..] : content))
                     if (int.TryParse(m.Groups[1].Value, out int s5) && double.TryParse(m.Groups[3].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double b5)) begByStn[s5] = b5;
-                var useByStn = new Dictionary<int, double>();
-                string? stouse = LegacyBasinBuilder.FindStorageFile(yf, "stouse").Content;
-                foreach (var ln in (stouse ?? "").Split('\n'))
-                    if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int su) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double uv)) useByStn[su] = useByStn.GetValueOrDefault(su) + uv;
+                var useByStn = LegacySpaceholderLoader.LoadStouseUse(dataDir, yr);
                 var peakBal = run.Ledger.First(e => e.Date == run.DayOfAllocationPeak).Balances;
                 var endBal = run.Ledger.Last().Balances;
+                var preAllocBal = run.Ledger.LastOrDefault(e => e.Date < run.DayOfAllocationPeak)?.Balances ?? peakBal;
                 double Sum(Dictionary<string, double> b, int s) => b.Where(kv => kv.Key.StartsWith($"USER_{s}__")).Sum(kv => kv.Value);
                 Console.WriteLine($"  {yr} allotment vs use | {"stn",-9}{"legBeg",11}{"engPeak",11}{"dBeg",10} |{"legUse",11}{"engUse",11}{"dUse",10}");
                 foreach (var s in begByStn.Keys.Order())
                 {
                     double eb = Sum(peakBal, s), ee = Sum(endBal, s), lu = useByStn.GetValueOrDefault(s);
-                    Console.WriteLine($"  {yr} allotment vs use | {s,-9}{begByStn[s],11:F1}{eb,11:F1}{eb - begByStn[s],10:F1} |{lu,11:F1}{eb - ee,11:F1}{eb - ee - lu,10:F1}");
+                    string tiers = string.Join(" ", preAllocBal.Where(kv => kv.Key.StartsWith($"USER_{s}__")).OrderBy(kv => kv.Key).Select(kv => $"{kv.Key.Split("__")[1]}={kv.Value:F0}"));
+                    Console.WriteLine($"  {yr} allotment vs use | {s,-9}{begByStn[s],11:F1}{eb,11:F1}{eb - begByStn[s],10:F1} |{lu,11:F1}{eb - ee,11:F1}{eb - ee - lu,10:F1} | day-before-allocation {tiers} | allocation-day {string.Join(" ", peakBal.Where(kv => kv.Key.StartsWith($"USER_{s}__")).OrderBy(kv => kv.Key).Select(kv => $"{kv.Key.Split("__")[1]}={kv.Value:F0}"))}");
                 }
+                Console.WriteLine($"  {yr} tier totals day before allocation: " + string.Join(" ", preAllocBal.Where(kv => kv.Key.StartsWith("USER_")).GroupBy(kv => kv.Key.Split("__")[1]).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Sum(x => x.Value):F0}"))
+                    + " | Table 1 fill: " + string.Join(" ", LegacySpaceholderLoader.ReadStorptTable1(dataDir, yr).OrderBy(kv => kv.Key).Select(kv => $"T{kv.Key}={kv.Value.Fill:F0}")));
             }
             var userEndMap = run.Ledger.Last().Balances.GroupBy(kv => kv.Key.Split("__").First()).ToDictionary(g => g.Key, g => Math.Round(g.Sum(x => x.Value), 1));
             foreach (var (engUser, engEnd) in userEndMap)

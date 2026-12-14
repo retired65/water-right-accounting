@@ -21,7 +21,11 @@ public static partial class LegacySpaceholderLoader
 
             var rpt = LegacyBasinBuilder.EnumerateLegacyFiles(yf, "rpt")
                 .Where(f => f.Name.Contains("sto", StringComparison.OrdinalIgnoreCase) && !f.Name.Contains("doa", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(f => f.Name.Contains("final", StringComparison.OrdinalIgnoreCase))
+                // Several runs may be kept (WY2009: draft BOISTO2.RPT 20100107 and final BOISTO09.RPT 20100108): prefer the name carrying the
+                // year, then the newest run-date stamp printed at the top of the report.
+                .OrderByDescending(f => f.Name.Contains((preferredYear % 100).ToString("D2")) || f.Name.Contains(preferredYear.ToString()))
+                .ThenByDescending(f => Regex.Match(f.Content.Length > 3000 ? f.Content[..3000] : f.Content, @"(19|20)\d{6}").Value)
+                .ThenByDescending(f => f.Name.Contains("final", StringComparison.OrdinalIgnoreCase))
                 .ThenBy(f => f.Name.Length)
                 .FirstOrDefault().Content;
             if (!string.IsNullOrEmpty(rpt)) return rpt;
@@ -121,7 +125,8 @@ public static partial class LegacySpaceholderLoader
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         if (!Directory.Exists(yf)) return map;
         foreach (var ln in (LegacyBasinBuilder.FindStorageFile(yf, "stouse").Content ?? "").Split('\n'))
-            if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int stn) && double.TryParse(ln[17..].Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out double af))
+            // First number after "stnDyyyyddd" is the season use (WY2009+ files add remaining/other columns after it).
+            if (ln.Length > 17 && int.TryParse(ln.AsSpan(0, 8), out int stn) && ln[17..].Split(' ', StringSplitOptions.RemoveEmptyEntries) is [var first, ..] && double.TryParse(first, NumberStyles.Any, CultureInfo.InvariantCulture, out double af))
                 map[stn] = map.GetValueOrDefault(stn) + af;
         return map;
     }

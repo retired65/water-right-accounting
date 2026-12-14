@@ -209,8 +209,11 @@ public static class UnifiedAccountingEngine
                     bool hasFinal = finalFills.TryGetValue(tier, out var ff);
                     if (!hasFinal && !codes.Any(restartCounters.ContainsKey)) continue;
                     double target = hasFinal ? ff.Fill : codes.Sum(c => restartCounters.GetValueOrDefault(c));
-                    double current = codes.Sum(c => cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{c}"));
-                    double delta = target - current;
+                    // The counter can run past the tier's contract space (RST > space, e.g. WY2009 jr6 45,052 vs 40,932), but accounts only hold
+                    // their space, so compare the final fill with min(counter, space).
+                    double tierSpace = accounts.Where(a => a.Tier == tier).Sum(a => a.ContractSpace);
+                    double current = Math.Min(codes.Sum(c => cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{c}")), tierSpace);
+                    double delta = Math.Min(target, tierSpace) - current;
                     if (!hasFinal && delta <= 0.0) continue;
                     // Counter bookkeeping: the tier's first right absorbs the change (e.g. Arrowrock jr1 before jr2).
                     cumulativeRightVolAf[$"RES_JR_{codes[0]}"] = cumulativeRightVolAf.GetValueOrDefault($"RES_JR_{codes[0]}") + delta;
