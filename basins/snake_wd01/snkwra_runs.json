@@ -1,0 +1,23 @@
+{
+  // How the final legacy SNKWRAPC accounting of each water year was run (read from the run dates on the .RPT pages and the
+  // resets visible in SNKWRA.NAL). File names are in D:\Data\SnakeRiver\<year>.
+  "2010": {
+    // .RPT pages: Nov 1 - Apr 30 stamped VER 1.91P (run 2011-01-14); May 1 on stamped VER 1.9PC (runs 2011-01-25, -02-22, -03-03),
+    // i.e. the 2010\SNKWRAPC.FOR edited 2011-01-14. The May 22 restart zeroed the volume-limit / SWID totals and GT(9) (.NAL M lines).
+    "version": "1.91", "rts": "SNKWRAfinal2010.RTS",
+    "runs": [
+      { "start": "2009-11-01", "seedFromNal": true, "note": "Nov 1 2009 SNKSYS reset file not archived" },
+      { "start": "2010-05-01", "version": "1.9g" },
+      { "start": "2010-05-22", "version": "1.9g", "zeroVolumes": true, "zeroGainDiff": true },
+      { "start": "2010-06-27", "version": "1.9g", "system": "SNKSYS.IND", "diversions": "zero", "note": "day of allocation: diversion storage zeroed, volume totals carried" },
+      { "start": "2010-09-21", "version": "1.9g" }
+    ]
+  },
+  "2011": {
+    "version": "1.96", "rts": "SNKWRA.RTS",
+    "runs": [
+      { "start": "2010-11-01", "system": "SNKSYS (Final Acctg 11-01-2010 Reset).IND", "diversions": "zero", "zeroVolumes": true },
+      { "start": "2011-07-29", "system": "SNKSYS (Final Acctg 7-29-2011 Day of Allocation Reset).IND", "diversions": "SNKCAN (2011 Final Storage Allocations from Storage Report).IND", "zeroVolumes": true, "note": "day of allocation" }
+    ]
+  }
+}

@@ -27,6 +27,43 @@ public sealed class SnkwraInputs
     public double[] P = [], SVL = [];
     // special canals I1..I139 as 1-based diversion order numbers (ND+1 when the station is not on the .DPL, as the Fortran DO loop leaves it)
     public int[] I = [];
+    public SnkwraVersion V = SnkwraVersion.V196;
+}
+
+/// <summary>What differs between SNKWRAPC versions: the special-canal list length, the combined (common-right) canal groups of
+/// SECTION 27-2 (by I-number, in source order; RD(main) += DIV(others), RD(others) = 0), the VRD slots of the Reservation tribal /
+/// non-tribal volumes and of the SWID transfer checks (SECTION 29-3; 0 = no check), and how many .NAL "M" lines carry VRD.</summary>
+public sealed record SnkwraVersion(string Name, int IspecCount, (int Main, int[] Others)[] Combines, int VrdTribal, int VrdNonTribal,
+    int VrdSwb2, int VrdSwt2, int VrdSwm2, int NalVrdLines, bool ReservationCases = true)
+{
+    private static readonly (int, int[])[] Head =
+    {
+        (1, [2]), (4, [3, 5, 7, 74]), (11, [12]), (14, [13]), (15, [16]), (17, [9]), (18, [19]), (23, [25, 24, 62, 118]), (28, [29, 60, 130]),
+        (30, [63]), (31, [61, 110, 111, 112, 113, 83]), (36, [37]),
+    };
+    private static readonly (int, int[])[] Tail = { (109, [108]), (117, [116]), (119, [120]), (122, [123]), (124, [125]), (126, [127]), (128, [129]) };
+
+    /// <summary>VER 1.91PC (10/29/10, SNKWRAPC10-29.FOR): the Nov 1 2009 - Apr 30 2010 run of the final WY2010 accounting.</summary>
+    public static readonly SnkwraVersion V191 = new("1.91", 131,
+        [.. Head, (40, [41, 50, 115, 58]), (42, [43, 44, 67, 73, 78, 79, 80, 82, 84]), (49, [81]), (47, [48]), (51, [52, 55, 56, 57, 96, 97]),
+         (53, [54]), (64, [65, 66]), (87, [88, 89, 90]), (75, [77]), (93, [94, 95]), (100, [101, 102]), (121, [106, 107, 46]), .. Tail],
+        9, 10, 11, 12, 13, 6);
+
+    /// <summary>"VER 1.9PC" as stamped on the May 1 2010 and later pages of the final WY2010 accounting: D:\Data\SnakeRiver0\SNKWRAPC.FOR,
+    /// the 01/14/2011 edit of VER 1.9 (ISPEC(132) = 13038365 Fresh Pac combined with Bramwell and Ellis; I67 W C Davis removed from
+    /// Marysville). Being 1.9-based, its Reservation split always applies the first (no volume limit met) case.</summary>
+    public static readonly SnkwraVersion V190G = new("1.9g", 132,
+        [.. Head, (40, [41, 50, 115, 58]), (42, [43, 44, 73, 78, 79, 80, 82, 84]), (49, [81]), (47, [48, 132]), (51, [52, 55, 56, 57, 96, 97]),
+         (53, [54]), (64, [65, 66]), (87, [88, 89, 90]), (75, [77]), (93, [94, 95]), (100, [101, 102]), (121, [106, 107, 46]), .. Tail],
+        9, 10, 11, 12, 13, 6, ReservationCases: false);
+
+    /// <summary>VER 1.96PC (2/21/12), used for the final WY2011 accounting.</summary>
+    public static readonly SnkwraVersion V196 = new("1.96", 139,
+        [.. Head, (40, [41, 135]), (42, [43, 44, 73, 78, 79, 80, 82, 84]), (49, [81]), (47, [132]), (133, [48]), (51, [52, 55, 56, 57, 96, 97]),
+         (53, [54]), (64, [65, 66]), (87, [88, 89, 90]), (75, [77]), (93, [94, 95, 134]), (100, [101, 102]), (106, [107]), .. Tail, (136, [137, 138, 139])],
+        1, 2, 3, 0, 4, 8);
+
+    public static SnkwraVersion Parse(string? name) => name switch { "1.91" => V191, "1.9g" => V190G, null or "" or "1.96" => V196, _ => throw new ArgumentException($"unknown SNKWRAPC version {name}") };
 }
 
 /// <summary>Carried accounting state (what SNKWRA.ALD/ALR/ALM or the reset files SNKSYS.IND / SNKCAN.IND provide at the start of a run).</summary>
@@ -145,10 +182,10 @@ public static class LegacySnkwraModel
         return a;
     }
 
-    public static SnkwraInputs LoadInputs(string yearDir)
+    public static SnkwraInputs LoadInputs(string yearDir, SnkwraVersion? version = null, string rtsName = "SNKWRA.RTS")
     {
         string[] Lines(string name) => File.ReadAllLines(Path.Combine(yearDir, name), Encoding.Latin1);
-        var x = new SnkwraInputs();
+        var x = new SnkwraInputs { V = version ?? SnkwraVersion.V196 };
         var ind = Lines("SNKWRA.IND");
         int pos = 0;
         var hdr = Read16I5(ind, ref pos, 19);
@@ -194,7 +231,7 @@ public static class LegacySnkwraModel
         }
 
         // SECTION 4-1 .. 6-1: rights, canal order numbers (binary search on IDN), volume-limit order numbers, JC from JR
-        var rts = Lines("SNKWRA.RTS").Where(l => l.Trim().Length > 0).ToArray();
+        var rts = Lines(rtsName).Where(l => l.Trim().Length > 0).ToArray();
         int n = x.NLL;
         x.IDATE = new int[n + 1]; x.ICNL = new int[n + 1]; x.IV = new int[n + 1]; x.JR = new int[n + 1]; x.KBG = new int[n + 1]; x.KEN = new int[n + 1];
         x.IVO = new int[n + 1]; x.P = new double[n + 1]; x.SVL = new double[n + 1];
@@ -219,8 +256,9 @@ public static class LegacySnkwraModel
         }
 
         // SECTION 8-1 / 9-1: special canal order numbers
+        // later versions append to ISPEC; an I-number beyond this version's list is "not on the .DPL" (ND+1, an always-zero diversion)
         x.I = new int[IspecStations.Length + 1];
-        for (int k = 0; k < IspecStations.Length; k++) x.I[k + 1] = idnIndex.TryGetValue(IspecStations[k], out int j) ? j : x.ND + 1;
+        for (int k = 0; k < IspecStations.Length; k++) x.I[k + 1] = k < x.V.IspecCount && idnIndex.TryGetValue(IspecStations[k], out int j) ? j : x.ND + 1;
         return x;
     }
 
@@ -243,6 +281,43 @@ public static class LegacySnkwraModel
             }
         }
         return h;
+    }
+
+    /// <summary>Overlays the per-run extracts SNKWRA.HSF/.HSD/.HSE/.HSR (the exact inputs of the year's last legacy run, which can be newer
+    /// than SNKWRA.HST: WY2010's Mar 3 2011 HSD has revised late-September diversions) onto <paramref name="h"/>: for each file, every
+    /// record of that kind on the dates it covers is replaced. .HSR columns: content, pan evaporation, precipitation.</summary>
+    public static List<string> OverlayRunHistory(string yearDir, SnkwraHistory h)
+    {
+        var notes = new List<string>();
+        foreach (var (ext, kind) in new[] { ("HSF", 'F'), ("HSD", 'D'), ("HSE", 'E'), ("HSR", 'R') })
+        {
+            string p = Path.Combine(yearDir, "SNKWRA." + ext);
+            if (!File.Exists(p)) continue;
+            var recs = new List<(int Stn, DateOnly Date, string Line)>();
+            foreach (var raw in File.ReadLines(p, Encoding.Latin1))
+                if (raw.Length >= 17 && int.TryParse(raw.AsSpan(0, 8), out int stn) && int.TryParse(raw.AsSpan(9, 7), out int ydd))
+                    recs.Add((stn, new DateOnly(ydd / 1000, 1, 1).AddDays(ydd % 1000 - 1), raw));
+            if (recs.Count == 0) continue;
+            var covered = recs.Select(r => r.Date).ToHashSet();
+            double V(string s, int at) { try { return Real(s, at, 7); } catch (FormatException) { return 0; } }
+            int changed = 0;
+            void Replace<TV>(Dictionary<(int, DateOnly), TV> d, Func<string, TV> val)
+            {
+                var old = d.Where(kv => covered.Contains(kv.Key.Item2)).ToDictionary(kv => kv.Key, kv => kv.Value);
+                foreach (var k in old.Keys) d.Remove(k);
+                foreach (var r in recs) d[(r.Stn, r.Date)] = val(r.Line);
+                changed = recs.Count(r => !old.TryGetValue((r.Stn, r.Date), out var o) || !EqualityComparer<TV>.Default.Equals(o, d[(r.Stn, r.Date)]));
+            }
+            switch (kind)
+            {
+                case 'F': Replace(h.Flow, l => V(l, 16)); break;
+                case 'D': Replace(h.Div, l => V(l, 16)); break;
+                case 'E': Replace(h.Exch, l => V(l, 16)); break;
+                case 'R': Replace(h.Res, l => (V(l, 16), V(l, 23), V(l, 30))); break;
+            }
+            notes.Add($"SNKWRA.{ext}: {covered.Min():yyyy-MM-dd}..{covered.Max():yyyy-MM-dd}, {changed} of {recs.Count} values differ from SNKWRA.HST");
+        }
+        return notes;
     }
 
     /// <summary>SNKSYS.IND reset file: reservoir evaporation totals (CEV), reservoir storage right fills (BRST) and system totals GT(1..9).</summary>
@@ -537,40 +612,7 @@ public static class LegacySnkwraModel
             // SECTION 27-1, PART 2 / 27-2: remaining diversions and combined (common-right) canals
             for (int l = 1; l <= ND + 1; l++) { DM[l] = 0.0; RD[l] = DIV[l]; }
             void Combine(int main, params int[] others) { foreach (int o in others) { RD[I_(main)] += DIV[I_(o)]; } foreach (int o in others) RD[I_(o)] = 0.0; }
-            Combine(1, 2);
-            Combine(4, 3, 5, 7, 74);
-            Combine(11, 12);
-            RD[I_(14)] = RD[I_(13)] + DIV[I_(14)]; RD[I_(13)] = 0.0;
-            Combine(15, 16);
-            Combine(17, 9);
-            Combine(18, 19);
-            Combine(23, 25, 24, 62, 118);
-            Combine(28, 29, 60, 130);
-            Combine(30, 63);
-            Combine(31, 61, 110, 111, 112, 113, 83);
-            Combine(36, 37);
-            Combine(40, 41, 135);
-            Combine(42, 43, 44, 73, 78, 79, 80, 82, 84);
-            Combine(49, 81);
-            Combine(47, 132);
-            Combine(133, 48);
-            Combine(51, 52, 55, 56, 57, 96, 97);
-            Combine(53, 54);
-            Combine(64, 65, 66);
-            Combine(87, 88, 89, 90);
-            Combine(75, 77);
-            Combine(93, 94, 95, 134);
-            Combine(100, 101, 102);
-            Combine(106, 107);
-            Combine(109, 108);
-            Combine(117, 116);
-            Combine(119, 120);
-            RD[I_(120)] = 0.0;
-            Combine(122, 123);
-            Combine(124, 125);
-            Combine(126, 127);
-            Combine(128, 129);
-            Combine(136, 137, 138, 139);
+            foreach (var (main, others) in x.V.Combines) Combine(main, others);
 
             // SECTION 28-1
             for (int l = 1; l <= NR; l++) { TD[l] = 0.0; PF[l] = 0.0; IRT[l] = NLL; RF[l] = F[l]; }
@@ -619,8 +661,9 @@ public static class LegacySnkwraModel
             // SECTION 29-3: SWID right transfer from Aberdeen-Springfield (I85) to Minidoka (I1), Twin Falls South (I8), Milner Low Lift (I86)
             RD[I_(85)] = 0.0;
             double TBID = T[ISWB1], TTFSS = T[ISWT1], TMLL = T[ISWM1];
-            if (x.SVL[ISWB2] > VRD[3]) TBID += T[ISWB2];
-            if (x.SVL[ISWM2] > VRD[4]) TMLL += T[ISWM2];
+            if (x.SVL[ISWB2] > VRD[x.V.VrdSwb2]) TBID += T[ISWB2];
+            if (x.V.VrdSwt2 > 0 && x.SVL[ISWT2] > VRD[x.V.VrdSwt2]) TTFSS += T[ISWT2];
+            if (x.SVL[ISWM2] > VRD[x.V.VrdSwm2]) TMLL += T[ISWM2];
             if (DIV[I_(1)] >= TBID) { RD[I_(1)] -= TBID; RD[I_(85)] += TBID; } else TBID = 0.0;
             if (DIV[I_(8)] >= TTFSS) { RD[I_(8)] -= TTFSS; RD[I_(85)] += TTFSS; } else TTFSS = 0.0;
             if (DIV[I_(86)] >= TMLL) { RD[I_(86)] -= TMLL; RD[I_(85)] += TMLL; } else TMLL = 0.0;
@@ -736,7 +779,7 @@ public static class LegacySnkwraModel
                                     int lv = x.IVO[ll];
                                     double rr = (x.SVL[ll] - VRD[lv]) / C;
                                     if (r > rr) r = rr;
-                                    if (lv != 1 && lv != 2)
+                                    if (lv != x.V.VrdTribal && lv != x.V.VrdNonTribal)
                                     {
                                         if (r <= 0.0) continue;
                                         VRD[lv] += r * C;
@@ -787,16 +830,16 @@ public static class LegacySnkwraModel
 
             // SECTION 36-1, PART 4: Reservation Canal tribal (I91) / non-tribal (I92) split and volume limits VRD(1), VRD(2)
             {
-                int i91 = I_(91), i92 = I_(92);
+                int i91 = I_(91), i92 = I_(92), vt = x.V.VrdTribal, vn = x.V.VrdNonTribal;
                 double res1891nfd = 0.0;
                 DM[i91] = DIV[i91] - RD[i91];
-                if (VRD[1] < 100000.0 && VRD[2] < 60000.0)
+                if (!x.V.ReservationCases || (VRD[vt] < 100000.0 && VRD[vn] < 60000.0))
                 {
                     if (DM[i91] > 13.0)
                     {
                         res1891nfd = DM[i91] - 13.0;
                         if (res1891nfd > 260.0) res1891nfd = 260.0;
-                        double rem = (60000.0 - VRD[2]) / C;
+                        double rem = (60000.0 - VRD[vn]) / C;
                         if (rem < 260.0) { res1891nfd = rem; if (res1891nfd < 0.0) res1891nfd = 0.0; }
                         DIV[i92] = res1891nfd + 13.0;
                     }
@@ -804,40 +847,40 @@ public static class LegacySnkwraModel
                     DIV[i91] -= DIV[i92];
                     if (DIV[i91] > 390.0) { DIV[i92] += DIV[i91] - 390.0; RD[i92] = DIV[i91] - 390.0; DIV[i91] = 390.0; RD[i91] -= RD[i92]; }
                     double tribal = AF[44] - DIV[i92];
-                    double tribalMax = (100000.0 - VRD[1]) / C;
+                    double tribalMax = (100000.0 - VRD[vt]) / C;
                     if (tribal > tribalMax) tribal = tribalMax;
                     if (tribal < 0.0) tribal = 0.0;
-                    VRD[1] += tribal * C;
-                    VRD[2] += res1891nfd * C;
+                    VRD[vt] += tribal * C;
+                    VRD[vn] += res1891nfd * C;
                 }
-                else if (VRD[1] >= 100000.0 && VRD[2] < 60000.0)
+                else if (VRD[vt] >= 100000.0 && VRD[vn] < 60000.0)
                 {
                     DIV[i92] = DIV[i91]; RD[i92] = RD[i91]; DIV[i91] = 0; RD[i91] = 0;
                     if (DM[i91] > 13.0)
                     {
                         res1891nfd = DM[i91] - 13.0;
                         if (res1891nfd > 260.0) res1891nfd = 260.0;
-                        double rem = (60000.0 - VRD[2]) / C;
+                        double rem = (60000.0 - VRD[vn]) / C;
                         if (rem < 260.0) { res1891nfd = rem; if (res1891nfd < 0.0) res1891nfd = 0.0; }
                     }
                     if (DM[i91] > 273 && DIV[i92] > 273) RD[i92] = DIV[i92] - 273;
                     double tribalNon = res1891nfd;
                     if (tribalNon > AF[44]) tribalNon = AF[44];
-                    VRD[2] += tribalNon * C;
+                    VRD[vn] += tribalNon * C;
                 }
-                else if (VRD[1] < 100000.0 && VRD[2] > 60000.0)
+                else if (VRD[vt] < 100000.0 && VRD[vn] > 60000.0)
                 {
                     if (DM[i91] > 13.0) DIV[i92] = 13;
                     if (DM[i91] > 0.0 && DM[i91] <= 13.0) DIV[i92] = DM[i91];
                     DIV[i91] -= DIV[i92];
                     if (DIV[i91] > 390.0) { DIV[i92] += DIV[i91] - 390.0; RD[i92] = DIV[i91] - 390.0; DIV[i91] = 390.0; RD[i91] -= RD[i92]; }
                     double tribal = AF[44] - DIV[i92];
-                    double tribalMax = (100000.0 - VRD[1]) / C;
+                    double tribalMax = (100000.0 - VRD[vt]) / C;
                     if (tribal > tribalMax) tribal = tribalMax;
                     if (tribal < 0.0) tribal = 0.0;
-                    VRD[1] += tribal * C;
+                    VRD[vt] += tribal * C;
                 }
-                else if (VRD[1] > 100000.0 && VRD[2] > 60000.0)
+                else if (VRD[vt] > 100000.0 && VRD[vn] > 60000.0)
                 {
                     DIV[i92] = DIV[i91]; DIV[i91] = 0; RD[i91] = 0;
                     if (DM[i91] > 13.0) RD[i92] = DIV[i92] - 13;
@@ -999,6 +1042,17 @@ public static class LegacySnkwraModel
         }
         sb.AppendLine($"  reaches: mean |dF| {sumAbsF / Math.Max(1, reachDays):F2} cfs; last-right-in-priority differs on {irtBad} of {reachDays} reach-days");
 
+        // volume-limit totals VRD (.NAL "M" lines 7..): first day each slot departs from the legacy by more than 1 AF
+        var vrdNotes = new List<string>();
+        for (int k = 1; k <= 40; k++)
+            foreach (var d in days)
+            {
+                var vals = Enumerable.Range(7, x.V.NalVrdLines).SelectMany(m => nal.TryGetValue((99999900 + m, 'M', d.Date), out var v) ? v : []).ToArray();
+                if (k > vals.Length) break;
+                if (Math.Abs(vals[k - 1] - d.VRD[k]) > 1.0) { vrdNotes.Add($"VRD({k}) from {d.Date:yyyy-MM-dd}: legacy {vals[k - 1]:F1}, port {d.VRD[k]:F1}"); break; }
+            }
+        sb.AppendLine(vrdNotes.Count == 0 ? "  volume-limit totals (VRD): all match within 1 AF" : "  volume-limit totals (VRD) differ: " + string.Join("; ", vrdNotes));
+
         var rows = new List<(int Stn, string Name, double LegStor, double EngStor, double LegSrm, double EngSrm, int RdDays, int Days)>();
         var last = days[^1];
         for (int l = 1; l <= x.ND; l++)
@@ -1023,6 +1077,17 @@ public static class LegacySnkwraModel
         return sb.ToString();
     }
 
+    /// <summary>Daily detail for one reach: days whose natural flow F or gain AG differs from SNKWRA.NAL by more than 0.5 cfs.</summary>
+    public static string DetailReach(SnkwraInputs x, IReadOnlyList<SnkwraDay> days, Dictionary<(int, char, DateOnly), double[]> nal, int reach)
+    {
+        var sb = new StringBuilder($"=== reach {reach} {x.ReachNames[reach]} ({JRN[reach]}): days with |dF| or |dAG| > 0.5 cfs ===\n");
+        sb.AppendLine($"  {"date",-10}{"legF",9}{"portF",9}{"legAF",9}{"portAF",9}{"legAG",9}{"portAG",9}");
+        foreach (var d in days)
+            if (nal.TryGetValue((JRN[reach], 'F', d.Date), out var v) && (Math.Abs(v[0] - d.F[reach]) > 0.5 || Math.Abs(v[3] - d.AG[reach]) > 0.5))
+                sb.AppendLine($"  {d.Date:yyyy-MM-dd}{v[0],9:F1}{d.F[reach],9:F1}{v[1],9:F1}{d.AF[reach],9:F1}{v[3],9:F1}{d.AG[reach],9:F1}");
+        return sb.ToString();
+    }
+
     /// <summary>Daily detail for one diversion: days whose DIV or remaining diversion RD differs from SNKWRA.NAL by more than 0.5 cfs.</summary>
     public static string DetailDiversion(SnkwraInputs x, IReadOnlyList<SnkwraDay> days, Dictionary<(int, char, DateOnly), double[]> nal, int stn)
     {
@@ -1036,36 +1101,84 @@ public static class LegacySnkwraModel
         return sb.ToString();
     }
 
-    /// <summary>Runs a water year the way the final legacy accounting was run: one run per SNKSYS reset file (dates in the file names,
-    /// e.g. "SNKSYS (Final Acctg 11-01-2010 Reset).IND"), the first starting Nov 1 with zero diversion, volume-limit and exchange totals,
-    /// a later "day of allocation" run resetting diversion storage to the SNKCAN allocations; inputs from SNKWRA.HST.</summary>
-    public static (SnkwraInputs Inputs, List<SnkwraDay> Days, List<string> Notes) RunWaterYear(string yearDir, int year)
+    /// <summary>State at the end of <paramref name="date"/> as SNKWRA.NAL records it (the allocation file the next run would read).</summary>
+    public static SnkwraState StateFromNal(SnkwraInputs x, Dictionary<(int, char, DateOnly), double[]> nal, DateOnly date)
     {
-        var x = LoadInputs(yearDir);
+        var s = SnkwraState.Zero(x);
+        for (int l = 1; l <= x.ND; l++)
+            if (nal.TryGetValue((x.IDN[l], 'D', date), out var v) && v.Length >= 5) { s.STOR[l] = v[2]; s.SRM[l] = v[3]; s.TDIV[l] = v[4]; }
+        var res = new[] { 0, 13010500, 13032450, 13039000, 13042000, 13046500, 13057950, 13076500, 13081000, 13087900 };
+        for (int l = 1; l <= x.NP; l++) if (nal.TryGetValue((res[l], 'R', date), out var v)) s.CEV[l] = v[0];
+        double[] M(int k) => nal.TryGetValue((99999900 + k, 'M', date), out var v) ? v : [];
+        var brst = Enumerable.Range(1, 4).SelectMany(M).ToArray();
+        for (int l = 1; l <= x.NSR && l - 1 < brst.Length; l++) s.BRST[l] = brst[l - 1];
+        var gt = M(5).Concat(M(6)).ToArray();
+        for (int l = 1; l <= 10 && l - 1 < gt.Length; l++) s.GT[l] = gt[l - 1];
+        var vrd = Enumerable.Range(7, x.V.NalVrdLines).SelectMany(M).ToArray();
+        for (int l = 1; l <= 40 && l - 1 < vrd.Length; l++) s.VRD[l] = vrd[l - 1];
+        int t0 = 7 + x.V.NalVrdLines;
+        var tse = Enumerable.Range(t0, 5).SelectMany(M).ToArray();
+        for (int l = 1; l <= 30 && l - 1 < tse.Length; l++) s.TSE[l] = tse[l - 1];
+        s.AVSWID = M(t0 + 5).FirstOrDefault();
+        return s;
+    }
+
+    /// <summary>The state before <paramref name="day"/> such that running that day reproduces the .NAL state at its end: start from the
+    /// .NAL values and take back the port's own one-day change, a few times (the change depends only weakly on the state).</summary>
+    public static SnkwraState BackOutFirstDay(SnkwraInputs x, SnkwraHistory h, Dictionary<(int, char, DateOnly), double[]> nal, DateOnly day)
+    {
+        var target = StateFromNal(x, nal, day);
+        var s0 = target.Clone();
+        static void Fix(double[] s0, double[] after, double[] target) { for (int i = 0; i < s0.Length; i++) s0[i] = target[i] - (after[i] - s0[i]); }
+        for (int it = 0; it < 4; it++)
+        {
+            var t = s0.Clone();
+            Run(x, h, day, day, t);
+            Fix(s0.STOR, t.STOR, target.STOR); Fix(s0.SRM, t.SRM, target.SRM); Fix(s0.TDIV, t.TDIV, target.TDIV); Fix(s0.BRST, t.BRST, target.BRST);
+            Fix(s0.CEV, t.CEV, target.CEV); Fix(s0.GT, t.GT, target.GT); Fix(s0.VRD, t.VRD, target.VRD); Fix(s0.TSE, t.TSE, target.TSE);
+            s0.AVSWID = target.AVSWID - (t.AVSWID - s0.AVSWID);
+        }
+        return s0;
+    }
+
+    /// <summary>One legacy run of a water year: its first regulated day and what was reset at its start. <see cref="System"/> is an
+    /// SNKSYS.IND-format file (reservoir evaporation, storage right fills, system totals); <see cref="Diversions"/> is "zero", an
+    /// SNKCAN.IND-format file, or null to carry the diversion accounts on; <see cref="ZeroVolumes"/> zeroes the volume-limit, exchange
+    /// and SWID totals; <see cref="SeedFromNal"/> takes the starting state from SNKWRA.NAL (when the reset file is not archived).</summary>
+    public sealed record SnkwraRunSpec(DateOnly Start, string? System = null, string? Diversions = null, bool ZeroVolumes = false, bool SeedFromNal = false, string? Note = null, string? Version = null, bool ZeroGainDiff = false);
+
+    /// <summary>How the final accounting of one water year was run: program version, rights file and the runs.</summary>
+    public sealed record SnkwraYearSpec(string Version, string Rts, List<SnkwraRunSpec> Runs);
+
+    public static Dictionary<int, SnkwraYearSpec> LoadRunSpecs(string path) =>
+        System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, SnkwraYearSpec>>(File.ReadAllText(path), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip })!;
+
+    /// <summary>Runs a water year the way its final legacy accounting was run (<paramref name="spec"/>), with inputs from SNKWRA.HST.</summary>
+    public static (SnkwraInputs Inputs, List<SnkwraDay> Days, List<string> Notes) RunWaterYear(string yearDir, int year, SnkwraYearSpec spec, Dictionary<(int, char, DateOnly), double[]> nal)
+    {
+        var byVersion = new Dictionary<string, SnkwraInputs>();
+        SnkwraInputs For(string? v) { v ??= spec.Version; if (!byVersion.TryGetValue(v, out var xi)) byVersion[v] = xi = LoadInputs(yearDir, SnkwraVersion.Parse(v), spec.Rts); return xi; }
+        var x = For(null);
         var h = LoadHst(Path.Combine(yearDir, "SNKWRA.HST"));
-        var notes = new List<string>();
-        var resets = Directory.GetFiles(yearDir, "SNKSYS*.IND").Select(f => (Path: f, M: Regex.Match(Path.GetFileName(f), @"(\d{1,2})-(\d{1,2})-(\d{4})")))
-            .Where(t => t.M.Success).Select(t => (t.Path, Date: new DateOnly(int.Parse(t.M.Groups[3].Value), int.Parse(t.M.Groups[1].Value), int.Parse(t.M.Groups[2].Value))))
-            .OrderBy(t => t.Date).ToList();
-        var wyStart = new DateOnly(year - 1, 11, 1); var wyEnd = new DateOnly(year, 10, 31);
-        if (resets.Count == 0 || resets[0].Date != wyStart) resets.Insert(0, (Path: "", Date: wyStart));
-        string? can = Directory.GetFiles(yearDir, "SNKCAN*.IND").OrderByDescending(f => f.Contains("Allocation", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+        var notes = new List<string> { $"SNKWRAPC VER {x.V.Name}, rights {spec.Rts} ({x.NLL}), {x.ND} diversions" };
+        notes.AddRange(OverlayRunHistory(yearDir, h));
+        var wyEnd = new DateOnly(year, 10, 31);
         var state = SnkwraState.Zero(x);
         var all = new List<SnkwraDay>();
-        for (int k = 0; k < resets.Count; k++)
+        var runs = spec.Runs.OrderBy(r => r.Start).ToList();
+        for (int k = 0; k < runs.Count; k++)
         {
-            var (path, from) = resets[k];
-            var to = k + 1 < resets.Count ? resets[k + 1].Date.AddDays(-1) : wyEnd;
-            if (path.Length > 0) ApplySysReset(path, x, state);
-            if (k > 0 && can is not null) ApplyCanReset(can, x, state);
-            if (k > 0)
-            {
-                // WY2011 .NAL: the allocation-day run also answered Y to "zero water right volume totals" (IBGV) and "zero exchange pump
-                // totals" (IBGE): on Jul 29 VRD, TSE and the SWID total hold one day's values. Without it the SWID transfers stay shut off.
-                Array.Clear(state.TDIV); Array.Clear(state.VRD); Array.Clear(state.TSE); state.AVSWID = 0.0;
-            }
-            notes.Add($"run {from:yyyy-MM-dd} .. {to:yyyy-MM-dd}: system reset {(path.Length > 0 ? Path.GetFileName(path) : "(zero)")}{(k > 0 && can is not null ? $", diversion storage reset {Path.GetFileName(can)}, volume-limit / exchange totals zeroed" : "")}");
-            all.AddRange(Run(x, h, from, to, state));
+            var r = runs[k];
+            var xr = For(r.Version);
+            var to = k + 1 < runs.Count ? runs[k + 1].Start.AddDays(-1) : wyEnd;
+            if (r.SeedFromNal) state = BackOutFirstDay(xr, h, nal, r.Start);
+            if (r.System is { Length: > 0 }) ApplySysReset(Path.Combine(yearDir, r.System), x, state);
+            if (r.Diversions == "zero") { Array.Clear(state.STOR); Array.Clear(state.SRM); Array.Clear(state.TDIV); }
+            else if (r.Diversions is { Length: > 0 }) ApplyCanReset(Path.Combine(yearDir, r.Diversions), x, state);
+            if (r.ZeroVolumes) { Array.Clear(state.VRD); Array.Clear(state.TSE); state.AVSWID = 0.0; }
+            if (r.ZeroGainDiff) state.GT[9] = 0.0;
+            notes.Add($"run {r.Start:yyyy-MM-dd} .. {to:yyyy-MM-dd} VER {xr.V.Name}: {(r.SeedFromNal ? "state from .NAL; " : "")}system {r.System ?? "carried"}; diversions {r.Diversions ?? "carried"}{(r.ZeroVolumes ? "; volume/exchange totals zeroed" : "")}{(r.ZeroGainDiff ? "; American Falls gain difference zeroed" : "")}{(r.Note is null ? "" : $" ({r.Note})")}");
+            all.AddRange(Run(xr, h, r.Start, to, state));
         }
         return (x, all, notes);
     }
