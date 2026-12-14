@@ -823,7 +823,10 @@ class TraceReachesAlongNhd(object):
 class ValidateAccountingNetwork(object):
     def __init__(self):
         self.label = "4. Validate Edited Accounting Network Topology"
-        self.description = "Checks AccountingNodes and AccountingReaches for unplaced (0,0) coordinates, broken From/To links, disconnected nodes, and routing loops, and selects flagged features on the map."
+        self.description = ("Checks AccountingNodes and AccountingReaches for unplaced (0,0) coordinates, broken From/To links, disconnected nodes and routing "
+                            "loops, and (model checks) for what the accounting engine needs: a single outlet, river nodes that drain to it, node types that "
+                            "agree with the history data (gage vs diversion vs reservoir), one node per station, diversion stubs typed as branch channels, "
+                            "and measured gages and diversions in the year's history that are not on the graph. Selects flagged features on the map.")
         self.canRunInBackground = False
 
     def getParameterInfo(self):
@@ -835,22 +838,65 @@ class ValidateAccountingNetwork(object):
         p_basin.value = "payette_wd65"
         p_sel = arcpy.Parameter(displayName="Select Flagged Features on Active Map", name="select_flagged", datatype="GPBoolean", parameterType="Optional", direction="Input")
         p_sel.value = True
-        return _apply_active_context([p_gdb, p_basin, p_sel])
+        p_model = arcpy.Parameter(displayName="Run Model Checks (Outlet, Drainage, Node Types vs History Data)", name="model_checks", datatype="GPBoolean", parameterType="Optional", direction="Input")
+        p_model.value = True
+        p_data = arcpy.Parameter(displayName="Legacy Basin Data Folder (for history-data checks)", name="data_dir", datatype="DEFolder", parameterType="Optional", direction="Input")
+        p_year = arcpy.Parameter(displayName="Water Year for History-Data Checks (Blank = Latest Year With a History File)", name="water_year", datatype="GPLong", parameterType="Optional", direction="Input")
+        return _apply_active_context([p_gdb, p_basin, p_sel, p_model, p_data, p_year])
+
+    def updateParameters(self, parameters):
+        parameters[4].enabled = parameters[5].enabled = bool(parameters[3].value)
+
+    @staticmethod
+    def _history_stations(data_dir, water_year):
+        """(year, history file, {station: set of record types}) from the year's largest .HST in data_dir/<year> (F flow, D/P diversion,
+        E exchange well, R reservoir). The latest year with a history file when water_year is None."""
+        import re as _re
+        if not data_dir or not os.path.isdir(data_dir):
+            return None, None, {}
+        years = sorted((int(d) for d in os.listdir(data_dir) if _re.fullmatch(r"(?:19|20)\d{2}", d) and os.path.isdir(os.path.join(data_dir, d))), reverse=True)
+        for yr in ([int(water_year)] if water_year else years):
+            ydir = os.path.join(data_dir, str(yr))
+            if not os.path.isdir(ydir):
+                continue
+            hst = [os.path.join(ydir, f) for f in os.listdir(ydir) if f.lower().split(";")[0].endswith(".hst")]
+            if not hst:
+                continue
+            path = max(hst, key=os.path.getsize)
+            kinds = {}
+            with open(path, "r", encoding="latin-1", errors="replace") as fp:
+                for line in fp:
+                    if len(line) > 9 and line[:8].isdigit():
+                        kinds.setdefault(int(line[:8]), set()).add(line[8].upper())
+            return yr, path, kinds
+        return None, None, {}
 
     def execute(self, parameters, messages):
+        import json
         gdb_path = parameters[0].valueAsText
         basin_id = parameters[1].valueAsText
         select_flagged = bool(parameters[2].value) if parameters[2].value is not None else True
+        model_checks = bool(parameters[3].value) if len(parameters) > 3 and parameters[3].value is not None else True
+        data_dir = parameters[4].valueAsText if len(parameters) > 4 else None
+        water_year = parameters[5].value if len(parameters) > 5 else None
         nodes_fc = os.path.join(gdb_path, "AccountingNodes")
         edges_fc = os.path.join(gdb_path, "AccountingReaches")
         where = f"BasinId = '{basin_id}' AND (IsActive = 1 OR IsActive IS NULL)"
 
+        node_fields = {f.name.upper() for f in arcpy.ListFields(nodes_fc)}
+        has_stn = "STATIONORGAGEID" in node_fields
+        has_out = "ISOUTLET" in node_fields
+        cols = ["NodeId", "NodeName", "NodeSubtype", "ReachIndex", "SHAPE@XY"] + (["StationOrGageId"] if has_stn else []) + (["IsOutlet"] if has_out else [])
+
         nodes = {}
+        station = {}
+        outlet_flag = set()
         bad_nodes = set()
         zero_coords = []
         dups = []
-        with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "NodeName", "NodeSubtype", "ReachIndex", "SHAPE@XY"], where) as cur:
-            for nid, nm, nsub, ridx, xy in cur:
+        with arcpy.da.SearchCursor(nodes_fc, cols, where) as cur:
+            for row in cur:
+                nid, nm, nsub, ridx, xy = row[:5]
                 if not nid:
                     continue
                 if nid in nodes:
@@ -858,15 +904,26 @@ class ValidateAccountingNetwork(object):
                     bad_nodes.add(nid)
                 x, y = (xy[0] or 0.0, xy[1] or 0.0) if xy else (0.0, 0.0)
                 nodes[nid] = (nm or nid, nsub, ridx, x, y)
+                if has_stn:
+                    try:
+                        s = int(row[5]) if row[5] not in (None, "") else 0
+                    except (TypeError, ValueError):
+                        s = 0
+                    if s > 0:
+                        station[nid] = s
+                if has_out and (row[-1] or 0) == 1:
+                    outlet_flag.add(nid)
                 if abs(x) < 100.0 and abs(y) < 100.0:
                     zero_coords.append(f"{nid} ({nm})")
                     bad_nodes.add(nid)
 
         adj = {nid: [] for nid in nodes}
+        rev = {nid: [] for nid in nodes}
         in_deg = {nid: 0 for nid in nodes}
         out_deg = {nid: 0 for nid in nodes}
         bad_edges = set()
         broken_links = []
+        edge_sub = {}
         with arcpy.da.SearchCursor(edges_fc, ["EdgeId", "FromNodeId", "ToNodeId", "ReachSubtype"], where) as cur:
             for eid, f_id, t_id, rsub in cur:
                 if f_id not in nodes or t_id not in nodes or f_id == t_id:
@@ -874,8 +931,10 @@ class ValidateAccountingNetwork(object):
                     if eid: bad_edges.add(eid)
                     continue
                 adj[f_id].append((t_id, eid))
+                rev[t_id].append(f_id)
                 out_deg[f_id] += 1
                 in_deg[t_id] += 1
+                edge_sub[eid] = (f_id, t_id, rsub)
 
         orphans = [f"{nid} ({nodes[nid][0]})" for nid in nodes if in_deg[nid] == 0 and out_deg[nid] == 0]
         bad_nodes.update(nid for nid in nodes if in_deg[nid] == 0 and out_deg[nid] == 0)
@@ -902,8 +961,113 @@ class ValidateAccountingNetwork(object):
         if broken_links: arcpy.AddWarning(f"Broken/Self-Loop Reaches ({len(broken_links)}): {', '.join(broken_links[:15])}{' ...' if len(broken_links)>15 else ''}")
         if orphans: arcpy.AddWarning(f"Disconnected/Orphan Nodes ({len(orphans)}): {', '.join(orphans[:15])}{' ...' if len(orphans)>15 else ''}")
         if cycles: arcpy.AddWarning(f"Routing Loops Detected ({len(cycles)}): {', '.join(cycles[:10])}")
-        if not (dups or zero_coords or broken_links or orphans or cycles):
+        topo_ok = not (dups or zero_coords or broken_links or orphans or cycles)
+        if topo_ok:
             arcpy.AddMessage("PASSED: All nodes and reaches are valid, placed, and connected.")
+
+        model_issues = 0
+        if model_checks and nodes:
+            def lbl(nid):
+                return f"{nid} ({nodes[nid][0]}{', ' + str(station[nid]) if nid in station else ''})"
+            def warn(title, items, flag_nodes=(), flag_edges=()):
+                nonlocal model_issues
+                if not items:
+                    return
+                model_issues += 1
+                arcpy.AddWarning(f"{title} ({len(items)}): {'; '.join(items[:15])}{' ...' if len(items) > 15 else ''}")
+                bad_nodes.update(flag_nodes)
+                bad_edges.update(flag_edges)
+
+            arcpy.AddMessage("--- Model checks ---")
+            # GIS station numbers that the history data carries under another number (basin.json GageAliases)
+            aliases = {}
+            bj = os.path.join(r"C:\Users\gdnewton\Downloads\IdwrWaterAccounting", "basins", basin_id, "basin.json")
+            try:
+                with open(bj, "r", encoding="utf-8-sig") as fp:
+                    aliases = {int(k): int(v) for k, v in (json.load(fp).get("GageAliases") or {}).items()}
+            except Exception:
+                aliases = {}
+            hstn = {nid: aliases.get(s, s) for nid, s in station.items()}
+            is_div = lambda nid: nodes[nid][1] == 3
+
+            # 1. one outlet: the IsOutlet flag, and the non-diversion nodes where water leaves the graph
+            ends = [nid for nid in nodes if out_deg[nid] == 0 and not is_div(nid)]
+            if len(outlet_flag) != 1:
+                warn("Nodes flagged IsOutlet (expected exactly 1)" if outlet_flag else "No node flagged IsOutlet (expected 1)",
+                     [lbl(n) for n in sorted(outlet_flag)] or ["none"], outlet_flag)
+            if len(ends) > 1:
+                warn("Non-diversion nodes with no downstream reach (water leaves the graph; expected only the outlet)", [lbl(n) for n in sorted(ends)], ends)
+
+            # 2. river nodes that do not drain to the outlet (diversion dead-ends are expected). With several candidates, the main outlet is
+            #    the flagged or end node that the most nodes drain to.
+            def upstream_of(o):
+                seen, stack = {o}, [o]
+                while stack:
+                    for p in rev[stack.pop()]:
+                        if p not in seen:
+                            seen.add(p)
+                            stack.append(p)
+                return seen
+            cands = sorted(set(outlet_flag) | set(ends))
+            catch = {c: upstream_of(c) for c in cands}
+            outlet = max(cands, key=lambda c: len(catch[c])) if cands else None
+            if outlet:
+                if len(cands) > 1:
+                    arcpy.AddMessage(f"Main outlet taken as {lbl(outlet)}: {len(catch[outlet])} of {len(nodes)} nodes drain to it.")
+                drains = catch[outlet]
+                not_draining = [n for n in nodes if n not in drains and not is_div(n)]
+                warn("Non-diversion nodes that do not drain to the outlet (canal measurement or broken link; the engine will not end a reach there)",
+                     [lbl(n) for n in sorted(not_draining)], not_draining)
+
+            # 3. one node per station
+            by_stn = {}
+            for nid, s in hstn.items():
+                if s >= 10000000:  # real 8-digit gage/diversion numbers only; small numbers are GIS placeholders
+                    by_stn.setdefault(s, []).append(nid)
+            shared = {s: ids for s, ids in by_stn.items() if len(ids) > 1}
+            warn("Stations carried by more than one node (after GageAliases)", [f"{s}: {', '.join(ids)}" for s, ids in sorted(shared.items())],
+                 [n for ids in shared.values() for n in ids])
+
+            # 4. off-reach headgate stubs: a reach into a dead-end diversion should be a BranchDiversionChannel (ReachSubtype 3)
+            bad_stub = [eid for eid, (f_id, t_id, rsub) in edge_sub.items() if is_div(t_id) and out_deg[t_id] == 0 and rsub not in (3, 4)]
+            warn("Reaches into dead-end diversions not typed BranchDiversionChannel (ReachSubtype 3)",
+                 [f"{eid} ({edge_sub[eid][0]} -> {edge_sub[eid][1]}, subtype {edge_sub[eid][2]})" for eid in sorted(bad_stub)], (), bad_stub)
+
+            # 5. node types against the year's history records (F flow, D/P diversion, R reservoir)
+            yr, hst_path, kinds = self._history_stations(data_dir, water_year)
+            if not kinds:
+                arcpy.AddMessage(f"History-data checks skipped: no .HST found under {data_dir or '(no data folder)'}" + (f" for {water_year}" if water_year else ""))
+            else:
+                arcpy.AddMessage(f"History-data checks against {os.path.basename(hst_path)} (water year {yr}).")
+                k = lambda s: kinds.get(s, set())
+                gage_is_div = [n for n, s in hstn.items() if nodes[n][1] == 6 and not ({"F"} & k(s)) and ({"D", "P"} & k(s))]
+                warn("StreamGage nodes whose station has only diversion records (change NodeSubtype to 3 - Diversion)", [lbl(n) for n in sorted(gage_is_div)], gage_is_div)
+                div_is_gage = [n for n, s in hstn.items() if nodes[n][1] == 3 and ({"F"} & k(s)) and not ({"D", "P"} & k(s))]
+                warn("Diversion nodes whose station has only flow records (a gage or measured canal; check NodeSubtype)", [lbl(n) for n in sorted(div_is_gage)], div_is_gage)
+                no_data = [n for n, s in hstn.items() if nodes[n][1] == 6 and n not in gage_is_div and not k(s) and s >= 10000000]
+                warn("StreamGage nodes whose station has no records in the history file (unmeasured that year, or a GIS number to alias)", [lbl(n) for n in sorted(no_data)], no_data)
+                res_ids = {}
+                for n in nodes:
+                    if nodes[n][1] == 2:
+                        s = hstn.get(n)
+                        if s is None and n.upper().startswith("RES_") and n[4:].isdigit():
+                            s = aliases.get(int(n[4:]), int(n[4:]))
+                        res_ids[n] = s
+                bad_res = [n for n, s in res_ids.items() if not s or "R" not in k(s)]
+                warn("Reservoir nodes whose station (StationOrGageId or RES_<station> NodeId, after GageAliases) has no reservoir records",
+                     [f"{n} ({nodes[n][0]}, {res_ids[n] or 'no station'})" for n in sorted(bad_res)], bad_res)
+                on_graph = set(hstn.values()) | {s for s in res_ids.values() if s}
+                miss_f = sorted(s for s, t in kinds.items() if "F" in t and s not in on_graph)
+                warn("Measured flow stations in the history file that are not on the graph (reaches merge across them)", [str(s) for s in miss_f])
+                miss_d = sorted(s for s, t in kinds.items() if t & {"D", "P"} and s not in on_graph)
+                if miss_d:
+                    model_issues += 1
+                    arcpy.AddWarning(f"Diversion stations in the history file that are not on the graph ({len(miss_d)}; the engine places them by legacy reach when it can): "
+                                     f"{', '.join(str(s) for s in miss_d[:30])}{' ...' if len(miss_d) > 30 else ''}")
+            if model_issues == 0:
+                arcpy.AddMessage("PASSED: model checks found no issues.")
+            else:
+                arcpy.AddMessage(f"Model checks: {model_issues} issue group(s) flagged above.")
 
         if select_flagged:
             try:
