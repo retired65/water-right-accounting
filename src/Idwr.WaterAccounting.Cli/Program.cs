@@ -83,6 +83,50 @@ if (args.Contains("--snkwra"))
     return;
 }
 
+if (args.Contains("--snksto"))
+{
+    // Port of the WD01 storage program SNKSTO, run on the final storage report's input files and compared with its report and outputs.
+    int yr = int.TryParse(args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault(), out int yS) ? yS : 2011;
+    var all = JsonSerializer.Deserialize<Dictionary<int, JsonElement>>(File.ReadAllText(Path.Combine("basins", "snake_wd01", "snksto_runs.json")),
+        new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip })!;
+    if (!all.TryGetValue(yr, out var spec)) { Console.WriteLine($"no SNKSTO run description for {yr} in basins/snake_wd01/snksto_runs.json"); return; }
+    string Str(string k) => spec.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
+    string sDir = Path.Combine(dir, yr.ToString("D4"), Str("dir"));
+    var ans = new SnkstoAnswers(spec.TryGetProperty("totalEvaporation", out var te) ? te.GetDouble() : 0.0,
+        spec.TryGetProperty("floodAccounts", out var fa) ? fa.EnumerateArray().Select(e => e.GetInt32()).ToArray() : null);
+    var log = new System.Text.StringBuilder();
+    var res = LegacySnkstoModel.Run(sDir, ans, log);
+    Console.WriteLine($"=== SNKSTO port {yr}: {res.JE} storage users, {sDir} ===");
+    Console.Write(log);
+    Console.Write(LegacySnkstoModel.Compare(res, Path.Combine(sDir, Str("report")), Str("snkcan") is { Length: > 0 } c ? Path.Combine(sDir, c) : null,
+        Str("cry") is { Length: > 0 } cr ? Path.Combine(sDir, cr) : null));
+
+    // Storage use in USEIN.DAT vs the SNKWRA port's season storage use (goal 2: legacy per-diversion storage use)
+    var wSpecs = LegacySnkwraModel.LoadRunSpecs(Path.Combine("basins", "snake_wd01", "snkwra_runs.json"));
+    if (wSpecs.TryGetValue(yr, out var wSpec))
+    {
+        string yDir = Path.Combine(dir, yr.ToString("D4"));
+        var (wx, wDays, _) = LegacySnkwraModel.RunWaterYear(yDir, yr, wSpec, LegacySnkwraModel.LoadNal(Path.Combine(yDir, "SNKWRA.NAL")));
+        var last = wDays[^1];
+        // SNKWRA reports a combined (common-right) canal's storage use under its main canal; total USEIN the same way
+        var mainOf = new Dictionary<int, int>();
+        foreach (var (m, others) in wx.V.Combines) foreach (int o in others) if (wx.I[o] <= wx.ND && wx.I[m] <= wx.ND) mainOf[wx.IDN[wx.I[o]]] = wx.IDN[wx.I[m]];
+        var useBy = new Dictionary<int, double>();
+        for (int i = 1; i <= res.JE; i++) { int st = mainOf.GetValueOrDefault(res.ID[i], res.ID[i]); useBy[st] = useBy.GetValueOrDefault(st) + res.Used[i]; }
+        int n = 0, ok = 0; var off = new List<string>();
+        foreach (var (st, used) in useBy)
+        {
+            int l = Array.IndexOf(wx.IDN, st);
+            if (l <= 0 || (used == 0 && last.STOR[l] == 0)) continue;
+            n++;
+            if (Math.Abs(used - last.STOR[l]) <= 1.0) ok++; else off.Add($"{st} {wx.DivNames[l],-16} USEIN {used,10:F1}  SNKWRA port {last.STOR[l],10:F1}");
+        }
+        Console.WriteLine($"  USEIN.DAT storage use vs SNKWRA port season use (STOR on {last.Date:yyyy-MM-dd}, combined canals under the main): {ok} of {n} within 1 AF");
+        off.Take(20).ToList().ForEach(s => Console.WriteLine("    " + s));
+    }
+    return;
+}
+
 if (args.Contains("--verify-rpt"))
 {
     string? yrArg = args.SkipWhile(a => a != "--year").Skip(1).FirstOrDefault();

@@ -24,7 +24,7 @@ public static partial class LegacySpaceholderLoader
                 // Several runs may be kept (WY2009: draft BOISTO2.RPT 20100107 and final BOISTO09.RPT 20100108): prefer the name carrying the
                 // year, then the newest run-date stamp printed at the top of the report.
                 .OrderByDescending(f => f.Name.Contains((preferredYear % 100).ToString("D2")) || f.Name.Contains(preferredYear.ToString()))
-                .ThenByDescending(f => Regex.Match(f.Content.Length > 3000 ? f.Content[..3000] : f.Content, @"(19|20)\d{6}").Value)
+                .ThenByDescending(f => Regex.Match(f.Content.Length > 3000 ? f.Content[..3000] : f.Content, @"\b(19|20)\d{6}\b").Value)
                 .ThenByDescending(f => f.Name.Contains("final", StringComparison.OrdinalIgnoreCase))
                 .ThenBy(f => f.Name.Length)
                 .FirstOrDefault().Content;

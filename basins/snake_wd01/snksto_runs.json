@@ -1,0 +1,8 @@
+{
+  // Final WD01 storage reports run with SNKSTO.FOR (2011\SNKSTO.FOR; the 2010 D Drive copy is identical). "totalEvaporation" is the
+  // season evaporation typed at the YIELDCALC prompt (the report's SUB TOTAL evaporation); "floodAccounts" lists allocation accounts
+  // K answered Y at "failure to fill a result of flood control?" (none: every reservoir filled in 2010 and 2011).
+  // 2010's SNKCAN.IND and SNK09.CRY (Jan 20 2011) predate the final Mar 3 2011 run, so 2010 is checked against its report only.
+  "2010": { "dir": "2010 Storage Report Final/D Drive Files", "report": "SNKSTO10.RPT", "totalEvaporation": 68421.5 },
+  "2011": { "dir": "2011 Storage Report/Database Files", "report": "SNKSTO.RPT", "totalEvaporation": 45525.0, "snkcan": "SNKCAN.IND", "cry": "SNK09.CRY" }
+}
