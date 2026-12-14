@@ -4606,6 +4606,7 @@
     ],
     "MeasuredInstreamStations":  [],
     "UnmeasuredInstreamRightsKeptAt":  [ 13081400 ],
+    "AccountingYearStartMonth":  11,
     "SignedReachGains":  true,
     "RightRateSchedules":  [
         { "Station": 13086530, "SpecialRuleCode": 10, "Steps": [ { "FromDoy": 1, "Cfs": 0 }, { "FromDoy": 121, "Cfs": 850 }, { "FromDoy": 258, "Cfs": 0 } ], "Note": "Res Dist #2 1921-03-30: from May 1 to Sep 14 only (SNKWRAPC 29-2 IV=10)" },
