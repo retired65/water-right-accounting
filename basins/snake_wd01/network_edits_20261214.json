@@ -3066,6 +3066,15 @@
     "WRA_E_584, WRA_E_585 and JCT_DIV_13058530 inactive: the junction had been placed at the Sand Creek head (POD placement 2026-12-14), so the main path doubled back from WRA_15232",
     "DIV_13058530 and WILLOW_NAT_E_1/E_2 left as they were (the NHD's named Willow Creek here is above WRA_15232; placement left to the user); WRA_E_587 left straight (the NHD does not connect it to WRA_11661)"
    ]
+  },
+  {
+   "table": "AccountingNodes/AccountingReaches",
+   "action": "13058530 as a headgate off natural Willow Creek (user, 2026-12-15)",
+   "edits": [
+    "WRA_E_584 WRA_15232 -> JCT_DIV_13058530 active again as natural Willow Creek, typed canal (Progressive regulates it, manual 10.7)",
+    "JCT_DIV_13058530 active, moved 150 m down the natural channel from WRA_15232 (approximate); DIV_13058530 60 m off it; STUB_DIV_13058530 active",
+    "WILLOW_NAT_E_1 inactive (replaced); WILLOW_NAT_E_2 now from JCT_DIV_13058530 to WRA_11661, still inactive (display)"
+   ]
   }
  ]
 }
