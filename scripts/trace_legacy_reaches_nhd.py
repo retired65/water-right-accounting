@@ -4,9 +4,12 @@ Usage (ArcGIS Pro Python): trace_legacy_reaches_nhd.py <legacy_reaches_YYYY.csv>
 Gage positions: USGS published coordinates, else the AccountingNodes node, else a GageAliases node, else a named NHD confluence or
 a node of the accounting network for the computed reach ends. NHD dead ends at dams join the nearest same-stream line within 400 m."""
 TABLE, gdb, BASIN_JSON = sys.argv[1], sys.argv[2], sys.argv[3]
+# optional: a full NHD flowline feature class (e.g. the NHD_H state GDB) and the HUC8s to load from it
+NHD_ARG = sys.argv[4] if len(sys.argv) > 4 else None
+HUC8S = [h.strip() for h in sys.argv[5].split(",")] if len(sys.argv) > 5 else []
 YEAR = re.search(r"(\d{4})", os.path.basename(TABLE)).group(1)
-nhd = os.path.join(gdb, "NHDFlowline_UpperSnake"); nodes_fc = os.path.join(gdb, "AccountingNodes")
-out_name = f"LegacyReaches_snake_wd01_{YEAR}"; out_fc = os.path.join(gdb, out_name)
+nhd = NHD_ARG or os.path.join(gdb, "NHDFlowline_UpperSnake"); nodes_fc = os.path.join(gdb, "AccountingNodes")
+out_name = f"LegacyReaches_snake_wd01_{YEAR}" + ("_fullNHD" if NHD_ARG else ""); out_fc = os.path.join(gdb, out_name)
 sr_tm = arcpy.Describe(nodes_fc).spatialReference
 # legacy reach network and names
 ind = {}; names = {}; usgs = {}
@@ -32,10 +35,23 @@ for a, t in aliases.items():
     if int(t) not in gxy and int(a) in gxy: gxy[int(t)] = gxy[int(a)]; src[int(t)] = f"node of alias {a}"
 # NHD lines in Idaho TM, flow graph from shared endpoints
 lines = {}
-with arcpy.da.SearchCursor(nhd, ["OID@", "SHAPE@", "gnis_name", "flowdir", "ftype"], spatial_reference=sr_tm) as c:
-    for oid, shp, nm, fd, ft in c:
+where = " OR ".join(f"reachcode LIKE '{h}%'" for h in HUC8S) or None
+perm = {}
+with arcpy.da.SearchCursor(nhd, ["OID@", "SHAPE@", "gnis_name", "flowdir", "ftype", "permanent_identifier"], where, spatial_reference=sr_tm) as c:
+    for oid, shp, nm, fd, ft, pid in c:
         if shp is None or shp.length == 0: continue
-        lines[oid] = (shp, nm or "", fd, ft)
+        lines[oid] = (shp, nm or "", fd, ft); perm[pid] = oid
+print("NHD flowlines loaded:", len(lines))
+# NHD network connectivity from the value-added attributes (fromnode/tonode), when the NHD has them
+vaa = os.path.join(os.path.dirname(os.path.dirname(nhd)), "NHDFlowlineVAA") if NHD_ARG else None
+vaa_succ = collections.defaultdict(list)
+if vaa and arcpy.Exists(vaa):
+    fromn = collections.defaultdict(list); ton = {}
+    with arcpy.da.SearchCursor(vaa, ["permanent_identifier", "fromnode", "tonode"]) as c:
+        for pid, fn, tn in c:
+            if pid in perm and fn and tn: fromn[fn].append(perm[pid]); ton[perm[pid]] = tn
+    for o, tn in ton.items(): vaa_succ[o] = [x for x in fromn.get(tn, []) if x != o]
+    print("VAA links:", sum(len(v) for v in vaa_succ.values()))
 T = 5.0   # endpoints within 5 m join (reprojection and dam/waterbody breaks)
 def cell(pt): return (int(pt.X // T), int(pt.Y // T))
 starts = collections.defaultdict(list); ends = collections.defaultdict(list)
@@ -46,8 +62,10 @@ def near(tbl, pt):
     for dx in (-1, 0, 1):
         for dy in (-1, 0, 1): out += tbl.get((cx + dx, cy + dy), [])
     return out
-succ = {oid: [o for o in near(starts, shp.lastPoint) if o != oid] for oid, (shp, nm, fd, ft) in lines.items()}
-pred = {oid: [o for o in near(ends, shp.firstPoint) if o != oid] for oid, (shp, nm, fd, ft) in lines.items()}
+succ = {oid: list(dict.fromkeys(vaa_succ.get(oid, []) + [o for o in near(starts, shp.lastPoint) if o != oid])) for oid, (shp, nm, fd, ft) in lines.items()}
+pred = collections.defaultdict(list)
+for oid, ss in succ.items():
+    for o in ss: pred[o].append(oid)
 # dams and waterbody outlets: a dead-end line joins the nearest downstream line start of the same stream within 400 m (any within 50 m)
 dam_links = 0
 start_grid = collections.defaultdict(list); SG = 500.0
@@ -83,6 +101,12 @@ def confluence(trib, main):
     return (best[1].X, best[1].Y) if best else None
 named_ends = {13050590: ("North Fork Teton River", "Henrys Fork"), 13046450: ("Fall River", "Henrys Fork"),
               13055300: ("Teton River", "Henrys Fork"), 13063600: ("Blackfoot River", "Snake River")}
+prefer_name = {}
+for r in csv.DictReader(open(TABLE, encoding="utf-8")):
+    m = re.match(r"^(.*?)\s+(NR|NEAR|AT|ABV|ABOVE|BLW|BELOW|BL|AB)", r.get("UsgsName") or "")
+    if m: prefer_name[int(r["Gage"])] = m.group(1).title().replace("'S", "s")
+for st, (tr, mn) in named_ends.items():
+    prefer_name[st] = mn
 for st, (tr, mn) in named_ends.items():
     c = confluence(tr, mn)
     if c: gxy[st] = c; src[st] = f"NHD confluence {tr} / {mn}"
@@ -90,6 +114,7 @@ for st, (tr, mn) in named_ends.items():
 node_xy = {}
 with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], "BasinId = 'snake_wd01'") as c:
     for nid, xy in c: node_xy[nid] = xy
+prefer_name.update({13050590: "Henrys Fork", 13055300: "Henrys Fork", 13057260: "Snake River"})
 for st, nid, why in ((13050590, "WRA_13836", "North Fork Teton mouth on the accounting network"), (13055300, "WRA_13837", "Teton forks mouth on the accounting network")):
     if st not in src and nid in node_xy: gxy[st] = node_xy[nid]; src[st] = f"{why} ({nid})"
 if 13058550 in gxy and 13057260 not in gxy: gxy[13057260] = gxy[13058550]; src[13057260] = "floodway mouth (node of 13058550)"
@@ -99,13 +124,13 @@ for oid, (shp, nm, fd, ft) in lines.items():
     e = shp.extent
     for gx in range(int(e.XMin // G), int(e.XMax // G) + 1):
         for gy in range(int(e.YMin // G), int(e.YMax // G) + 1): grid[(gx, gy)].append(oid)
-def snap(xy):
+def snap(xy, prefer=None):
     pt = arcpy.PointGeometry(arcpy.Point(*xy), sr_tm); best = None
     gx, gy = int(xy[0] // G), int(xy[1] // G)
     cand = {o for dx in (-1, 0, 1) for dy in (-1, 0, 1) for o in grid.get((gx + dx, gy + dy), [])}
     for o in cand:
         shp, nm, fd, ft = lines[o]
-        d = shp.distanceTo(pt) + (0 if nm else 150.0) + (300.0 if ft == 336 else 0.0)   # canals/ditches and unnamed lines last
+        d = shp.distanceTo(pt) + (0 if nm else 150.0) + (300.0 if ft == 336 else 0.0) + (100.0 if prefer and nm.lower() != prefer.lower() else 0.0)   # canals/ditches, unnamed and other streams last
         if d < 2500 and (best is None or d < best[0]): best = (d, o)
     return best
 def m_on(o, xy): return lines[o][0].measureOnLine(arcpy.Point(*xy))
@@ -141,13 +166,13 @@ for l in sorted(ind):
     rtype = {0: "gaged", 1: "computed outflow", 2: "record only"}.get(r["icf"], str(r["icf"]))
     if r["icf"] == 2: rows.append((l, nm, dn, ups, rtype, None, "record-only station: no reach line")); continue
     if dn not in gxy: rows.append((l, nm, dn, ups, rtype, None, f"downstream gage {dn} has no node")); continue
-    sd = snap(gxy[dn])
+    sd = snap(gxy[dn], prefer_name.get(dn))
     if sd is None: rows.append((l, nm, dn, ups, rtype, None, f"downstream gage {dn} not near NHD")); continue
     od = sd[1]; md = m_on(od, gxy[dn]); parts = []; notes = []
     if ups:
         for u in ups:
             if u not in gxy: notes.append(f"upstream gage {u} has no node"); continue
-            su = snap(gxy[u])
+            su = snap(gxy[u], prefer_name.get(u))
             if su is None: notes.append(f"upstream gage {u} not near NHD"); continue
             ou = su[1]; mu = m_on(ou, gxy[u])
             if ou == od: parts.append(clip(ou, mu, md)); continue
