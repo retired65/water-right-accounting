@@ -36,6 +36,21 @@ public sealed class ComputedCanalReturn
     public int ToReach { get; set; }
 }
 
+/// <summary>Network mode: an unmeasured turnout on a canal whose diversion follows from the measurements around it (found by the reach
+/// deriver): "between" = the measurement above it on its own canal (a head diversion record or a canal gage) less the gage below it;
+/// "into" = the gain of the measured canal it delivers into (gage below less gage above). Not below zero; the canal head's own
+/// diversion keeps the remainder. WD01 Crosscut: 16B = head - middle gage + South Branch Fall River gain across the Crosscut.</summary>
+public sealed class ComputedTurnout
+{
+    public string NodeId { get; set; } = "";
+    public int Station { get; set; }
+    public string Kind { get; set; } = "between";
+    public int PlusStn { get; set; }
+    public bool PlusIsDiversion { get; set; }
+    public int MinusStn { get; set; }
+    public int? ParentStn { get; set; }
+}
+
 public sealed class ReachGainModel
 {
     public int DownstreamGage { get; set; }
@@ -134,6 +149,8 @@ public class BasinConfiguration
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();
     public List<RightTransfer> RightTransfers { get; set; } = new();
+    /// <summary>Set by the reach deriver (network mode); see <see cref="ComputedTurnout"/>.</summary>
+    public List<ComputedTurnout> ComputedTurnouts { get; set; } = new();
     /// <summary>Network mode: reservoir evaporation computed as this legacy program does ("SNKWRA": SNKWRAPC 17-1/18-2 from the reservoir
     /// records' pan and precipitation and the IND area curves). Set by the reach deriver from <see cref="LegacyProgram"/>.</summary>
     public string? ReservoirEvaporationFrom { get; set; }

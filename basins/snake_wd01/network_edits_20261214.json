@@ -2773,6 +2773,52 @@
    "old": 14938,
    "new": 13049561,
    "why": "Cross Cut To Fall River is the Crosscut's Fall River portion 16B (combined group 16 with Fall River Canal 16A); its volume comes from the Crosscut split rule"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "GAGE_13050102",
+   "action": "add",
+   "x": 2691147.31,
+   "y": 1418349.36,
+   "why": "South Branch Fall River canal across the Crosscut (SNKWRAPC slots 42/43: 'S BRANCH FALL RIVER ABV/BLW XCUT'), positioned on the NHD South Branch Fall River Canal line and its unnamed continuation; 300 m above the crossing; no head on the Fall River on the graph (canal measurement)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "JCT_XCUT_SBRANCH",
+   "action": "add",
+   "x": 2691016.68,
+   "y": 1418120.66,
+   "why": "where the Crosscut delivers into the South Branch Fall River canal"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "GAGE_13050108",
+   "action": "add",
+   "x": 2690823.16,
+   "y": 1417867.8,
+   "why": "South Branch Fall River canal across the Crosscut (SNKWRAPC slots 42/43: 'S BRANCH FALL RIVER ABV/BLW XCUT'), positioned on the NHD South Branch Fall River Canal line and its unnamed continuation; below the crossing (the reach table calls it EAST TETON CANAL)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "SINK_SBRANCH_FALL_R",
+   "action": "add",
+   "x": 2690759.64,
+   "y": 1417425.3,
+   "why": "end of the South Branch Fall River canal as modelled"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "SBFR_E_1/2/3, SBFR_E_XCUT",
+   "action": "add",
+   "why": "canal edges (subtype 3): above gage -> crossing -> below gage -> sink, and DIV_15353 -> crossing"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_15353",
+   "field": "StationOrGageId",
+   "old": 15353,
+   "new": 13049561,
+   "why": "South Branch Fall River From Cross Cut is the second Fall River turnout of the Crosscut; legacy reports both as 16B (13049561). Station intentionally on two nodes (with DIV_14938)"
   }
  ]
 }

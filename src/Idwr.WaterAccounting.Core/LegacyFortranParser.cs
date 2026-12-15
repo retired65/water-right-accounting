@@ -295,6 +295,20 @@ public static partial class LegacyFortranParser
         {
             var df = new Dictionary<int, double>(flows.GetValueOrDefault(d, new())); // copy: estimated (negative-id) gages are written into it below
             var dd = divs.GetValueOrDefault(d, new());
+            if (basin is { ComputedTurnouts.Count: > 0 })
+            {
+                // network-mode turnouts from the measurements around them (all from the day's original values), the canal head keeps the rest
+                dd = new Dictionary<int, double>(dd); var orig = new Dictionary<int, double>(dd);
+                foreach (var t in basin.ComputedTurnouts)
+                {
+                    bool havePlus = t.PlusIsDiversion ? orig.ContainsKey(t.PlusStn) : df.ContainsKey(t.PlusStn);
+                    if (!havePlus || !df.ContainsKey(t.MinusStn)) continue;
+                    double plus = t.PlusIsDiversion ? orig[t.PlusStn] : df[t.PlusStn];
+                    double amt = Math.Max(0.0, plus - df[t.MinusStn]);
+                    if (t.ParentStn is int ps) { amt = Math.Min(amt, Math.Max(0.0, dd.GetValueOrDefault(ps))); dd[ps] = dd.GetValueOrDefault(ps) - amt; }
+                    dd[t.Station] = dd.GetValueOrDefault(t.Station) + amt;
+                }
+            }
             if (basin is { DiversionDerivations.Count: > 0 })
             {
                 dd = new Dictionary<int, double>(dd);

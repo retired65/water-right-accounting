@@ -4621,8 +4621,7 @@
         { "FromStn": 13061625, "SpecialRuleCode": 18, "ToStn": 13086000, "Note": "SWID 1895 right to Milner Low Lift, May 6-Oct 31, 3,011.1 AF" }
     ],
     "DiversionDerivations":  [
-        { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" },
-        { "ParentStn": 13049560, "ChildStn": 13049561, "ParentLessGage": 13050016, "PlusGageExcess": [ 13050108, 13050102 ], "Note": "Crosscut head: the water used before the canal passes below Fall River is the Fall River portion 16B, served by Fall River Canal 16A rights (SNKWRAPC 16-2)" }
+        { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" }
     ],
     "DefaultSlidingScale":  false,
     "LateSeasonResetMonth":  11,

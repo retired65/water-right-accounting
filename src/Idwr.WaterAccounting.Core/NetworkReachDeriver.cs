@@ -289,12 +289,71 @@ public static class NetworkReachDeriver
         report.AppendLine($"  {reaches.Count} reaches ending at measured nodes; {stnToReach.Count} stations placed ({placed} off the graph, by their legacy reach); outlet {(outlet is null ? "?" : Name(outlet))}");
         if (unplaced.Count > 0) report.AppendLine($"  {unplaced.Count} stations not placed: {string.Join(", ", unplaced.Take(15))}{(unplaced.Count > 15 ? ", ..." : "")}");
 
+        // ---- unmeasured turnouts on canals (accounting stations without records): a turnout delivering into a gaged canal takes that canal's
+        //      gain across the junction; one alone between two measurements on its own canal takes their difference. The canal head (the
+        //      first diversion record upstream) keeps the remainder. This is the network form of SNKWRAPC 16-2 (Crosscut 16B).
+        var turnouts = new List<ComputedTurnout>();
+        var acctSet = accountingStations.ToHashSet();
+        bool HasDiv(RiverNode n) => Stn(n) is int sd && diversionStations.Contains(sd);
+        bool HasFlow(RiverNode n) => Stn(n) is int sf && flowStations.Contains(sf);
+        RiverNode? UpMeasure(RiverNode n, RiverEdge? except, bool divOnly)
+        {
+            var q = new Queue<RiverNode>(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in n.IncomingEdges) if (e != except && IsCanal(e)) q.Enqueue(e.FromNode);
+            while (q.Count > 0)
+            {
+                var x = q.Dequeue();
+                if (!seen.Add(x.NodeId)) continue;
+                if (HasDiv(x) || (!divOnly && HasFlow(x))) return x;
+                foreach (var e in x.IncomingEdges) if (IsCanal(e)) q.Enqueue(e.FromNode);
+            }
+            return null;
+        }
+        RiverNode? DownFlow(RiverNode n, RiverEdge? only)
+        {
+            var q = new Queue<RiverNode>(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in n.OutgoingEdges) if ((only is null || e == only) && IsCanal(e)) q.Enqueue(e.ToNode);
+            while (q.Count > 0)
+            {
+                var x = q.Dequeue();
+                if (!seen.Add(x.NodeId)) continue;
+                if (HasFlow(x)) return x;
+                if (HasDiv(x) || (x is DiversionNode && Stn(x) is int sx && acctSet.Contains(sx))) return null;   // another diversion in between
+                foreach (var e in x.OutgoingEdges) if (IsCanal(e)) q.Enqueue(e.ToNode);
+            }
+            return null;
+        }
+        foreach (var t in topo.OfType<DiversionNode>())
+        {
+            if (Stn(t) is not int ts || !acctSet.Contains(ts) || HasDiv(t) || HasFlow(t) || t.IncomingEdges.Count == 0 || !t.IncomingEdges.All(IsCanal)) continue;
+            var head = UpMeasure(t, null, divOnly: true);
+            ComputedTurnout? ct = null;
+            foreach (var oe in t.OutgoingEdges.Where(IsCanal))   // "into": a junction on another canal with a gage above and below it
+            {
+                var j = oe.ToNode;
+                if (HasFlow(j) || HasDiv(j)) continue;
+                var above = UpMeasure(j, oe, divOnly: false); var below = DownFlow(j, null);
+                if (above is not null && below is not null && HasFlow(above) && !ReferenceEquals(above, t))
+                { ct = new ComputedTurnout { NodeId = t.NodeId, Station = ts, Kind = "into", PlusStn = Stn(below)!.Value, MinusStn = Stn(above)!.Value, ParentStn = head is null ? null : Stn(head) }; break; }
+            }
+            if (ct is null)
+            {
+                var up = UpMeasure(t, null, divOnly: false); var dn = t.OutgoingEdges.Count(IsCanal) == 1 ? DownFlow(t, t.OutgoingEdges.First(IsCanal)) : null;
+                if (up is not null && dn is not null)
+                    ct = new ComputedTurnout { NodeId = t.NodeId, Station = ts, Kind = "between", PlusStn = Stn(up)!.Value, PlusIsDiversion = HasDiv(up), MinusStn = Stn(dn)!.Value, ParentStn = head is null ? null : Stn(head) };
+            }
+            if (ct is null) continue;
+            turnouts.Add(ct);
+            report.AppendLine($"  turnout {t.NodeId} ({ts}): {(ct.Kind == "into" ? $"gain of the canal it feeds, {ct.PlusStn} - {ct.MinusStn}" : $"{(ct.PlusIsDiversion ? "head diversion" : "gage")} {ct.PlusStn} - gage {ct.MinusStn}")}{(ct.ParentStn is int pp ? $"; taken from canal head {pp}" : "")}");
+        }
+
         // ---- derived basin configuration (a copy; the legacy-mode basin.json is untouched)
         var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
         b.Reaches = reaches;
         b.GainAveragingDays = avgDays;
         b.ComputedCanalReturns = channels;
+        b.ComputedTurnouts = turnouts;
         b.StationToReach = stnToReach;
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();

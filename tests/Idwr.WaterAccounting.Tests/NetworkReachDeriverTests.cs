@@ -100,4 +100,36 @@ public class NetworkReachDeriverTests
         var outlet = reaches.Single(x => x.DownstreamGageStn == 5300);
         Assert.Equal(new[] { 5100, 5200 }, new[] { outlet.UpstreamGageStn }.Concat(outlet.TributaryInflowStns).OrderBy(x => x));
     }
+    [Fact]
+    public void Derive_UnmeasuredCanalTurnouts_TakeTheDifferenceOfTheMeasurementsAroundThem()
+    {
+        // river gage -> junction -> outlet gage; a canal leaves at the junction: measured head -> turnout A -> canal gage -> turnout B -> end gage,
+        // and turnout B also delivers into a second canal measured above and below the delivery (Crosscut 16B in network form)
+        var net = new RiverNetwork();
+        net.AddNode(new HeadwaterInflowNode { NodeId = "SRC", Name = "Source", GageId = 0 });
+        net.AddNode(new StreamGageNode { NodeId = "G_UP", Name = "Up", GageId = 7000 });
+        net.AddNode(new DiversionNode { NodeId = "HEAD", Name = "Canal head", StationId = 7100 });
+        net.AddNode(new StreamGageNode { NodeId = "G_OUT", Name = "Outlet", GageId = 7900, IsOutlet = true });
+        net.AddNode(new DiversionNode { NodeId = "T_A", Name = "Turnout A", StationId = 7101 });
+        net.AddNode(new StreamGageNode { NodeId = "G_MID", Name = "Canal middle", GageId = 7110 });
+        net.AddNode(new DiversionNode { NodeId = "T_B", Name = "Turnout B", StationId = 7101 });
+        net.AddNode(new StreamGageNode { NodeId = "G_END", Name = "Canal end", GageId = 7120 });
+        net.AddNode(new StreamGageNode { NodeId = "G_SB_UP", Name = "Second canal above", GageId = 7200 });
+        net.AddNode(new ConfluenceNode { NodeId = "J_SB", Name = "Second canal at delivery" });
+        net.AddNode(new StreamGageNode { NodeId = "G_SB_DN", Name = "Second canal below", GageId = 7210 });
+        net.AddNode(new StreamGageNode { NodeId = "SINK_SB", Name = "Sink second canal", GageId = 0 });
+        net.AddNode(new StreamGageNode { NodeId = "SINK_END", Name = "Sink canal end", GageId = 0 });
+        net.Connect("SRC", "G_UP"); net.Connect("G_UP", "HEAD"); net.Connect("HEAD", "G_OUT");
+        net.Connect("HEAD", "T_A", reachSubtype: 3); net.Connect("T_A", "G_MID", reachSubtype: 3); net.Connect("G_MID", "T_B", reachSubtype: 3);
+        net.Connect("T_B", "G_END", reachSubtype: 3); net.Connect("G_END", "SINK_END", reachSubtype: 3);
+        net.Connect("G_SB_UP", "J_SB", reachSubtype: 3); net.Connect("T_B", "J_SB", reachSubtype: 3); net.Connect("J_SB", "G_SB_DN", reachSubtype: 3); net.Connect("G_SB_DN", "SINK_SB", reachSubtype: 3);
+        var basin = new BasinConfiguration { BasinId = "turnouts", ReachTopology = "graph" };
+        var r = NetworkReachDeriver.Derive(basin, net, new HashSet<int> { 7000, 7900, 7110, 7120, 7200, 7210 }, new HashSet<int> { 7100 },
+            new Dictionary<int, double> { [7000] = 1000, [7900] = 800 }, new[] { 7100, 7101 });
+
+        var t = r.Basin.ComputedTurnouts.ToDictionary(x => x.NodeId);
+        Assert.Equal(2, t.Count);
+        Assert.Equal(("between", 7100, true, 7110, (int?)7100), (t["T_A"].Kind, t["T_A"].PlusStn, t["T_A"].PlusIsDiversion, t["T_A"].MinusStn, t["T_A"].ParentStn));
+        Assert.Equal(("into", 7210, 7200, (int?)7100), (t["T_B"].Kind, t["T_B"].PlusStn, t["T_B"].MinusStn, t["T_B"].ParentStn));
+    }
 }

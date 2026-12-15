@@ -495,7 +495,7 @@ DIV_13084690,Amalgamated Sugar,snake_wd01,3,Diversion,1,13084690,0.0,0,2515531.2
 WRA_15258,Gem State Dam,snake_wd01,6,StreamGage,1,15258,0.0,0,2653718.63,1359574.57,Measured,,1.0000,0,0.0000,0
 WRA_15267,Sink 15267,snake_wd01,6,StreamGage,1,15267,0.0,1,2648322.40,1338666.25,Measured,,1.0000,0,0.0000,0
 GAGE_13058520,Willow Creek Floodway,snake_wd01,6,StreamGage,1,13058520,0.0,0,2668277.31,1377157.09,Measured,,1.0000,0,0.0000,0
-DIV_15353,South Branch Fall River From Cross Cut,snake_wd01,3,Diversion,1,15353,0.0,0,2691009.95,1418125.44,Measured,,1.0000,0,0.0000,0
+DIV_15353,South Branch Fall River From Cross Cut,snake_wd01,3,Diversion,1,13049561,0.0,0,2691009.95,1418125.44,Measured,,1.0000,0,0.0000,0
 JCT_DIV_13048050,Orme River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2716171.04,1432850.95,Measured,,1.0000,,0.0000,0
 JCT_DIV_13047900,Boom Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2719020.24,1433376.02,Measured,,1.0000,,0.0000,0
 JCT_DIV_13047681,Conant Creek River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2722160.82,1425814.31,Measured,,1.0000,,0.0000,0
@@ -540,3 +540,7 @@ JCT_DIV_13062504,Wadsworth (32A) River Turnout,snake_wd01,5,Confluence,1,,0.0,0,
 DIV_13062504,Wadsworth (32A),snake_wd01,3,Diversion,1,13062504,0.0,0,2631811.50,1334193.30,Measured,,1.0000,,0.0000,0
 JCT_DIV_13046086,L Fransen (11B) River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2699979.39,1431262.53,Measured,,1.0000,,0.0000,0
 DIV_13046086,L Fransen (11B),snake_wd01,3,Diversion,1,13046086,0.0,0,2699984.30,1431258.60,Measured,,1.0000,,0.0000,0
+GAGE_13050102,S Branch Fall River abv Crosscut,snake_wd01,6,StreamGage,1,13050102,0.0,0,2691147.31,1418349.36,Measured,,1.0000,,0.0000,0
+JCT_XCUT_SBRANCH,South Branch Fall River at Crosscut,snake_wd01,5,Confluence,1,,0.0,0,2691016.68,1418120.66,Measured,,1.0000,,0.0000,0
+GAGE_13050108,S Branch Fall River blw Crosscut (East Teton Canal),snake_wd01,6,StreamGage,1,13050108,0.0,0,2690823.16,1417867.80,Measured,,1.0000,,0.0000,0
+SINK_SBRANCH_FALL_R,Sink South Branch Fall River Canal,snake_wd01,6,StreamGage,1,,0.0,0,2690759.64,1417425.30,Measured,,1.0000,,0.0000,0

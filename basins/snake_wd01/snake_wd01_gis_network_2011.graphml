@@ -441,6 +441,29 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="GAGE_13050102">
+      <data key="d_label">S Branch Fall River abv Crosscut</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">0</data>
+      <data key="d_id">13050102</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">17</data>
+      <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
+      <data key="d_nhd">South Branch Fall River Canal</data>
+      <data key="d_x">2691147.31</data>
+      <data key="d_y">1418349.36</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1004.92" y="472.14"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">S Branch Fall River abv Crosscut</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="RES_13010500">
       <data key="d_label">Jackson Lake</data>
       <data key="d_type">ReservoirNode</data>
@@ -819,7 +842,7 @@
       <data key="d_y">1417908.49</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1007.03" y="474.10"/>
+          <y:Geometry height="18.0" width="18.0" x="1017.03" y="484.10"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">H Bischoff</y:NodeLabel>
@@ -2718,7 +2741,7 @@
       <data key="d_y">1416821.19</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1025.44" y="488.93"/>
+          <y:Geometry height="18.0" width="18.0" x="1055.44" y="518.93"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Siddoway</y:NodeLabel>
@@ -5485,7 +5508,7 @@
       <data key="d_id">13049560</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CanalDelivery CreditHead head; DiversionDerivation parent of 13049561</data>
+      <data key="d_rules">CanalDelivery CreditHead head</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">17</data>
       <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
@@ -5787,7 +5810,7 @@
       <data key="d_id">13049561</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">DiversionDerivation child of 13049560; CombinedGroup 16 (16B)</data>
+      <data key="d_rules">CombinedGroup 16 (16B)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">17</data>
       <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
@@ -5888,7 +5911,7 @@
       <data key="d_y">1422927.29</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1061.02" y="511.77"/>
+          <y:Geometry height="18.0" width="18.0" x="1121.02" y="571.77"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Farmers Friend Canal</y:NodeLabel>
@@ -5903,7 +5926,6 @@
       <data key="d_id">13050016</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">DiversionDerivation gage for 13049561</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">17</data>
       <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
@@ -5912,7 +5934,7 @@
       <data key="d_y">1422186.26</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1127.75" y="575.07"/>
+          <y:Geometry height="18.0" width="18.0" x="1057.75" y="505.07"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Below Fall River  S</y:NodeLabel>
@@ -6051,7 +6073,7 @@
       <data key="d_y">1421975.84</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1137.19" y="596.00"/>
+          <y:Geometry height="18.0" width="18.0" x="1127.19" y="586.00"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Twin Groves</y:NodeLabel>
@@ -6063,18 +6085,19 @@
       <data key="d_label">South Branch Fall River From Cross Cut</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">13</data>
-      <data key="d_id">15353</data>
+      <data key="d_id">13049561</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 16 (16B)</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">18</data>
-      <data key="d_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="d_lreach">17</data>
+      <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
       <data key="d_nhd">South Branch Fall River Canal</data>
       <data key="d_x">2691009.95</data>
       <data key="d_y">1418125.44</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1044.31" y="513.13"/>
+          <y:Geometry height="18.0" width="18.0" x="1104.31" y="573.13"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">South Branch Fall River From Cross Cut</y:NodeLabel>
@@ -6215,11 +6238,34 @@
       <data key="d_y">1417609.10</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1056.02" y="525.43"/>
+          <y:Geometry height="18.0" width="18.0" x="1026.02" y="495.43"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Near Newdale</y:NodeLabel>
           <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="JCT_XCUT_SBRANCH">
+      <data key="d_label">South Branch Fall River at Crosscut</data>
+      <data key="d_type">ConfluenceNode</data>
+      <data key="d_reach">0</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">18</data>
+      <data key="d_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="d_nhd">South Branch Fall River Canal</data>
+      <data key="d_x">2691016.68</data>
+      <data key="d_y">1418120.66</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1134.34" y="603.15"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">South Branch Fall River at Crosscut</y:NodeLabel>
+          <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -6285,7 +6331,7 @@
       <data key="d_y">1420884.10</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1092.00" y="570.86"/>
+          <y:Geometry height="18.0" width="18.0" x="1032.00" y="510.86"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Egin</y:NodeLabel>
@@ -6329,11 +6375,34 @@
       <data key="d_y">1417510.42</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1106.62" y="575.87"/>
+          <y:Geometry height="18.0" width="18.0" x="1146.62" y="615.87"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Discharge 15116</y:NodeLabel>
           <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="GAGE_13050108">
+      <data key="d_label">S Branch Fall River blw Crosscut (East Teton Canal)</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">0</data>
+      <data key="d_id">13050108</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">17</data>
+      <data key="d_lname">AB FALLS R TO ST ANTHONY</data>
+      <data key="d_nhd">Crosscut Canal</data>
+      <data key="d_x">2690823.16</data>
+      <data key="d_y">1417867.80</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1183.48" y="654.28"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">S Branch Fall River blw Crosscut (East Teton Canal)</y:NodeLabel>
+          <y:Shape type="diamond"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -6424,7 +6493,7 @@
       <data key="d_y">1420567.92</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1008.73" y="492.27"/>
+          <y:Geometry height="18.0" width="18.0" x="1048.73" y="532.27"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Saint Anthony Union Feeder</y:NodeLabel>
@@ -6447,11 +6516,33 @@
       <data key="d_y">1417305.11</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1117.28" y="586.78"/>
+          <y:Geometry height="18.0" width="18.0" x="1157.28" y="626.78"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Discharge</y:NodeLabel>
           <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="SINK_SBRANCH_FALL_R">
+      <data key="d_label">Sink South Branch Fall River Canal</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">0</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">18</data>
+      <data key="d_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="d_x">2690759.64</data>
+      <data key="d_y">1417425.30</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1193.20" y="666.25"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Sink South Branch Fall River Canal</y:NodeLabel>
+          <y:Shape type="diamond"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -6563,7 +6654,7 @@
       <data key="d_y">1416736.48</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1146.37" y="619.31"/>
+          <y:Geometry height="18.0" width="18.0" x="1206.37" y="679.31"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Near St Anthony Id</y:NodeLabel>
@@ -6679,7 +6770,7 @@
       <data key="d_y">1414888.47</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1022.55" y="507.53"/>
+          <y:Geometry height="18.0" width="18.0" x="1082.55" y="567.53"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Wilford</y:NodeLabel>
@@ -6795,7 +6886,7 @@
       <data key="d_y">1414510.01</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1038.82" y="529.21"/>
+          <y:Geometry height="18.0" width="18.0" x="1008.82" y="499.21"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Teton Irrigation</y:NodeLabel>
@@ -6890,7 +6981,7 @@
       <data key="d_y">1414171.12</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1046.80" y="540.72"/>
+          <y:Geometry height="18.0" width="18.0" x="1016.80" y="510.72"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">B Parkinson Exchange Well</y:NodeLabel>
@@ -6935,7 +7026,7 @@
       <data key="d_y">1414166.47</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1095.51" y="590.74"/>
+          <y:Geometry height="18.0" width="18.0" x="1055.51" y="550.74"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">V Schwendiman Exchange Well</y:NodeLabel>
@@ -7003,7 +7094,7 @@
       <data key="d_y">1414133.13</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1115.13" y="610.89"/>
+          <y:Geometry height="18.0" width="18.0" x="1095.13" y="590.89"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">M Parkinson Exchange Well</y:NodeLabel>
@@ -7070,7 +7161,7 @@
       <data key="d_y">1414208.45</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1081.60" y="580.56"/>
+          <y:Geometry height="18.0" width="18.0" x="1031.60" y="530.56"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Pioneer</y:NodeLabel>
@@ -7159,7 +7250,7 @@
       <data key="d_y">1413948.60</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1020.84" y="521.71"/>
+          <y:Geometry height="18.0" width="18.0" x="1080.84" y="581.71"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Stewart</y:NodeLabel>
@@ -7254,7 +7345,7 @@
       <data key="d_y">1413401.73</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="997.33" y="504.14"/>
+          <y:Geometry height="18.0" width="18.0" x="1037.33" y="544.14"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Nf Teton River</y:NodeLabel>
@@ -7345,7 +7436,7 @@
       <data key="d_y">1412857.39</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1021.92" y="536.57"/>
+          <y:Geometry height="18.0" width="18.0" x="991.92" y="506.57"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Pincock Garner</y:NodeLabel>
@@ -7368,7 +7459,7 @@
       <data key="d_y">1413391.38</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1054.20" y="564.19"/>
+          <y:Geometry height="18.0" width="18.0" x="1104.20" y="614.19"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">B Leavitt</y:NodeLabel>
@@ -7479,7 +7570,7 @@
       <data key="d_y">1413383.93</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1124.15" y="634.22"/>
+          <y:Geometry height="18.0" width="18.0" x="1114.15" y="624.22"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">N Birch</y:NodeLabel>
@@ -7548,7 +7639,7 @@
       <data key="d_y">1412058.98</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1030.57" y="550.12"/>
+          <y:Geometry height="18.0" width="18.0" x="1010.57" y="530.12"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Bigler Slough</y:NodeLabel>
@@ -7572,7 +7663,7 @@
       <data key="d_y">1413373.55</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1134.09" y="644.27"/>
+          <y:Geometry height="18.0" width="18.0" x="1124.09" y="634.27"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">D Bott Exchange Well</y:NodeLabel>
@@ -7620,7 +7711,7 @@
       <data key="d_y">1411576.97</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1039.72" y="562.26"/>
+          <y:Geometry height="18.0" width="18.0" x="1019.72" y="542.26"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Woodmansee Johnson</y:NodeLabel>
@@ -7644,7 +7735,7 @@
       <data key="d_y">1413355.65</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1143.94" y="654.35"/>
+          <y:Geometry height="18.0" width="18.0" x="1133.94" y="644.35"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">C Hoopes Exchange Well</y:NodeLabel>
@@ -7688,7 +7779,7 @@
       <data key="d_y">1411286.33</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1007.91" y="533.55"/>
+          <y:Geometry height="18.0" width="18.0" x="1037.91" y="563.55"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Mccormick Rowe</y:NodeLabel>
@@ -7711,7 +7802,7 @@
       <data key="d_y">1413219.34</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1092.42" y="604.96"/>
+          <y:Geometry height="18.0" width="18.0" x="1052.42" y="564.96"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Pincock Byington</y:NodeLabel>
@@ -7779,7 +7870,7 @@
       <data key="d_y">1413097.95</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1081.93" y="595.50"/>
+          <y:Geometry height="18.0" width="18.0" x="1091.93" y="605.50"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">B Hollist</y:NodeLabel>
@@ -7850,7 +7941,7 @@
       <data key="d_y">1410155.44</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="985.96" y="518.59"/>
+          <y:Geometry height="18.0" width="18.0" x="1045.96" y="578.59"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Hoopes Bros Exchange Well</y:NodeLabel>
@@ -7873,7 +7964,7 @@
       <data key="d_y">1412900.79</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1109.20" y="626.37"/>
+          <y:Geometry height="18.0" width="18.0" x="1079.20" y="596.37"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Teton Island Feeder</y:NodeLabel>
@@ -7921,7 +8012,7 @@
       <data key="d_y">1410104.28</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1045.97" y="578.81"/>
+          <y:Geometry height="18.0" width="18.0" x="1085.97" y="618.81"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Ehco Ranch Exchange Well</y:NodeLabel>
@@ -7988,7 +8079,7 @@
       <data key="d_y">1410685.27</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1066.68" y="596.23"/>
+          <y:Geometry height="18.0" width="18.0" x="1106.68" y="636.23"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R Ricks River Turnout</y:NodeLabel>
@@ -8011,7 +8102,7 @@
       <data key="d_y">1412028.16</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1005.79" y="550.25"/>
+          <y:Geometry height="18.0" width="18.0" x="985.79" y="530.25"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Near Sugar City Id</y:NodeLabel>
@@ -8057,7 +8148,7 @@
       <data key="d_y">1408097.60</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="985.87" y="537.74"/>
+          <y:Geometry height="18.0" width="18.0" x="995.87" y="547.74"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">City Of Rexburg River Turnout</y:NodeLabel>
@@ -8080,7 +8171,7 @@
       <data key="d_y">1409955.26</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1075.75" y="609.48"/>
+          <y:Geometry height="18.0" width="18.0" x="1115.75" y="649.48"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R Ricks</y:NodeLabel>
@@ -8150,7 +8241,7 @@
       <data key="d_y">1407183.86</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1014.56" y="571.80"/>
+          <y:Geometry height="18.0" width="18.0" x="1004.56" y="561.80"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Dl&amp;R Ard Exchange Well</y:NodeLabel>
@@ -8173,7 +8264,7 @@
       <data key="d_y">1408878.75</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1029.59" y="574.26"/>
+          <y:Geometry height="18.0" width="18.0" x="1019.59" y="564.26"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">City Of Rexburg</y:NodeLabel>
@@ -8196,7 +8287,7 @@
       <data key="d_y">1411440.58</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1038.66" y="592.87"/>
+          <y:Geometry height="18.0" width="18.0" x="1028.66" y="582.87"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Roxana</y:NodeLabel>
@@ -8241,7 +8332,7 @@
       <data key="d_y">1407178.89</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1054.29" y="611.83"/>
+          <y:Geometry height="18.0" width="18.0" x="1044.29" y="601.83"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Hink Inc Exchange Well</y:NodeLabel>
@@ -8311,7 +8402,7 @@
       <data key="d_y">1407212.82</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1073.88" y="631.68"/>
+          <y:Geometry height="18.0" width="18.0" x="1063.88" y="621.68"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">T Brunson</y:NodeLabel>
@@ -8381,7 +8472,7 @@
       <data key="d_y">1407278.26</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1093.57" y="651.38"/>
+          <y:Geometry height="18.0" width="18.0" x="1083.57" y="641.38"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">J S Wright</y:NodeLabel>
@@ -8452,7 +8543,7 @@
       <data key="d_y">1407232.68</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1111.92" y="671.59"/>
+          <y:Geometry height="18.0" width="18.0" x="1101.92" y="661.59"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R&amp;J Brown Exchange Well</y:NodeLabel>
@@ -8522,7 +8613,7 @@
       <data key="d_y">1406490.80</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="985.84" y="554.89"/>
+          <y:Geometry height="18.0" width="18.0" x="975.84" y="544.89"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Rexburg Irrigation</y:NodeLabel>
@@ -16794,8 +16885,8 @@
       <data key="e_lag">11</data>
       <data key="e_eff">1.0000</data>
       <data key="e_type">canal</data>
-      <data key="e_lreach">18</data>
-      <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="e_lreach">17</data>
+      <data key="e_lname">AB FALLS R TO ST ANTHONY</data>
       <data key="e_nhd">Crosscut Canal</data>
       <data key="e_main">true</data>
       <data key="e_edgegraphics">
@@ -16813,7 +16904,7 @@
       <data key="e_lreach">18</data>
       <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
       <data key="e_nhd">Crosscut Canal</data>
-      <data key="e_main">true</data>
+      <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
           <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
@@ -21360,6 +21451,70 @@
       <data key="e_lreach">30</data>
       <data key="e_lname">ASHTON TO AB FALLS RIVER</data>
       <data key="e_main">false</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="SBFR_E_1" source="GAGE_13050102" target="JCT_XCUT_SBRANCH">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_lreach">18</data>
+      <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="e_nhd">South Branch Fall River Canal</data>
+      <data key="e_main">true</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="SBFR_E_2" source="JCT_XCUT_SBRANCH" target="GAGE_13050108">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_lreach">18</data>
+      <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="e_nhd">Crosscut Canal</data>
+      <data key="e_main">true</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="SBFR_E_3" source="GAGE_13050108" target="SINK_SBRANCH_FALL_R">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_lreach">18</data>
+      <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="e_nhd">Crosscut Canal</data>
+      <data key="e_main">false</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="SBFR_E_XCUT" source="DIV_15353" target="JCT_XCUT_SBRANCH">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_lreach">18</data>
+      <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
+      <data key="e_nhd">South Branch Fall River Canal</data>
+      <data key="e_main">true</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
           <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>

@@ -495,7 +495,7 @@ node,DIV_13084690,9,MINIDOKA TO MILNER,station (.DPL),Snake River
 node,WRA_15258,31,WILLOW CRK TO SHELLEY,nearest traced reach (8 m),Snake River
 node,WRA_15267,0,,,Blackfoot River
 node,GAGE_13058520,25,NR RIRIE TO FDWY NR UCON,reach gage,Ririe Outlet Canal
-node,DIV_15353,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1038 m),South Branch Fall River Canal
+node,DIV_15353,17,AB FALLS R TO ST ANTHONY,station (.DPL),South Branch Fall River Canal
 node,JCT_DIV_13048050,16,ABV YELLOW TO CHESTER,nearest traced reach (0 m),Fall River
 node,JCT_DIV_13047900,16,ABV YELLOW TO CHESTER,nearest traced reach (0 m),Fall River
 node,JCT_DIV_13047681,0,,,Conant Creek
@@ -540,6 +540,10 @@ node,JCT_DIV_13062504,22,AT BLKFOOT TO BLW BLKFT,nearest traced reach (21 m),Wea
 node,DIV_13062504,22,AT BLKFOOT TO BLW BLKFT,station (.DPL),Wearyrick Ditch
 node,JCT_DIV_13046086,30,ASHTON TO AB FALLS RIVER,nearest traced reach (1160 m),
 node,DIV_13046086,30,ASHTON TO AB FALLS RIVER,station (.DPL),
+node,GAGE_13050102,17,AB FALLS R TO ST ANTHONY,"record-only gage, added to reach 17",South Branch Fall River Canal
+node,JCT_XCUT_SBRANCH,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1030 m),South Branch Fall River Canal
+node,GAGE_13050108,17,AB FALLS R TO ST ANTHONY,"record-only gage, added to reach 17",Crosscut Canal
+node,SINK_SBRANCH_FALL_R,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (925 m),
 edge,WRA_E_2,21,LORENZO TO MENAN,nearest traced reach (285 m),Snake River
 edge,WRA_E_3,21,LORENZO TO MENAN,nearest traced reach (2 m),Snake River
 edge,WRA_E_4,5,MENAN TO NR IDAHO FALLS,nearest traced reach (34 m),Snake River
@@ -810,7 +814,7 @@ edge,WRA_E_306,9,MINIDOKA TO MILNER,end nodes' legacy reach,Milner Gooding Canal
 edge,WRA_E_307,0,,,Milner Gooding Canal
 edge,WRA_E_309,9,MINIDOKA TO MILNER,nearest traced reach (79 m),North Side Main Canal
 edge,WRA_E_310,0,,,
-edge,WRA_E_312,18,AB S LEIGH TO ST ANTHONY,downstream node's legacy reach,Crosscut Canal
+edge,WRA_E_312,17,AB FALLS R TO ST ANTHONY,end nodes' legacy reach,Crosscut Canal
 edge,WRA_E_313,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (725 m),Crosscut Canal
 edge,WRA_E_315,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (332 m),Crosscut Canal
 edge,WRA_E_316,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (133 m),Crosscut Canal
@@ -1100,3 +1104,7 @@ edge,WRA_E_422_J13062504,22,AT BLKFOOT TO BLW BLKFT,nearest traced reach (111 m)
 edge,STUB_DIV_13062504,22,AT BLKFOOT TO BLW BLKFT,nearest traced reach (20 m),Wearyrick Ditch
 edge,WRA_E_382_J13046086,30,ASHTON TO AB FALLS RIVER,nearest traced reach (1051 m),
 edge,STUB_DIV_13046086,30,ASHTON TO AB FALLS RIVER,nearest traced reach (1164 m),
+edge,SBFR_E_1,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1000 m),South Branch Fall River Canal
+edge,SBFR_E_2,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1069 m),Crosscut Canal
+edge,SBFR_E_3,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (970 m),Crosscut Canal
+edge,SBFR_E_XCUT,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1034 m),South Branch Fall River Canal
