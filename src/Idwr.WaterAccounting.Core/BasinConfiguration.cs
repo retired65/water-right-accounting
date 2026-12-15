@@ -73,6 +73,23 @@ public record RightRateSchedule(int Station, int SpecialRuleCode, List<RateStep>
 /// Low Lift, SNKWRAPC 29-3 / 37-1 part 8).</summary>
 public record RightTransfer(int FromStn, int SpecialRuleCode, int ToStn, string Note = "");
 
+/// <summary>One measured headgate whose water rights belong to two parties, reported as two diversions (network mode; WD01 Reservation
+/// Canal, WD01 manual 10.8 / SNKWRAPC 36-1 part 4). Natural flow goes to the head's rights in priority order, the split part's rights ahead
+/// of the capped part's at the same priority (the junior non-Tribal 260 cfs is delivered before the Tribal 390 cfs). The capped part
+/// (<see cref="HeadStation"/>) takes the next <see cref="CapCfs"/> of the diversion; the split part (<see cref="SplitStation"/>) takes the
+/// rest, including any storage beyond the cap. The capped part's volume is counted at <see cref="CappedVolumeGage"/> less the split part's
+/// delivery (the Tribal 100,000 AF counted at the Drop). Once the capped rights reach their volume, the whole diversion is the split part's.</summary>
+public sealed class DiversionSplitRule
+{
+    public int HeadStation { get; set; }
+    public int SplitStation { get; set; }
+    /// <summary>Rights of the head station that belong to the capped part, as "yyyy-MM-dd:cfs".</summary>
+    public List<string> CappedRights { get; set; } = new();
+    public double CapCfs { get; set; }
+    public int? CappedVolumeGage { get; set; }
+    public string? Note { get; set; }
+}
+
 public sealed class CanalDeliveryRule
 {
     public string Mode { get; set; } = "CreditHead";
@@ -151,6 +168,8 @@ public class BasinConfiguration
     public Dictionary<int, int> GageAliases { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
+    /// <summary>Network mode: headgates split between two parties' rights (see <see cref="DiversionSplitRule"/>).</summary>
+    public List<DiversionSplitRule> DiversionSplits { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();
     public List<RightTransfer> RightTransfers { get; set; } = new();
     /// <summary>Set by the reach deriver (network mode); see <see cref="ComputedTurnout"/>.</summary>

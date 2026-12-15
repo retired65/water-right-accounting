@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Data.OleDb;
 using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
@@ -97,6 +98,69 @@ public static class UnifiedAccountingEngine
                 double branched = rule.BranchedAboveGage is int g ? Math.Max(0.0, div.GetValueOrDefault(rule.HeadStation) - flow.GetValueOrDefault(g)) : 0.0;
                 double c = Math.Min(delivered + branched, Unmet(rule.HeadStation));
                 if (c > 0.0) supplyByStation[rule.HeadStation] = supplyByStation.GetValueOrDefault(rule.HeadStation) + c;
+            }
+        }
+    }
+
+    /// <summary>Network-mode headgate splits (<see cref="BasinConfiguration.DiversionSplits"/>), applied after the day's allocation: the head's
+    /// measured diversion and natural flow are divided between the capped part (head station) and the split part, and the rights' volume
+    /// counters are reset to the split (the capped part's counted at its volume gage less the split part's delivery).</summary>
+    public static void ApplyDiversionSplits(BasinConfiguration basin, IReadOnlyList<WaterRight> rights, IReadOnlyList<DailyReachObservation> obs,
+        Dictionary<int, double> natByStation, IReadOnlyDictionary<string, double> cumBefore, Dictionary<string, double> cum, DateOnly day)
+    {
+        const double C = LegacyFortranParser.CfsToAf;
+        var lagByReach = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.OutletLagDays);
+        foreach (var sp in basin.DiversionSplits)
+        {
+            string hk = $"STN_{sp.HeadStation}", sk = $"STN_{sp.SplitStation}";
+            double div = obs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == hk).Sum(kv => kv.Value);
+            if (div <= 0.0) continue;
+            int lag = lagByReach.GetValueOrDefault(basin.StationToReach.GetValueOrDefault(sp.HeadStation));
+            bool IsCapped(WaterRight w) => sp.CappedRights.Any(s =>
+            {
+                var p = s.Split(':');
+                return p.Length == 2 && DateOnly.TryParse(p[0], CultureInfo.InvariantCulture, out var pd) && pd == w.PriorityDate
+                    && double.TryParse(p[1], NumberStyles.Any, CultureInfo.InvariantCulture, out double cfs) && Math.Abs(cfs - w.MaxRateCfs) < 0.01;
+            });
+            var head = rights.Where(w => w.OwnerName == hk && !w.IsStorageRight && w.IsActiveOnDate(day.AddDays(-lag)))
+                .OrderBy(w => w.PriorityDate).ThenBy(w => IsCapped(w) ? 1 : 0).ToList();
+            // natural flow to the head's rights in priority order, the split part's first at an equal priority
+            double rest = natByStation.GetValueOrDefault(sp.HeadStation), nSplit = 0.0, nCap = 0.0;
+            var take = new Dictionary<WaterRight, double>(ReferenceEqualityComparer.Instance);
+            foreach (var w in head)
+            {
+                double t = Math.Min(rest, Math.Min(w.MaxRateCfs * C, WaterRightAllocator.RemainingSeasonalCapAf(w, cumBefore)));
+                if (t <= 0.0) continue;
+                take[w] = t; rest -= t;
+                if (IsCapped(w)) nCap += t; else nSplit += t;
+            }
+            nSplit += Math.Max(0.0, rest);
+            // the capped part takes the next CapCfs of the diversion; when its rights have reached their volume, the split part takes it all
+            bool capOpen = head.Any(w => IsCapped(w) && WaterRightAllocator.RemainingSeasonalCapAf(w, cumBefore) > 0.5);
+            double capDiv = capOpen ? Math.Min(sp.CapCfs * C, Math.Max(0.0, div - nSplit)) : 0.0;
+            if (!capOpen) { nSplit += nCap; nCap = 0.0; }
+            nCap = Math.Min(nCap, capDiv);
+            double splitDiv = div - capDiv;
+            bool placed = false;
+            foreach (var o in obs)
+                if (o.MeasuredDiversionsAf.ContainsKey(hk))
+                {
+                    o.MeasuredDiversionsAf[hk] = placed ? 0.0 : capDiv;
+                    if (!placed) o.MeasuredDiversionsAf[sk] = o.MeasuredDiversionsAf.GetValueOrDefault(sk) + splitDiv;
+                    placed = true;
+                }
+            natByStation[sp.HeadStation] = nCap;
+            natByStation[sp.SplitStation] = natByStation.GetValueOrDefault(sp.SplitStation) + Math.Min(nSplit, splitDiv);
+            // volume counters: the split part's rights count their natural flow; the capped part's count at the volume gage less the split
+            // part's delivery (the Tribal volume at the Drop), or its natural flow without a gage
+            double gageAf = sp.CappedVolumeGage is int vg ? obs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"FLOW_{vg}").Sum(kv => kv.Value) : 0.0;
+            double capVol = sp.CappedVolumeGage is int ? Math.Max(0.0, gageAf - splitDiv) : nCap;
+            foreach (var w in head)
+            {
+                if (WaterRightAllocator.SeasonalCapKey(w) is not string key) continue;
+                double add = IsCapped(w) ? (capOpen ? Math.Min(capVol, WaterRightAllocator.RemainingSeasonalCapAf(w, cumBefore)) : 0.0) : take.GetValueOrDefault(w);
+                if (IsCapped(w)) capVol -= add;
+                cum[key] = cumBefore.GetValueOrDefault(key) + add;
             }
         }
     }
@@ -360,6 +424,7 @@ public static class UnifiedAccountingEngine
                 if (insAf > 0) cumulativeRightVolAf["RES_JR_4"] = cumulativeRightVolAf.GetValueOrDefault("RES_JR_4") - insAf;
             }
 
+            var cumBeforeSplit = basin.DiversionSplits.Count > 0 ? new Dictionary<string, double>(cumulativeRightVolAf) : null;
             var nfResult = solverMode == SolverMode.Iterative
                 ? WaterRightAllocator.AllocateIterative(rights, adjustedObs, reachGains, returnCalc, maxReach, network: network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode)
                 : WaterRightAllocator.AllocateDailyNaturalFlow(rights, adjustedObs, reachGains, maxReach, network, currentDate: d, cumulativeRightVolumeAf: cumulativeRightVolAf, basin: basin, reachLossMode: reachLossMode);
@@ -439,6 +504,7 @@ public static class UnifiedAccountingEngine
                         if (pool.LastOrDefault() is { } unc) unc.Balance += removed;
                     }
                 }
+            if (cumBeforeSplit is not null) ApplyDiversionSplits(basin, rights, obsList, nfResult.AllocatedByStationAf, cumBeforeSplit, cumulativeRightVolAf, d);
             if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf, canalLossAf);
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,

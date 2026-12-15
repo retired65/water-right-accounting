@@ -4607,6 +4607,9 @@
         { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ ], "Note": "Crosscut: the head is credited with the water its canal delivers into the Teton (SNKWRAPC 38-1); the delivery gage comes from the graph" },
         { "Mode": "CreditReceivers", "HeadStation": 13037975, "DeliveredAt": [ ], "Receivers": [ 13058015, 13058090, 13058105, 13058125, 13058145, 13058165, 13058210, 13058230, 13058250, 13058265, 13058270, 13058290, 13058310, 13058330, 13058340, 13058370, 13058380, 13058508, 13058512, 13058514, 13058519, 13058510, 13058530 ], "Note": "Eagle Rock water delivered into Willow Creek is credited to the diversions below it in downstream order (SNKWRAPC 24-1, 37-2); the delivery gage comes from the graph; receivers stay listed until 13058015, 13058340, 13058519 and 13058515 are placed on the map (an empty list derives them)" }
     ],
+    "DiversionSplits":  [
+        { "HeadStation": 13060500, "SplitStation": 13060501, "CappedRights": [ "1891-12-14:390" ], "CapCfs": 390, "CappedVolumeGage": 13065500, "Note": "Reservation Canal: RESERV MITIG (Tribal 1-10223, 390 cfs, 100,000 AF counted at the Drop 13065500 less RESERVATION) and RESERVATION (1890 rights, non-Tribal 1-10248 260 cfs / 60,000 AF, and storage beyond the cap); WD01 manual 10.8, SNKWRAPC 36-1 part 4" }
+    ],
     "ReachGainModels":  [
         { "Enabled": true, "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }
     ],

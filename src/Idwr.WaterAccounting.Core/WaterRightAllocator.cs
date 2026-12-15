@@ -633,6 +633,8 @@ public static class WaterRightAllocator
     /// <summary>Seasonal volume cap: the right's SVL, further limited by MaxVolumeAf only for reservoir storage rights (RST). Diversion rights
     /// treat MaxVolumeAf &lt;= 0 as "no volume limit", so it must not cap them.</summary>
     private static double SeasonalCapAf(WaterRight wr) => wr.IsStorageRight && wr.MaxVolumeAf > 0.0 ? Math.Min(wr.SeasonalVolumeLimitAf, wr.MaxVolumeAf) : wr.SeasonalVolumeLimitAf;
+    internal static double RemainingSeasonalCapAf(WaterRight wr, IReadOnlyDictionary<string, double>? cum) => GetRemainingSeasonalCapAf(wr, cum is null ? null : new Dictionary<string, double>(cum));
+    internal static string? SeasonalCapKey(WaterRight wr) => double.IsPositiveInfinity(SeasonalCapAf(wr)) ? null : (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId;
     private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) { double cap = SeasonalCapAf(wr); string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; return double.IsPositiveInfinity(cap) ? double.PositiveInfinity : Math.Max(0.0, cap - (cum?.GetValueOrDefault(key, 0.0) ?? 0.0)); }
     private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is null) return; double cap = SeasonalCapAf(wr); if (!double.IsPositiveInfinity(cap)) { string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; cum[key] = cum.GetValueOrDefault(key) + takeAf; } }
 
