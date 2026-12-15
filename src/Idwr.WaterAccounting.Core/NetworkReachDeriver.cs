@@ -176,7 +176,9 @@ public static class NetworkReachDeriver
                     hq.Enqueue(e.FromNode);
                 }
             }
-            if (head is not null && !(Stn(head) is int hst && diversionStations.Contains(hst))
+            // canal ends handled by a canal-delivery rule (Crosscut, Eagle Rock) have a measured head canal already counted as its diversion
+            bool ruled = basin.CanalDeliveries.Any(c => c.DeliveredAt.Contains(Stn(cm)!.Value) || c.BranchedAboveGage == Stn(cm));
+            if (head is not null && !ruled && !(Stn(head) is int hst && diversionStations.Contains(hst))
                 && head.IncomingEdges.FirstOrDefault(e => !IsCanal(e)) is { } he0 && ReachEnd(he0.FromNode) is string hre && reachOfEnd.TryGetValue(hre, out int hr) && hr != rr)
             {
                 var rdh = reaches[reachIdx[hr]];
