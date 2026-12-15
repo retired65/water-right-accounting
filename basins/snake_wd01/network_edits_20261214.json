@@ -3048,6 +3048,14 @@
    "active": false,
    "geometry": "straight line (approximate)",
    "why": "natural Willow Creek below 13058530 to the Snake at WRA_11661 (user). Inactive (display): Progressive regulates and uses this water (manual 10.7); an active canal edge back to the river would credit the whole diversion as return"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_378",
+   "field": "SHAPE",
+   "old": "23272 m straight line",
+   "new": "28261 m traced on NHD flowlines",
+   "why": "Progressive Anderson Canal geometry traced on the Idaho NHD (Anderson Canal 23.4 km, Progressive Canal 4.9 km); topology unchanged (user request)"
   }
  ]
 }
