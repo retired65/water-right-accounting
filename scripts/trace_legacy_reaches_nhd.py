@@ -4,7 +4,7 @@ Usage (ArcGIS Pro Python): trace_legacy_reaches_nhd.py <legacy_reaches_YYYY.csv>
 Gage positions: USGS published coordinates, else the AccountingNodes node, else a GageAliases node, else a named NHD confluence or
 a node of the accounting network for the computed reach ends. NHD dead ends at dams join the nearest same-stream line within 400 m."""
 TABLE, gdb, BASIN_JSON = sys.argv[1], sys.argv[2], sys.argv[3]
-# optional: a full NHD flowline feature class (e.g. the NHD_H state GDB) and the HUC8s to load from it
+# optional: NHD flowline feature classes (";"-separated, e.g. the NHD_H Idaho state GDB and a Wyoming HU8 GDB) and the HUC8s to load from them
 NHD_ARG = sys.argv[4] if len(sys.argv) > 4 else None
 HUC8S = [h.strip() for h in sys.argv[5].split(",")] if len(sys.argv) > 5 else []
 YEAR = re.search(r"(\d{4})", os.path.basename(TABLE)).group(1)
@@ -36,22 +36,25 @@ for a, t in aliases.items():
 # NHD lines in Idaho TM, flow graph from shared endpoints
 lines = {}
 where = " OR ".join(f"reachcode LIKE '{h}%'" for h in HUC8S) or None
-perm = {}
-with arcpy.da.SearchCursor(nhd, ["OID@", "SHAPE@", "gnis_name", "flowdir", "ftype", "permanent_identifier"], where, spatial_reference=sr_tm) as c:
-    for oid, shp, nm, fd, ft, pid in c:
-        if shp is None or shp.length == 0: continue
-        lines[oid] = (shp, nm or "", fd, ft); perm[pid] = oid
-print("NHD flowlines loaded:", len(lines))
-# NHD network connectivity from the value-added attributes (fromnode/tonode), when the NHD has them
-vaa = os.path.join(os.path.dirname(os.path.dirname(nhd)), "NHDFlowlineVAA") if NHD_ARG else None
-vaa_succ = collections.defaultdict(list)
-if vaa and arcpy.Exists(vaa):
-    fromn = collections.defaultdict(list); ton = {}
-    with arcpy.da.SearchCursor(vaa, ["permanent_identifier", "fromnode", "tonode"]) as c:
-        for pid, fn, tn in c:
-            if pid in perm and fn and tn: fromn[fn].append(perm[pid]); ton[perm[pid]] = tn
-    for o, tn in ton.items(): vaa_succ[o] = [x for x in fromn.get(tn, []) if x != o]
-    print("VAA links:", sum(len(v) for v in vaa_succ.values()))
+# one or more NHD flowline sources (";"-separated, e.g. the Idaho state GDB plus a Wyoming HU8 GDB); lines keyed by a running number,
+# a permanent_identifier loaded once
+perm = {}; vaa_succ = collections.defaultdict(list); next_key = 0
+for src_fc in [x for x in nhd.split(";") if x.strip()]:
+    n0 = len(lines); keys = {}
+    with arcpy.da.SearchCursor(src_fc, ["SHAPE@", "gnis_name", "flowdir", "ftype", "permanent_identifier"], where, spatial_reference=sr_tm) as c:
+        for shp, nm, fd, ft, pid in c:
+            if shp is None or shp.length == 0 or pid in perm: continue
+            next_key += 1; lines[next_key] = (shp, nm or "", fd, ft); perm[pid] = next_key; keys[pid] = next_key
+    print(f"NHD flowlines loaded from {src_fc}: {len(lines) - n0}")
+    # network connectivity from the value-added attributes (fromnode/tonode), when the NHD has them
+    vaa = os.path.join(os.path.dirname(os.path.dirname(src_fc)), "NHDFlowlineVAA") if NHD_ARG else None
+    if vaa and arcpy.Exists(vaa):
+        fromn = collections.defaultdict(list); ton = {}
+        with arcpy.da.SearchCursor(vaa, ["permanent_identifier", "fromnode", "tonode"]) as c:
+            for pid, fn, tn in c:
+                if pid in keys and fn and tn: fromn[fn].append(keys[pid]); ton[keys[pid]] = tn
+        for o, tn in ton.items(): vaa_succ[o] = [x for x in fromn.get(tn, []) if x != o]
+print("VAA links:", sum(len(v) for v in vaa_succ.values()))
 T = 5.0   # endpoints within 5 m join (reprojection and dam/waterbody breaks)
 def cell(pt): return (int(pt.X // T), int(pt.Y // T))
 starts = collections.defaultdict(list); ends = collections.defaultdict(list)
