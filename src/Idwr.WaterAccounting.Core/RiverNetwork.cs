@@ -300,7 +300,17 @@ public sealed class RiverNetwork
     }
 
     /// <param name="reachOf">Optional reach number per node (e.g. graph-derived gain reaches); default the node's GIS ReachIndex.</param>
-    public string ToGraphMl(Func<RiverNode, int>? reachOf = null)
+    /// <summary>Extra content for a GraphML export of the network the model runs on (network mode).</summary>
+    public sealed record GraphMlExtras(
+        Func<RiverNode, int>? ReachOf = null,
+        Func<RiverNode, string?>? RulesOf = null,
+        ISet<string>? PrimaryEdgeIds = null,
+        string? ReachesJson = null,
+        IReadOnlyList<(string Id, string Label, int Reach, int StationId, string? Rules)>? OffGraphStations = null);
+
+    public string ToGraphMl(Func<RiverNode, int>? reachOf = null) => ToGraphMl(new GraphMlExtras(ReachOf: reachOf));
+
+    public string ToGraphMl(GraphMlExtras extras)
     {
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -316,7 +326,11 @@ public sealed class RiverNetwork
         sb.AppendLine("  <key id=\"d_outlet\" for=\"node\" attr.name=\"is_outlet\" attr.type=\"boolean\"/>");
         sb.AppendLine("  <key id=\"d_x\" for=\"node\" attr.name=\"x\" attr.type=\"double\"/>");
         sb.AppendLine("  <key id=\"d_y\" for=\"node\" attr.name=\"y\" attr.type=\"double\"/>");
+        sb.AppendLine("  <key id=\"d_rules\" for=\"node\" attr.name=\"basin_rules\" attr.type=\"string\"/>");
+        sb.AppendLine("  <key id=\"d_ongraph\" for=\"node\" attr.name=\"on_graph\" attr.type=\"boolean\"/>");
         sb.AppendLine("  <key id=\"d_nodegraphics\" for=\"node\" yfiles.type=\"nodegraphics\"/>");
+        sb.AppendLine("  <key id=\"e_main\" for=\"edge\" attr.name=\"allocator_main_path\" attr.type=\"boolean\"/>");
+        sb.AppendLine("  <key id=\"g_reaches\" for=\"graph\" attr.name=\"gain_reaches_json\" attr.type=\"string\"/>");
         sb.AppendLine("  <key id=\"e_label\" for=\"edge\" attr.name=\"label\" attr.type=\"string\"/>");
         sb.AppendLine("  <key id=\"e_lag\" for=\"edge\" attr.name=\"lag_days\" attr.type=\"int\"/>");
         sb.AppendLine("  <key id=\"e_eff\" for=\"edge\" attr.name=\"efficiency\" attr.type=\"double\"/>");
@@ -324,6 +338,8 @@ public sealed class RiverNetwork
         sb.AppendLine("  <key id=\"e_ret\" for=\"edge\" attr.name=\"return_fraction\" attr.type=\"double\"/>");
         sb.AppendLine("  <key id=\"e_edgegraphics\" for=\"edge\" yfiles.type=\"edgegraphics\"/>");
         sb.AppendLine("  <graph id=\"IdwrRiverNetwork\" edgedefault=\"directed\">");
+        if (extras.ReachesJson is not null) sb.AppendLine($"    <data key=\"g_reaches\">{System.Security.SecurityElement.Escape(extras.ReachesJson)}</data>");
+        var reachOf = extras.ReachOf;
 
         var topo = GetTopologicalOrder();
         var xs = topo.Where(n => n.X.HasValue).Select(n => n.X!.Value).ToList();
@@ -376,6 +392,8 @@ public sealed class RiverNetwork
             sb.AppendLine($"      <data key=\"d_id\">{stnOrGage}</data>");
             sb.AppendLine($"      <data key=\"d_cap\">{cap:F1}</data>");
             sb.AppendLine($"      <data key=\"d_outlet\">{isOutlet.ToString().ToLowerInvariant()}</data>");
+            if (extras.RulesOf?.Invoke(n) is { Length: > 0 } rules) sb.AppendLine($"      <data key=\"d_rules\">{System.Security.SecurityElement.Escape(rules)}</data>");
+            sb.AppendLine("      <data key=\"d_ongraph\">true</data>");
             if (n.X.HasValue && n.Y.HasValue)
             {
                 sb.AppendLine($"      <data key=\"d_x\">{n.X.Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}</data>");
@@ -402,6 +420,7 @@ public sealed class RiverNetwork
             sb.AppendLine($"      <data key=\"e_eff\">{e.ConveyanceEfficiency.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}</data>");
             string eType = e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" };
             sb.AppendLine($"      <data key=\"e_type\">{eType}</data>");
+            if (extras.PrimaryEdgeIds is not null) sb.AppendLine($"      <data key=\"e_main\">{extras.PrimaryEdgeIds.Contains(e.EdgeId).ToString().ToLowerInvariant()}</data>");
             if (e.ReturnFraction > 0) sb.AppendLine($"      <data key=\"e_ret\">{e.ReturnFraction.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)}</data>");
             var (eCol, eLine, eWidth) = eType switch { "river" => ("#1F4E99", "line", "2.5"), "tributary" => ("#5B9BD5", "line", "1.5"), "canal" => ("#E07B00", "dashed", "1.0"), _ => ("#2E8B57", "dotted", "1.0") };
             sb.AppendLine("      <data key=\"e_edgegraphics\">");
@@ -413,6 +432,34 @@ public sealed class RiverNetwork
             sb.AppendLine("    </edge>");
         }
 
+        // stations placed in a gain reach by their legacy reach because they have no node: unconnected, in a column right of the map
+        if (extras.OffGraphStations is { Count: > 0 } og)
+        {
+            double colX = (placedPts.Count > 0 ? placedPts.Max(p => p.X) : 100.0) + 120.0;
+            int k = 0;
+            foreach (var o in og.OrderBy(o => o.Reach).ThenBy(o => o.StationId))
+            {
+                string esc = System.Security.SecurityElement.Escape(o.Label) ?? o.Id;
+                double ox = colX + (k / 60) * 160.0, oy = 100.0 + (k % 60) * 24.0; k++;
+                sb.AppendLine($"    <node id=\"{System.Security.SecurityElement.Escape(o.Id)}\">");
+                sb.AppendLine($"      <data key=\"d_label\">{esc}</data>");
+                sb.AppendLine("      <data key=\"d_type\">OffGraphStation</data>");
+                sb.AppendLine($"      <data key=\"d_reach\">{o.Reach}</data>");
+                sb.AppendLine($"      <data key=\"d_id\">{o.StationId}</data>");
+                sb.AppendLine("      <data key=\"d_ongraph\">false</data>");
+                if (o.Rules is { Length: > 0 }) sb.AppendLine($"      <data key=\"d_rules\">{System.Security.SecurityElement.Escape(o.Rules)}</data>");
+                sb.AppendLine("      <data key=\"d_nodegraphics\">");
+                sb.AppendLine("        <y:ShapeNode>");
+                sb.AppendLine($"          <y:Geometry height=\"14.0\" width=\"14.0\" x=\"{ox.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}\" y=\"{oy.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}\"/>");
+                sb.AppendLine("          <y:Fill color=\"#D0021B\" transparent=\"false\"/>");
+                sb.AppendLine("          <y:BorderStyle color=\"#000000\" type=\"dashed\" width=\"1.0\"/>");
+                sb.AppendLine($"          <y:NodeLabel visible=\"true\" fontSize=\"9\">{o.StationId} {esc} (reach {o.Reach})</y:NodeLabel>");
+                sb.AppendLine("          <y:Shape type=\"rectangle\"/>");
+                sb.AppendLine("        </y:ShapeNode>");
+                sb.AppendLine("      </data>");
+                sb.AppendLine("    </node>");
+            }
+        }
         sb.AppendLine("  </graph>");
         sb.AppendLine("</graphml>");
         return sb.ToString();
@@ -516,10 +563,12 @@ public sealed class RiverNetwork
         File.WriteAllLines(Path.Combine(outDir, $"{basinId}_edges.csv"), edgeLines, System.Text.Encoding.UTF8);
     }
 
-    public void ExportToGraphMl(string outputPath, Func<RiverNode, int>? reachOf = null)
+    public void ExportToGraphMl(string outputPath, Func<RiverNode, int>? reachOf = null) => ExportToGraphMl(outputPath, new GraphMlExtras(ReachOf: reachOf));
+
+    public void ExportToGraphMl(string outputPath, GraphMlExtras extras)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
-        File.WriteAllText(outputPath, ToGraphMl(reachOf), System.Text.Encoding.UTF8);
+        File.WriteAllText(outputPath, ToGraphMl(extras), System.Text.Encoding.UTF8);
     }
 }
 

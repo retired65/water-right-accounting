@@ -35,7 +35,7 @@ if (args.Contains("--export-graphml"))
         var (dBasin, dNet, dRep) = gCfg.ReachTopology == "graph" ? NetworkReachDeriver.ForYear(gCfg, gNet, dir, gYr) : (gCfg, gNet, null);
         var endReach = dBasin.Reaches.SelectMany(r => new[] { r.DownstreamGageStn }.Concat(r.CoOutflowStns ?? new List<int>()).Select(g => (g, r.ReachIndex)))
             .GroupBy(t => t.g).ToDictionary(g => g.Key, g => g.First().ReachIndex);
-        static int StnOf(RiverNode n) => n switch { DiversionNode d => d.StationId, StreamGageNode s => s.GageId, HeadwaterInflowNode h => h.GageId, ConfluenceNode c => c.StationId, ReturnFlowInflowNode r => r.StationId, _ => 0 };
+        static int StnOf(RiverNode n) => n switch { DiversionNode d => d.StationId, StreamGageNode s => s.GageId, HeadwaterInflowNode h => h.GageId, ConfluenceNode c => c.StationId, ReturnFlowInflowNode r => r.StationId, ReservoirNode rv when rv.NodeId.StartsWith("RES_") && int.TryParse(rv.NodeId.AsSpan(4), out int rvs) => rvs, _ => 0 };
         var memo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         int ReachOf(RiverNode n)
         {
@@ -48,7 +48,56 @@ if (args.Contains("--export-graphml"))
             return memo[n.NodeId] = r;
         }
         string gOut = Path.Combine("basins", explicitBasin, $"{explicitBasin}_gis_network_{gYr}.graphml");
-        dNet.ExportToGraphMl(gOut, ReachOf);
+        // basin.json rules that touch each station
+        var rules = new Dictionary<int, List<string>>();
+        void Rule(int st, string what) { if (st > 0) (rules.TryGetValue(st, out var l) ? l : rules[st] = new List<string>()).Add(what); }
+        foreach (var c in dBasin.CanalDeliveries)
+        {
+            Rule(c.HeadStation, $"CanalDelivery {c.Mode} head");
+            foreach (int s0 in c.DeliveredAt) Rule(s0, "CanalDelivery delivered-at gage");
+            if (c.BranchedAboveGage is int bg) Rule(bg, "CanalDelivery branched-above gage");
+            foreach (int s0 in c.Receivers) Rule(s0, "CanalDelivery receiver");
+        }
+        foreach (var d0 in dBasin.DiversionDerivations)
+        {
+            Rule(d0.ParentStn, $"DiversionDerivation parent of {d0.ChildStn}"); Rule(d0.ChildStn, $"DiversionDerivation child of {d0.ParentStn}");
+            if (d0.ParentLessGage is int lg) Rule(lg, $"DiversionDerivation gage for {d0.ChildStn}");
+            foreach (int s0 in d0.PlusGageExcess ?? Array.Empty<int>()) Rule(s0, $"DiversionDerivation excess gage for {d0.ChildStn}");
+        }
+        foreach (var c in dBasin.CanalChannels) Rule(c.HeadGage, $"CanalChannel head gage ({c.HeadNode})");
+        foreach (var m0 in dBasin.ReachGainModels) { Rule(m0.DownstreamGage, "ReachGainModel reach end"); Rule(m0.IndexStation, $"ReachGainModel index for {m0.DownstreamGage}"); }
+        foreach (var rs0 in dBasin.RightRateSchedules) Rule(rs0.Station, $"RightRateSchedule code {rs0.SpecialRuleCode}");
+        foreach (var t0 in dBasin.RightTransfers) { Rule(t0.FromStn, $"RightTransfer code {t0.SpecialRuleCode} to {t0.ToStn}"); Rule(t0.ToStn, $"RightTransfer from {t0.FromStn}"); }
+        foreach (int s0 in dBasin.UnmeasuredInstreamRightsKeptAt ?? new List<int>()) Rule(s0, "instream right kept (unmeasured)");
+        foreach (int s0 in dBasin.MeasuredInstreamStationSet) Rule(s0, "measured instream release");
+        foreach (var (a0, t0) in dBasin.GageAliases) { Rule(a0, $"GageAlias -> {t0}"); Rule(t0, $"GageAlias <- {a0}"); }
+        foreach (var g0 in dBasin.CombinedGroups) Rule(g0.StationId, $"CombinedGroup {g0.GroupNum} ({g0.Tag})");
+        foreach (var r0 in dBasin.Reaches)
+        {
+            foreach (int s0 in r0.CanalInflowStns ?? new List<int>()) Rule(s0, $"canal/exchange inflow to reach {r0.ReachIndex}");
+            foreach (int s0 in r0.CanalOutflowStns ?? new List<int>()) Rule(s0, $"canal return counted leaving reach {r0.ReachIndex}");
+            foreach (int s0 in r0.CoOutflowStns ?? new List<int>()) Rule(s0, $"second outlet of reach {r0.ReachIndex}");
+        }
+        string? RulesOf(RiverNode n) => StnOf(n) is int rsn && rsn > 0 && rules.TryGetValue(rsn, out var rl) ? string.Join("; ", rl.Distinct()) : null;
+        // reach definitions
+        var reachesJson = JsonSerializer.Serialize(dBasin.Reaches.Select(r0 => new
+        {
+            reach = r0.ReachIndex, name = r0.Name, outlet = r0.DownstreamGageStn, secondOutlets = r0.CoOutflowStns, inflow = r0.UpstreamGageStn,
+            tributaryInflows = r0.TributaryInflowStns, canalInflows = r0.CanalInflowStns, canalOutflows = r0.CanalOutflowStns, reservoir = r0.ReservoirStn,
+            lagDays = r0.LagDays, outletLagDays = r0.OutletLagDays, gainAveragingDays = dBasin.GainAveragingDays.GetValueOrDefault(r0.ReachIndex, 1)
+        }), new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+        // allocator main path at every node
+        var primaryIds = WaterRightAllocator.PrimaryOutEdges(dNet.GetTopologicalOrder()).Values.Select(e => e.EdgeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // stations without a node, placed by their legacy reach
+        var onGraph = dNet.Nodes.Select(StnOf).Where(x => x > 0).ToHashSet();
+        var dplNames = new Dictionary<int, string>();
+        string yDir = Path.Combine(dir, gYr.ToString("D4"));
+        foreach (var dplPath in Directory.Exists(yDir) ? Directory.GetFiles(yDir, "*.DPL") : Array.Empty<string>())
+            foreach (var (nm0, st0) in LegacyRptValidator.BuildRptNameIndexFromDpl(File.ReadAllText(dplPath, System.Text.Encoding.Latin1))) dplNames.TryAdd(st0, nm0);
+        var offGraph = dBasin.StationToReach.Where(kv => !onGraph.Contains(kv.Key))
+            .Select(kv => ($"OFF_{kv.Key}", dplNames.GetValueOrDefault(kv.Key, kv.Key.ToString()), kv.Value, kv.Key, rules.TryGetValue(kv.Key, out var rl) ? string.Join("; ", rl.Distinct()) : null)).ToList();
+        dNet.ExportToGraphMl(gOut, new RiverNetwork.GraphMlExtras(ReachOf, RulesOf, primaryIds, reachesJson, offGraph));
+        Console.WriteLine($"[{explicitBasin}] {gYr}: graphml extras: {dBasin.Reaches.Count} reach definitions, {primaryIds.Count} main-path edges, {dNet.Nodes.Count(n => RulesOf(n) is not null)} nodes with basin.json rules, {offGraph.Count} off-graph stations");
         var byType = dNet.Edges.GroupBy(e => e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" }).ToDictionary(g => g.Key, g => g.Count());
         int splits = dNet.Nodes.Count(n => n.OutgoingEdges.Count > 1), joins = dNet.Nodes.Count(n => n.IncomingEdges.Count > 1);
         Console.WriteLine($"[{explicitBasin}] {gYr}: GIS network {dNet.Nodes.Count} nodes, {dNet.Edges.Count} edges ({string.Join(", ", byType.OrderBy(kv => kv.Key).Select(kv => $"{kv.Value} {kv.Key}"))}); {splits} splits, {joins} joins; {dBasin.Reaches.Count} gain reaches; {memo.Count(kv => kv.Value > 0)} nodes in a reach -> {gOut}");

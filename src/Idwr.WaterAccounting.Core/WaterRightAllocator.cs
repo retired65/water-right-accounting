@@ -176,19 +176,8 @@ public static class WaterRightAllocator
         }
         bool IsTerminalSpur(RiverNode n) => (n is DiversionNode || IsSinkOrCanalLabel(n)) && !canReachGage.Contains(n.NodeId);
 
-        // Designate ONE primary mainstem outgoing edge at every bifurcation
-        var primaryOutEdge = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
-        foreach (var node in topo)
-        {
-            var mainOut = node.OutgoingEdges
-                .Where(e => !IsTerminalSpur(e.ToNode))
-                // the main channel is the outflow that still reaches a real (non-sink) gage; a canal path typed as mainstem that ends in a
-                // sink must not win the tie (Boise: Riverside/Dixie below Middleton took the river from Notus and Parma by edge-id order)
-                .OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => canReachGage.Contains(e.ToNode.NodeId) ? 0 : 1).ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
-                .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
-                .FirstOrDefault();
-            if (mainOut is not null) primaryOutEdge[node.NodeId] = mainOut;
-        }
+        // ONE primary mainstem outgoing edge at every bifurcation (shared with the GraphML export so its flags are the allocator's)
+        var primaryOutEdge = PrimaryOutEdges(topo);
 
         // Propagate river flow ONLY along primaryOutEdge chains; any DiversionNode off the primary spine
         // (whether dead-end or reconnecting spillback like Great Western / Eagle Rock / Idaho Canal) is demand-driven
@@ -635,6 +624,33 @@ public static class WaterRightAllocator
     private static double SeasonalCapAf(WaterRight wr) => wr.IsStorageRight && wr.MaxVolumeAf > 0.0 ? Math.Min(wr.SeasonalVolumeLimitAf, wr.MaxVolumeAf) : wr.SeasonalVolumeLimitAf;
     private static double GetRemainingSeasonalCapAf(WaterRight wr, Dictionary<string, double>? cum) { double cap = SeasonalCapAf(wr); string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; return double.IsPositiveInfinity(cap) ? double.PositiveInfinity : Math.Max(0.0, cap - (cum?.GetValueOrDefault(key, 0.0) ?? 0.0)); }
     private static void RecordSeasonalUsage(WaterRight wr, double takeAf, Dictionary<string, double>? cum) { if (cum is null) return; double cap = SeasonalCapAf(wr); if (!double.IsPositiveInfinity(cap)) { string key = (wr.IsStorageRight && wr.RightTypeCode > 0) ? $"RES_JR_{wr.RightTypeCode}" : wr.RightId; cum[key] = cum.GetValueOrDefault(key) + takeAf; } }
+
+    /// <summary>The allocator's main river path out of every node: the outflow that does not end in a dead-end spur, preferring mainstem
+    /// (subtype 1) over other edges, then an outflow that still reaches a real (non-sink) gage, then name and edge id. Water routes along
+    /// these edges; a branch that is not on them is handled like a canal (demand-driven).</summary>
+    public static Dictionary<string, RiverEdge> PrimaryOutEdges(IReadOnlyList<RiverNode> topo)
+    {
+        static bool IsSinkOrCanalLabel(RiverNode n) => n.Name.Contains("Sink", StringComparison.OrdinalIgnoreCase) || n.Name.StartsWith("Diversion", StringComparison.OrdinalIgnoreCase);
+        var canReachGage = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var q = new Queue<RiverNode>();
+        foreach (var g in topo.Where(n => n is StreamGageNode && !IsSinkOrCanalLabel(n))) { canReachGage.Add(g.NodeId); q.Enqueue(g); }
+        while (q.Count > 0) foreach (var e in q.Dequeue().IncomingEdges) if (canReachGage.Add(e.FromNode.NodeId)) q.Enqueue(e.FromNode);
+        bool IsTerminalSpur(RiverNode n) => (n is DiversionNode || IsSinkOrCanalLabel(n)) && !canReachGage.Contains(n.NodeId);
+        var primary = new Dictionary<string, RiverEdge>(StringComparer.OrdinalIgnoreCase);
+        foreach (var node in topo)
+        {
+            // the main channel is the outflow that still reaches a real (non-sink) gage; a canal path typed as mainstem that ends in a
+            // sink must not win the tie (Boise: Riverside/Dixie below Middleton took the river from Notus and Parma by edge-id order)
+            var mainOut = node.OutgoingEdges
+                .Where(e => !IsTerminalSpur(e.ToNode))
+                .OrderBy(e => e.IsReturnFlowPath ? 2 : (e.ReachSubtype == 1 ? 0 : 1)).ThenBy(e => canReachGage.Contains(e.ToNode.NodeId) ? 0 : 1)
+                .ThenBy(e => e.ToNode.Name.StartsWith("BranchDiversion", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                .ThenBy(e => e.EdgeId, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+            if (mainOut is not null) primary[node.NodeId] = mainOut;
+        }
+        return primary;
+    }
 
     /// <summary>Iteratively solves daily natural-flow allocation and lagged return-flow feedback until station allocations converge within <paramref name="toleranceAf"/>.</summary>
     public static NaturalFlowAllocationResult AllocateIterative(IEnumerable<WaterRight> rights, IEnumerable<DailyReachObservation> obsList, Dictionary<int, double> baseReachGains, ReturnFlowCalculator? returnCalc, int maxReach, double toleranceAf = 0.05, int maxIterations = 25, RiverNetwork? network = null, DateOnly? currentDate = null, Dictionary<string, double>? cumulativeRightVolumeAf = null, BasinConfiguration? basin = null, ReachLossAllocationMode reachLossMode = ReachLossAllocationMode.NaturalFlowWriteOff)
