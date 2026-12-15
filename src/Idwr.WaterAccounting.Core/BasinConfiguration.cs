@@ -130,6 +130,9 @@ public class BasinConfiguration
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();
     public List<RightTransfer> RightTransfers { get; set; } = new();
+    /// <summary>Network mode: reservoir evaporation computed as this legacy program does ("SNKWRA": SNKWRAPC 17-1/18-2 from the reservoir
+    /// records' pan and precipitation and the IND area curves). Set by the reach deriver from <see cref="LegacyProgram"/>.</summary>
+    public string? ReservoirEvaporationFrom { get; set; }
     /// <summary>Network-mode modelled reach gains (see <see cref="ReachGainModel"/>).</summary>
     public List<ReachGainModel> ReachGainModels { get; set; } = new();
     /// <summary>Network-mode canal channels with a measured head (see <see cref="CanalChannel"/>).</summary>

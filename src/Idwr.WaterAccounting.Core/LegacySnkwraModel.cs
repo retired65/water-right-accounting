@@ -91,7 +91,8 @@ public sealed class SnkwraState
 
 /// <summary>One regulated day of the port: the values SNKWRAPC writes to its allocation file (SNKWRA.NAL) and the daily report.</summary>
 public sealed record SnkwraDay(DateOnly Date, double[] F, double[] AF, double[] RF, double[] PF, double[] SF, double[] TD, double[] TRD, double[] AG, int[] LastRightDate,
-    double[] DIV, double[] RD, double[] STOR, double[] SRM, double[] TDIV, double[] DRA, double[] BRST, double[] VRD, double ReservoirContentAf = 0.0);
+    double[] DIV, double[] RD, double[] STOR, double[] SRM, double[] TDIV, double[] DRA, double[] BRST, double[] VRD, double ReservoirContentAf = 0.0,
+    double[]? EVAP = null, double AFETPH = 0.0);
 
 /// <summary>Daily history values from SNKWRA.HST (or the per-run .HSF/.HSD/.HSE/.HSR extracts), keyed by station and date.</summary>
 public sealed class SnkwraHistory
@@ -993,7 +994,8 @@ public static class LegacySnkwraModel
             for (int l = 1; l <= NR; l++) lastRight[l] = x.IDATE[Math.Clamp(IRT[l], 1, NLL)];
             results.Add(new SnkwraDay(dates[KD], (double[])F.Clone(), (double[])AF.Clone(), (double[])RF.Clone(), (double[])PF.Clone(), (double[])SF.Clone(),
                 (double[])TD.Clone(), (double[])TRD.Clone(), (double[])AG.Clone(), lastRight, (double[])DIV.Clone(), (double[])RD.Clone(),
-                (double[])STOR.Clone(), (double[])SRM.Clone(), (double[])TDIV.Clone(), (double[])DRA.Clone(), brstOut, (double[])VRD.Clone(), RES2.Skip(1).Sum()));
+                (double[])STOR.Clone(), (double[])SRM.Clone(), (double[])TDIV.Clone(), (double[])DRA.Clone(), brstOut, (double[])VRD.Clone(), RES2.Skip(1).Sum(),
+                (double[])EVAP.Clone(), AFETPH));
         }
         return results;
     }
@@ -1201,6 +1203,27 @@ public static class LegacySnkwraModel
     /// <summary>Legacy mode of the engine for WD01: runs the year as its final SNKWRAPC accounting was run and returns it as the engine's
     /// yearly summary (flows by legacy reach number, diversion and natural-flow volume by station, remaining storage by canal), so the
     /// engine's validators and report writers see Snake through the same entry point as every basin.</summary>
+    /// <summary>SNKWRAPC 17-1 / 18-2 reservoir evaporation for network mode: AF by (reservoir station, calendar day the reservoir was read,
+    /// i.e. the Milner day + its LGG lag), and the American Falls phreatophyte ET (cfs) by Milner day, from a port run of the year
+    /// (null when the year has no run spec).</summary>
+    public static (Dictionary<(int Stn, DateOnly Date), double> EvapAf, Dictionary<DateOnly, double> AfEtphCfs)? ReservoirEvaporation(BasinConfiguration basin, string dataDir, int year)
+    {
+        string specPath = basin.LegacyRunSpecs ?? Path.Combine("basins", basin.BasinId, "snkwra_runs.json");
+        if (!File.Exists(specPath) || !LoadRunSpecs(specPath).TryGetValue(year, out var spec)) return null;
+        string yDir = Path.Combine(dataDir, year.ToString("D4"));
+        string nalPath = Path.Combine(yDir, "SNKWRA.NAL");
+        var (x, days, _) = RunWaterYear(yDir, year, spec, File.Exists(nalPath) ? LoadNal(nalPath) : new Dictionary<(int, char, DateOnly), double[]>());
+        var ev = new Dictionary<(int, DateOnly), double>(); var et = new Dictionary<DateOnly, double>();
+        foreach (var d in days)
+        {
+            et[d.Date] = d.AFETPH;
+            if (d.EVAP is null) continue;
+            for (int l = 1; l < d.EVAP.Length && l < IRESN.Length; l++)
+                if (d.EVAP[l] != 0.0) { var k = (IRESN[l], d.Date.AddDays(x.LGG[l])); ev[k] = ev.GetValueOrDefault(k) + d.EVAP[l] * C; }
+        }
+        return (ev, et);
+    }
+
     public static YearlyRunSummary? RunAsEngineYear(BasinConfiguration basin, string dataDir, int year, Action<DailyLedgerEntry>? onDaySolved = null)
     {
         string specPath = basin.LegacyRunSpecs ?? Path.Combine("basins", basin.BasinId, "snkwra_runs.json");

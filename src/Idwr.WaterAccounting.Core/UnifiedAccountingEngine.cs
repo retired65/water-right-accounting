@@ -122,6 +122,20 @@ public static class UnifiedAccountingEngine
         List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year))); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); }
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
+        // Network mode on a SNKWRA basin: reservoir evaporation as SNKWRAPC computes it (pan and precipitation on the reservoir records, the
+        // IND area curves), added to the reservoir reach's storage change like the legacy reach gain (G = AF + dS + EVAP - ...). The HST
+        // E records are exchange wells there, not evaporation, so without it every reservoir reach lost its evaporation.
+        Dictionary<DateOnly, double>? afEtph = null;
+        if (network is not null && string.Equals(basin.ReservoirEvaporationFrom, "SNKWRA", StringComparison.OrdinalIgnoreCase)
+            && LegacySnkwraModel.ReservoirEvaporation(basin, dataDir, year) is { } snkEv)
+        {
+            afEtph = snkEv.AfEtphCfs;
+            var resReach = basin.Reaches.Where(r => r.ReservoirStn is int).GroupBy(r => r.ReservoirStn!.Value).ToDictionary(g => g.Key, g => g.First().ReachIndex);
+            foreach (var ((stn, date), af) in snkEv.EvapAf)
+                if (resReach.TryGetValue(stn, out int rr) && obsByDate.TryGetValue(date, out var ol))
+                    for (int i = 0; i < ol.Count; i++)
+                        if (ol[i].ReachIndex == rr) { ol[i] = ol[i] with { DeltaReservoirStorageAf = ol[i].DeltaReservoirStorageAf + af }; break; }
+        }
         // Outlet time (graph reaches with travel times): natural flow accumulates down the tree on the same day, so each reach's
         // observations (gages, diversions, reservoir change) for outlet day d are those of day d - its travel time to the outlet, as
         // SNKWRAPC reads every reach in Milner time. Without it the natural flow at the outlet leads the river by the travel time.
@@ -256,7 +270,7 @@ public static class UnifiedAccountingEngine
                 var rd = basin.Reaches.FirstOrDefault(x => x.DownstreamGageStn == gm.DownstreamGage);
                 if (rd is null) continue;
                 double idx = adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"FLOW_{gm.IndexStation}").Sum(kv => kv.Value) / LegacyFortranParser.CfsToAf;
-                double model = gm.Slope * idx + gm.InterceptCfs;
+                double model = gm.Slope * idx + gm.InterceptCfs - (afEtph?.GetValueOrDefault(d) ?? 0.0); // SNKWRAPC 25-2: less phreatophyte ET
                 double measured = reachGains.GetValueOrDefault(rd.ReachIndex) / LegacyFortranParser.CfsToAf;
                 double drift = gainModelDrift.GetValueOrDefault(rd.ReachIndex) + (measured - model);
                 double corr = Math.Abs(drift * gm.DriftRate) * drift;

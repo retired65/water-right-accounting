@@ -277,6 +277,7 @@ public static class NetworkReachDeriver
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();
         b.ReachTopology = "graph";
+        b.ReservoirEvaporationFrom ??= b.LegacyProgram; // the legacy program's reservoir evaporation calculation is still used
         b.LegacyProgram = null; // network mode never runs the legacy program
         // compare derived reaches with legacy report reaches that end at the same gage
         b.LegacyRptReachMap = legacyReachGages is null ? new() :
