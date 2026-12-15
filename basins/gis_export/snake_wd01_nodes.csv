@@ -253,7 +253,7 @@ RES_13081000,Walcott Lake,snake_wd01,2,Reservoir,1,13081000,95200.0,0,2542259.65
 DIV_13080000,North Side Minidoka,snake_wd01,3,Diversion,1,13080000,0.0,0,2542518.99,1274402.97,Measured,,1.0000,0,0.0000,1
 WRA_10889,Near Minidoka,snake_wd01,6,StreamGage,1,13081500,0.0,0,2540969.10,1274771.80,Measured,,1.0000,0,0.0000,1
 WRA_10990,At Neeley,snake_wd01,6,StreamGage,1,13077000,0.0,0,2591766.45,1285800.45,Measured,,1.0000,0,0.0000,1
-DIV_13076400,Michaud,snake_wd01,3,Diversion,1,13076400,0.0,0,2592005.15,1287157.02,Measured,,1.0000,0,0.0000,1
+DIV_13076400,Falls Irrigation,snake_wd01,3,Diversion,1,13076400,0.0,0,2592005.15,1287157.02,Measured,,1.0000,0,0.0000,1
 RES_13076500,American Falls Reservoir,snake_wd01,2,Reservoir,1,13076500,1672590.0,0,2591995.40,1287095.28,Measured,,1.0000,0,0.0000,1
 SRC_11088,At Pocatello,snake_wd01,1,HeadwaterInflow,1,13075500,0.0,0,2659582.97,1324593.75,Measured,,1.0000,0,0.0000,8
 WRA_11359,Below Blackfoot,snake_wd01,6,StreamGage,1,13062500,0.0,0,2632472.04,1334262.55,Measured,,1.0000,0,0.0000,2
@@ -545,3 +545,5 @@ JCT_XCUT_SBRANCH,South Branch Fall River at Crosscut,snake_wd01,5,Confluence,1,,
 GAGE_13050108,S Branch Fall River blw Crosscut (East Teton Canal),snake_wd01,6,StreamGage,1,13050108,0.0,0,2690823.16,1417867.80,Measured,,1.0000,,0.0000,0
 SINK_SBRANCH_FALL_R,Sink South Branch Fall River Canal,snake_wd01,6,StreamGage,1,,0.0,0,2690759.64,1417425.30,Measured,,1.0000,,0.0000,0
 GAGE_13038000,Dry Bed nr Ririe,snake_wd01,6,StreamGage,1,13038000,0.0,0,2684315.53,1384471.52,Measured,,1.0000,,0.0000,0
+JCT_DIV_13075900,Fort Hall Michaud River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2618607.02,1304949.78,Measured,,1.0000,,0.0000,0
+DIV_13075900,Fort Hall Michaud,snake_wd01,3,Diversion,1,13075900,0.0,0,2618560.80,1304906.35,Measured,,1.0000,,0.0000,0

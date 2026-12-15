@@ -464,6 +464,26 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="JCT_DIV_13075900">
+      <data key="d_label">Fort Hall Michaud River Turnout</data>
+      <data key="d_type">ConfluenceNode</data>
+      <data key="d_reach">23</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_x">2618607.02</data>
+      <data key="d_y">1304949.78</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="682.24" y="976.57"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Fort Hall Michaud River Turnout</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="RES_13010500">
       <data key="d_label">Jackson Lake</data>
       <data key="d_type">ReservoirNode</data>
@@ -846,6 +866,26 @@
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">H Bischoff</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13075900">
+      <data key="d_label">Fort Hall Michaud</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">23</data>
+      <data key="d_id">13075900</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_x">2618560.80</data>
+      <data key="d_y">1304906.35</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="692.04" y="986.77"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Fort Hall Michaud</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -11515,7 +11555,7 @@
       </data>
     </node>
     <node id="DIV_13076400">
-      <data key="d_label">Michaud</data>
+      <data key="d_label">Falls Irrigation</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">23</data>
       <data key="d_id">13076400</data>
@@ -11532,7 +11572,7 @@
           <y:Geometry height="18.0" width="18.0" x="593.91" y="1085.72"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Michaud</y:NodeLabel>
+          <y:NodeLabel visible="false">Falls Irrigation</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -18182,7 +18222,7 @@
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="WRA_E_410" source="SRC_11088" target="WRA_13830">
+    <edge id="WRA_E_410" source="SRC_11088" target="JCT_DIV_13075900">
       <data key="e_label">Lag: 8d</data>
       <data key="e_lag">8</data>
       <data key="e_eff">1.0000</data>
@@ -21561,6 +21601,32 @@
         </y:PolyLineEdge>
       </data>
     </edge>
+    <edge id="WRA_E_410_J13075900" source="JCT_DIV_13075900" target="WRA_13830">
+      <data key="e_label">Lag: 8d</data>
+      <data key="e_lag">8</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">river</data>
+      <data key="e_main">true</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#1F4E99" type="line" width="2.5"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="STUB_DIV_13075900" source="JCT_DIV_13075900" target="DIV_13075900">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_main">false</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
     <node id="OFF_13057950">
       <data key="d_label">RIRIE</data>
       <data key="d_type">OffGraphStation</data>
@@ -22007,22 +22073,6 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="OFF_13075900">
-      <data key="d_label">FT HALL MICHAUD</data>
-      <data key="d_type">OffGraphStation</data>
-      <data key="d_reach">23</data>
-      <data key="d_id">13075900</data>
-      <data key="d_ongraph">false</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="14.0" width="14.0" x="1620.00" y="748.00"/>
-          <y:Fill color="#D0021B" transparent="false"/>
-          <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
-          <y:NodeLabel visible="true" fontSize="9">13075900 FT HALL MICHAUD (reach 23)</y:NodeLabel>
-          <y:Shape type="rectangle"/>
-        </y:ShapeNode>
-      </data>
-    </node>
     <node id="OFF_13084598">
       <data key="d_label">MID MISC</data>
       <data key="d_type">OffGraphStation</data>
@@ -22031,7 +22081,7 @@
       <data key="d_ongraph">false</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="14.0" width="14.0" x="1620.00" y="772.00"/>
+          <y:Geometry height="14.0" width="14.0" x="1620.00" y="748.00"/>
           <y:Fill color="#D0021B" transparent="false"/>
           <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
           <y:NodeLabel visible="true" fontSize="9">13084598 MID MISC (reach 25)</y:NodeLabel>
@@ -22047,7 +22097,7 @@
       <data key="d_ongraph">false</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="14.0" width="14.0" x="1620.00" y="796.00"/>
+          <y:Geometry height="14.0" width="14.0" x="1620.00" y="772.00"/>
           <y:Fill color="#D0021B" transparent="false"/>
           <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
           <y:NodeLabel visible="true" fontSize="9">13084599 MILNER MISC (reach 25)</y:NodeLabel>
@@ -22063,7 +22113,7 @@
       <data key="d_ongraph">false</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="14.0" width="14.0" x="1620.00" y="820.00"/>
+          <y:Geometry height="14.0" width="14.0" x="1620.00" y="796.00"/>
           <y:Fill color="#D0021B" transparent="false"/>
           <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
           <y:NodeLabel visible="true" fontSize="9">13084710 R TILLEY PUMP (reach 25)</y:NodeLabel>
@@ -22079,7 +22129,7 @@
       <data key="d_ongraph">false</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="14.0" width="14.0" x="1620.00" y="844.00"/>
+          <y:Geometry height="14.0" width="14.0" x="1620.00" y="820.00"/>
           <y:Fill color="#D0021B" transparent="false"/>
           <y:BorderStyle color="#000000" type="dashed" width="1.0"/>
           <y:NodeLabel visible="true" fontSize="9">13085390 M HOBSON (reach 25)</y:NodeLabel>

@@ -2928,6 +2928,32 @@
    "old": 2,
    "new": 3,
    "why": "Anderson Canal branch into the Eagle Rock canal (Anderson To Eagle Rock) typed TributaryReach; it is canal"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13075900",
+   "name": "Fort Hall Michaud",
+   "action": "add",
+   "station": 13075900,
+   "x": 2618560.8,
+   "y": 1304906.35,
+   "why": "Fort Hall Michaud pumping plant at the USGS location of 13075900 (42.935556, -112.546944, supplied by the user); 63 m from the Portneuf edge WRA_E_410"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13075900",
+   "action": "add",
+   "from": "JCT_DIV_13075900",
+   "to": "DIV_13075900",
+   "why": "branch from the river turnout; WRA_E_410 split at JCT_DIV_13075900 (WRA_E_410_J13075900 added, to WRA_13830)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13076400",
+   "field": "NodeName",
+   "old": "Michaud",
+   "new": "Falls Irrigation",
+   "why": "station 13076400 is Falls Irrigation District (user, 2026-12-15); the Michaud name belonged to 13075900"
   }
  ]
 }
