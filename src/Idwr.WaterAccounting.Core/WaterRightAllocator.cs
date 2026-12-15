@@ -324,10 +324,20 @@ public static class WaterRightAllocator
         var branchRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
         double resAccrual = 0.0; var gisResAccrualByCode = new Dictionary<int, double>();
 
+        // Rights with the same priority share the water in proportion to their requests (SNKWRAPC 31-1, BOIWRA): a group of several
+        // active rights is allocated in rounds, each right taking up to its share of its rate per round, measured from the running totals.
+        double TotalTaken() => resAccrual + nfAllocByStn.Values.Sum() + instreamByStn.Values.Sum();
         foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
         {
-            foreach (var wr in grp)
+            var grpList = grp.ToList();
+            int rounds = grpList.Count(r => r.IsActiveOnDate(currentDate)) > 1 ? 8 : 1;
+            var takenToday = new Dictionary<WaterRight, double>(ReferenceEqualityComparer.Instance);
+            for (int round = 1; round <= rounds; round++)
+            foreach (var wr in grpList)
             {
+              double takenBefore = TotalTaken();
+              try
+              {
                 if (!wr.IsActiveOnDate(currentDate)) continue;
                 double remCap = GetRemainingSeasonalCapAf(wr, cumulativeRightVolumeAf);
                 if (remCap <= 0.0) continue;
@@ -339,7 +349,7 @@ public static class WaterRightAllocator
                     int ld = cd.DayOfYear - (DateTime.IsLeapYear(cd.Year) && cd.DayOfYear > 59 ? 1 : 0);
                     if (sch.Steps.Where(st => st.FromDoy <= ld).OrderBy(st => st.FromDoy).LastOrDefault() is { } step) rateCfs = step.Cfs;
                 }
-                double remRightAf = Math.Min(rateCfs * LegacyFortranParser.CfsToAf, remCap);
+                double remRightAf = Math.Min(rateCfs * LegacyFortranParser.CfsToAf * round / rounds - takenToday.GetValueOrDefault(wr), remCap);
                 if (remRightAf <= 0.0) continue;
                 // a transferred right: checked at its original point of diversion and carried down the river to the receiving canal
                 string? originId = null;
@@ -437,6 +447,8 @@ public static class WaterRightAllocator
                         }
                     }
                 }
+              }
+              finally { takenToday[wr] = takenToday.GetValueOrDefault(wr) + (TotalTaken() - takenBefore); }
             }
         }
         foreach (var (nodeId, pe) in primaryOutEdge)

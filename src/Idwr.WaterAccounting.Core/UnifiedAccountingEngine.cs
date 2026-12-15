@@ -211,7 +211,11 @@ public static class UnifiedAccountingEngine
         if (!boiseFill && LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year) is { } snkCaps)
         {
             // WD01: storage-right fill counters start from the Nov 1 reset file's fill since Sep 15
-            foreach (var (jr, af) in LegacySpaceholderLoader.LoadSnakeInitialFillCounters(dataDir, year, snkCaps.Length))
+            var fill0 = LegacySpaceholderLoader.LoadSnakeInitialFillCounters(dataDir, year, snkCaps.Length);
+            // no Nov 1 SNKSYS file archived (WY2010): the starting fill the legacy run used, from its run spec (backed out of SNKWRA.NAL)
+            if (fill0.Count == 0 && string.Equals(basin.ReservoirEvaporationFrom ?? basin.LegacyProgram, "SNKWRA", StringComparison.OrdinalIgnoreCase)
+                && LegacySnkwraModel.InitialFillCounters(basin, dataDir, year) is { } portFill) fill0 = portFill;
+            foreach (var (jr, af) in fill0)
                 cumulativeRightVolAf[$"RES_JR_{jr}"] = af;
         }
         if (boiseFill)

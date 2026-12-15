@@ -2471,6 +2471,25 @@
    "old": 2,
    "new": 3,
    "why": "Reservation Canal delivery into Sand Creek typed TributaryReach"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "GAGE_13011000",
+   "name": "Near Moran Wy",
+   "action": "add",
+   "x": 2774772.14,
+   "y": 1411953.61,
+   "why": "Snake River near Moran (13011000, 426 F records) was not on the graph: Jackson Lake had no reach of its own, so its storage rights drew on gains entering down to Alpine (legacy reach 1 ends here)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_444",
+   "action": "split",
+   "new": [
+    "WRA_E_444 RES_13010500->GAGE_13011000",
+    "WRA_E_444B GAGE_13011000->GAGE_13022500"
+   ],
+   "why": "edge split at the new Moran gage node"
   }
  ]
 }

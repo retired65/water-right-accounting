@@ -1224,6 +1224,25 @@ public static class LegacySnkwraModel
         return (ev, et);
     }
 
+    /// <summary>Reservoir storage-right fill counters (BRST, AF by right 1..NSR) at the start of the year's first legacy run, built as the
+    /// port builds it (state backed out of SNKWRA.NAL and/or the SNKSYS reset file named by the run spec). For network mode when no
+    /// Nov 1 SNKSYS file is archived (WY2010). Null when the year has no run spec.</summary>
+    public static Dictionary<int, double>? InitialFillCounters(BasinConfiguration basin, string dataDir, int year)
+    {
+        string specPath = basin.LegacyRunSpecs ?? Path.Combine("basins", basin.BasinId, "snkwra_runs.json");
+        if (!File.Exists(specPath) || !LoadRunSpecs(specPath).TryGetValue(year, out var spec) || spec.Runs.Count == 0) return null;
+        string yDir = Path.Combine(dataDir, year.ToString("D4"));
+        var first = spec.Runs.OrderBy(r => r.Start).First();
+        var x = LoadInputs(yDir, SnkwraVersion.Parse(first.Version ?? spec.Version), spec.Rts);
+        var h = LoadHst(Path.Combine(yDir, "SNKWRA.HST"));
+        OverlayRunHistory(yDir, h);
+        string nalPath = Path.Combine(yDir, "SNKWRA.NAL");
+        var state = SnkwraState.Zero(x);
+        if (first.SeedFromNal && File.Exists(nalPath)) state = BackOutFirstDay(x, h, LoadNal(nalPath), first.Start);
+        if (first.System is { Length: > 0 }) ApplySysReset(Path.Combine(yDir, first.System), x, state);
+        return Enumerable.Range(1, x.NSR).ToDictionary(k => k, k => state.BRST[k]);
+    }
+
     public static YearlyRunSummary? RunAsEngineYear(BasinConfiguration basin, string dataDir, int year, Action<DailyLedgerEntry>? onDaySolved = null)
     {
         string specPath = basin.LegacyRunSpecs ?? Path.Combine("basins", basin.BasinId, "snkwra_runs.json");
