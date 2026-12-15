@@ -3452,7 +3452,7 @@
       <data key="d_id">13037975</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 1 (1B)</data>
+      <data key="d_rules">CanalDelivery CreditReceivers head; CombinedGroup 1 (1B)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
@@ -17760,14 +17760,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">25</data>
       <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
       <data key="e_nhd">Birch Creek</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -17776,14 +17776,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">25</data>
       <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
       <data key="e_nhd">Anderson Canal</data>
       <data key="e_main">true</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -19802,14 +19802,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">25</data>
       <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
       <data key="e_nhd">Eagle Rock Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>

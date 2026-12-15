@@ -57,6 +57,32 @@ public static class NetworkReachDeriver
         int? Stn(RiverNode n) => n switch { StreamGageNode g => g.GageId, HeadwaterInflowNode h => h.GageId, DiversionNode d => d.StationId, ReservoirNode => ResStn(n) is int rs0 ? A(rs0) : null, ConfluenceNode c when c.StationId > 0 => A(c.StationId), ReturnFlowInflowNode rf when rf.StationId > 0 => A(rf.StationId), _ => null };
         // canal edges: headgate stubs and canal paths (BranchDiversionChannel, 3) and return-flow paths (4); river edges are mainstem (1) and tributary (2)
         static bool IsCanal(RiverEdge e) => e.ReachSubtype is 3 or 4 || e.IsReturnFlowPath;
+
+        // ---- canal deliveries: a rule that names only its head canal gets its delivery gages from the graph - following the canal from the
+        //      head, the last flow-measured node before the canal enters a river (WD01 Crosscut end 13050018, Eagle Rock end 13037977)
+        var deliveries = basin.CanalDeliveries.Select(c => new CanalDeliveryRule { Mode = c.Mode, HeadStation = c.HeadStation, DeliveredAt = c.DeliveredAt.ToList(),
+            BranchedAboveGage = c.BranchedAboveGage, Receivers = c.Receivers.ToList(), Note = c.Note }).ToList();
+        foreach (var c in deliveries.Where(c => c.DeliveredAt.Count == 0 && c.HeadStation > 0))
+        {
+            foreach (var head in topo.Where(n => n is DiversionNode && Stn(n) == c.HeadStation))
+            {
+                var st = new Stack<(RiverNode N, RiverNode? Meas)>(); var seenD = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in head.OutgoingEdges.Where(IsCanal)) st.Push((e.ToNode, null));
+                while (st.Count > 0)
+                {
+                    var (x, lm) = st.Pop();
+                    if (!seenD.Add(x.NodeId)) continue;
+                    var meas = Stn(x) is int sx && flowStations.Contains(sx) ? x : lm;
+                    if (x.IncomingEdges.Any(e => !IsCanal(e)) || x.OutgoingEdges.Any(e => !IsCanal(e)))
+                    {
+                        if (meas is not null && !c.DeliveredAt.Contains(Stn(meas)!.Value)) c.DeliveredAt.Add(Stn(meas)!.Value);
+                        continue;
+                    }
+                    foreach (var e in x.OutgoingEdges) st.Push((e.ToNode, meas));
+                }
+            }
+            report.AppendLine($"  canal delivery from {c.HeadStation} ({c.Mode}): delivered at {(c.DeliveredAt.Count > 0 ? string.Join(", ", c.DeliveredAt) : "none found")} (from the graph)");
+        }
         // one reach end per measured station: when several nodes carry it (a gage node and a WRA node at the same site), the most downstream
         var measuredNode = topo.Where(n => n is StreamGageNode or HeadwaterInflowNode && Stn(n) is int s && flowStations.Contains(s))
             .GroupBy(n => Stn(n)!.Value).ToDictionary(g => g.Key, g => g.MaxBy(n => topoIndex[n.NodeId])!.NodeId);
@@ -237,7 +263,7 @@ public static class NetworkReachDeriver
                 }
             }
             // canal ends handled by a canal-delivery rule (Crosscut, Eagle Rock) have a measured head canal already counted as its diversion
-            bool ruled = basin.CanalDeliveries.Any(c => c.DeliveredAt.Contains(Stn(cm)!.Value) || c.BranchedAboveGage == Stn(cm));
+            bool ruled = deliveries.Any(c => c.DeliveredAt.Contains(Stn(cm)!.Value) || c.BranchedAboveGage == Stn(cm));
             if (head is not null && !ruled && !(Stn(head) is int hst && diversionStations.Contains(hst))
                 && head.IncomingEdges.FirstOrDefault(e => !IsCanal(e)) is { } he0 && ReachEnd(he0.FromNode) is string hre && reachOfEnd.TryGetValue(hre, out int hr) && hr != rr)
             {
@@ -409,6 +435,25 @@ public static class NetworkReachDeriver
         b.ComputedCanalReturns = channels;
         b.ComputedTurnouts = turnouts;
         b.MeasuredDiversionEfficiency = measEff;
+        // receivers of a credited delivery, from the graph: the recorded diversions downstream of the delivery gage, in downstream order, up to
+        // the end of the reach it enters (WD01 Eagle Rock water credited to the Willow Creek and Sand Creek canals)
+        var reachEndStns = reaches.SelectMany(r => (r.CoOutflowStns ?? new List<int>()).Append(r.DownstreamGageStn)).ToHashSet();
+        foreach (var c in deliveries.Where(c => c.Mode.Equals("CreditReceivers", StringComparison.OrdinalIgnoreCase) && c.Receivers.Count == 0))
+        {
+            var found = new List<RiverNode>(); var seenR = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var rq = new Queue<RiverNode>();
+            foreach (var n in topo.Where(n => Stn(n) is int s && c.DeliveredAt.Contains(s))) rq.Enqueue(n);
+            while (rq.Count > 0)
+            {
+                var x = rq.Dequeue();
+                if (!seenR.Add(x.NodeId)) continue;
+                if (x is DiversionNode && Stn(x) is int ds && diversionStations.Contains(ds) && !c.DeliveredAt.Contains(ds)) found.Add(x);
+                if (Stn(x) is int xs && reachEndStns.Contains(xs) && !c.DeliveredAt.Contains(xs)) continue;
+                foreach (var e in x.OutgoingEdges) rq.Enqueue(e.ToNode);
+            }
+            c.Receivers = found.OrderBy(n => topoIndex[n.NodeId]).Select(n => Stn(n)!.Value).Distinct().ToList();
+            report.AppendLine($"  canal delivery at {string.Join(", ", c.DeliveredAt)} credited to {c.Receivers.Count} diversions downstream (from the graph): {string.Join(", ", c.Receivers)}");
+        }
+        b.CanalDeliveries = deliveries;
         b.StationToReach = stnToReach;
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();

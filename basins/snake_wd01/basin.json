@@ -4604,8 +4604,8 @@
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13087995": 13088000, "13057026": 13057000, "11669": 13057950 },
     "CanalDeliveries":  [
-        { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ 13050018 ], "Note": "Crosscut: the Teton portion of the head is credited with the water delivered at the end gage (SNKWRAPC 38-1); the Fall River portion is split off by DiversionDerivations" },
-        { "Mode": "CreditReceivers", "DeliveredAt": [ 13037977 ], "Receivers": [ 13058015, 13058090, 13058105, 13058125, 13058145, 13058165, 13058210, 13058230, 13058250, 13058265, 13058270, 13058290, 13058310, 13058330, 13058340, 13058370, 13058380, 13058508, 13058512, 13058514, 13058519, 13058510, 13058530 ], "Note": "Eagle Rock credit to Willow Creek canals in downstream order, then Sand Creek and Willow Creek Progressive (SNKWRAPC 24-1, 37-2)" }
+        { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ ], "Note": "Crosscut: the head is credited with the water its canal delivers into the Teton (SNKWRAPC 38-1); the delivery gage comes from the graph" },
+        { "Mode": "CreditReceivers", "HeadStation": 13037975, "DeliveredAt": [ ], "Receivers": [ 13058015, 13058090, 13058105, 13058125, 13058145, 13058165, 13058210, 13058230, 13058250, 13058265, 13058270, 13058290, 13058310, 13058330, 13058340, 13058370, 13058380, 13058508, 13058512, 13058514, 13058519, 13058510, 13058530 ], "Note": "Eagle Rock water delivered into Willow Creek is credited to the diversions below it in downstream order (SNKWRAPC 24-1, 37-2); the delivery gage comes from the graph; receivers stay listed until 13058015, 13058340, 13058519 and 13058515 are placed on the map (an empty list derives them)" }
     ],
     "ReachGainModels":  [
         { "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }

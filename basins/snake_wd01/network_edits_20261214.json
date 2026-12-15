@@ -2898,6 +2898,36 @@
    "old": 2,
    "new": 3,
    "why": "Milner-Gooding Canal chain typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_375",
+   "from": "DIV_13037505",
+   "to": "DIV_15172",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Anderson Canal branch into the Eagle Rock canal (Anderson To Eagle Rock) typed TributaryReach; it is canal"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_376",
+   "from": "DIV_15172",
+   "to": "WRA_15234",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Anderson Canal branch into the Eagle Rock canal (Anderson To Eagle Rock) typed TributaryReach; it is canal"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_531",
+   "from": "DIV_15172",
+   "to": "WRA_15173",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Anderson Canal branch into the Eagle Rock canal (Anderson To Eagle Rock) typed TributaryReach; it is canal"
   }
  ]
 }
