@@ -4613,7 +4613,7 @@
     "CanalChannels":  [
     ],
     "LosingReachLossSharing":  false,
-    "ProportionalLossReaches":  [ 13057940, 13058000, 13058520 ],
+    "ProportionalLossReaches":  [ ],
     "ReservoirReachLossEnabled":  true,
     "MeasuredInstreamStations":  [],
     "UnmeasuredInstreamRightsKeptAt":  [ 13081400 ],
