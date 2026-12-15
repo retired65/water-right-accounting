@@ -339,7 +339,7 @@ public static partial class LegacyFortranParser
                 {
                                         int r = rDef.ReachIndex;
                     double upAf = (df.GetValueOrDefault(rDef.UpstreamGageStn) + (rDef.TributaryInflowStns?.Sum(t => df.GetValueOrDefault(t)) ?? 0.0)) * CfsToAf;
-                    double dnAf = df.GetValueOrDefault(rDef.DownstreamGageStn) * CfsToAf;
+                    double dnAf = (df.GetValueOrDefault(rDef.DownstreamGageStn) + (rDef.CoOutflowStns?.Sum(c => df.GetValueOrDefault(c)) ?? 0.0)) * CfsToAf; // + second outlets of a forked reach
                     if (rDef.DownstreamGageStn < 0)
                     {
                         // Estimated (unmeasured) reach end, as BOIWRA's "*" reaches: outflow = inflow - diversions - storage change, so the reach

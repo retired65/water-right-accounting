@@ -33,7 +33,8 @@ if (args.Contains("--export-graphml"))
         var gCfg = BasinConfiguration.LoadFromFile(Path.Combine("basins", explicitBasin, "basin.json"));
         var gNet = RiverNetwork.LoadFromGisCsvs(Path.Combine("basins", "gis_export"), explicitBasin);
         var (dBasin, dNet, dRep) = gCfg.ReachTopology == "graph" ? NetworkReachDeriver.ForYear(gCfg, gNet, dir, gYr) : (gCfg, gNet, null);
-        var endReach = dBasin.Reaches.GroupBy(r => r.DownstreamGageStn).ToDictionary(g => g.Key, g => g.First().ReachIndex);
+        var endReach = dBasin.Reaches.SelectMany(r => new[] { r.DownstreamGageStn }.Concat(r.CoOutflowStns ?? new List<int>()).Select(g => (g, r.ReachIndex)))
+            .GroupBy(t => t.g).ToDictionary(g => g.Key, g => g.First().ReachIndex);
         static int StnOf(RiverNode n) => n switch { DiversionNode d => d.StationId, StreamGageNode s => s.GageId, HeadwaterInflowNode h => h.GageId, ConfluenceNode c => c.StationId, ReturnFlowInflowNode r => r.StationId, _ => 0 };
         var memo = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         int ReachOf(RiverNode n)

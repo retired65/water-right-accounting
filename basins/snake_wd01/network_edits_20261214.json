@@ -2490,6 +2490,25 @@
     "WRA_E_444B GAGE_13011000->GAGE_13022500"
    ],
    "why": "edge split at the new Moran gage node"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "GAGE_13055340",
+   "name": "S Fk Teton nr Rexburg",
+   "action": "add",
+   "x": 2677844.62,
+   "y": 1406334.25,
+   "why": "South Fork Teton gage (13055340, F records every year) was not on the graph: the South Fork's flow never left the reach above the forks (legacy reach 19 ends at this gage plus the North Fork gage 13055250)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_484",
+   "action": "split",
+   "new": [
+    "WRA_E_484 DIV_13055334->GAGE_13055340",
+    "WRA_E_484B GAGE_13055340->WRA_14298"
+   ],
+   "why": "edge split at the new South Fork gage node"
   }
  ]
 }

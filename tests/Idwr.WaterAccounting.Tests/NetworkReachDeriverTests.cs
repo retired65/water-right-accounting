@@ -65,4 +65,39 @@ public class NetworkReachDeriverTests
         Assert.Contains(r.Network.Nodes, n => n is DiversionNode { NodeId: "WRA_9", StationId: 2002 });
         Assert.True(reaches[1001].ReachIndex < outlet.ReachIndex && reaches[1002].ReachIndex < outlet.ReachIndex);
     }
+    [Fact]
+    public void Derive_ForkWithGageOnEachBranch_SecondGageIsAnOutletOfTheReachAbove()
+    {
+        // St Anthony gage -> fork; the river branch passes the South Fork gage, the tributary branch (with a canal) the North Fork gage;
+        // both forks rejoin above the Rexburg outlet gage (SNKWRAPC reach 19 ends at both fork gages)
+        var net = new RiverNetwork();
+        net.AddNode(new HeadwaterInflowNode { NodeId = "SRC", Name = "Source", GageId = 0 });
+        net.AddNode(new StreamGageNode { NodeId = "GAGE_UP", Name = "Up", GageId = 5000 });
+        net.AddNode(new ConfluenceNode { NodeId = "FORK", Name = "Fork" });
+        net.AddNode(new DiversionNode { NodeId = "DIV_NF", Name = "North fork canal", StationId = 5101 });
+        net.AddNode(new StreamGageNode { NodeId = "GAGE_NF", Name = "North Fork", GageId = 5100 });
+        net.AddNode(new DiversionNode { NodeId = "DIV_SF", Name = "South fork canal", StationId = 5201 });
+        net.AddNode(new StreamGageNode { NodeId = "GAGE_SF", Name = "South Fork", GageId = 5200 });
+        net.AddNode(new ConfluenceNode { NodeId = "JOIN", Name = "Join" });
+        net.AddNode(new StreamGageNode { NodeId = "GAGE_OUT", Name = "Outlet", GageId = 5300, IsOutlet = true });
+        net.Connect("SRC", "GAGE_UP"); net.Connect("GAGE_UP", "FORK");
+        net.Connect("FORK", "DIV_SF"); net.Connect("DIV_SF", "GAGE_SF"); net.Connect("GAGE_SF", "JOIN");
+        net.Connect("FORK", "DIV_NF", reachSubtype: 2); net.Connect("DIV_NF", "GAGE_NF", reachSubtype: 2); net.Connect("GAGE_NF", "JOIN", reachSubtype: 2);
+        net.Connect("JOIN", "GAGE_OUT");
+        var basin = new BasinConfiguration { BasinId = "fork", ReachTopology = "graph" };
+        var r = NetworkReachDeriver.Derive(basin, net, new HashSet<int> { 5000, 5100, 5200, 5300 }, new HashSet<int> { 5101, 5201 },
+            new Dictionary<int, double> { [5000] = 900, [5100] = 300, [5200] = 500, [5300] = 800 }, new[] { 5101, 5201 });
+
+        var reaches = r.Basin.Reaches;
+        Assert.Equal(3, reaches.Count);                                    // up, the forked reach, the outlet: no reach without inflow
+        var forked = reaches.Single(x => x.UpstreamGageStn == 5000);
+        var second = Assert.Single(forked.CoOutflowStns!);
+        Assert.Contains(forked.DownstreamGageStn, new[] { 5100, 5200 });
+        Assert.Contains(second, new[] { 5100, 5200 });
+        Assert.NotEqual(forked.DownstreamGageStn, second);
+        Assert.Equal(forked.ReachIndex, r.Basin.StationToReach[5101]);   // both forks' diversions are in the forked reach
+        Assert.Equal(forked.ReachIndex, r.Basin.StationToReach[5201]);
+        var outlet = reaches.Single(x => x.DownstreamGageStn == 5300);
+        Assert.Equal(new[] { 5100, 5200 }, new[] { outlet.UpstreamGageStn }.Concat(outlet.TributaryInflowStns).OrderBy(x => x));
+    }
 }

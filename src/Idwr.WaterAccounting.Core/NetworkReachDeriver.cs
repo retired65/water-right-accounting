@@ -118,13 +118,34 @@ public static class NetworkReachDeriver
             return outlet?.NodeId;
         }
 
+        // ---- forks: where the river splits into branches that each pass a gage, the branch gage with no measured inflow of its own whose
+        //      water goes on to the same gage as the main branch is a second outlet of the reach above the split (SNKWRAPC reach 19 ends at
+        //      the South Fork Teton gage plus the North Fork gage): its flow is part of that reach's outflow, its nodes are in that reach
+        var coEndOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var x in topo)
+        {
+            var branchEnds = x.OutgoingEdges.Where(e => !IsCanal(e)).Select(e => IsMeasured(e.ToNode) ? e.ToNode.NodeId : endOf.GetValueOrDefault(e.ToNode.NodeId))
+                .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (branchEnds.Count < 2 || endOf[x.NodeId] is not string main || coEndOf.ContainsKey(main)) continue;
+            foreach (var c in branchEnds)
+                if (!string.Equals(c, main, StringComparison.OrdinalIgnoreCase) && !coEndOf.ContainsKey(c)
+                    && !ends.Any(u => string.Equals(endOf[u.NodeId], c, StringComparison.OrdinalIgnoreCase))
+                    && endOf[c] is string dc && string.Equals(dc, endOf[main], StringComparison.OrdinalIgnoreCase))
+                {
+                    coEndOf[c] = main;
+                    report.AppendLine($"  fork at {x.NodeId}: {Name(net.GetNode(c)!)} ({Stn(net.GetNode(c)!)}) is a second outlet of the reach ending at {Name(net.GetNode(main)!)} ({Stn(net.GetNode(main)!)})");
+                }
+        }
+        string MainEnd(string id) => coEndOf.GetValueOrDefault(id, id);
+
         // ---- reaches in topological order
-        var reachOfEnd = ends.Select((n, i) => (n, i + 1)).ToDictionary(t => t.n.NodeId, t => t.Item2, StringComparer.OrdinalIgnoreCase);
-        var members = topo.GroupBy(n => ReachEnd(n) ?? "").Where(g => g.Key.Length > 0).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        var reachOfEnd = ends.Where(n => !coEndOf.ContainsKey(n.NodeId)).Select((n, i) => (n, i + 1)).ToDictionary(t => t.n.NodeId, t => t.Item2, StringComparer.OrdinalIgnoreCase);
+        foreach (var (c, m) in coEndOf) reachOfEnd[c] = reachOfEnd[m];
+        var members = topo.GroupBy(n => ReachEnd(n) is string re0 ? MainEnd(re0) : "").Where(g => g.Key.Length > 0).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
         var reaches = new List<ReachDefinition>();
         var stnToReach = new Dictionary<int, int>();
         var resInReach = new Dictionary<int, int>();
-        foreach (var end in ends)
+        foreach (var end in ends.Where(n => !coEndOf.ContainsKey(n.NodeId)))
         {
             int r = reachOfEnd[end.NodeId];
             var inflowGages = ends.Where(u => u.NodeId != end.NodeId && endOf[u.NodeId] == end.NodeId).Select(u => Stn(u)!.Value)
@@ -134,7 +155,8 @@ public static class NetworkReachDeriver
             if (nodes.Count(n => n is ReservoirNode) > 1) report.AppendLine($"  reach {r} ({Name(end)}) holds {nodes.Count(n => n is ReservoirNode)} reservoirs; gain injected at the first");
             // no measured inflow: inject the reach gain at its farthest headwater so every diversion in the reach sees it
             int up = inflowGages.Count > 0 ? inflowGages[0] : nodes.OfType<HeadwaterInflowNode>().OrderBy(h => topoIndex[h.NodeId]).Select(h => h.GageId).FirstOrDefault();
-            reaches.Add(new ReachDefinition(r, $"Reach_{r}_{Name(end)}", up, Stn(end)!.Value, inflowGages.Skip(1).ToList(), res, 0));
+            var coOut = coEndOf.Where(kv => string.Equals(kv.Value, end.NodeId, StringComparison.OrdinalIgnoreCase)).Select(kv => Stn(net.GetNode(kv.Key)!)!.Value).ToList();
+            reaches.Add(new ReachDefinition(r, $"Reach_{r}_{Name(end)}", up, Stn(end)!.Value, inflowGages.Skip(1).ToList(), res, 0, CoOutflowStns: coOut.Count > 0 ? coOut : null));
             foreach (var n in nodes)
                 if (n != end && Stn(n) is int s && s > 0 && !flowStations.Contains(s)) stnToReach.TryAdd(s, r);
             if (res is int rs) resInReach[rs] = r;
@@ -261,7 +283,7 @@ public static class NetworkReachDeriver
             if (r > 0) { stnToReach[s] = r; placed++; } else unplaced.Add(s);
         }
         foreach (var rd in reaches)
-            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}{(rd.CanalInflowStns is { Count: > 0 } ci ? " + canal " + string.Join(" + ", ci) : "")}, {members.GetValueOrDefault(ends[rd.ReachIndex - 1].NodeId)?.Count ?? 0} nodes, lag {rd.LagDays} d, gain avg {avgDays.GetValueOrDefault(rd.ReachIndex, 1)} d");
+            report.AppendLine($"  reach {rd.ReachIndex,2} -> {rd.DownstreamGageStn} {rd.Name}: inflow {rd.UpstreamGageStn}{(rd.TributaryInflowStns.Count > 0 ? " + " + string.Join(" + ", rd.TributaryInflowStns) : "")}{(rd.CanalInflowStns is { Count: > 0 } ci ? " + canal " + string.Join(" + ", ci) : "")}, {members.GetValueOrDefault(ends.First(e => !coEndOf.ContainsKey(e.NodeId) && reachOfEnd[e.NodeId] == rd.ReachIndex).NodeId)?.Count ?? 0} nodes{(rd.CoOutflowStns is { Count: > 0 } co ? ", second outlet " + string.Join(" + ", co) : "")}, lag {rd.LagDays} d, gain avg {avgDays.GetValueOrDefault(rd.ReachIndex, 1)} d");
         foreach (var rv in basin.Reservoirs)
             report.AppendLine($"  reservoir {rv.StationId} {rv.Name}: {(resInReach.TryGetValue(rv.StationId, out int rr) ? $"reach {rr} ({reaches[rr - 1].Name})" : "NOT ON THE GRAPH")}");
         report.AppendLine($"  {reaches.Count} reaches ending at measured nodes; {stnToReach.Count} stations placed ({placed} off the graph, by their legacy reach); outlet {(outlet is null ? "?" : Name(outlet))}");

@@ -5874,7 +5874,7 @@
     <node id="DIV_13055311">
       <data key="d_label">Pincock Garner</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055311</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -5950,7 +5950,7 @@
     <node id="DIV_13055313">
       <data key="d_label">Gardner-Beddes</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055313</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6007,7 +6007,7 @@
     <node id="DIV_13055314">
       <data key="d_label">Bigler Slough</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055314</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6064,7 +6064,7 @@
     <node id="DIV_13055315">
       <data key="d_label">Woodmansee Johnson</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055315</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6121,7 +6121,7 @@
     <node id="DIV_13055319">
       <data key="d_label">Mccormick Rowe</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055319</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6197,7 +6197,7 @@
     <node id="WRA_14304">
       <data key="d_label">R Ricks Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6254,7 +6254,7 @@
     <node id="WRA_14306">
       <data key="d_label">Hoopes Bros Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6311,7 +6311,7 @@
     <node id="WRA_14307">
       <data key="d_label">Ehco Ranch Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6368,7 +6368,7 @@
     <node id="JCT_DIV_13055321">
       <data key="d_label">R Ricks River Turnout</data>
       <data key="d_type">ConfluenceNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6425,7 +6425,7 @@
     <node id="JCT_DIV_13055323">
       <data key="d_label">City Of Rexburg River Turnout</data>
       <data key="d_type">ConfluenceNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6444,7 +6444,7 @@
     <node id="DIV_13055321">
       <data key="d_label">R Ricks</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055321</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6501,7 +6501,7 @@
     <node id="WRA_14303">
       <data key="d_label">Dl&amp;R Ard Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6520,7 +6520,7 @@
     <node id="DIV_13055323">
       <data key="d_label">City Of Rexburg</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055323</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6577,7 +6577,7 @@
     <node id="WRA_14302">
       <data key="d_label">Hink Inc Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6634,7 +6634,7 @@
     <node id="WRA_9878">
       <data key="d_label">T Brunson</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055325</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6691,7 +6691,7 @@
     <node id="WRA_9879">
       <data key="d_label">J S Wright</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055327</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6748,7 +6748,7 @@
     <node id="WRA_14300">
       <data key="d_label">R&amp;J Brown Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6786,7 +6786,7 @@
     <node id="DIV_13055334">
       <data key="d_label">Rexburg Irrigation</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">17</data>
+      <data key="d_reach">16</data>
       <data key="d_id">13055334</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -6802,6 +6802,25 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="GAGE_13055340">
+      <data key="d_label">S Fk Teton nr Rexburg</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">16</data>
+      <data key="d_id">13055340</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_x">2677844.62</data>
+      <data key="d_y">1406334.25</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="945.75" y="525.58"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">S Fk Teton nr Rexburg</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="WRA_14298">
       <data key="d_label">Usbr 3 Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
@@ -6813,7 +6832,7 @@
       <data key="d_y">1406174.24</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="934.88" y="526.30"/>
+          <y:Geometry height="18.0" width="18.0" x="954.88" y="546.30"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Usbr 3 Exchange Well</y:NodeLabel>
@@ -14827,7 +14846,7 @@
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="WRA_E_484" source="DIV_13055334" target="WRA_14298">
+    <edge id="WRA_E_484" source="DIV_13055334" target="GAGE_13055340">
       <data key="e_label">Lag: 10d</data>
       <data key="e_lag">10</data>
       <data key="e_eff">1.0000</data>
@@ -16234,6 +16253,18 @@
     <edge id="WRA_E_444B" source="GAGE_13011000" target="GAGE_13022500">
       <data key="e_label">Lag: 13d</data>
       <data key="e_lag">13</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">river</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#1F4E99" type="line" width="2.5"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="WRA_E_484B" source="GAGE_13055340" target="WRA_14298">
+      <data key="e_label">Lag: 10d</data>
+      <data key="e_lag">10</data>
       <data key="e_eff">1.0000</data>
       <data key="e_type">river</data>
       <data key="e_edgegraphics">
