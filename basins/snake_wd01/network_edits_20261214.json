@@ -2819,6 +2819,25 @@
    "old": 15353,
    "new": 13049561,
    "why": "South Branch Fall River From Cross Cut is the second Fall River turnout of the Crosscut; legacy reports both as 16B (13049561). Station intentionally on two nodes (with DIV_14938)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "GAGE_13038000",
+   "name": "Dry Bed nr Ririe",
+   "action": "add",
+   "x": 2684315.53,
+   "y": 1384471.52,
+   "why": "Dry Bed gage (USGS 13038000) on the Dry Bed channel below its head DIV_13038001, at the point of WRA_E_254 nearest the USGS location (17 m away); makes the Dry Bed a canal channel found from the graph (replaces basin.json CanalChannels)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_254",
+   "action": "split",
+   "new": [
+    "WRA_E_254 DIV_13038001->GAGE_13038000",
+    "WRA_E_254B GAGE_13038000->WRA_9837"
+   ],
+   "why": "edge split at the Dry Bed gage"
   }
  ]
 }

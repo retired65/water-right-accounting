@@ -132,4 +132,35 @@ public class NetworkReachDeriverTests
         Assert.Equal(("between", 7100, true, 7110, (int?)7100), (t["T_A"].Kind, t["T_A"].PlusStn, t["T_A"].PlusIsDiversion, t["T_A"].MinusStn, t["T_A"].ParentStn));
         Assert.Equal(("into", 7210, 7200, (int?)7100), (t["T_B"].Kind, t["T_B"].PlusStn, t["T_B"].MinusStn, t["T_B"].ParentStn));
     }
+    [Fact]
+    public void Derive_CanalGageWithDiversionsBeforeItRejoins_IsAChannelHead_ASpillGageIsACanalEnd()
+    {
+        // G1 -> R1 -> G2 -> R2 -> G3 (outlet). A channel leaves at R1: head gage C1, two recorded diversions, rejoins at R2 (Dry Bed).
+        // A spill leaves at G2's reach: canal node S (gage) with one edge straight back to the river at R3 and one to a canal (Great Western).
+        var net = new RiverNetwork();
+        net.AddNode(new HeadwaterInflowNode { NodeId = "SRC", Name = "Source", GageId = 0 });
+        foreach (var (id, st, outlet) in new[] { ("G1", 8000, false), ("G2", 8100, false), ("G3", 8200, true) })
+            net.AddNode(new StreamGageNode { NodeId = id, Name = id, GageId = st, IsOutlet = outlet });
+        foreach (var id in new[] { "R1", "R2", "R3", "J_S" }) net.AddNode(new ConfluenceNode { NodeId = id, Name = id });
+        net.AddNode(new StreamGageNode { NodeId = "C1", Name = "Channel head gage", GageId = 8010 });
+        net.AddNode(new DiversionNode { NodeId = "D1", Name = "Channel canal 1", StationId = 8011 });
+        net.AddNode(new DiversionNode { NodeId = "D2", Name = "Channel canal 2", StationId = 8012 });
+        net.AddNode(new StreamGageNode { NodeId = "S", Name = "Spill gage", GageId = 8110 });
+        net.AddNode(new DiversionNode { NodeId = "D3", Name = "Canal below spill", StationId = 8111 });
+        net.AddNode(new StreamGageNode { NodeId = "SINK", Name = "Sink canal", GageId = 0 });
+        net.Connect("SRC", "G1"); net.Connect("G1", "R1"); net.Connect("R1", "G2"); net.Connect("G2", "R2"); net.Connect("R2", "J_S"); net.Connect("J_S", "R3"); net.Connect("R3", "G3");
+        net.Connect("R1", "C1", reachSubtype: 3); net.Connect("C1", "D1", reachSubtype: 3); net.Connect("D1", "D2", reachSubtype: 3); net.Connect("D2", "R2", reachSubtype: 3);
+        net.Connect("J_S", "S", reachSubtype: 3); net.Connect("S", "R3", reachSubtype: 3); net.Connect("S", "D3", reachSubtype: 3); net.Connect("D3", "SINK", reachSubtype: 3);
+        var basin = new BasinConfiguration { BasinId = "channels", ReachTopology = "graph" };
+        var r = NetworkReachDeriver.Derive(basin, net, new HashSet<int> { 8000, 8100, 8200, 8010, 8110 }, new HashSet<int> { 8011, 8012, 8111 },
+            new Dictionary<int, double> { [8000] = 1000, [8100] = 900, [8200] = 800 }, new[] { 8011, 8012, 8111 });
+
+        var reaches = r.Basin.Reaches.ToDictionary(x => x.DownstreamGageStn);
+        var ch = Assert.Single(r.Basin.ComputedCanalReturns);
+        Assert.Equal(8010, ch.HeadGage);
+        Assert.Equal(new[] { 8011, 8012 }, ch.DiversionStations.OrderBy(x => x));
+        Assert.Equal(reaches[8100].ReachIndex, ch.FromReach);   // leaves the reach ending at G2
+        Assert.Equal(reaches[8200].ReachIndex, ch.ToReach);     // rejoins below G2
+        Assert.Contains(8110, reaches[8200].CanalInflowStns ?? new List<int>());   // the spill gage is a canal end (inflow), not a channel head
+    }
 }

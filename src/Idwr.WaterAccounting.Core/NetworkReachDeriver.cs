@@ -167,8 +167,46 @@ public static class NetworkReachDeriver
         var reachIdx = reaches.ToDictionary(x => x.ReachIndex, x => reaches.IndexOf(x));
         bool IsCanalMeasure(RiverNode n) => Stn(n) is int s && flowStations.Contains(s) && !IsMeasured(n) && n.IncomingEdges.Any(IsCanal);
         int canalIn = 0;
+        var channels = new List<ComputedCanalReturn>();
+        var configuredHeads = basin.CanalChannels.Select(c => A(c.HeadGage)).ToHashSet();
         foreach (var cm in topo.Where(IsCanalMeasure))
         {
+            // a canal gage with recorded diversions below it before its canal rejoins a river is the head of a canal channel (WD01 Dry Bed,
+            // SNKWRAPC 23-1 DBC): what those diversions do not take returns at the rejoin. Found from the graph; basin.json CanalChannels
+            // entries are still honoured.
+            // a gage with a canal edge straight back to a river measures a spill or canal end (Great Western spillway), not a channel head
+            bool directReturn = cm.OutgoingEdges.Where(IsCanal).Any(e => e.ToNode.OutgoingEdges.Any(x => !IsCanal(x)) || IsMeasured(e.ToNode));
+            if (!directReturn && !configuredHeads.Contains(Stn(cm)!.Value))
+            {
+                var chDivs = new List<int>(); RiverNode? chRejoin = null;
+                var cs = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var cq = new Queue<RiverNode>();
+                foreach (var e in cm.OutgoingEdges.Where(IsCanal)) cq.Enqueue(e.ToNode);
+                while (cq.Count > 0)
+                {
+                    var x = cq.Dequeue();
+                    if (!cs.Add(x.NodeId)) continue;
+                    if (x.OutgoingEdges.Any(e => !IsCanal(e)) || IsMeasured(x)) { chRejoin ??= x; continue; }
+                    if (x is DiversionNode cdv && cdv.StationId > 0 && diversionStations.Contains(cdv.StationId)) chDivs.Add(cdv.StationId);
+                    foreach (var e in x.OutgoingEdges) cq.Enqueue(e.ToNode);
+                }
+                if (chDivs.Count > 0 && chRejoin is not null)
+                {
+                    // the reach it leaves: the river node its canal branches from
+                    RiverNode? src = null; var us = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var uq = new Queue<RiverNode>(); uq.Enqueue(cm);
+                    while (uq.Count > 0 && src is null)
+                    {
+                        var x = uq.Dequeue();
+                        if (!us.Add(x.NodeId)) continue;
+                        foreach (var e in x.IncomingEdges) { if (!IsCanal(e)) { src = x; break; } uq.Enqueue(e.FromNode); }
+                    }
+                    if (src is not null && ReachEnd(src) is string fe && reachOfEnd.TryGetValue(fe, out int fromR2) && ReachEnd(chRejoin) is string re2 && reachOfEnd.TryGetValue(re2, out int toR2))
+                    {
+                        channels.Add(new ComputedCanalReturn { HeadGage = Stn(cm)!.Value, DiversionStations = chDivs.Distinct().ToList(), FromReach = fromR2, ToReach = toR2 });
+                        report.AppendLine($"  canal channel at gage {Stn(cm)} ({Name(cm)}): {chDivs.Distinct().Count()} recorded diversions; undiverted flow leaves reach {fromR2}, rejoins reach {toR2} at {chRejoin.NodeId}");
+                        continue;
+                    }
+                }
+            }
             RiverNode? join = null; var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var q = new Queue<RiverNode>(); q.Enqueue(cm);
             bool superseded = false;
             while (q.Count > 0 && join is null)
@@ -223,8 +261,7 @@ public static class NetworkReachDeriver
                 }
         if (exch > 0) report.AppendLine($"  {exch} exchange wells add their pumping to their reach as non-natural inflow");
 
-        // ---- canal channels with a measured head: their diversions (along canal edges) and the reach where they rejoin a river edge
-        var channels = new List<ComputedCanalReturn>();
+        // ---- canal channels configured in basin.json (head node + head gage): their diversions and the reach where they rejoin a river edge
         foreach (var ch in basin.CanalChannels)
         {
             var head = net.GetNode(ch.HeadNode);

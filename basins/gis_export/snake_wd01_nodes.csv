@@ -544,3 +544,4 @@ GAGE_13050102,S Branch Fall River abv Crosscut,snake_wd01,6,StreamGage,1,1305010
 JCT_XCUT_SBRANCH,South Branch Fall River at Crosscut,snake_wd01,5,Confluence,1,,0.0,0,2691016.68,1418120.66,Measured,,1.0000,,0.0000,0
 GAGE_13050108,S Branch Fall River blw Crosscut (East Teton Canal),snake_wd01,6,StreamGage,1,13050108,0.0,0,2690823.16,1417867.80,Measured,,1.0000,,0.0000,0
 SINK_SBRANCH_FALL_R,Sink South Branch Fall River Canal,snake_wd01,6,StreamGage,1,,0.0,0,2690759.64,1417425.30,Measured,,1.0000,,0.0000,0
+GAGE_13038000,Dry Bed nr Ririe,snake_wd01,6,StreamGage,1,13038000,0.0,0,2684315.53,1384471.52,Measured,,1.0000,,0.0000,0

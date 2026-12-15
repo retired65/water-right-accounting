@@ -3952,26 +3952,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9837">
-      <data key="d_label">C Hickman</data>
-      <data key="d_type">DiversionNode</data>
+    <node id="GAGE_13038000">
+      <data key="d_label">Dry Bed nr Ririe</data>
+      <data key="d_type">StreamGageNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13037997</data>
+      <data key="d_id">13038000</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2684207.49</data>
-      <data key="d_y">1384510.04</data>
+      <data key="d_x">2684315.53</data>
+      <data key="d_y">1384471.52</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1174.05" y="822.66"/>
-          <y:Fill color="#F5A623" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1174.53" y="822.84"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">C Hickman</y:NodeLabel>
-          <y:Shape type="ellipse"/>
+          <y:NodeLabel visible="false">Dry Bed nr Ririe</y:NodeLabel>
+          <y:Shape type="diamond"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -4092,25 +4092,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038025">
-      <data key="d_label">Butler Island</data>
+    <node id="WRA_9837">
+      <data key="d_label">C Hickman</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038025</data>
+      <data key="d_id">13037997</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2684158.28</data>
-      <data key="d_y">1384520.75</data>
+      <data key="d_x">2684207.49</data>
+      <data key="d_y">1384510.04</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1203.84" y="852.62"/>
+          <y:Geometry height="18.0" width="18.0" x="1204.05" y="852.66"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Butler Island</y:NodeLabel>
+          <y:NodeLabel visible="false">C Hickman</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4209,25 +4209,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038030">
-      <data key="d_label">Ross And Rand</data>
+    <node id="DIV_13038025">
+      <data key="d_label">Butler Island</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038030</data>
+      <data key="d_id">13038025</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2684072.27</data>
-      <data key="d_y">1384534.01</data>
+      <data key="d_x">2684158.28</data>
+      <data key="d_y">1384520.75</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1233.45" y="882.56"/>
+          <y:Geometry height="18.0" width="18.0" x="1233.84" y="882.62"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Ross And Rand</y:NodeLabel>
+          <y:NodeLabel visible="false">Butler Island</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4325,25 +4325,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038050">
-      <data key="d_label">Steele</data>
+    <node id="DIV_13038030">
+      <data key="d_label">Ross And Rand</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038050</data>
+      <data key="d_id">13038030</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2682073.02</data>
-      <data key="d_y">1385118.30</data>
+      <data key="d_x">2684072.27</data>
+      <data key="d_y">1384534.01</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="964.56" y="619.96"/>
+          <y:Geometry height="18.0" width="18.0" x="1263.45" y="912.56"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Steele</y:NodeLabel>
+          <y:NodeLabel visible="false">Ross And Rand</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4434,7 +4434,7 @@
       <data key="d_y">1385583.27</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1268.06" y="907.89"/>
+          <y:Geometry height="18.0" width="18.0" x="1278.06" y="917.89"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Sunny Dell Canal</y:NodeLabel>
@@ -4442,25 +4442,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038055">
-      <data key="d_label">Harrison</data>
+    <node id="DIV_13038050">
+      <data key="d_label">Steele</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038055</data>
+      <data key="d_id">13038050</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2682065.73</data>
-      <data key="d_y">1385140.15</data>
+      <data key="d_x">2682073.02</data>
+      <data key="d_y">1385118.30</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1014.53" y="669.86"/>
+          <y:Geometry height="18.0" width="18.0" x="964.56" y="619.96"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Harrison</y:NodeLabel>
+          <y:NodeLabel visible="false">Steele</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4550,7 +4550,7 @@
       <data key="d_y">1386028.61</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1284.78" y="925.91"/>
+          <y:Geometry height="18.0" width="18.0" x="1294.78" y="935.91"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Arnsberger</y:NodeLabel>
@@ -4573,7 +4573,7 @@
       <data key="d_y">1386092.80</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1295.67" y="935.62"/>
+          <y:Geometry height="18.0" width="18.0" x="1305.67" y="945.62"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">B Covington</y:NodeLabel>
@@ -4581,25 +4581,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038065">
-      <data key="d_label">Cheney 2</data>
+    <node id="DIV_13038055">
+      <data key="d_label">Harrison</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038065</data>
+      <data key="d_id">13038055</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2681889.09</data>
-      <data key="d_y">1385529.48</data>
+      <data key="d_x">2682065.73</data>
+      <data key="d_y">1385140.15</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1073.74" y="728.13"/>
+          <y:Geometry height="18.0" width="18.0" x="1014.53" y="669.86"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Cheney 2</y:NodeLabel>
+          <y:NodeLabel visible="false">Harrison</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4689,7 +4689,7 @@
       <data key="d_y">1386352.39</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1313.92" y="954.47"/>
+          <y:Geometry height="18.0" width="18.0" x="1323.92" y="964.47"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">T Parkinson</y:NodeLabel>
@@ -4712,7 +4712,7 @@
       <data key="d_y">1387037.74</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1331.36" y="971.42"/>
+          <y:Geometry height="18.0" width="18.0" x="1341.36" y="981.42"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R Grover</y:NodeLabel>
@@ -4720,23 +4720,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_15201">
-      <data key="d_label">Branchdiversion_15201 Canal</data>
+    <node id="DIV_13038065">
+      <data key="d_label">Cheney 2</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">15201</data>
+      <data key="d_id">13038065</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679905.02</data>
-      <data key="d_y">1386114.68</data>
+      <data key="d_x">2681889.09</data>
+      <data key="d_y">1385529.48</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="984.92" y="645.53"/>
+          <y:Geometry height="18.0" width="18.0" x="1073.74" y="728.13"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Branchdiversion_15201 Canal</y:NodeLabel>
+          <y:NodeLabel visible="false">Cheney 2</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4850,7 +4852,7 @@
       <data key="d_y">1387309.20</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1349.31" y="990.21"/>
+          <y:Geometry height="18.0" width="18.0" x="1359.31" y="1000.21"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Sunny Dell</y:NodeLabel>
@@ -4858,48 +4860,23 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038080">
-      <data key="d_label">Butler Island Number 2</data>
+    <node id="DIV_15201">
+      <data key="d_label">Branchdiversion_15201 Canal</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038080</data>
+      <data key="d_id">15201</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679757.27</data>
-      <data key="d_y">1386003.47</data>
+      <data key="d_x">2679905.02</data>
+      <data key="d_y">1386114.68</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="974.26" y="636.02"/>
+          <y:Geometry height="18.0" width="18.0" x="984.92" y="645.53"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Butler Island Number 2</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038084">
-      <data key="d_label">G Scott</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038084</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679835.63</data>
-      <data key="d_y">1385961.50</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="994.61" y="656.21"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">G Scott</y:NodeLabel>
+          <y:NodeLabel visible="false">Branchdiversion_15201 Canal</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -4989,7 +4966,7 @@
       <data key="d_y">1389776.61</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1299.26" y="949.24"/>
+          <y:Geometry height="18.0" width="18.0" x="1309.26" y="959.24"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Lyle Robison</y:NodeLabel>
@@ -5012,7 +4989,7 @@
       <data key="d_y">1389374.44</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1362.24" y="1011.03"/>
+          <y:Geometry height="18.0" width="18.0" x="1372.24" y="1021.03"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Theron Cheney</y:NodeLabel>
@@ -5041,25 +5018,48 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14074">
-      <data key="d_label">J Brown</data>
+    <node id="DIV_13038080">
+      <data key="d_label">Butler Island Number 2</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038079</data>
+      <data key="d_id">13038080</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679817.44</data>
-      <data key="d_y">1385958.85</data>
+      <data key="d_x">2679757.27</data>
+      <data key="d_y">1386003.47</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1024.53" y="686.22"/>
+          <y:Geometry height="18.0" width="18.0" x="974.26" y="636.02"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">J Brown</y:NodeLabel>
+          <y:NodeLabel visible="false">Butler Island Number 2</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13038084">
+      <data key="d_label">G Scott</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038084</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_nhd">Dry Bed</data>
+      <data key="d_x">2679835.63</data>
+      <data key="d_y">1385961.50</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="994.61" y="656.21"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">G Scott</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5149,7 +5149,7 @@
       <data key="d_y">1391193.61</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1372.90" y="1022.93"/>
+          <y:Geometry height="18.0" width="18.0" x="1382.90" y="1032.93"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Texas Slough</y:NodeLabel>
@@ -5172,7 +5172,7 @@
       <data key="d_y">1389569.14</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1391.89" y="1040.16"/>
+          <y:Geometry height="18.0" width="18.0" x="1401.89" y="1050.16"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">M Cheney</y:NodeLabel>
@@ -5180,23 +5180,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_15202">
-      <data key="d_label">Discharge_15202</data>
-      <data key="d_type">ConfluenceNode</data>
+    <node id="WRA_14074">
+      <data key="d_label">J Brown</data>
+      <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">0</data>
+      <data key="d_id">13038079</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679709.97</data>
-      <data key="d_y">1385970.89</data>
+      <data key="d_x">2679817.44</data>
+      <data key="d_y">1385958.85</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1044.05" y="706.17"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1024.53" y="686.22"/>
+          <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Discharge_15202</y:NodeLabel>
+          <y:NodeLabel visible="false">J Brown</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5286,7 +5288,7 @@
       <data key="d_y">1392388.41</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1409.61" y="1057.62"/>
+          <y:Geometry height="18.0" width="18.0" x="1419.61" y="1067.62"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Texas &amp; Liberty</y:NodeLabel>
@@ -5309,7 +5311,7 @@
       <data key="d_y">1390836.61</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1427.07" y="1074.52"/>
+          <y:Geometry height="18.0" width="18.0" x="1437.07" y="1084.52"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Lenroot</y:NodeLabel>
@@ -5317,25 +5319,23 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038085">
-      <data key="d_label">Rudy</data>
-      <data key="d_type">DiversionNode</data>
+    <node id="WRA_15202">
+      <data key="d_label">Discharge_15202</data>
+      <data key="d_type">ConfluenceNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038085</data>
+      <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679365.25</data>
-      <data key="d_y">1386081.53</data>
+      <data key="d_x">2679709.97</data>
+      <data key="d_y">1385970.89</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1082.51" y="745.67"/>
-          <y:Fill color="#F5A623" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1044.05" y="706.17"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Rudy</y:NodeLabel>
+          <y:NodeLabel visible="false">Discharge_15202</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5402,7 +5402,7 @@
       <data key="d_y">1392848.13</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1252.04" y="905.57"/>
+          <y:Geometry height="18.0" width="18.0" x="1342.04" y="995.57"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Bannock Jim Slough</y:NodeLabel>
@@ -5425,7 +5425,7 @@
       <data key="d_y">1392867.81</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1437.36" y="1085.49"/>
+          <y:Geometry height="18.0" width="18.0" x="1447.36" y="1095.49"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Reid</y:NodeLabel>
@@ -5454,25 +5454,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038090">
-      <data key="d_label">Lowder Slough</data>
+    <node id="DIV_13038085">
+      <data key="d_label">Rudy</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038090</data>
+      <data key="d_id">13038085</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679355.72</data>
-      <data key="d_y">1386124.06</data>
+      <data key="d_x">2679365.25</data>
+      <data key="d_y">1386081.53</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1102.47" y="765.48"/>
+          <y:Geometry height="18.0" width="18.0" x="1082.51" y="745.67"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Lowder Slough</y:NodeLabel>
+          <y:NodeLabel visible="false">Rudy</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5540,7 +5540,7 @@
       <data key="d_y">1392793.08</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1117.98" y="775.82"/>
+          <y:Geometry height="18.0" width="18.0" x="1107.98" y="765.82"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R Roth</y:NodeLabel>
@@ -5592,25 +5592,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038098">
-      <data key="d_label">Kite And Nord</data>
+    <node id="DIV_13038090">
+      <data key="d_label">Lowder Slough</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038098</data>
+      <data key="d_id">13038090</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679324.91</data>
-      <data key="d_y">1386216.16</data>
+      <data key="d_x">2679355.72</data>
+      <data key="d_y">1386124.06</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1132.33" y="795.08"/>
+          <y:Geometry height="18.0" width="18.0" x="1132.47" y="795.48"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Kite And Nord</y:NodeLabel>
+          <y:NodeLabel visible="false">Lowder Slough</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5700,7 +5700,7 @@
       <data key="d_y">1394502.66</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1148.30" y="808.21"/>
+          <y:Geometry height="18.0" width="18.0" x="1118.30" y="778.21"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">At Lorenzo Id</y:NodeLabel>
@@ -5723,7 +5723,7 @@
       <data key="d_y">1394148.21</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1447.48" y="1099.79"/>
+          <y:Geometry height="18.0" width="18.0" x="1457.48" y="1109.79"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Nelson Corey</y:NodeLabel>
@@ -5731,26 +5731,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038110">
-      <data key="d_label">Burgess</data>
+    <node id="DIV_13038098">
+      <data key="d_label">Kite And Nord</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038110</data>
+      <data key="d_id">13038098</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 4 (4A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679316.97</data>
-      <data key="d_y">1386250.55</data>
+      <data key="d_x">2679324.91</data>
+      <data key="d_y">1386216.16</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1212.30" y="874.92"/>
+          <y:Geometry height="18.0" width="18.0" x="1212.33" y="875.08"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Burgess</y:NodeLabel>
+          <y:NodeLabel visible="false">Kite And Nord</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5842,7 +5841,7 @@
       <data key="d_y">1394601.09</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1467.44" y="1117.78"/>
+          <y:Geometry height="18.0" width="18.0" x="1477.44" y="1127.78"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Bannock Jim Slough</y:NodeLabel>
@@ -5850,25 +5849,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9843">
-      <data key="d_label">M H Hill</data>
+    <node id="DIV_13038110">
+      <data key="d_label">Burgess</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038113</data>
+      <data key="d_id">13038110</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 4 (4A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679323.59</data>
-      <data key="d_y">1386275.36</data>
+      <data key="d_x">2679316.97</data>
+      <data key="d_y">1386250.55</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1262.33" y="924.81"/>
+          <y:Geometry height="18.0" width="18.0" x="1242.30" y="904.92"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">M H Hill</y:NodeLabel>
+          <y:NodeLabel visible="false">Burgess</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -5965,26 +5965,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038115">
-      <data key="d_label">Clark And Edwards</data>
+    <node id="WRA_9843">
+      <data key="d_label">M H Hill</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038115</data>
+      <data key="d_id">13038113</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 5 (5A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2679329.56</data>
-      <data key="d_y">1386294.38</data>
+      <data key="d_x">2679323.59</data>
+      <data key="d_y">1386275.36</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1272.36" y="934.73"/>
+          <y:Geometry height="18.0" width="18.0" x="1272.33" y="934.81"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Clark And Edwards</y:NodeLabel>
+          <y:NodeLabel visible="false">M H Hill</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6105,25 +6104,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038145">
-      <data key="d_label">Croft Ditch</data>
+    <node id="DIV_13038115">
+      <data key="d_label">Clark And Edwards</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038145</data>
+      <data key="d_id">13038115</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 5 (5A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2678543.51</data>
-      <data key="d_y">1387055.07</data>
+      <data key="d_x">2679329.56</data>
+      <data key="d_y">1386294.38</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1058.86" y="721.34"/>
+          <y:Geometry height="18.0" width="18.0" x="1282.36" y="944.73"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Croft Ditch</y:NodeLabel>
+          <y:NodeLabel visible="false">Clark And Edwards</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6269,26 +6269,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14043">
-      <data key="d_label">Zaugg</data>
+    <node id="DIV_13038145">
+      <data key="d_label">Croft Ditch</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038147</data>
+      <data key="d_id">13038145</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 5 (5D)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2677342.67</data>
-      <data key="d_y">1387507.98</data>
+      <data key="d_x">2678543.51</data>
+      <data key="d_y">1387055.07</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1173.52" y="839.33"/>
+          <y:Geometry height="18.0" width="18.0" x="1058.86" y="721.34"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Zaugg</y:NodeLabel>
+          <y:NodeLabel visible="false">Croft Ditch</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6406,25 +6405,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14042">
-      <data key="d_label">G Holman</data>
+    <node id="WRA_14043">
+      <data key="d_label">Zaugg</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038148</data>
+      <data key="d_id">13038147</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 5 (5D)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2677317.06</data>
-      <data key="d_y">1387647.79</data>
+      <data key="d_x">2677342.67</data>
+      <data key="d_y">1387507.98</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1233.40" y="898.71"/>
+          <y:Geometry height="18.0" width="18.0" x="1093.52" y="759.33"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">G Holman</y:NodeLabel>
+          <y:NodeLabel visible="false">Zaugg</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6546,25 +6546,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14044">
-      <data key="d_label">Tyler</data>
+    <node id="WRA_14042">
+      <data key="d_label">G Holman</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038149</data>
+      <data key="d_id">13038148</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2677047.30</data>
-      <data key="d_y">1387988.63</data>
+      <data key="d_x">2677317.06</data>
+      <data key="d_y">1387647.79</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1282.20" y="947.19"/>
+          <y:Geometry height="18.0" width="18.0" x="1143.40" y="808.71"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Tyler</y:NodeLabel>
+          <y:NodeLabel visible="false">G Holman</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6662,25 +6662,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038150">
-      <data key="d_label">East Labelle</data>
+    <node id="WRA_14044">
+      <data key="d_label">Tyler</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038150</data>
+      <data key="d_id">13038149</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2676956.28</data>
-      <data key="d_y">1388042.32</data>
+      <data key="d_x">2677047.30</data>
+      <data key="d_y">1387988.63</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1301.80" y="966.95"/>
+          <y:Geometry height="18.0" width="18.0" x="1172.20" y="837.19"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">East Labelle</y:NodeLabel>
+          <y:NodeLabel visible="false">Tyler</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6778,26 +6778,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038151">
-      <data key="d_label">Blair Grover</data>
+    <node id="DIV_13038150">
+      <data key="d_label">East Labelle</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038151</data>
+      <data key="d_id">13038150</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 5 (5B)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2676798.71</data>
-      <data key="d_y">1388105.15</data>
+      <data key="d_x">2676956.28</data>
+      <data key="d_y">1388042.32</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1321.10" y="986.67"/>
+          <y:Geometry height="18.0" width="18.0" x="1291.80" y="956.95"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Blair Grover</y:NodeLabel>
+          <y:NodeLabel visible="false">East Labelle</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6894,26 +6893,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14055">
-      <data key="d_label">Foster K</data>
+    <node id="DIV_13038151">
+      <data key="d_label">Blair Grover</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038183</data>
+      <data key="d_id">13038151</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 5 (5C)</data>
+      <data key="d_rules">CombinedGroup 5 (5B)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2675016.02</data>
-      <data key="d_y">1388518.08</data>
+      <data key="d_x">2676798.71</data>
+      <data key="d_y">1388105.15</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="933.17" y="604.84"/>
+          <y:Geometry height="18.0" width="18.0" x="1201.10" y="866.67"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Foster K</y:NodeLabel>
+          <y:NodeLabel visible="false">Blair Grover</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -6989,23 +6988,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_14080">
-      <data key="d_label">Rigby Canal</data>
+    <node id="WRA_14055">
+      <data key="d_label">Foster K</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">14080</data>
+      <data key="d_id">13038183</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 5 (5C)</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2674450.22</data>
-      <data key="d_y">1388847.39</data>
+      <data key="d_x">2675016.02</data>
+      <data key="d_y">1388518.08</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1000.65" y="673.37"/>
+          <y:Geometry height="18.0" width="18.0" x="933.17" y="604.84"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Rigby Canal</y:NodeLabel>
+          <y:NodeLabel visible="false">Foster K</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7034,6 +7036,51 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="DIV_14080">
+      <data key="d_label">Rigby Canal</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">14080</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_nhd">Dry Bed</data>
+      <data key="d_x">2674450.22</data>
+      <data key="d_y">1388847.39</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1000.65" y="673.37"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Rigby Canal</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="WRA_14313">
+      <data key="d_label">M Parkinson Exchange Well</data>
+      <data key="d_type">ReturnFlowInflowNode</data>
+      <data key="d_reach">16</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">canal/exchange inflow to reach 16</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">19</data>
+      <data key="d_lname">ST ANTH TO TETON FORKS</data>
+      <data key="d_nhd">Teton River</data>
+      <data key="d_x">2688945.06</data>
+      <data key="d_y">1414133.13</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1095.13" y="590.89"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">M Parkinson Exchange Well</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="DIV_13038179">
       <data key="d_label">Rigby Lateral</data>
       <data key="d_type">DiversionNode</data>
@@ -7047,7 +7094,7 @@
       <data key="d_y">1389237.88</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1085.03" y="761.63"/>
+          <y:Geometry height="18.0" width="18.0" x="1155.03" y="831.63"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Rigby Lateral</y:NodeLabel>
@@ -7078,26 +7125,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14313">
-      <data key="d_label">M Parkinson Exchange Well</data>
-      <data key="d_type">ReturnFlowInflowNode</data>
+    <node id="DIV_13055050">
+      <data key="d_label">Pioneer</data>
+      <data key="d_type">DiversionNode</data>
       <data key="d_reach">16</data>
-      <data key="d_id">0</data>
+      <data key="d_id">13055050</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">canal/exchange inflow to reach 16</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">19</data>
       <data key="d_lname">ST ANTH TO TETON FORKS</data>
       <data key="d_nhd">Teton River</data>
-      <data key="d_x">2688945.06</data>
-      <data key="d_y">1414133.13</data>
+      <data key="d_x">2688150.87</data>
+      <data key="d_y">1414208.45</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1095.13" y="590.89"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1031.60" y="530.56"/>
+          <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">M Parkinson Exchange Well</y:NodeLabel>
+          <y:NodeLabel visible="false">Pioneer</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7138,7 +7184,7 @@
       <data key="d_y">1389824.61</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1156.24" y="829.02"/>
+          <y:Geometry height="18.0" width="18.0" x="1186.24" y="859.02"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Island Canal</y:NodeLabel>
@@ -7146,25 +7192,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13055050">
-      <data key="d_label">Pioneer</data>
+    <node id="DIV_13055060">
+      <data key="d_label">Stewart</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">16</data>
-      <data key="d_id">13055050</data>
+      <data key="d_id">13055060</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">19</data>
       <data key="d_lname">ST ANTH TO TETON FORKS</data>
       <data key="d_nhd">Teton River</data>
-      <data key="d_x">2688150.87</data>
-      <data key="d_y">1414208.45</data>
+      <data key="d_x">2687980.94</data>
+      <data key="d_y">1413948.60</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1031.60" y="530.56"/>
+          <y:Geometry height="18.0" width="18.0" x="1080.84" y="581.71"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Pioneer</y:NodeLabel>
+          <y:NodeLabel visible="false">Stewart</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7203,7 +7249,7 @@
       <data key="d_y">1390279.16</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1184.29" y="857.00"/>
+          <y:Geometry height="18.0" width="18.0" x="1224.29" y="897.00"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Dilts Canal</y:NodeLabel>
@@ -7227,104 +7273,10 @@
       <data key="d_y">1389787.28</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1194.44" y="869.19"/>
+          <y:Geometry height="18.0" width="18.0" x="1244.44" y="919.19"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">West Labelle And Long Island</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13055060">
-      <data key="d_label">Stewart</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">16</data>
-      <data key="d_id">13055060</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">19</data>
-      <data key="d_lname">ST ANTH TO TETON FORKS</data>
-      <data key="d_nhd">Teton River</data>
-      <data key="d_x">2687980.94</data>
-      <data key="d_y">1413948.60</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1080.84" y="581.71"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Stewart</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038210">
-      <data key="d_label">Island</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038210</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 30 (30A)</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Island Canal</data>
-      <data key="d_x">2672940.85</data>
-      <data key="d_y">1390671.88</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1333.94" y="1005.25"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Island</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038204">
-      <data key="d_label">Dilts Lateral</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038204</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 6 (6B)</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Island Canal</data>
-      <data key="d_x">2673013.48</data>
-      <data key="d_y">1390275.30</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1344.26" y="1017.02"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Dilts Lateral</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038305">
-      <data key="d_label">Parks And Lewisville</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038305</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2671969.49</data>
-      <data key="d_y">1389775.54</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="919.62" y="599.24"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Parks And Lewisville</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7353,70 +7305,73 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14817">
-      <data key="d_label">Sink 14817</data>
-      <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">14817</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">true</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">21</data>
-      <data key="d_lname">LORENZO TO MENAN</data>
-      <data key="d_nhd">Annis Slough</data>
-      <data key="d_x">2664908.17</data>
-      <data key="d_y">1396329.79</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="888.20" y="570.09"/>
-          <y:Fill color="#50E3C2" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Sink 14817</y:NodeLabel>
-          <y:Shape type="diamond"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038205">
-      <data key="d_label">Dilts</data>
+    <node id="DIV_13038210">
+      <data key="d_label">Island</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038205</data>
+      <data key="d_id">13038210</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 6 (6A)</data>
+      <data key="d_rules">CombinedGroup 30 (30A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Island Canal</data>
-      <data key="d_x">2672952.63</data>
-      <data key="d_y">1390271.59</data>
+      <data key="d_x">2672940.85</data>
+      <data key="d_y">1390671.88</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1243.99" y="917.04"/>
+          <y:Geometry height="18.0" width="18.0" x="1303.94" y="975.25"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Dilts</y:NodeLabel>
+          <y:NodeLabel visible="false">Island</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_15007">
-      <data key="d_label">Jeff Hills Canal</data>
+    <node id="DIV_13038204">
+      <data key="d_label">Dilts Lateral</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">15007</data>
+      <data key="d_id">13038204</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 6 (6B)</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_nhd">Island Canal</data>
+      <data key="d_x">2673013.48</data>
+      <data key="d_y">1390275.30</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1314.26" y="987.02"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Dilts Lateral</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13038305">
+      <data key="d_label">Parks And Lewisville</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038305</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2671407.27</data>
-      <data key="d_y">1390020.42</data>
+      <data key="d_x">2671969.49</data>
+      <data key="d_y">1389775.54</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1107.11" y="788.15"/>
+          <y:Geometry height="18.0" width="18.0" x="919.62" y="599.24"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Jeff Hills Canal</y:NodeLabel>
+          <y:NodeLabel visible="false">Parks And Lewisville</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7467,6 +7422,120 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="WRA_14817">
+      <data key="d_label">Sink 14817</data>
+      <data key="d_type">StreamGageNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">14817</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">true</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">21</data>
+      <data key="d_lname">LORENZO TO MENAN</data>
+      <data key="d_nhd">Annis Slough</data>
+      <data key="d_x">2664908.17</data>
+      <data key="d_y">1396329.79</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="888.20" y="570.09"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Sink 14817</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13038205">
+      <data key="d_label">Dilts</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038205</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 6 (6A)</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_nhd">Island Canal</data>
+      <data key="d_x">2672952.63</data>
+      <data key="d_y">1390271.59</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1333.99" y="1007.04"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Dilts</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_15007">
+      <data key="d_label">Jeff Hills Canal</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">15007</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_nhd">Dry Bed</data>
+      <data key="d_x">2671407.27</data>
+      <data key="d_y">1390020.42</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1107.11" y="788.15"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Jeff Hills Canal</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13055313">
+      <data key="d_label">Gardner-Beddes</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">16</data>
+      <data key="d_id">13055313</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">19</data>
+      <data key="d_lname">ST ANTH TO TETON FORKS</data>
+      <data key="d_nhd">South Teton River</data>
+      <data key="d_x">2685688.00</data>
+      <data key="d_y">1412070.36</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1000.64" y="520.07"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Gardner-Beddes</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="WRA_9813">
+      <data key="d_label">N Birch</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">16</data>
+      <data key="d_id">13055193</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">19</data>
+      <data key="d_lname">ST ANTH TO TETON FORKS</data>
+      <data key="d_nhd">Teton River</data>
+      <data key="d_x">2686477.83</data>
+      <data key="d_y">1413383.93</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1114.15" y="624.22"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">N Birch</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="WRA_14816">
       <data key="d_label">Sink 14816</data>
       <data key="d_type">StreamGageNode</data>
@@ -7480,7 +7549,7 @@
       <data key="d_y">1390265.24</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1363.65" y="1037.06"/>
+          <y:Geometry height="18.0" width="18.0" x="1353.65" y="1027.06"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Sink 14816</y:NodeLabel>
@@ -7532,98 +7601,6 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13055313">
-      <data key="d_label">Gardner-Beddes</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">16</data>
-      <data key="d_id">13055313</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">19</data>
-      <data key="d_lname">ST ANTH TO TETON FORKS</data>
-      <data key="d_nhd">South Teton River</data>
-      <data key="d_x">2685688.00</data>
-      <data key="d_y">1412070.36</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1000.64" y="520.07"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Gardner-Beddes</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="WRA_9813">
-      <data key="d_label">N Birch</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">16</data>
-      <data key="d_id">13055193</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">19</data>
-      <data key="d_lname">ST ANTH TO TETON FORKS</data>
-      <data key="d_nhd">Teton River</data>
-      <data key="d_x">2686477.83</data>
-      <data key="d_y">1413383.93</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1114.15" y="624.22"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">N Birch</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="WRA_9853">
-      <data key="d_label">J W Jones Number 1</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038352</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2669536.41</data>
-      <data key="d_y">1390667.56</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1158.79" y="845.27"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">J W Jones Number 1</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="WRA_9851">
-      <data key="d_label">Jeff Hills Electric</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038331</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2670090.41</data>
-      <data key="d_y">1390777.51</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1201.26" y="884.78"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Jeff Hills Electric</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
     <node id="DIV_13055314">
       <data key="d_label">Bigler Slough</data>
       <data key="d_type">DiversionNode</data>
@@ -7671,26 +7648,48 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038340">
-      <data key="d_label">White</data>
+    <node id="WRA_9853">
+      <data key="d_label">J W Jones Number 1</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038340</data>
+      <data key="d_id">13038352</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 7 (7B)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2669775.50</data>
-      <data key="d_y">1390955.71</data>
+      <data key="d_x">2669536.41</data>
+      <data key="d_y">1390667.56</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1169.86" y="853.99"/>
+          <y:Geometry height="18.0" width="18.0" x="1158.79" y="845.27"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">White</y:NodeLabel>
+          <y:NodeLabel visible="false">J W Jones Number 1</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="WRA_9851">
+      <data key="d_label">Jeff Hills Electric</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038331</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_nhd">Dry Bed</data>
+      <data key="d_x">2670090.41</data>
+      <data key="d_y">1390777.51</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1171.26" y="854.78"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Jeff Hills Electric</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7743,23 +7742,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_15008">
-      <data key="d_label">Sink_15008</data>
-      <data key="d_type">ConfluenceNode</data>
+    <node id="DIV_13038340">
+      <data key="d_label">White</data>
+      <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">0</data>
+      <data key="d_id">13038340</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 7 (7B)</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2669427.44</data>
-      <data key="d_y">1390941.22</data>
+      <data key="d_x">2669775.50</data>
+      <data key="d_y">1390955.71</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1218.31" y="904.06"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1199.86" y="883.99"/>
+          <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Sink_15008</y:NodeLabel>
+          <y:NodeLabel visible="false">White</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7810,23 +7812,23 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_15169">
-      <data key="d_label">Ellis Canal</data>
-      <data key="d_type">DiversionNode</data>
+    <node id="WRA_15008">
+      <data key="d_label">Sink_15008</data>
+      <data key="d_type">ConfluenceNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">15169</data>
+      <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2667027.14</data>
-      <data key="d_y">1391354.82</data>
+      <data key="d_x">2669427.44</data>
+      <data key="d_y">1390941.22</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="897.63" y="592.22"/>
-          <y:Fill color="#F5A623" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1188.31" y="874.06"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Ellis Canal</y:NodeLabel>
+          <y:NodeLabel visible="false">Sink_15008</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7878,49 +7880,23 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14075">
-      <data key="d_label">Idaho Fresh Pac</data>
+    <node id="DIV_15169">
+      <data key="d_label">Ellis Canal</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038365</data>
+      <data key="d_id">15169</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 8 (8B)</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
-      <data key="d_x">2665296.43</data>
-      <data key="d_y">1391672.64</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="909.93" y="610.80"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Idaho Fresh Pac</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13038360">
-      <data key="d_label">Bramwell</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">12</data>
-      <data key="d_id">13038360</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 8 (8A)</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2666658.61</data>
-      <data key="d_y">1391535.48</data>
+      <data key="d_x">2667027.14</data>
+      <data key="d_y">1391354.82</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="925.99" y="621.41"/>
+          <y:Geometry height="18.0" width="18.0" x="897.63" y="592.22"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Bramwell</y:NodeLabel>
+          <y:NodeLabel visible="false">Ellis Canal</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7972,26 +7948,49 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13038362">
-      <data key="d_label">Ellis</data>
+    <node id="WRA_14075">
+      <data key="d_label">Idaho Fresh Pac</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038362</data>
+      <data key="d_id">13038365</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 30 (30B)</data>
+      <data key="d_rules">CombinedGroup 8 (8B)</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_x">2665296.43</data>
+      <data key="d_y">1391672.64</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="909.93" y="610.80"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Idaho Fresh Pac</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13038360">
+      <data key="d_label">Bramwell</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038360</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 8 (8A)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2666632.15</data>
-      <data key="d_y">1391543.94</data>
+      <data key="d_x">2666658.61</data>
+      <data key="d_y">1391535.48</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1175.87" y="871.38"/>
+          <y:Geometry height="18.0" width="18.0" x="925.99" y="621.41"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Ellis</y:NodeLabel>
+          <y:NodeLabel visible="false">Bramwell</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8043,23 +8042,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_15170">
-      <data key="d_label">Discharge</data>
-      <data key="d_type">ConfluenceNode</data>
+    <node id="DIV_13038362">
+      <data key="d_label">Ellis</data>
+      <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">0</data>
+      <data key="d_id">13038362</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 30 (30B)</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2663939.77</data>
-      <data key="d_y">1391945.05</data>
+      <data key="d_x">2666632.15</data>
+      <data key="d_y">1391543.94</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1103.90" y="809.59"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1205.87" y="901.38"/>
+          <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Discharge</y:NodeLabel>
+          <y:NodeLabel visible="false">Ellis</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8110,25 +8112,23 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9854">
-      <data key="d_label">J T Jones</data>
-      <data key="d_type">DiversionNode</data>
+    <node id="WRA_15170">
+      <data key="d_label">Discharge</data>
+      <data key="d_type">ConfluenceNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038371</data>
+      <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2663032.62</data>
-      <data key="d_y">1391668.58</data>
+      <data key="d_x">2663939.77</data>
+      <data key="d_y">1391945.05</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1069.86" y="780.82"/>
-          <y:Fill color="#F5A623" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1103.90" y="809.59"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">J T Jones</y:NodeLabel>
+          <y:NodeLabel visible="false">Discharge</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8202,25 +8202,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_14038">
-      <data key="d_label">Jones C</data>
+    <node id="WRA_9854">
+      <data key="d_label">J T Jones</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038372</data>
+      <data key="d_id">13038371</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2662877.91</data>
-      <data key="d_y">1391939.97</data>
+      <data key="d_x">2663032.62</data>
+      <data key="d_y">1391668.58</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1049.17" y="759.61"/>
+          <y:Geometry height="18.0" width="18.0" x="1069.86" y="780.82"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Jones C</y:NodeLabel>
+          <y:NodeLabel visible="false">J T Jones</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8295,24 +8295,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9855">
-      <data key="d_label">N Taylor</data>
-      <data key="d_type">StreamGageNode</data>
+    <node id="WRA_14038">
+      <data key="d_label">Jones C</data>
+      <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038373</data>
+      <data key="d_id">13038372</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2662455.92</data>
-      <data key="d_y">1391888.43</data>
+      <data key="d_x">2662877.91</data>
+      <data key="d_y">1391939.97</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1117.30" y="829.84"/>
-          <y:Fill color="#50E3C2" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1049.17" y="759.61"/>
+          <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">N Taylor</y:NodeLabel>
-          <y:Shape type="diamond"/>
+          <y:NodeLabel visible="false">Jones C</y:NodeLabel>
+          <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -8363,26 +8365,24 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="DIV_13057141">
-      <data key="d_label">Zohner</data>
-      <data key="d_type">DiversionNode</data>
+    <node id="WRA_9855">
+      <data key="d_label">N Taylor</data>
+      <data key="d_type">StreamGageNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13057141</data>
+      <data key="d_id">13038373</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">5</data>
-      <data key="d_lname">MENAN TO NR IDAHO FALLS</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2662227.60</data>
-      <data key="d_y">1392016.29</data>
+      <data key="d_x">2662455.92</data>
+      <data key="d_y">1391888.43</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1136.28" y="849.27"/>
-          <y:Fill color="#F5A623" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="1117.30" y="829.84"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Zohner</y:NodeLabel>
-          <y:Shape type="ellipse"/>
+          <y:NodeLabel visible="false">N Taylor</y:NodeLabel>
+          <y:Shape type="diamond"/>
         </y:ShapeNode>
       </data>
     </node>
@@ -8433,26 +8433,25 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9889">
-      <data key="d_label">W Dabell, Hunter</data>
+    <node id="DIV_13057141">
+      <data key="d_label">Zohner</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038382</data>
+      <data key="d_id">13057141</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 7 (7E)</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">4</data>
-      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_lreach">5</data>
+      <data key="d_lname">MENAN TO NR IDAHO FALLS</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2656197.23</data>
-      <data key="d_y">1391122.58</data>
+      <data key="d_x">2662227.60</data>
+      <data key="d_y">1392016.29</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="859.46" y="603.25"/>
+          <y:Geometry height="18.0" width="18.0" x="1136.28" y="849.27"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">W Dabell, Hunter</y:NodeLabel>
+          <y:NodeLabel visible="false">Zohner</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8503,26 +8502,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9891">
-      <data key="d_label">D Stoker, Hunter</data>
+    <node id="WRA_9889">
+      <data key="d_label">W Dabell, Hunter</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038384</data>
+      <data key="d_id">13038382</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CombinedGroup 7 (7C)</data>
+      <data key="d_rules">CombinedGroup 7 (7E)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2655554.30</data>
-      <data key="d_y">1390920.75</data>
+      <data key="d_x">2656197.23</data>
+      <data key="d_y">1391122.58</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="876.60" y="624.15"/>
+          <y:Geometry height="18.0" width="18.0" x="859.46" y="603.25"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">D Stoker, Hunter</y:NodeLabel>
+          <y:NodeLabel visible="false">W Dabell, Hunter</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8575,25 +8574,26 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="WRA_9892">
-      <data key="d_label">J N Erickson</data>
+    <node id="WRA_9891">
+      <data key="d_label">D Stoker, Hunter</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
-      <data key="d_id">13038386</data>
+      <data key="d_id">13038384</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CombinedGroup 7 (7C)</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">4</data>
       <data key="d_lname">HEISE TO BLW DRY BED</data>
       <data key="d_nhd">Dry Bed</data>
-      <data key="d_x">2654408.51</data>
-      <data key="d_y">1388929.52</data>
+      <data key="d_x">2655554.30</data>
+      <data key="d_y">1390920.75</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="841.50" y="603.01"/>
+          <y:Geometry height="18.0" width="18.0" x="876.60" y="624.15"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">J N Erickson</y:NodeLabel>
+          <y:NodeLabel visible="false">D Stoker, Hunter</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8617,6 +8617,29 @@
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Rexburg Irrigation</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="WRA_9892">
+      <data key="d_label">J N Erickson</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">12</data>
+      <data key="d_id">13038386</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">4</data>
+      <data key="d_lname">HEISE TO BLW DRY BED</data>
+      <data key="d_nhd">Dry Bed</data>
+      <data key="d_x">2654408.51</data>
+      <data key="d_y">1388929.52</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="841.50" y="603.01"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">J N Erickson</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -8800,7 +8823,7 @@
       <data key="d_y">1397161.71</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1378.24" y="1056.39"/>
+          <y:Geometry height="18.0" width="18.0" x="1258.24" y="936.39"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Discharge</y:NodeLabel>
@@ -8847,7 +8870,7 @@
       <data key="d_y">1396676.01</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1247.09" y="938.55"/>
+          <y:Geometry height="18.0" width="18.0" x="1267.09" y="958.55"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Near Menan Id</y:NodeLabel>
@@ -8894,7 +8917,7 @@
       <data key="d_y">1397631.66</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1185.11" y="884.30"/>
+          <y:Geometry height="18.0" width="18.0" x="1235.11" y="934.30"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Bear Trap River Turnout</y:NodeLabel>
@@ -8918,7 +8941,7 @@
       <data key="d_y">1397779.85</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1264.01" y="953.64"/>
+          <y:Geometry height="18.0" width="18.0" x="1284.01" y="973.64"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">A Gunderson</y:NodeLabel>
@@ -8964,7 +8987,7 @@
       <data key="d_y">1396782.84</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1194.82" y="898.07"/>
+          <y:Geometry height="18.0" width="18.0" x="1164.82" y="868.07"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Bear Trap</y:NodeLabel>
@@ -8988,7 +9011,7 @@
       <data key="d_y">1397757.73</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1283.58" y="973.73"/>
+          <y:Geometry height="18.0" width="18.0" x="1313.58" y="1003.73"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Miller-Barn</y:NodeLabel>
@@ -9034,7 +9057,7 @@
       <data key="d_y">1397628.11</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1302.66" y="994.31"/>
+          <y:Geometry height="18.0" width="18.0" x="1332.66" y="1024.31"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">R Miller</y:NodeLabel>
@@ -9081,7 +9104,7 @@
       <data key="d_y">1398146.32</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1319.84" y="1012.01"/>
+          <y:Geometry height="18.0" width="18.0" x="1299.84" y="992.01"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Boyle And Sons Number 2</y:NodeLabel>
@@ -9127,7 +9150,7 @@
       <data key="d_y">1398308.26</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1339.33" y="1031.29"/>
+          <y:Geometry height="18.0" width="18.0" x="1349.33" y="1041.29"/>
           <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Boyle And S Number 1</y:NodeLabel>
@@ -16039,7 +16062,7 @@
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="WRA_E_254" source="DIV_13038001" target="WRA_9837">
+    <edge id="WRA_E_254" source="DIV_13038001" target="GAGE_13038000">
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
@@ -21514,6 +21537,22 @@
       <data key="e_lreach">18</data>
       <data key="e_lname">AB S LEIGH TO ST ANTHONY</data>
       <data key="e_nhd">South Branch Fall River Canal</data>
+      <data key="e_main">true</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="WRA_E_254B" source="GAGE_13038000" target="WRA_9837">
+      <data key="e_label">Lag: 9d</data>
+      <data key="e_lag">9</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_lreach">32</data>
+      <data key="e_lname">BLW DRY BED TO LORENZO</data>
+      <data key="e_nhd">Dry Bed</data>
       <data key="e_main">true</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
