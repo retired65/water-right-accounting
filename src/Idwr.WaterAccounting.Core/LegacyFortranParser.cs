@@ -295,6 +295,12 @@ public static partial class LegacyFortranParser
         {
             var df = new Dictionary<int, double>(flows.GetValueOrDefault(d, new())); // copy: estimated (negative-id) gages are written into it below
             var dd = divs.GetValueOrDefault(d, new());
+            if (basin is { MeasuredDiversionEfficiency.Count: > 0 })
+            {
+                // diversions measured downstream of a canal loss: the river withdrawal is the measurement over the canal efficiency
+                dd = new Dictionary<int, double>(dd);
+                foreach (var (ms, me) in basin.MeasuredDiversionEfficiency) if (dd.TryGetValue(ms, out double mv) && me > 0.0) dd[ms] = mv / me;
+            }
             if (basin is { ComputedTurnouts.Count: > 0 })
             {
                 // network-mode turnouts from the measurements around them (all from the day's original values), the canal head keeps the rest

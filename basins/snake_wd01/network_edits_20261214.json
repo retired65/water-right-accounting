@@ -2838,6 +2838,66 @@
     "WRA_E_254B GAGE_13038000->WRA_9837"
    ],
    "why": "edge split at the Dry Bed gage"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_303",
+   "from": "DIV_14335",
+   "to": "DIV_13086510",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Milner-Gooding Canal chain typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_304",
+   "from": "DIV_13086510",
+   "to": "DIV_13086512",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Milner-Gooding Canal chain typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_305",
+   "from": "DIV_13086512",
+   "to": "DIV_13086520",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Milner-Gooding Canal chain typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_305",
+   "from": "DIV_13086512",
+   "to": "DIV_13086520",
+   "field": "Efficiency",
+   "old": 1.0,
+   "new": 0.985,
+   "why": "North Side Crosscut (28E) and Res Dist #2 (Milner Gooding) are measured at Gooding, below 1.5% canal loss from the Milner head (SNKWRAPC 16-2 DIV/0.985)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_306",
+   "from": "DIV_13086520",
+   "to": "DIV_13086530",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Milner-Gooding Canal chain typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_307",
+   "from": "DIV_13086530",
+   "to": "WRA_14803",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Milner-Gooding Canal chain typed TributaryReach"
   }
  ]
 }

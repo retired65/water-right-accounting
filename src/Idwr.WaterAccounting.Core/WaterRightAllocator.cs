@@ -256,8 +256,9 @@ public static class WaterRightAllocator
         {
             var d = GetDown(ResolveSourceRiverNode(id)).Where(n => !IsCanalNode(n)).ToList();
             if (d.Count == 0) return 0.0;
-            double eff = GetBranchUpEdges(id).Aggregate(1.0, (acc, e) => acc * Math.Max(0.01, e.ConveyanceEfficiency));
-            return d.Min(n => remNat.GetValueOrDefault(n.NodeId)) * eff;
+            // canal efficiency is a loss between the river withdrawal and the measurement; measured diversions are grossed up to the
+            // withdrawal (MeasuredDiversionEfficiency), so availability is the river's
+            return d.Min(n => remNat.GetValueOrDefault(n.NodeId));
         }
         List<(string ReconnectNodeId, double ReturnRatio, RiverEdge ReturnEdge)> GetImmediateLoopReturns(string startNodeId)
         {

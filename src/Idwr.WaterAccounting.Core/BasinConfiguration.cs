@@ -153,6 +153,10 @@ public class BasinConfiguration
     public List<RightTransfer> RightTransfers { get; set; } = new();
     /// <summary>Set by the reach deriver (network mode); see <see cref="ComputedTurnout"/>.</summary>
     public List<ComputedTurnout> ComputedTurnouts { get; set; } = new();
+    /// <summary>Set by the reach deriver (network mode): station -> the product of the canal edge efficiencies between the river and the
+    /// diversion node, when below 1. The diversion is measured downstream of that canal loss, so the river withdrawal is the measurement
+    /// divided by it (WD01: North Side Crosscut and Res Dist #2 measured at Gooding, SNKWRAPC 16-2 DIV/0.985).</summary>
+    public Dictionary<int, double> MeasuredDiversionEfficiency { get; set; } = new();
     /// <summary>Network mode: a losing reach shares its loss in proportion to the water it carries (natural flow, stored water passing
     /// through, canal deliveries entering it); natural flow bears only its share (SNKWRAPC 24-1 did this for Willow Creek only).</summary>
     public bool LosingReachLossSharing { get; set; } = true;

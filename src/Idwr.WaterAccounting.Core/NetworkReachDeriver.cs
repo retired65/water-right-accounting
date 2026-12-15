@@ -384,6 +384,23 @@ public static class NetworkReachDeriver
             report.AppendLine($"  turnout {t.NodeId} ({ts}): {(ct.Kind == "into" ? $"gain of the canal it feeds, {ct.PlusStn} - {ct.MinusStn}" : $"{(ct.PlusIsDiversion ? "head diversion" : "gage")} {ct.PlusStn} - gage {ct.MinusStn}")}{(ct.ParentStn is int pp ? $"; taken from canal head {pp}" : "")}");
         }
 
+        // ---- diversions measured downstream of a canal loss: the product of the efficiencies of the edges between the river and the node
+        var measEff = new Dictionary<int, double>();
+        foreach (var dn in topo.OfType<DiversionNode>())
+        {
+            if (Stn(dn) is not int ds || !diversionStations.Contains(ds)) continue;
+            double eff = 1.0; var cur = (RiverNode)dn; var seenE = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            while (cur.IncomingEdges.Count > 0 && seenE.Add(cur.NodeId))
+            {
+                var ie = cur.IncomingEdges.FirstOrDefault(e => e.ReachSubtype != 1 && !e.IsReturnFlowPath);
+                if (ie is null) break;                                  // reached the river
+                eff *= Math.Clamp(ie.ConveyanceEfficiency, 0.01, 1.0);
+                cur = ie.FromNode;
+                if (cur.IncomingEdges.Any(e => e.ReachSubtype == 1)) break;   // the branch point on the river
+            }
+            if (eff < 0.9999) { measEff[ds] = eff; report.AppendLine($"  diversion {ds} ({Name(dn)}) measured below canal efficiency {eff:F4}: river withdrawal = measurement / {eff:F4}"); }
+        }
+
         // ---- derived basin configuration (a copy; the legacy-mode basin.json is untouched)
         var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
@@ -391,6 +408,7 @@ public static class NetworkReachDeriver
         b.GainAveragingDays = avgDays;
         b.ComputedCanalReturns = channels;
         b.ComputedTurnouts = turnouts;
+        b.MeasuredDiversionEfficiency = measEff;
         b.StationToReach = stnToReach;
         b.Reservoirs = b.Reservoirs.Select(rv => rv with { ReachIndex = resInReach.GetValueOrDefault(rv.StationId, nodeReachByStn.GetValueOrDefault(rv.StationId, rv.ReachIndex)) }).ToList();
         b.Spaceholders = b.Spaceholders.Select(sh => sh with { ReachIndex = stnToReach.GetValueOrDefault(sh.StationId, sh.ReachIndex) }).ToList();

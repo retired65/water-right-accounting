@@ -16800,14 +16800,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">9</data>
       <data key="e_lname">MINIDOKA TO MILNER</data>
       <data key="e_nhd">Milner Gooding Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -16816,14 +16816,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">9</data>
       <data key="e_lname">MINIDOKA TO MILNER</data>
       <data key="e_nhd">Milner Gooding Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -16831,15 +16831,15 @@
     <edge id="WRA_E_305" source="DIV_13086512" target="DIV_13086520">
       <data key="e_label"></data>
       <data key="e_lag">0</data>
-      <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_eff">0.9850</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">9</data>
       <data key="e_lname">MINIDOKA TO MILNER</data>
       <data key="e_nhd">North Side Main Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -16848,14 +16848,14 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_lreach">9</data>
       <data key="e_lname">MINIDOKA TO MILNER</data>
       <data key="e_nhd">Milner Gooding Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -16864,12 +16864,12 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_nhd">Milner Gooding Canal</data>
       <data key="e_main">false</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
