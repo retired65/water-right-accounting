@@ -547,3 +547,7 @@ SINK_SBRANCH_FALL_R,Sink South Branch Fall River Canal,snake_wd01,6,StreamGage,1
 GAGE_13038000,Dry Bed nr Ririe,snake_wd01,6,StreamGage,1,13038000,0.0,0,2684315.53,1384471.52,Measured,,1.0000,,0.0000,0
 JCT_DIV_13075900,Fort Hall Michaud River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2618607.02,1304949.78,Measured,,1.0000,,0.0000,0
 DIV_13075900,Fort Hall Michaud,snake_wd01,3,Diversion,1,13075900,0.0,0,2618560.80,1304906.35,Measured,,1.0000,,0.0000,0
+JCT_DIV_13058340,Schwendiman #2 Pump River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2671731.52,1377841.41,Measured,,1.0000,,0.0000,0
+DIV_13058340,Schwendiman #2 Pump,snake_wd01,3,Diversion,1,13058340,0.0,0,2671775.64,1377800.74,Measured,,1.0000,,0.0000,0
+JCT_DIV_13058519,Demick River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2669340.04,1377257.46,Measured,,1.0000,,0.0000,0
+DIV_13058519,Demick,snake_wd01,3,Diversion,1,13058519,0.0,0,2669345.68,1377197.73,Measured,,1.0000,,0.0000,0

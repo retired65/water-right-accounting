@@ -2954,6 +2954,44 @@
    "old": "Michaud",
    "new": "Falls Irrigation",
    "why": "station 13076400 is Falls Irrigation District (user, 2026-12-15); the Michaud name belonged to 13075900"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13058340",
+   "name": "Schwendiman #2 Pump",
+   "action": "add",
+   "station": 13058340,
+   "x": 2671775.64,
+   "y": 1377800.74,
+   "estimated": true,
+   "why": "estimated: on Willow Creek between Stucki S (13058330) and the Sand Creek split, from its station number and the Schwendiman groundwater POD 25-7546 0.8 mi away; no water rights, no POD on file"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13058340",
+   "action": "add",
+   "from": "JCT_DIV_13058340",
+   "to": "DIV_13058340",
+   "why": "branch from the river turnout; WRA_E_581 split at JCT_DIV_13058340 (WRA_E_581_J13058340 added, to DIV_14319)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13058519",
+   "name": "Demick",
+   "action": "add",
+   "station": 13058519,
+   "x": 2669345.68,
+   "y": 1377197.73,
+   "estimated": true,
+   "why": "estimated: on Willow Creek just above the Floodway gage 13058520, from its station number (between 13058515 and 13058520); no water rights, no POD on file"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13058519",
+   "action": "add",
+   "from": "JCT_DIV_13058519",
+   "to": "DIV_13058519",
+   "why": "branch from the river turnout; WRA_E_585 split at JCT_DIV_13058519 (WRA_E_585_J13058519 added, to GAGE_13058520)"
   }
  ]
 }
