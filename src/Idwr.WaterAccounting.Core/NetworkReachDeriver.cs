@@ -101,14 +101,20 @@ public static class NetworkReachDeriver
             }
             endOf[n.NodeId] = best;
         }
+        var riverFed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in topo)
+            if (n.IncomingEdges.Count == 0 || n.IncomingEdges.Any(e => !IsCanal(e) && riverFed.Contains(e.FromNode.NodeId))) riverFed.Add(n.NodeId);
         var ends = topo.Where(IsMeasured).ToList();
         var outlet = ends.LastOrDefault(e => endOf[e.NodeId] is null);
         string? ReachEnd(RiverNode n)
         {
             if (IsMeasured(n)) return n.NodeId;
             if (endOf[n.NodeId] is string s) return s;
-            // dead-end headgate branch: the reach of the node it branches from
-            foreach (var e in n.IncomingEdges) if (ReachEnd(e.FromNode) is string p) return p;
+            // dead-end headgate branch: the reach of the node it branches from, preferring a river-fed source (reachable from a
+            // headwater without canal edges) so a channel fed both by a stream and by a canal delivery takes the stream's reach
+            // (WD01 Progressive Sand Creek: Willow Creek's Sand Creek, not the Reservation Canal delivery from below Shelley)
+            foreach (var e in n.IncomingEdges.OrderBy(e => IsCanal(e) ? 2 : riverFed.Contains(e.FromNode.NodeId) ? 0 : 1))
+                if (ReachEnd(e.FromNode) is string p) return p;
             return outlet?.NodeId;
         }
 
@@ -156,6 +162,27 @@ public static class NetworkReachDeriver
             reaches[reachIdx[rr]] = rd0 with { CanalInflowStns = (rd0.CanalInflowStns ?? new List<int>()).Append(Stn(cm)!.Value).ToList() };
             report.AppendLine($"  canal inflow {Stn(cm)} ({Name(cm)}) empties into reach {rr} ({rd0.Name}) at {join.NodeId}");
             canalIn++;
+            // the canal's head: where it leaves the river (first node upstream reached by a non-canal edge). When the head has no diversion
+            // record, the measured return left the head reach unrecorded: count it as leaving there (WD01 Great Western spill, which leaves
+            // above the Idaho Falls gage and returns below it; SNKWRAPC 23-1 part 3 moves it to the head reach the same way).
+            RiverNode? head = null; var hs = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var hq = new Queue<RiverNode>(); hq.Enqueue(cm);
+            while (hq.Count > 0 && head is null)
+            {
+                var x = hq.Dequeue();
+                if (!hs.Add(x.NodeId)) continue;
+                foreach (var e in x.IncomingEdges)
+                {
+                    if (!IsCanal(e)) { head = x; break; }
+                    hq.Enqueue(e.FromNode);
+                }
+            }
+            if (head is not null && !(Stn(head) is int hst && diversionStations.Contains(hst))
+                && head.IncomingEdges.FirstOrDefault(e => !IsCanal(e)) is { } he0 && ReachEnd(he0.FromNode) is string hre && reachOfEnd.TryGetValue(hre, out int hr) && hr != rr)
+            {
+                var rdh = reaches[reachIdx[hr]];
+                reaches[reachIdx[hr]] = rdh with { CanalOutflowStns = (rdh.CanalOutflowStns ?? new List<int>()).Append(Stn(cm)!.Value).ToList() };
+                report.AppendLine($"    its canal leaves reach {hr} ({rdh.Name}) at {head.NodeId} with no head record: the return counts as leaving reach {hr}");
+            }
         }
 
         // ---- exchange wells (stations with E records on the graph): their pumping enters the river in the node's reach as non-natural inflow,

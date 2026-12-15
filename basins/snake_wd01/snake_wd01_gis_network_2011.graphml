@@ -7432,7 +7432,7 @@
     <node id="DIV_13057123">
       <data key="d_label">Bear Island North</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057123</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7470,7 +7470,7 @@
     <node id="DIV_13057124">
       <data key="d_label">Bear Island West</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057124</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7527,7 +7527,7 @@
     <node id="DIV_13057125">
       <data key="d_label">Osgood</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057125</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7584,7 +7584,7 @@
     <node id="DIV_13057126">
       <data key="d_label">Clements</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057126</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7622,7 +7622,7 @@
     <node id="DIV_13057130">
       <data key="d_label">Kennedy</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057130</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7717,7 +7717,7 @@
     <node id="DIV_13057135">
       <data key="d_label">Great Western</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">13057135</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -7755,7 +7755,7 @@
     <node id="WRA_14812">
       <data key="d_label">Sink 14812</data>
       <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">19</data>
+      <data key="d_reach">18</data>
       <data key="d_id">14812</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">true</data>
@@ -8135,7 +8135,7 @@
     <node id="WRA_14904">
       <data key="d_label">Discharge 14904</data>
       <data key="d_type">ConfluenceNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -8154,7 +8154,7 @@
     <node id="WRA_15222">
       <data key="d_label">Discharge_15222</data>
       <data key="d_type">ConfluenceNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">0</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -8211,7 +8211,7 @@
     <node id="GAGE_13065500">
       <data key="d_label">Below Drop</data>
       <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">13065500</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -8230,7 +8230,7 @@
     <node id="DIV_13058510">
       <data key="d_label">Progressive Sand Creek</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">13058510</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -8287,7 +8287,7 @@
     <node id="DIV_15223">
       <data key="d_label">Reservation To Blackfoot Reservoir</data>
       <data key="d_type">DiversionNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">15223</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
@@ -8306,7 +8306,7 @@
     <node id="WRA_14625">
       <data key="d_label">Sink</data>
       <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">14625</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">true</data>
@@ -8363,7 +8363,7 @@
     <node id="WRA_15267">
       <data key="d_label">Sink 15267</data>
       <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">20</data>
+      <data key="d_reach">14</data>
       <data key="d_id">15267</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">true</data>
@@ -13792,10 +13792,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">return</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#2E8B57" type="dotted" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13876,10 +13876,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13888,10 +13888,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13900,10 +13900,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13912,10 +13912,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13924,10 +13924,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13936,10 +13936,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13948,10 +13948,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -13960,10 +13960,10 @@
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>
@@ -15292,10 +15292,10 @@
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
-      <data key="e_type">tributary</data>
+      <data key="e_type">canal</data>
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
-          <y:LineStyle color="#5B9BD5" type="line" width="1.5"/>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>

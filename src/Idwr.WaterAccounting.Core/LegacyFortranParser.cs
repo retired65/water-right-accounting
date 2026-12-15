@@ -350,6 +350,8 @@ public static partial class LegacyFortranParser
                     }
                     // measured canal ends emptying into the reach (graph-derived reaches): non-natural inflow, netted out of the gain like a return
                     double retAf = (rDef.CanalInflowStns?.Sum(t => df.GetValueOrDefault(t) + de.GetValueOrDefault(t)) ?? 0.0) * CfsToAf; // canal ends (F) and exchange wells (E)
+                    // measured canal returns whose canal left this reach through an unrecorded head: water that left the reach, like a diversion
+                    retAf -= (rDef.CanalOutflowStns?.Sum(t => df.GetValueOrDefault(t)) ?? 0.0) * CfsToAf;
                     // canal channels (graph-derived reaches): the head flow not diverted along the channel leaves the head reach and re-enters downstream
                     foreach (var cc in basin.ComputedCanalReturns)
                     {

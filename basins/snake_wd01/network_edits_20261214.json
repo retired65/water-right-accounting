@@ -2371,6 +2371,106 @@
    "old": 2,
    "new": 3,
    "why": "Dry Bed channel path typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_386",
+   "from": "DIV_13057132",
+   "to": "WRA_14653",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 4,
+   "why": "Great Western spillback returns to the Snake below the Idaho Falls gage"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_396",
+   "from": "DIV_9703",
+   "to": "DIV_13057123",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_397",
+   "from": "DIV_13057123",
+   "to": "DIV_13057124",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_398",
+   "from": "DIV_13057124",
+   "to": "DIV_13057125",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_399",
+   "from": "DIV_13057125",
+   "to": "DIV_13057126",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_400",
+   "from": "DIV_13057126",
+   "to": "DIV_13057130",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_401",
+   "from": "DIV_13057130",
+   "to": "DIV_13057132",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_402",
+   "from": "DIV_13057132",
+   "to": "DIV_13057135",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_403",
+   "from": "DIV_13057135",
+   "to": "WRA_14812",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Great Western Canal chain (DIV_9703 above the Idaho Falls gage to Great Western 21A) typed TributaryReach"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WRA_E_537",
+   "from": "DIV_13060500",
+   "to": "DIV_15221",
+   "field": "ReachSubtype",
+   "old": 2,
+   "new": 3,
+   "why": "Reservation Canal delivery into Sand Creek typed TributaryReach"
   }
  ]
 }
