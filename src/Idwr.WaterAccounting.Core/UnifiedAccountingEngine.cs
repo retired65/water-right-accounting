@@ -311,7 +311,7 @@ public static class UnifiedAccountingEngine
                 reachGains[gr] = hist.Average();
             }
             // modelled reach gains (network mode, e.g. WD01 American Falls): replace the averaged measured gain, carrying the drift term
-            foreach (var gm in basin.ReachGainModels)
+            foreach (var gm in basin.ReachGainModels.Where(m => m.Enabled))
             {
                 var rd = basin.Reaches.FirstOrDefault(x => x.DownstreamGageStn == gm.DownstreamGage);
                 if (rd is null) continue;

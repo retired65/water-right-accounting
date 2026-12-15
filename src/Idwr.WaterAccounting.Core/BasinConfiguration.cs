@@ -53,6 +53,8 @@ public sealed class ComputedTurnout
 
 public sealed class ReachGainModel
 {
+    /// <summary>False: the reach's gain is computed from its gages like any other reach (the model is kept in the file but not used).</summary>
+    public bool Enabled { get; set; } = true;
     public int DownstreamGage { get; set; }
     public int IndexStation { get; set; }
     public double Slope { get; set; }
