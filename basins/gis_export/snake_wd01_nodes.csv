@@ -262,7 +262,7 @@ GAGE_13032500,Near Irwin Id,snake_wd01,6,StreamGage,1,13032500,0.0,0,2725359.15,
 DIV_13060500,Reservation Canal,snake_wd01,3,Diversion,1,13060500,0.0,0,2649859.23,1354282.61,Measured,,1.0000,0,0.0000,3
 DIV_13033010,Palisades  Near Irwin Id,snake_wd01,3,Diversion,1,13033010,0.0,0,2723600.34,1356871.70,Measured,,1.0000,0,0.0000,5
 WRA_11499,Near Shelley,snake_wd01,6,StreamGage,1,13060000,0.0,0,2650981.68,1358535.53,Measured,,1.0000,0,0.0000,3
-DIV_13058510,Progressive Sand Creek,snake_wd01,3,Diversion,1,13058510,0.0,0,2647036.23,1341696.91,Measured,,1.0000,0,0.0000,3
+DIV_13058510,Sand Creek (lower),snake_wd01,3,Diversion,1,14319,0.0,0,2647036.23,1341696.91,Measured,,1.0000,0,0.0000,3
 WRA_11661,Discharge,snake_wd01,5,Confluence,1,13058550,0.0,0,2657507.20,1376721.99,Measured,,1.0000,0,0.0000,0
 RES_11669,Ririe Lake,snake_wd01,2,Reservoir,1,11669,90500.0,0,2682222.90,1378094.61,Measured,,1.0000,0,0.0000,3
 WRA_11678,"Near Ririe, Id",snake_wd01,6,StreamGage,1,13058000,0.0,0,2681979.71,1378275.48,Measured,,1.0000,0,0.0000,3
@@ -415,7 +415,7 @@ WRA_14314,Steveco Canyon Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13054588,
 WRA_14315,L Loosli Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13048549,0.0,0,2699004.31,1424922.22,Measured,,1.0000,0,0.0000,6
 WRA_14316,Usbr 2 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13050570,0.0,0,2678081.65,1416258.85,Measured,,1.0000,0,0.0000,5
 WRA_14318,D Bott Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055199,0.0,0,2686462.92,1413373.55,Measured,,1.0000,0,0.0000,5
-DIV_14319,Sand Creek,snake_wd01,3,Diversion,1,14319,0.0,0,2670934.21,1377411.53,Measured,,1.0000,0,0.0000,3
+DIV_14319,Sand Creek nr Ucon (Progressive),snake_wd01,3,Diversion,1,13058510,0.0,0,2670934.21,1377411.53,Measured,,1.0000,0,0.0000,3
 WRA_14323,Discharge,snake_wd01,5,Confluence,1,14323,0.0,0,2653882.82,1387940.51,Measured,,1.0000,0,0.0000,3
 DIV_14335,Milner Gooding Canal,snake_wd01,3,Diversion,1,14335,0.0,0,2499567.47,1258443.95,Measured,,1.0000,0,0.0000,0
 DIV_14336,North Side Main Canal,snake_wd01,3,Diversion,1,14336,0.0,0,2499270.14,1258428.41,Measured,,1.0000,0,0.0000,0

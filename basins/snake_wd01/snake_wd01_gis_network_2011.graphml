@@ -6026,12 +6026,13 @@
       </data>
     </node>
     <node id="DIV_14319">
-      <data key="d_label">Sand Creek</data>
+      <data key="d_label">Sand Creek nr Ucon (Progressive)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">15</data>
-      <data key="d_id">14319</data>
+      <data key="d_id">13058510</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
+      <data key="d_rules">CanalDelivery receiver; DiversionDerivation parent of 13058515</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">25</data>
       <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
@@ -6043,7 +6044,7 @@
           <y:Geometry height="18.0" width="18.0" x="935.01" y="674.24"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Sand Creek</y:NodeLabel>
+          <y:NodeLabel visible="false">Sand Creek nr Ucon (Progressive)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -10648,13 +10649,12 @@
       </data>
     </node>
     <node id="DIV_13058510">
-      <data key="d_label">Progressive Sand Creek</data>
+      <data key="d_label">Sand Creek (lower)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">15</data>
-      <data key="d_id">13058510</data>
+      <data key="d_id">14319</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
-      <data key="d_rules">CanalDelivery receiver; DiversionDerivation parent of 13058515</data>
       <data key="d_ongraph">true</data>
       <data key="d_lreach">25</data>
       <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
@@ -10666,7 +10666,7 @@
           <y:Geometry height="18.0" width="18.0" x="928.70" y="933.11"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Progressive Sand Creek</y:NodeLabel>
+          <y:NodeLabel visible="false">Sand Creek (lower)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>

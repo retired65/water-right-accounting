@@ -2992,6 +2992,34 @@
    "from": "JCT_DIV_13058519",
    "to": "DIV_13058519",
    "why": "branch from the river turnout; WRA_E_585 split at JCT_DIV_13058519 (WRA_E_585_J13058519 added, to GAGE_13058520)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13058510",
+   "field": "StationOrGageId/NodeName",
+   "old": [
+    13058510,
+    "Progressive Sand Creek"
+   ],
+   "new": [
+    14319,
+    "Sand Creek (lower)"
+   ],
+   "why": "13058510 'Sand Creek nr Ucon' is the measurement at the Sand Creek head off Willow Creek (WD01 manual 10.7 fig. 4); 13058515 Idaho Canal diversion from Sand Creek is below it (user, 2026-12-15). Stations swapped between the head and the lower node."
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_14319",
+   "field": "StationOrGageId/NodeName",
+   "old": [
+    14319,
+    "Sand Creek"
+   ],
+   "new": [
+    13058510,
+    "Sand Creek nr Ucon (Progressive)"
+   ],
+   "why": "13058510 'Sand Creek nr Ucon' is the measurement at the Sand Creek head off Willow Creek (WD01 manual 10.7 fig. 4); 13058515 Idaho Canal diversion from Sand Creek is below it (user, 2026-12-15). Stations swapped between the head and the lower node."
   }
  ]
 }
