@@ -6198,11 +6198,11 @@
       <data key="d_lreach">25</data>
       <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
       <data key="d_nhd">Willow Creek</data>
-      <data key="d_x">2670934.13</data>
-      <data key="d_y">1377408.02</data>
+      <data key="d_x">2670098.19</data>
+      <data key="d_y">1377231.70</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1015.01" y="754.26"/>
+          <y:Geometry height="18.0" width="18.0" x="1011.29" y="755.04"/>
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Roy Cooper Willow Creek River Turnout</y:NodeLabel>
@@ -6976,29 +6976,6 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="JCT_DIV_13058530">
-      <data key="d_label">Progressive Willow Creek River Turnout</data>
-      <data key="d_type">ConfluenceNode</data>
-      <data key="d_reach">15</data>
-      <data key="d_id">0</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">25</data>
-      <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="d_nhd">Willow Creek</data>
-      <data key="d_x">2670934.13</data>
-      <data key="d_y">1377408.02</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1105.01" y="844.26"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Progressive Willow Creek River Turnout</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
     <node id="DIV_13058530">
       <data key="d_label">Progressive Willow Creek</data>
       <data key="d_type">DiversionNode</data>
@@ -7019,6 +6996,26 @@
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Progressive Willow Creek</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="JCT_DIV_13058519">
+      <data key="d_label">Demick River Turnout</data>
+      <data key="d_type">ConfluenceNode</data>
+      <data key="d_reach">15</data>
+      <data key="d_id">0</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_x">2669226.91</data>
+      <data key="d_y">1377026.97</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1107.42" y="855.95"/>
+          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Demick River Turnout</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7071,22 +7068,46 @@
         </y:ShapeNode>
       </data>
     </node>
-    <node id="JCT_DIV_13058519">
-      <data key="d_label">Demick River Turnout</data>
-      <data key="d_type">ConfluenceNode</data>
+    <node id="GAGE_13058520">
+      <data key="d_label">Willow Creek Floodway</data>
+      <data key="d_type">StreamGageNode</data>
       <data key="d_reach">15</data>
-      <data key="d_id">0</data>
+      <data key="d_id">13058520</data>
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
-      <data key="d_x">2669340.04</data>
-      <data key="d_y">1377257.46</data>
+      <data key="d_lreach">25</data>
+      <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
+      <data key="d_nhd">Ririe Outlet Canal</data>
+      <data key="d_x">2668277.31</data>
+      <data key="d_y">1377157.09</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1117.92" y="864.93"/>
-          <y:Fill color="#D0D0D0" transparent="false"/>
+          <y:Geometry height="18.0" width="18.0" x="943.19" y="695.37"/>
+          <y:Fill color="#50E3C2" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Demick River Turnout</y:NodeLabel>
+          <y:NodeLabel visible="false">Willow Creek Floodway</y:NodeLabel>
+          <y:Shape type="diamond"/>
+        </y:ShapeNode>
+      </data>
+    </node>
+    <node id="DIV_13058519">
+      <data key="d_label">Demick</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">15</data>
+      <data key="d_id">13058519</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">CanalDelivery receiver</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_x">2669201.12</data>
+      <data key="d_y">1376972.80</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="1117.30" y="866.19"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Demick</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -7132,50 +7153,6 @@
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Rigby Canal</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="GAGE_13058520">
-      <data key="d_label">Willow Creek Floodway</data>
-      <data key="d_type">StreamGageNode</data>
-      <data key="d_reach">15</data>
-      <data key="d_id">13058520</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">25</data>
-      <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="d_nhd">Ririe Outlet Canal</data>
-      <data key="d_x">2668277.31</data>
-      <data key="d_y">1377157.09</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="943.19" y="695.37"/>
-          <y:Fill color="#50E3C2" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Willow Creek Floodway</y:NodeLabel>
-          <y:Shape type="diamond"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13058519">
-      <data key="d_label">Demick</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">15</data>
-      <data key="d_id">13058519</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_rules">CanalDelivery receiver</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_x">2669345.68</data>
-      <data key="d_y">1377197.73</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="1127.94" y="875.19"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Demick</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -9250,7 +9227,7 @@
       <data key="d_y">1391262.07</data>
       <data key="d_nodegraphics">
         <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="999.54" y="752.63"/>
+          <y:Geometry height="18.0" width="18.0" x="1129.54" y="882.63"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">D Boyce</y:NodeLabel>
@@ -20588,38 +20565,6 @@
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="WRA_E_584" source="WRA_15232" target="JCT_DIV_13058530">
-      <data key="e_label">Lag: 9d</data>
-      <data key="e_lag">9</data>
-      <data key="e_eff">1.0000</data>
-      <data key="e_type">river</data>
-      <data key="e_lreach">25</data>
-      <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="e_nhd">Sand Creek</data>
-      <data key="e_main">true</data>
-      <data key="e_edgegraphics">
-        <y:PolyLineEdge>
-          <y:LineStyle color="#1F4E99" type="line" width="2.5"/>
-          <y:Arrows source="none" target="standard"/>
-        </y:PolyLineEdge>
-      </data>
-    </edge>
-    <edge id="WRA_E_585" source="JCT_DIV_13058530" target="JCT_DIV_13058519">
-      <data key="e_label">Lag: 9d</data>
-      <data key="e_lag">9</data>
-      <data key="e_eff">1.0000</data>
-      <data key="e_type">river</data>
-      <data key="e_lreach">25</data>
-      <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="e_nhd">Boomer Slough</data>
-      <data key="e_main">true</data>
-      <data key="e_edgegraphics">
-        <y:PolyLineEdge>
-          <y:LineStyle color="#1F4E99" type="line" width="2.5"/>
-          <y:Arrows source="none" target="standard"/>
-        </y:PolyLineEdge>
-      </data>
-    </edge>
     <edge id="WRA_E_587" source="GAGE_13058520" target="WRA_11661">
       <data key="e_label">Lag: 9d</data>
       <data key="e_lag">9</data>
@@ -21754,6 +21699,19 @@
       <data key="e_edgegraphics">
         <y:PolyLineEdge>
           <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="FLOODWAY_E_1" source="WRA_15232" target="JCT_DIV_13058519">
+      <data key="e_label">Lag: 9d</data>
+      <data key="e_lag">9</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">river</data>
+      <data key="e_main">true</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#1F4E99" type="line" width="2.5"/>
           <y:Arrows source="none" target="standard"/>
         </y:PolyLineEdge>
       </data>

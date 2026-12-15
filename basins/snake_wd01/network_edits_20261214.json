@@ -3056,6 +3056,16 @@
    "old": "23272 m straight line",
    "new": "28261 m traced on NHD flowlines",
    "why": "Progressive Anderson Canal geometry traced on the Idaho NHD (Anderson Canal 23.4 km, Progressive Canal 4.9 km); topology unchanged (user request)"
+  },
+  {
+   "table": "AccountingNodes/AccountingReaches",
+   "action": "Willow Creek floodway / natural channel cleanup (user, 2026-12-15)",
+   "edits": [
+    "WRA_E_582/WRA_E_583 retraced on the NHD from the Sand Creek head through Roy Cooper (JCT_DIV_13058380 moved onto the creek at its headgate) to WRA_15232",
+    "FLOODWAY_E_1 added WRA_15232 -> JCT_DIV_13058519 (main channel, NHD trace); WRA_E_585_J13058519 retraced to the floodway gage; Demick (estimated) moved onto it",
+    "WRA_E_584, WRA_E_585 and JCT_DIV_13058530 inactive: the junction had been placed at the Sand Creek head (POD placement 2026-12-14), so the main path doubled back from WRA_15232",
+    "DIV_13058530 and WILLOW_NAT_E_1/E_2 left as they were (the NHD's named Willow Creek here is above WRA_15232; placement left to the user); WRA_E_587 left straight (the NHD does not connect it to WRA_11661)"
+   ]
   }
  ]
 }
