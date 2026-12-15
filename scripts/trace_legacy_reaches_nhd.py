@@ -164,6 +164,23 @@ def clip(o, frm=None, to=None):
     shp = lines[o][0]; a = 0.0 if frm is None else frm; b = shp.length if to is None else to
     if b - a < 1.0: return None
     return shp.segmentAlongLine(a, b)
+# computed reach ends at a mouth: follow the NHD channel down from the gage above until it first meets the receiving stream
+def mouth(up_st, main):
+    if up_st not in gxy: return None
+    s0 = snap(gxy[up_st], prefer_name.get(up_st))
+    if s0 is None: return None
+    q = collections.deque([s0[1]]); seen = {s0[1]}
+    while q and len(seen) < 5000:
+        o = q.popleft()
+        for n2 in succ[o]:
+            if lines[n2][1] == main: p0 = lines[n2][0].firstPoint; return (p0.X, p0.Y)
+            if n2 not in seen: seen.add(n2); q.append(n2)
+    return None
+for st, up, mn, why in ((13058550, 13058520, "Snake River", "floodway mouth"), (13055300, 13055340, "Henrys Fork", "Teton forks mouth")):
+    mp = mouth(up, mn)
+    if mp: gxy[st] = mp; src[st] = f"NHD {why}: channel below {up} meets {mn}"; prefer_name[st] = mn
+    if mp and st == 13058550: gxy[13057260] = mp; src[13057260] = "NHD floodway mouth (above Willow Creek)"; prefer_name[13057260] = mn
+    else: print(f"{why}: no NHD channel from {up} to {mn}")
 rows = []
 for l in sorted(ind):
     r = ind[l]; nm = names.get(l, f"reach {l}"); dn = r["gage"]

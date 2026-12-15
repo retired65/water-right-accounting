@@ -2509,6 +2509,262 @@
     "WRA_E_484B GAGE_13055340->WRA_14298"
    ],
    "why": "edge split at the new South Fork gage node"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_9553",
+   "field": "StationOrGageId",
+   "old": 9553,
+   "new": 13049560,
+   "why": "Crosscut head (CROSSCUT TO TETN) was site 9553"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_9590",
+   "field": "StationOrGageId",
+   "old": 9590,
+   "new": 13048560,
+   "why": "Fall River Canal (16A) headgate was site 9590; its POD is 29 m away"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_9607",
+   "field": "StationOrGageId",
+   "old": 9607,
+   "new": 13055040,
+   "why": "Teton Irrigation (18A) was site 9607"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_14071",
+   "field": "StationOrGageId",
+   "old": 14071,
+   "new": 13057145,
+   "why": "Idaho Canal (33A) headgate was site 14071; DIV_13057415 'Idaho' at the canal's end carries 13057415, likely a transposed 13057145 (no records), left as is"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "WRA_15211",
+   "field": "StationOrGageId",
+   "old": 15211,
+   "new": 13059050,
+   "why": "Idaho Falls Power Plant was site 15211"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13032515",
+   "name": "Boy Scout Pump",
+   "action": "add",
+   "station": 13032515,
+   "x": 2723932.1,
+   "y": 1354848.2,
+   "why": "off-graph station placed at its water-right POD (rights 1-10233); 54 m from river edge WRA_E_82"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13032515",
+   "action": "add",
+   "from": "JCT_DIV_13032515",
+   "to": "DIV_13032515",
+   "why": "branch from the river turnout to the headgate; WRA_E_82 split at JCT_DIV_13032515 (WRA_E_82_J13032515 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13033698",
+   "name": "J Chick",
+   "action": "add",
+   "station": 13033698,
+   "x": 2716905.6,
+   "y": 1359917.2,
+   "why": "off-graph station placed at its water-right POD (rights 23-67C); 370 m from river edge WRA_E_89"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13033698",
+   "action": "add",
+   "from": "JCT_DIV_13033698",
+   "to": "DIV_13033698",
+   "why": "branch from the river turnout to the headgate; WRA_E_89 split at JCT_DIV_13033698 (WRA_E_89_J13033698 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13057119",
+   "name": "Osgood Gr Pmp",
+   "action": "add",
+   "station": 13057119,
+   "x": 2654930.4,
+   "y": 1384787.7,
+   "why": "off-graph station placed at its water-right POD (rights 1-10544); 229 m from river edge WRA_E_169"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13057119",
+   "action": "add",
+   "from": "JCT_DIV_13057119",
+   "to": "DIV_13057119",
+   "why": "branch from the river turnout to the headgate; WRA_E_169 split at JCT_DIV_13057119 (WRA_E_169_J13057119 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13062051",
+   "name": "Jensen Grove",
+   "action": "add",
+   "station": 13062051,
+   "x": 2634028.1,
+   "y": 1336383.4,
+   "why": "off-graph station placed at its water-right POD (rights 1-181C,1-4007,1-7092); 88 m from river edge WRA_E_189"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13062051",
+   "action": "add",
+   "from": "JCT_DIV_13062051",
+   "to": "DIV_13062051",
+   "why": "branch from the river turnout to the headgate; WRA_E_189 split at JCT_DIV_13062051 (WRA_E_189_J13062051 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13084720",
+   "name": "Coors Brewng",
+   "action": "add",
+   "station": 13084720,
+   "x": 2511137.4,
+   "y": 1260404.1,
+   "why": "off-graph station placed at its water-right POD (rights 1-211B,1-214B,1-4033B,1-7); 255 m from river edge WRA_E_504_S3"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13084720",
+   "action": "add",
+   "from": "JCT_DIV_13084720",
+   "to": "DIV_13084720",
+   "why": "branch from the river turnout to the headgate; WRA_E_504_S3 split at JCT_DIV_13084720 (WRA_E_504_S3_J13084720 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13085350",
+   "name": "Swid Pumps",
+   "action": "add",
+   "station": 13085350,
+   "x": 2498850.1,
+   "y": 1258058.2,
+   "why": "off-graph station placed at its water-right POD (rights 1-10566,1-23A); 298 m from river edge WRA_E_322"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13085350",
+   "action": "add",
+   "from": "JCT_DIV_13085350",
+   "to": "DIV_13085350",
+   "why": "branch from the river turnout to the headgate; WRA_E_322 split at JCT_DIV_13085350 (WRA_E_322_J13085350 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13045755",
+   "name": "T Holcomb",
+   "action": "add",
+   "station": 13045755,
+   "x": 2705708.8,
+   "y": 1436956.5,
+   "why": "off-graph station placed at its water-right POD (rights 21-2056); 39 m from river edge WRA_E_140"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13045755",
+   "action": "add",
+   "from": "JCT_DIV_13045755",
+   "to": "DIV_13045755",
+   "why": "branch from the river turnout to the headgate; WRA_E_140 split at JCT_DIV_13045755 (WRA_E_140_J13045755 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13047474",
+   "name": "Atchley Pmps (9E",
+   "action": "add",
+   "station": 13047474,
+   "x": 2708937.1,
+   "y": 1430879.7,
+   "why": "off-graph station placed at its water-right POD (rights 21-48,21-49,21-73B,21-73D,21-73F,21-73J,21-75); 20 m from river edge WRA_E_338"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13047474",
+   "action": "add",
+   "from": "JCT_DIV_13047474",
+   "to": "DIV_13047474",
+   "why": "branch from the river turnout to the headgate; WRA_E_338 split at JCT_DIV_13047474 (WRA_E_338_J13047474 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13054045",
+   "name": "Hibbert Farms",
+   "action": "add",
+   "station": 13054045,
+   "x": 2721087.9,
+   "y": 1412705.2,
+   "why": "off-graph station placed at its water-right POD (rights 22-7349); 11 m from river edge WRA_E_450"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13054045",
+   "action": "add",
+   "from": "JCT_DIV_13054045",
+   "to": "DIV_13054045",
+   "why": "branch from the river turnout to the headgate; WRA_E_450 split at JCT_DIV_13054045 (WRA_E_450_J13054045 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13056501",
+   "name": "Beaver Dick Pmp",
+   "action": "add",
+   "station": 13056501,
+   "x": 2668455.9,
+   "y": 1404830.3,
+   "why": "off-graph station placed at its water-right POD (rights 21-12959); 32 m from river edge WRA_E_24"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13056501",
+   "action": "add",
+   "from": "JCT_DIV_13056501",
+   "to": "DIV_13056501",
+   "why": "branch from the river turnout to the headgate; WRA_E_24 split at JCT_DIV_13056501 (WRA_E_24_J13056501 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13062504",
+   "name": "Wadsworth (32A)",
+   "action": "add",
+   "station": 13062504,
+   "x": 2631811.5,
+   "y": 1334193.3,
+   "why": "off-graph station placed at its water-right POD (rights 1-10558,1-10559,1-10560,1-10561,1-10562,1-10563); 1 m from river edge WRA_E_422"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13062504",
+   "action": "add",
+   "from": "JCT_DIV_13062504",
+   "to": "DIV_13062504",
+   "why": "branch from the river turnout to the headgate; WRA_E_422 split at JCT_DIV_13062504 (WRA_E_422_J13062504 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13046086",
+   "name": "L Fransen (11B)",
+   "action": "add",
+   "station": 13046086,
+   "x": 2699984.3,
+   "y": 1431258.6,
+   "why": "off-graph station placed at its water-right POD (rights 21-10944); 6 m from river edge WRA_E_382"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13046086",
+   "action": "add",
+   "from": "JCT_DIV_13046086",
+   "to": "DIV_13046086",
+   "why": "branch from the river turnout to the headgate; WRA_E_382 split at JCT_DIV_13046086 (WRA_E_382_J13046086 added)"
   }
  ]
 }
