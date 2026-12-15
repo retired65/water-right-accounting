@@ -149,3 +149,65 @@ Tests: 43 of 44 pass. The failure is the existing `FloodControlAndSpillTests` ca
   - map fixes (Eagle Rock receivers, Idaho Canal into Sand Creek, Fort Hall Michaud);
   - rule-effect report;
   - Boise network mode.
+
+## Update 2026-12-15 (afternoon / evening)
+
+### Where things stand
+| Snake WY | Legacy mode | Network mode vs Fortran | Canal groups within 10% |
+|---|---|---|---|
+| 2010 | -43 AF | -81,696 AF | 250 / 277 |
+| 2011 | -12 AF | -24,107 AF | 262 / 276 |
+
+- Boise: legacy mode +916 AF; network mode -44,731 AF (unchanged).
+- Tests: 43 of 44 pass. The failure is the old FloodControlAndSpill test.
+- Last pushed commit: 66b8675 on `boise-legacy-validation`.
+
+### Engine changes today (all in network mode)
+- **Warm-up days:** network mode reads the 20 days before Nov 1 (`LegacyFortranParser.NetworkWarmupDays`). They feed the outlet-time shift and the gain averages; nothing is allocated on them. This fixed the November dip of about -1,500 cfs at Milner.
+- **Season of use:** checked on the diversion date (outlet day less the reach lag), so late-October diversions on Nov 1-3 stay in season.
+- **Fort Hall split:** `DiversionSplits` in basin.json, following WD01 manual 10.8 / SNKWRAPC 36-1 part 4.
+  - RESERV MITIG (13060500) takes the next 390 cfs; RESERVATION (13060501) takes the rest.
+  - The non-Tribal 260 cfs is delivered before the Tribal 390 cfs, though both are dated 1891.
+  - The Tribal 100,000 AF is counted at the Drop (13065500) less RESERVATION's delivery.
+  - WY2011 matches the Fortran exactly.
+  - WY2010 differs because the Tribal volume reaches 100,000 AF on Sep 21, 2010. The Fortran never got there: its May 22, 2010 restart zeroed the volume totals, a hand step network mode does not reproduce.
+- **Spring Creek:** `ReachGainModel.Enabled` switch (on by default). The comparison chart is a private artifact at https://claude.ai/artifact/G3RSScoCfQYnFG5Q6Xv1H8.
+- **Canal deliveries:**
+  - Delivery gages come from the graph: Crosscut 13050018, Eagle Rock 13037977.
+  - Eagle Rock receivers stay listed in basin.json. An empty list derives them from the graph, but that is still worse.
+- **Loss settings:** Snake default is `LosingReachLossSharing` true, `ReservoirReachLossEnabled` true, `ReachLossShare` 1.0 per reservoir.
+  - Lake Walcott at 100% accounts for about 29 kAF of the WY2010 gap; at 0% WY2010 is -52.7 kAF.
+  - The user holds that reservoirs and stored flow should bear reach losses. WD01 practice (losses to natural flow) remains available as an option.
+
+### Map edits today (UpperSnake.gdb; backups `UpperSnake_backup_20261215` and `..._20261215b` through `..._20261215i`; all logged in `basins/snake_wd01/network_edits_20261214.json`)
+- **Milner-Gooding canal:** retyped canal; efficiency 0.985 above North Side Crosscut (the Gooding measurement).
+- **Anderson Canal branch** into the Eagle Rock canal (WRA_E_375/376/531): retyped canal.
+- **Fort Hall Michaud:** DIV_13075900 placed at its USGS location on the Portneuf edge WRA_E_410. DIV_13076400 renamed "Falls Irrigation".
+- **Schwendiman #2 Pump (13058340) and Demick (13058519):** placed as estimates. Neither has water rights or a POD on file.
+- **Sand Creek:** 13058510 "Sand Creek nr Ucon" (Progressive) moved to the Sand Creek head DIV_14319. The lower node DIV_13058510 now carries 14319. 13058515 diverts from Sand Creek into the Idaho Canal.
+  - Before this fix, Progressive drew its water from the Snake at the Reservation Canal head. Fixing it moved network vs Fortran from -38 to -82 kAF (WY2010) and from -4 to -24 kAF (WY2011).
+- **Progressive Anderson Canal** (WRA_E_378): traced on the NHD (Anderson Canal 23.4 km + Progressive Canal 4.9 km). Script approach: `scratchpad/trace_pac.py`.
+- **Willow Creek / floodway around WRA_15232 (in progress):**
+  - Willow Creek runs from the Sand Creek head through Roy Cooper (13058380) to WRA_15232, traced on the NHD.
+  - The floodway starts at WRA_15232: FLOODWAY_E_1 -> Demick -> gage 13058520 -> WRA_11661 on the Snake.
+  - 13058530 (Progressive Willow) is a headgate off WRA_E_584, the natural channel below WRA_15232, typed canal.
+  - The rest of the natural channel to WRA_11661 (WILLOW_NAT_E_2) is inactive, for display only. An active canal end that rejoins the river would be credited back as a 100% return.
+  - **The user is redrawing this area in Pro** (their note: "WRA_E_584 should flow through 13058380"). Claude is not to write to the gdb until the user says the edits are saved.
+- **Off-map stations:** 29 remain. `basins/snake_wd01/offgraph_stations_fortran_reaches_2011.csv` lists each with its Fortran reach and the nearest on-map stations above and below.
+
+### Reference material found today
+- WD01 manual (Olenichak 2024): `Downloads/water-accounting-manual.pdf`. Chapter 10 documents every special calculation.
+- `Downloads/water-rights-by-site.pdf`: IDWR 2017 water rights by diversion, in station order. It is a scanned image; render the pages with `scratchpad/wrsite/render.ps1` (Windows PDF API).
+- Fort Hall: 1990 Agreement PDF and the SearchResults*.xlsx files. 01-10223 is decreed 1867. The 1891 date in the right file is deliberate (manual 10.8, the Mitigation Inc. exchange).
+
+### Next steps
+1. When the user reports their Pro edits: re-export (`scratchpad/export_like_tool1.py`), rerun WY2010/2011 network and legacy, and commit.
+2. WY2010 gap (-82 kAF):
+   - Lake Walcott share: about 29 kAF, deliberate.
+   - Menan to Idaho Falls: +33 cfs natural flow (about 10 kAF).
+   - Minidoka to Milner: +19 cfs.
+   - The rest is allocation order: Res Dist #2 equal priority, the Milner canals.
+3. 13058515 Idaho Fr Sand Ck: +4 to +9 kAF of storage; check after the Sand Creek / Willow redraw.
+4. Eagle Rock receivers from the graph, once the Willow / Sand Creek drawing is final.
+5. Rule-effect report: each accounting choice switched off in turn, with the storage change for every canal.
+6. Boise network mode (-44.7 kAF).
