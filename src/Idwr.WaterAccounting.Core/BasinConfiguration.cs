@@ -82,7 +82,11 @@ public class LegacyEvaporationConfig
 }
 /// <summary>Content–surface-area curve: <see cref="SurfaceAreaKac"/>[i] (1000 acres) at contents i × <see cref="ContentIntervalKaf"/> (1000 AF).</summary>
 public record LegacyEvaporationReservoir(int StationId, double PanFactor, double ContentIntervalKaf, double[] SurfaceAreaKac);
-public record DiversionDerivationRule(int ParentStn, int ChildStn, double? FractionOfParent = null, string Note = "");
+/// <param name="ParentLessGage">When set, the child is the parent's measurement less the flow at this gage (water used before the canal
+/// passes it), e.g. WD01 Crosscut: Fall River portion 16B = head - flow below Fall River (SNKWRAPC 16-2).</param>
+public record DiversionDerivationRule(int ParentStn, int ChildStn, double? FractionOfParent = null, string Note = "", int? ParentLessGage = null, int[]? PlusGageExcess = null);
+// PlusGageExcess [a, b]: with ParentLessGage, the child also takes max(0, flow(a) - flow(b)) (WD01 Crosscut: the Fall River correction
+// A(43) - A(42), gages 13050108 - 13050102, SNKWRAPC 16-2)
 public record SpaceholderDefinition(int StationId, string Name, int ReachIndex, Dictionary<int, double> TierCapacitiesAf, double StaticShrinkageRate = 0.0, bool IsStreamflowAcct = false);
 
 public class BasinConfiguration

@@ -4595,7 +4595,7 @@
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13087995": 13088000, "13057026": 13057000, "11669": 13057950 },
     "CanalDeliveries":  [
-        { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ 13050018 ], "BranchedAboveGage": 13050016, "Note": "Crosscut: head charged its canal loss; Fall River portion branched above the middle gage, Teton delivery at the end gage (SNKWRAPC 16-2, 38-1)" },
+        { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ 13050018 ], "Note": "Crosscut: the Teton portion of the head is credited with the water delivered at the end gage (SNKWRAPC 38-1); the Fall River portion is split off by DiversionDerivations" },
         { "Mode": "CreditReceivers", "DeliveredAt": [ 13037977 ], "Receivers": [ 13058015, 13058090, 13058105, 13058125, 13058145, 13058165, 13058210, 13058230, 13058250, 13058265, 13058270, 13058290, 13058310, 13058330, 13058340, 13058370, 13058380, 13058508, 13058512, 13058514, 13058519, 13058510, 13058530 ], "Note": "Eagle Rock credit to Willow Creek canals in downstream order, then Sand Creek and Willow Creek Progressive (SNKWRAPC 24-1, 37-2)" }
     ],
     "ReachGainModels":  [
@@ -4621,7 +4621,8 @@
         { "FromStn": 13061625, "SpecialRuleCode": 18, "ToStn": 13086000, "Note": "SWID 1895 right to Milner Low Lift, May 6-Oct 31, 3,011.1 AF" }
     ],
     "DiversionDerivations":  [
-        { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" }
+        { "ParentStn": 13058510, "ChildStn": 13058515, "FractionOfParent": null, "Note": "Progressive Sand Creek headgate measurement includes the Idaho Canal delivery through Sand Creek (SNKWRAPC 12-3)" },
+        { "ParentStn": 13049560, "ChildStn": 13049561, "ParentLessGage": 13050016, "PlusGageExcess": [ 13050108, 13050102 ], "Note": "Crosscut head: the water used before the canal passes below Fall River is the Fall River portion 16B, served by Fall River Canal 16A rights (SNKWRAPC 16-2)" }
     ],
     "DefaultSlidingScale":  false,
     "LateSeasonResetMonth":  11,

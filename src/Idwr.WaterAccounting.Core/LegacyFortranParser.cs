@@ -301,6 +301,16 @@ public static partial class LegacyFortranParser
                 foreach (var rule in basin.DiversionDerivations)
                 {
                     double parent = dd.GetValueOrDefault(rule.ParentStn);
+                    if (rule.ParentLessGage is int lg)
+                    {
+                        if (!dd.ContainsKey(rule.ParentStn) || !df.ContainsKey(lg)) continue;
+                        double used = parent - df[lg];
+                        if (rule.PlusGageExcess is [int ga, int gb]) used += Math.Max(0.0, df.GetValueOrDefault(ga) - df.GetValueOrDefault(gb));
+                        used = Math.Clamp(used, 0.0, parent);
+                        dd[rule.ChildStn] = dd.GetValueOrDefault(rule.ChildStn) + used;
+                        dd[rule.ParentStn] = parent - used;
+                        continue;
+                    }
                     double child = rule.FractionOfParent is double f ? parent * f : Math.Min(dd.GetValueOrDefault(rule.ChildStn), parent);
                     if (rule.FractionOfParent is null && !dd.ContainsKey(rule.ChildStn)) continue;
                     dd[rule.ChildStn] = child;
