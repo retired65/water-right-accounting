@@ -157,11 +157,18 @@ public class BasinConfiguration
     /// diversion node, when below 1. The diversion is measured downstream of that canal loss, so the river withdrawal is the measurement
     /// divided by it (WD01: North Side Crosscut and Res Dist #2 measured at Gooding, SNKWRAPC 16-2 DIV/0.985).</summary>
     public Dictionary<int, double> MeasuredDiversionEfficiency { get; set; } = new();
-    /// <summary>Network mode: a losing reach shares its loss in proportion to the water it carries (natural flow, stored water passing
-    /// through, canal deliveries entering it); natural flow bears only its share (SNKWRAPC 24-1 did this for Willow Creek only).</summary>
+    /// <summary>Network mode: every losing reach shares its loss in proportion to the water it carries (natural flow, stored water passing
+    /// through, canal deliveries entering it), natural flow bearing only its share. Off = WD01 practice (Water District #1 manual 3.7):
+    /// reach losses are charged to natural flow, except the reaches in <see cref="ProportionalLossReaches"/>.</summary>
     public bool LosingReachLossSharing { get; set; } = true;
-    /// <summary>Network mode: in a losing reach that holds a reservoir, the fraction of the loss assigned to the reservoir before the rest is
-    /// shared (0 to 1). A reservoir is usually large next to the channel, so by default it takes the whole loss.</summary>
+    /// <summary>Network mode, with <see cref="LosingReachLossSharing"/> off: reaches (by downstream gage station) that still share their
+    /// loss in proportion to the water carried (WD01: Willow Creek, manual 10.7 / SNKWRAPC 24-1).</summary>
+    public List<int> ProportionalLossReaches { get; set; } = new();
+    /// <summary>Network mode, for reaches that share their loss: whether a reservoir in the reach first takes its share of the loss
+    /// (<see cref="ReservoirDefinition.ReachLossShare"/>, else <see cref="ReservoirReachLossToReservoir"/>). Off = the reservoir reach
+    /// shares its loss like any other reach.</summary>
+    public bool ReservoirReachLossEnabled { get; set; } = true;
+    /// <summary>Network mode: default fraction (0 to 1) of a losing reach's loss assigned to a reservoir in it before the rest is shared.</summary>
     public double ReservoirReachLossToReservoir { get; set; } = 1.0;
     /// <summary>Network mode: reservoir evaporation computed as this legacy program does ("SNKWRA": SNKWRAPC 17-1/18-2 from the reservoir
     /// records' pan and precipitation and the IND area curves). Set by the reach deriver from <see cref="LegacyProgram"/>.</summary>

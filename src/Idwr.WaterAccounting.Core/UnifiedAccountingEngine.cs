@@ -262,7 +262,7 @@ public static class UnifiedAccountingEngine
             // canal deliveries entering the reach - and natural flow bears only its share; a reservoir reach first gives the reservoir its share.
             // Done on the raw daily gain, before averaging (as SNKWRAPC 24-1 splits the Willow Creek loss before 25-1).
             var canalLossAf = new Dictionary<int, double>();
-            if (graphReaches && basin.LosingReachLossSharing)
+            if (graphReaches && (basin.LosingReachLossSharing || basin.ProportionalLossReaches.Count > 0))
             {
                 var headRaw = ComputeGagedNaturalInflows(basin, adjustedObs);
                 var obsByR = adjustedObs.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
@@ -277,10 +277,11 @@ public static class UnifiedAccountingEngine
                         .Where(p0 => p0.ReachIndex != rd.ReachIndex && (inG.Contains(p0.DownstreamGageStn) || p0.CoOutflowStns?.Any(inG.Contains) == true))
                         .Sum(p0 => natRaw.GetValueOrDefault(p0.ReachIndex));
                     double g0 = reachGains.GetValueOrDefault(rd.ReachIndex);
-                    if (g0 < 0.0 && obsByR.TryGetValue(rd.ReachIndex, out var ro))
+                    bool shares = basin.LosingReachLossSharing || basin.ProportionalLossReaches.Contains(rd.DownstreamGageStn);
+                    if (shares && g0 < 0.0 && obsByR.TryGetValue(rd.ReachIndex, out var ro))
                     {
                         double loss = -g0;
-                        double rShare = rd.ReservoirStn is int rsn ? Math.Clamp(basin.Reservoirs.FirstOrDefault(rv => rv.StationId == rsn)?.ReachLossShare ?? resShare, 0.0, 1.0) : 0.0;
+                        double rShare = basin.ReservoirReachLossEnabled && rd.ReservoirStn is int rsn ? Math.Clamp(basin.Reservoirs.FirstOrDefault(rv => rv.StationId == rsn)?.ReachLossShare ?? resShare, 0.0, 1.0) : 0.0;
                         double rest = loss * (1.0 - rShare);   // the reservoir's share (per reservoir, else the basin default) is not natural flow's
                         double upQ = Math.Max(0.0, ro.UpstreamGageAf);
                         double natQ = Math.Min(Math.Max(0.0, natIn), upQ);        // natural water in the channel

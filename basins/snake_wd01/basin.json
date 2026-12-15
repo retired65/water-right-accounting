@@ -4612,6 +4612,9 @@
     ],
     "CanalChannels":  [
     ],
+    "LosingReachLossSharing":  false,
+    "ProportionalLossReaches":  [ 13057940, 13058000, 13058520 ],
+    "ReservoirReachLossEnabled":  true,
     "MeasuredInstreamStations":  [],
     "UnmeasuredInstreamRightsKeptAt":  [ 13081400 ],
     "AccountingYearStartMonth":  11,
