@@ -185,6 +185,9 @@ public static partial class LegacyFortranParser
         return areaKac * evNet / 0.012;
     }
 
+    /// <summary>Days read before the accounting year in network mode, for the outlet-time shift and the gain averages.</summary>
+    public const int NetworkWarmupDays = 20;
+
     public static (Dictionary<DateOnly, List<DailyReachObservation>> Obs, Dictionary<DateOnly, double> Phys, Dictionary<DateOnly, double> Fish)
         ParseHst(string combinedText, int targetYear, BasinConfiguration? basin = null)
     {
@@ -195,6 +198,9 @@ public static partial class LegacyFortranParser
         var resPanPrecip = new Dictionary<DateOnly, Dictionary<int, (double Pan, double Precip)>>();
         int startMonth = Math.Clamp(basin?.AccountingYearStartMonth ?? 10, 1, 12);
         var startCutoff = new DateOnly(startMonth >= 10 ? targetYear - 1 : targetYear, startMonth, 1);
+        // network mode also reads warm-up days before the accounting year: the outlet-time shift and the gain averages need the days before
+        // the first accounting day (SNKWRAPC runs 16 days of history before its start date); nothing is allocated on them
+        if (basin?.ReachTopology == "graph") startCutoff = startCutoff.AddDays(-NetworkWarmupDays);
         var cutoff = new DateOnly(targetYear, 10, 31);
 
         foreach (Match m in HstRecordRegex().Matches(combinedText))

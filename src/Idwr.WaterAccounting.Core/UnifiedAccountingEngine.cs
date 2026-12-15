@@ -159,6 +159,11 @@ public static class UnifiedAccountingEngine
             }
             obsByDate = shifted;
         }
+        // warm-up days (network mode) feed the outlet-time shift above and the gain averages below, but the year is accounted from its start
+        int acctStartMonth = Math.Clamp(basin.AccountingYearStartMonth, 1, 12);
+        var accountStart = new DateOnly(acctStartMonth >= 10 ? year - 1 : year, acctStartMonth, 1);
+        var warmupDates = dates.Where(x => x < accountStart).ToList();
+        dates = dates.Where(x => x >= accountStart).ToList();
         if (dates.Count < 30) return null;
 
         double initPhys = physByDate.GetValueOrDefault(dates.First());
@@ -241,10 +246,11 @@ public static class UnifiedAccountingEngine
         var wmLeases = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
         Dictionary<int, int>? instreamStations = null;
-        foreach (var d in dates)
+        foreach (var d in warmupDates.Concat(dates))
         {
-            WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
-            StorageHistoryTracker.ApplyEventsForDate(accounts, dailyStorageChanges, d); foreach (var a in accounts) if (a.Name.StartsWith("USER_") && int.TryParse(a.Name.Split("__")[0].AsSpan(5), out int aStn)) { if (!stnToSub.TryGetValue(aStn, out var sl)) stnToSub[aStn] = sl = new(); if (!sl.Contains(a.Name)) sl.Add(a.Name); }
+            bool warmup = d < accountStart;
+            if (!warmup) WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
+            if (!warmup) StorageHistoryTracker.ApplyEventsForDate(accounts, dailyStorageChanges, d); foreach (var a in accounts) if (a.Name.StartsWith("USER_") && int.TryParse(a.Name.Split("__")[0].AsSpan(5), out int aStn)) { if (!stnToSub.TryGetValue(aStn, out var sl)) stnToSub[aStn] = sl = new(); if (!sl.Contains(a.Name)) sl.Add(a.Name); }
             var obsList = obsByDate.GetValueOrDefault(d, new());
             double curPhys = physByDate.GetValueOrDefault(d);
             double deltaS = curPhys - prevPhys;
@@ -310,6 +316,7 @@ public static class UnifiedAccountingEngine
                 while (hist.Count > nDays) hist.Dequeue();
                 reachGains[gr] = hist.Average();
             }
+            if (warmup) continue;   // warm-up day: gain history only
             // modelled reach gains (network mode, e.g. WD01 American Falls): replace the averaged measured gain, carrying the drift term
             foreach (var gm in basin.ReachGainModels.Where(m => m.Enabled))
             {

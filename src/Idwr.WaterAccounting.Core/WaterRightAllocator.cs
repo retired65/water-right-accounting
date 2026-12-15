@@ -317,10 +317,20 @@ public static class WaterRightAllocator
         // Rights with the same priority share the water in proportion to their requests (SNKWRAPC 31-1, BOIWRA): a group of several
         // active rights is allocated in rounds, each right taking up to its share of its rate per round, measured from the running totals.
         double TotalTaken() => resAccrual + nfAllocByStn.Values.Sum() + instreamByStn.Values.Sum();
+        // outlet (Milner) time: a diversion's water on outlet day d was diverted on d - its reach's travel time, so its season of use is
+        // checked on that day (late-October diversions reach Nov 1-3 in Milner time and are still in season, as in SNKWRAPC)
+        var lagByReach = basin?.Reaches.ToDictionary(r => r.ReachIndex, r => r.OutletLagDays) ?? new Dictionary<int, int>();
+        bool Active(WaterRight w)
+        {
+            if (w.IsStorageRight || currentDate is not DateOnly cd || lagByReach.Count == 0) return w.IsActiveOnDate(currentDate);
+            int s = ParseStationFromOwner(w.OwnerName);
+            int r = s > 0 && stnToReach.TryGetValue(s, out int rr) ? rr : w.ReachIndex;
+            return w.IsActiveOnDate(cd.AddDays(-lagByReach.GetValueOrDefault(r)));
+        }
         foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
         {
             var grpList = grp.ToList();
-            int rounds = grpList.Count(r => r.IsActiveOnDate(currentDate)) > 1 ? 8 : 1;
+            int rounds = grpList.Count(Active) > 1 ? 8 : 1;
             var takenToday = new Dictionary<WaterRight, double>(ReferenceEqualityComparer.Instance);
             for (int round = 1; round <= rounds; round++)
             foreach (var wr in grpList)
@@ -328,7 +338,7 @@ public static class WaterRightAllocator
               double takenBefore = TotalTaken();
               try
               {
-                if (!wr.IsActiveOnDate(currentDate)) continue;
+                if (!Active(wr)) continue;
                 double remCap = GetRemainingSeasonalCapAf(wr, cumulativeRightVolumeAf);
                 if (remCap <= 0.0) continue;
                 int primaryStn = ParseStationFromOwner(wr.OwnerName);
