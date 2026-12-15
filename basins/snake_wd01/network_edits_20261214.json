@@ -2765,6 +2765,14 @@
    "from": "JCT_DIV_13046086",
    "to": "DIV_13046086",
    "why": "branch from the river turnout to the headgate; WRA_E_382 split at JCT_DIV_13046086 (WRA_E_382_J13046086 added)"
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_14938",
+   "field": "StationOrGageId",
+   "old": 14938,
+   "new": 13049561,
+   "why": "Cross Cut To Fall River is the Crosscut's Fall River portion 16B (combined group 16 with Fall River Canal 16A); its volume comes from the Crosscut split rule"
   }
  ]
 }

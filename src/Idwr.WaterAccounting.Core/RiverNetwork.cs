@@ -306,7 +306,9 @@ public sealed class RiverNetwork
         Func<RiverNode, string?>? RulesOf = null,
         ISet<string>? PrimaryEdgeIds = null,
         string? ReachesJson = null,
-        IReadOnlyList<(string Id, string Label, int Reach, int StationId, string? Rules)>? OffGraphStations = null);
+        IReadOnlyList<(string Id, string Label, int Reach, int StationId, string? Rules)>? OffGraphStations = null,
+        IReadOnlyDictionary<string, (int LegacyReach, string LegacyReachName, string NhdStream)>? NodeLegacy = null,
+        IReadOnlyDictionary<string, (int LegacyReach, string LegacyReachName, string NhdStream)>? EdgeLegacy = null);
 
     public string ToGraphMl(Func<RiverNode, int>? reachOf = null) => ToGraphMl(new GraphMlExtras(ReachOf: reachOf));
 
@@ -328,6 +330,12 @@ public sealed class RiverNetwork
         sb.AppendLine("  <key id=\"d_y\" for=\"node\" attr.name=\"y\" attr.type=\"double\"/>");
         sb.AppendLine("  <key id=\"d_rules\" for=\"node\" attr.name=\"basin_rules\" attr.type=\"string\"/>");
         sb.AppendLine("  <key id=\"d_ongraph\" for=\"node\" attr.name=\"on_graph\" attr.type=\"boolean\"/>");
+        sb.AppendLine("  <key id=\"d_lreach\" for=\"node\" attr.name=\"legacy_reach\" attr.type=\"int\"/>");
+        sb.AppendLine("  <key id=\"d_lname\" for=\"node\" attr.name=\"legacy_reach_name\" attr.type=\"string\"/>");
+        sb.AppendLine("  <key id=\"d_nhd\" for=\"node\" attr.name=\"nhd_stream\" attr.type=\"string\"/>");
+        sb.AppendLine("  <key id=\"e_lreach\" for=\"edge\" attr.name=\"legacy_reach\" attr.type=\"int\"/>");
+        sb.AppendLine("  <key id=\"e_lname\" for=\"edge\" attr.name=\"legacy_reach_name\" attr.type=\"string\"/>");
+        sb.AppendLine("  <key id=\"e_nhd\" for=\"edge\" attr.name=\"nhd_stream\" attr.type=\"string\"/>");
         sb.AppendLine("  <key id=\"d_nodegraphics\" for=\"node\" yfiles.type=\"nodegraphics\"/>");
         sb.AppendLine("  <key id=\"e_main\" for=\"edge\" attr.name=\"allocator_main_path\" attr.type=\"boolean\"/>");
         sb.AppendLine("  <key id=\"g_reaches\" for=\"graph\" attr.name=\"gain_reaches_json\" attr.type=\"string\"/>");
@@ -394,6 +402,11 @@ public sealed class RiverNetwork
             sb.AppendLine($"      <data key=\"d_outlet\">{isOutlet.ToString().ToLowerInvariant()}</data>");
             if (extras.RulesOf?.Invoke(n) is { Length: > 0 } rules) sb.AppendLine($"      <data key=\"d_rules\">{System.Security.SecurityElement.Escape(rules)}</data>");
             sb.AppendLine("      <data key=\"d_ongraph\">true</data>");
+            if (extras.NodeLegacy?.TryGetValue(n.NodeId, out var nl) == true)
+            {
+                if (nl.LegacyReach > 0) { sb.AppendLine($"      <data key=\"d_lreach\">{nl.LegacyReach}</data>"); sb.AppendLine($"      <data key=\"d_lname\">{System.Security.SecurityElement.Escape(nl.LegacyReachName)}</data>"); }
+                if (nl.NhdStream.Length > 0) sb.AppendLine($"      <data key=\"d_nhd\">{System.Security.SecurityElement.Escape(nl.NhdStream)}</data>");
+            }
             if (n.X.HasValue && n.Y.HasValue)
             {
                 sb.AppendLine($"      <data key=\"d_x\">{n.X.Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}</data>");
@@ -420,6 +433,11 @@ public sealed class RiverNetwork
             sb.AppendLine($"      <data key=\"e_eff\">{e.ConveyanceEfficiency.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}</data>");
             string eType = e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" };
             sb.AppendLine($"      <data key=\"e_type\">{eType}</data>");
+            if (extras.EdgeLegacy?.TryGetValue(e.EdgeId, out var el) == true)
+            {
+                if (el.LegacyReach > 0) { sb.AppendLine($"      <data key=\"e_lreach\">{el.LegacyReach}</data>"); sb.AppendLine($"      <data key=\"e_lname\">{System.Security.SecurityElement.Escape(el.LegacyReachName)}</data>"); }
+                if (el.NhdStream.Length > 0) sb.AppendLine($"      <data key=\"e_nhd\">{System.Security.SecurityElement.Escape(el.NhdStream)}</data>");
+            }
             if (extras.PrimaryEdgeIds is not null) sb.AppendLine($"      <data key=\"e_main\">{extras.PrimaryEdgeIds.Contains(e.EdgeId).ToString().ToLowerInvariant()}</data>");
             if (e.ReturnFraction > 0) sb.AppendLine($"      <data key=\"e_ret\">{e.ReturnFraction.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)}</data>");
             var (eCol, eLine, eWidth) = eType switch { "river" => ("#1F4E99", "line", "2.5"), "tributary" => ("#5B9BD5", "line", "1.5"), "canal" => ("#E07B00", "dashed", "1.0"), _ => ("#2E8B57", "dotted", "1.0") };

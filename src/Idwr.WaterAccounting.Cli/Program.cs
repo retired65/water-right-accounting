@@ -96,7 +96,20 @@ if (args.Contains("--export-graphml"))
             foreach (var (nm0, st0) in LegacyRptValidator.BuildRptNameIndexFromDpl(File.ReadAllText(dplPath, System.Text.Encoding.Latin1))) dplNames.TryAdd(st0, nm0);
         var offGraph = dBasin.StationToReach.Where(kv => !onGraph.Contains(kv.Key))
             .Select(kv => ($"OFF_{kv.Key}", dplNames.GetValueOrDefault(kv.Key, kv.Key.ToString()), kv.Value, kv.Key, rules.TryGetValue(kv.Key, out var rl) ? string.Join("; ", rl.Distinct()) : null)).ToList();
-        dNet.ExportToGraphMl(gOut, new RiverNetwork.GraphMlExtras(ReachOf, RulesOf, primaryIds, reachesJson, offGraph));
+        // legacy reach and NHD stream per node/edge (scripts/node_legacy_reaches.py), when that table exists for the year
+        var nodeLeg = new Dictionary<string, (int, string, string)>(StringComparer.OrdinalIgnoreCase);
+        var edgeLeg = new Dictionary<string, (int, string, string)>(StringComparer.OrdinalIgnoreCase);
+        string legCsv = Path.Combine("basins", explicitBasin, $"node_legacy_reaches_{gYr}.csv");
+        if (File.Exists(legCsv))
+            foreach (var line in File.ReadLines(legCsv).Skip(1))
+            {
+                var cols = ParseCsvLine(line);
+                if (cols.Count < 6) continue;
+                var v = (int.TryParse(cols[2], out int lrv) ? lrv : 0, cols[3], cols[5]);
+                (cols[0] == "edge" ? edgeLeg : nodeLeg)[cols[1]] = v;
+            }
+        dNet.ExportToGraphMl(gOut, new RiverNetwork.GraphMlExtras(ReachOf, RulesOf, primaryIds, reachesJson, offGraph, nodeLeg, edgeLeg));
+        if (nodeLeg.Count > 0) Console.WriteLine($"[{explicitBasin}] {gYr}: legacy reach / NHD stream names from {legCsv} ({nodeLeg.Count} nodes, {edgeLeg.Count} edges)");
         Console.WriteLine($"[{explicitBasin}] {gYr}: graphml extras: {dBasin.Reaches.Count} reach definitions, {primaryIds.Count} main-path edges, {dNet.Nodes.Count(n => RulesOf(n) is not null)} nodes with basin.json rules, {offGraph.Count} off-graph stations");
         var byType = dNet.Edges.GroupBy(e => e.IsReturnFlowPath || e.ReachSubtype == 4 ? "return" : e.ReachSubtype switch { 2 => "tributary", 3 => "canal", _ => "river" }).ToDictionary(g => g.Key, g => g.Count());
         int splits = dNet.Nodes.Count(n => n.OutgoingEdges.Count > 1), joins = dNet.Nodes.Count(n => n.IncomingEdges.Count > 1);
@@ -509,19 +522,18 @@ static string FormatStationsInText(string bJsonPath, string text)
 
 if (wmAuditLog.Count > 0) { string aCsv = Path.Combine("basins", "reports", $"{basinId}_adjustment_audit.csv"); WatermasterLedgerEngine.ExportAuditCsv(aCsv, wmAuditLog); Console.WriteLine($"Exported {wmAuditLog.Count} Watermaster audit entries -> {aCsv}"); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// minimal CSV field splitter (quoted fields with embedded commas)
+static List<string> ParseCsvLine(string line)
+{
+    var fields = new List<string>(); var cur = new System.Text.StringBuilder(); bool q = false;
+    for (int i = 0; i < line.Length; i++)
+    {
+        char c = line[i];
+        if (q) { if (c == '"') { if (i + 1 < line.Length && line[i + 1] == '"') { cur.Append('"'); i++; } else q = false; } else cur.Append(c); }
+        else if (c == '"') q = true;
+        else if (c == ',') { fields.Add(cur.ToString()); cur.Clear(); }
+        else cur.Append(c);
+    }
+    fields.Add(cur.ToString());
+    return fields;
+}

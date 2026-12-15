@@ -456,7 +456,7 @@ DIV_14839,Danskin Trego Canal,snake_wd01,3,Diversion,1,14839,0.0,0,2635394.56,13
 DIV_14893,Pointof 14893,snake_wd01,3,Diversion,1,14893,0.0,0,2645700.56,1345978.46,Measured,,1.0000,0,0.0000,3
 DIV_14903,Reservation From Sand Creek,snake_wd01,3,Diversion,1,14903,0.0,0,2648134.27,1342302.12,Measured,,1.0000,0,0.0000,0
 WRA_14904,Discharge 14904,snake_wd01,5,Confluence,1,14904,0.0,0,2648048.46,1342188.55,Measured,,1.0000,0,0.0000,0
-DIV_14938,Cross Cut To Fall River,snake_wd01,3,Diversion,1,14938,0.0,0,2691892.69,1422721.19,Measured,,1.0000,0,0.0000,6
+DIV_14938,Cross Cut To Fall River,snake_wd01,3,Diversion,1,13049561,0.0,0,2691892.69,1422721.19,Measured,,1.0000,0,0.0000,6
 DIV_14951,Newby Slough,snake_wd01,3,Diversion,1,14951,0.0,0,2688845.48,1381950.44,Measured,,1.0000,0,0.0000,4
 WRA_14970,Discharge 14970,snake_wd01,5,Confluence,1,14970,0.0,0,2632718.85,1334466.88,Measured,,1.0000,0,0.0000,0
 DIV_14972,Trego Canal,snake_wd01,3,Diversion,1,14972,0.0,0,2632859.66,1336410.06,Measured,,1.0000,0,0.0000,0
