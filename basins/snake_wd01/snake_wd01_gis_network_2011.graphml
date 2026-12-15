@@ -8004,6 +8004,8 @@
       <data key="d_cap">0.0</data>
       <data key="d_outlet">false</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">19</data>
+      <data key="d_lname">ST ANTH TO TETON FORKS</data>
       <data key="d_nhd">Teton River</data>
       <data key="d_x">2680101.60</data>
       <data key="d_y">1412028.16</data>
@@ -8747,8 +8749,8 @@
       <data key="d_outlet">false</data>
       <data key="d_rules">GageAlias &lt;- 13057026</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">5</data>
-      <data key="d_lname">MENAN TO NR IDAHO FALLS</data>
+      <data key="d_lreach">21</data>
+      <data key="d_lname">LORENZO TO MENAN</data>
       <data key="d_nhd">Snake River</data>
       <data key="d_x">2662409.53</data>
       <data key="d_y">1396676.01</data>
@@ -9726,8 +9728,8 @@
       <data key="d_outlet">false</data>
       <data key="d_rules">canal return counted leaving reach 19; canal/exchange inflow to reach 20</data>
       <data key="d_ongraph">true</data>
-      <data key="d_lreach">36</data>
-      <data key="d_lname">NR ID FALLS TO AB WLW CR</data>
+      <data key="d_lreach">5</data>
+      <data key="d_lname">MENAN TO NR IDAHO FALLS</data>
       <data key="d_nhd">Great Western Canal</data>
       <data key="d_x">2656375.66</data>
       <data key="d_y">1379586.92</data>
@@ -12495,6 +12497,8 @@
       <data key="d_outlet">true</data>
       <data key="d_rules">GageAlias &lt;- 13087995</data>
       <data key="d_ongraph">true</data>
+      <data key="d_lreach">9</data>
+      <data key="d_lname">MINIDOKA TO MILNER</data>
       <data key="d_nhd">Snake River</data>
       <data key="d_x">2487716.77</data>
       <data key="d_y">1255301.28</data>
@@ -19413,6 +19417,8 @@
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>
       <data key="e_type">river</data>
+      <data key="e_lreach">9</data>
+      <data key="e_lname">MINIDOKA TO MILNER</data>
       <data key="e_nhd">Snake River</data>
       <data key="e_main">true</data>
       <data key="e_edgegraphics">
@@ -19555,6 +19561,8 @@
       <data key="e_lag">11</data>
       <data key="e_eff">1.0000</data>
       <data key="e_type">tributary</data>
+      <data key="e_lreach">19</data>
+      <data key="e_lname">ST ANTH TO TETON FORKS</data>
       <data key="e_nhd">Teton River</data>
       <data key="e_main">true</data>
       <data key="e_edgegraphics">

@@ -247,46 +247,46 @@ node,DIV_13086000,9,MINIDOKA TO MILNER,station (.DPL),Snake River
 node,DIV_13085500,9,MINIDOKA TO MILNER,station (.DPL),Snake River
 node,DIV_13085800,9,MINIDOKA TO MILNER,station (.DPL),Snake River
 node,RES_13087900,9,MINIDOKA TO MILNER,nearest traced reach (192 m),North Side Main Canal
-node,WRA_10668,0,,,Snake River
+node,WRA_10668,9,MINIDOKA TO MILNER,reach gage (alias of 13088000),Snake River
 node,DIV_13080500,8,NEELEY TO MINIDOKA,station (.DPL),Snake River
 node,RES_13081000,8,NEELEY TO MINIDOKA,station (.DPL),Main North Side Canal
 node,DIV_13080000,8,NEELEY TO MINIDOKA,station (.DPL),Main North Side Canal
-node,WRA_10889,8,NEELEY TO MINIDOKA,reach gage (reach it ends),Snake River
-node,WRA_10990,7,NR BLACKFOOT TO NEELEY,reach gage (reach it ends),Snake River
+node,WRA_10889,8,NEELEY TO MINIDOKA,reach gage,Snake River
+node,WRA_10990,7,NR BLACKFOOT TO NEELEY,reach gage,Snake River
 node,DIV_13076400,7,NR BLACKFOOT TO NEELEY,station (.DPL),Snake River
 node,RES_13076500,7,NR BLACKFOOT TO NEELEY,station (.DPL),Snake River
-node,SRC_11088,39,PORTNUEF R AT POCATELLO,reach gage (reach it ends),
-node,WRA_11359,6,SHELLEY TO AT BLACKFOOT,reach gage (reach it ends),Snake River
+node,SRC_11088,39,PORTNUEF R AT POCATELLO,reach gage,
+node,WRA_11359,6,SHELLEY TO AT BLACKFOOT,reach gage,Snake River
 node,RES_13032450,2,ALPINE TO IRWIN,station (.DPL),Snake River
-node,GAGE_13032500,2,ALPINE TO IRWIN,reach gage (reach it ends),Snake River
+node,GAGE_13032500,2,ALPINE TO IRWIN,reach gage,Snake River
 node,DIV_13060500,6,SHELLEY TO AT BLACKFOOT,station (.DPL),Snake River
 node,DIV_13033010,3,IRWIN TO HEISE,station (.DPL),Palisades Creek
-node,WRA_11499,31,WILLOW CRK TO SHELLEY,reach gage (reach it ends),Snake River
+node,WRA_11499,31,WILLOW CRK TO SHELLEY,reach gage,Snake River
 node,DIV_13058510,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Sand Creek
-node,WRA_11661,28,FDWY NR UCON TO END,reach gage (reach it ends),Snake River
-node,RES_11669,24,BLW TEX CREEK TO NR RIRI,nearest traced reach (45 m),Willow Creek
-node,WRA_11678,24,BLW TEX CREEK TO NR RIRI,reach gage (reach it ends),Willow Creek
-node,GAGE_13057155,5,MENAN TO NR IDAHO FALLS,reach gage (reach it ends),Snake River
-node,GAGE_13037500,3,IRWIN TO HEISE,reach gage (reach it ends),Snake River
+node,WRA_11661,28,FDWY NR UCON TO END,reach gage,Snake River
+node,RES_11669,24,BLW TEX CREEK TO NR RIRI,station (.DPL),Willow Creek
+node,WRA_11678,24,BLW TEX CREEK TO NR RIRI,reach gage,Willow Creek
+node,GAGE_13057155,5,MENAN TO NR IDAHO FALLS,reach gage,Snake River
+node,GAGE_13037500,3,IRWIN TO HEISE,reach gage,Snake River
 node,DIV_13037505,4,HEISE TO BLW DRY BED,station (.DPL),Snake River
 node,DIV_13038001,4,HEISE TO BLW DRY BED,nearest traced reach (318 m),Dry Bed
 node,DIV_13038392,32,BLW DRY BED TO LORENZO,station (.DPL),Snake River
 node,DIV_13038426,32,BLW DRY BED TO LORENZO,station (.DPL),Lenroot Canal
-node,GAGE_13038500,32,BLW DRY BED TO LORENZO,reach gage (reach it ends),Snake River
-node,GAGE_13057026,5,MENAN TO NR IDAHO FALLS,nearest traced reach (83 m),Snake River
-node,GAGE_13056500,20,AB NF TETN TO REXBURG,reach gage (reach it ends),Henrys Fork
+node,GAGE_13038500,32,BLW DRY BED TO LORENZO,reach gage,Snake River
+node,GAGE_13057026,21,LORENZO TO MENAN,reach gage (alias of 13057000),Snake River
+node,GAGE_13056500,20,AB NF TETN TO REXBURG,reach gage,Henrys Fork
 node,RES_13010500,1,TO MORAN,station (.DPL),Snake River
-node,GAGE_13055250,0,,,Teton River
-node,GAGE_13055000,18,AB S LEIGH TO ST ANTHONY,reach gage (reach it ends),Teton River
+node,GAGE_13055250,19,ST ANTH TO TETON FORKS,"record-only gage, added to reach 19",Teton River
+node,GAGE_13055000,18,AB S LEIGH TO ST ANTHONY,reach gage,Teton River
 node,WRA_12251,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (5 m),Teton River
-node,GAGE_13050500,17,AB FALLS R TO ST ANTHONY,reach gage (reach it ends),Henrys Fork
-node,GAGE_13049500,16,ABV YELLOW TO CHESTER,reach gage (reach it ends),Fall River
-node,GAGE_13046995,15,GRASSY LK TO ABV YELLOW,reach gage (reach it ends),Fall River
+node,GAGE_13050500,17,AB FALLS R TO ST ANTHONY,reach gage,Henrys Fork
+node,GAGE_13049500,16,ABV YELLOW TO CHESTER,reach gage,Fall River
+node,GAGE_13046995,15,GRASSY LK TO ABV YELLOW,reach gage,Fall River
 node,GAGE_13046000,13,ISLAND PARK TO ASHTON,nearest traced reach (4 m),Henrys Fork
 node,RES_13046500,14,TO GRASSY LAKE,station (.DPL),Fall River
-node,GAGE_13042500,12,HENRYS L TO ISLAND PARK,reach gage (reach it ends),Henrys Fork
+node,GAGE_13042500,12,HENRYS L TO ISLAND PARK,reach gage,Henrys Fork
 node,RES_13042000,12,HENRYS L TO ISLAND PARK,station (.DPL),Henrys Fork
-node,GAGE_13039500,11,TO HENRYS LAKE,reach gage (reach it ends),Henrys Fork
+node,GAGE_13039500,11,TO HENRYS LAKE,reach gage,Henrys Fork
 node,RES_13039000,11,TO HENRYS LAKE,station (.DPL),Henrys Fork
 node,WRA_13830,7,NR BLACKFOOT TO NEELEY,nearest traced reach (184 m),Snake River
 node,WRA_13835,21,LORENZO TO MENAN,nearest traced reach (1 m),Snake River
@@ -310,20 +310,20 @@ node,SRC_13991,13,ISLAND PARK TO ASHTON,nearest traced reach (1957 m),Strong Cre
 node,WRA_13992,13,ISLAND PARK TO ASHTON,nearest traced reach (13 m),Henrys Fork
 node,SRC_13994,0,,,Blue Creek
 node,WRA_13995,13,ISLAND PARK TO ASHTON,nearest traced reach (11 m),Blue Creek
-node,GAGE_13038389,4,HEISE TO BLW DRY BED,reach gage (reach it ends),Snake River
+node,GAGE_13038389,4,HEISE TO BLW DRY BED,reach gage,Snake River
 node,WRA_13997,32,BLW DRY BED TO LORENZO,nearest traced reach (3 m),Snake River
 node,SRC_13998,0,,,Palisades Creek
 node,WRA_13999,3,IRWIN TO HEISE,nearest traced reach (20 m),Snake River
 node,SRC_14000,0,,,Rainey Creek
 node,WRA_14001,3,IRWIN TO HEISE,nearest traced reach (62 m),Snake River
 node,DIV_14003,5,MENAN TO NR IDAHO FALLS,nearest traced reach (1 m),Snake River
-node,WRA_14005,38,BLW BLKFT TO NR BLKFOOT,reach gage (reach it ends),Snake River
+node,WRA_14005,38,BLW BLKFT TO NR BLKFOOT,reach gage,Snake River
 node,SRC_14009,14,TO GRASSY LAKE,nearest traced reach (1215 m),
 node,DIV_13058508,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Sand Creek
 node,DIV_13058310,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Willow Creek
 node,DIV_13058265,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Willow Creek
 node,DIV_13058125,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Willow Creek
-node,WRA_14019,25,NR RIRIE TO FDWY NR UCON,nearest traced reach (1 m),Willow Creek
+node,WRA_14019,25,NR RIRIE TO FDWY NR UCON,"record-only gage, added to reach 25",Willow Creek
 node,DIV_13058015,25,NR RIRIE TO FDWY NR UCON,station (.DPL),Willow Creek
 node,DIV_13054042,18,AB S LEIGH TO ST ANTHONY,station (.DPL),Teton River
 node,WRA_14024,16,ABV YELLOW TO CHESTER,station (.DPL),Fall River
@@ -334,7 +334,7 @@ node,DIV_13061677,6,SHELLEY TO AT BLACKFOOT,station (.DPL),Riverside Canal
 node,DIV_13057144,5,MENAN TO NR IDAHO FALLS,station (.DPL),Idaho Canal
 node,DIV_13061685,6,SHELLEY TO AT BLACKFOOT,station (.DPL),Riverside Canal
 node,DIV_13061521,6,SHELLEY TO AT BLACKFOOT,station (.DPL),Peoples Canal
-node,DIV_13057132,36,NR ID FALLS TO AB WLW CR,nearest traced reach (302 m),Great Western Canal
+node,DIV_13057132,5,MENAN TO NR IDAHO FALLS,"record-only gage, added to reach 5",Great Western Canal
 node,WRA_14038,4,HEISE TO BLW DRY BED,station (.DPL),Dry Bed
 node,DIV_13038179,0,,,Rigby Canal
 node,DIV_13038151,4,HEISE TO BLW DRY BED,station (.DPL),Dry Bed
@@ -377,13 +377,13 @@ node,GAGE_13065500,0,,,Reservation Canal
 node,WRA_14106,3,IRWIN TO HEISE,station (.DPL),Palisades Creek
 node,DIV_13059525,31,WILLOW CRK TO SHELLEY,station (.DPL),Snake River
 node,WRA_14108,31,WILLOW CRK TO SHELLEY,station (.DPL),Snake River
-node,WRA_14112,17,AB FALLS R TO ST ANTHONY,nearest traced reach (1287 m),Crosscut Canal
+node,WRA_14112,17,AB FALLS R TO ST ANTHONY,"record-only gage, added to reach 17",Crosscut Canal
 node,WRA_14113,17,AB FALLS R TO ST ANTHONY,nearest traced reach (10 m),Henrys Fork
 node,WRA_14239,13,ISLAND PARK TO ASHTON,nearest traced reach (34 m),Henrys Fork
 node,WRA_14240,30,ASHTON TO AB FALLS RIVER,nearest traced reach (5 m),Henrys Fork
 node,WRA_14241,30,ASHTON TO AB FALLS RIVER,nearest traced reach (663 m),
 node,SRC_14245,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (3 m),Teton River
-node,SRC_14246,23,WILLOW CRK BLW TEX CREEK,reach gage (reach it ends),
+node,SRC_14246,23,WILLOW CRK BLW TEX CREEK,reach gage,
 node,DIV_13057025,5,MENAN TO NR IDAHO FALLS,station (.DPL),Butte Market Lake Canal
 node,DIV_13038180,4,HEISE TO BLW DRY BED,station (.DPL),Selck and Taylor Canal
 node,DIV_13038210,4,HEISE TO BLW DRY BED,station (.DPL),Island Canal
@@ -421,12 +421,12 @@ node,DIV_14335,9,MINIDOKA TO MILNER,nearest traced reach (9 m),Snake River
 node,DIV_14336,9,MINIDOKA TO MILNER,nearest traced reach (149 m),North Side Main Canal
 node,DIV_13087000,9,MINIDOKA TO MILNER,station (.DPL),North Side Main Canal
 node,DIV_13086512,9,MINIDOKA TO MILNER,station (.DPL),Milner Gooding Canal
-node,WRA_14342,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (417 m),Crosscut Canal
+node,WRA_14342,18,AB S LEIGH TO ST ANTHONY,"record-only gage, added to reach 18",Crosscut Canal
 node,DIV_14344,0,,,Island Canal
 node,DIV_13087500,9,MINIDOKA TO MILNER,station (.DPL),Twin Falls Main Canal
 node,DIV_13055206,19,ST ANTH TO TETON FORKS,station (.DPL),Teton River
 node,DIV_13054850,18,AB S LEIGH TO ST ANTHONY,station (.DPL),Teton River
-node,GAGE_13022500,33,MORAN TO ALPINE,reach gage (reach it ends),Snake River
+node,GAGE_13022500,33,MORAN TO ALPINE,reach gage,Snake River
 node,DIV_14359,17,AB FALLS R TO ST ANTHONY,nearest traced reach (62 m),Henrys Fork
 node,DIV_13086520,9,MINIDOKA TO MILNER,station (.DPL),Milner Gooding Canal
 node,WRA_14625,0,,,Blackfoot Slough
@@ -468,7 +468,7 @@ node,SRC_15115,0,,,Enterprise Canal
 node,WRA_15116,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (250 m),Crosscut Canal
 node,DIV_15169,0,,,Dry Bed
 node,WRA_15170,0,,,Dry Bed
-node,GAGE_13087995,9,MINIDOKA TO MILNER,nearest traced reach (0 m),Snake River
+node,GAGE_13087995,9,MINIDOKA TO MILNER,reach gage (alias of 13088000),Snake River
 node,DIV_15172,25,NR RIRIE TO FDWY NR UCON,nearest traced reach (1545 m),Anderson Canal
 node,WRA_15173,25,NR RIRIE TO FDWY NR UCON,nearest traced reach (1404 m),Eagle Rock Canal
 node,DIV_13038392_15200,32,BLW DRY BED TO LORENZO,station (.DPL),Sunnydell Canal
@@ -494,7 +494,7 @@ node,WRA_15255,9,MINIDOKA TO MILNER,nearest traced reach (12 m),Snake River
 node,DIV_13084690,9,MINIDOKA TO MILNER,station (.DPL),Snake River
 node,WRA_15258,31,WILLOW CRK TO SHELLEY,nearest traced reach (8 m),Snake River
 node,WRA_15267,0,,,Blackfoot River
-node,GAGE_13058520,25,NR RIRIE TO FDWY NR UCON,reach gage (reach it ends),Ririe Outlet Canal
+node,GAGE_13058520,25,NR RIRIE TO FDWY NR UCON,reach gage,Ririe Outlet Canal
 node,DIV_15353,18,AB S LEIGH TO ST ANTHONY,nearest traced reach (1038 m),South Branch Fall River Canal
 node,JCT_DIV_13048050,16,ABV YELLOW TO CHESTER,nearest traced reach (0 m),Fall River
 node,JCT_DIV_13047900,16,ABV YELLOW TO CHESTER,nearest traced reach (0 m),Fall River
@@ -514,8 +514,8 @@ node,JCT_DIV_13058530,25,NR RIRIE TO FDWY NR UCON,nearest traced reach (0 m),Wil
 node,JCT_DIV_13048070,16,ABV YELLOW TO CHESTER,nearest traced reach (0 m),Fall River
 node,JCT_DIV_13057938,24,BLW TEX CREEK TO NR RIRI,nearest traced reach (0 m),Willow Creek
 node,JCT_DIV_13084690,9,MINIDOKA TO MILNER,nearest traced reach (0 m),Snake River
-node,GAGE_13011000,1,TO MORAN,reach gage (reach it ends),Snake River
-node,GAGE_13055340,19,ST ANTH TO TETON FORKS,reach gage (reach it ends),South Teton River
+node,GAGE_13011000,1,TO MORAN,reach gage,Snake River
+node,GAGE_13055340,19,ST ANTH TO TETON FORKS,reach gage,South Teton River
 node,JCT_DIV_13032515,3,IRWIN TO HEISE,nearest traced reach (7 m),Snake River
 node,DIV_13032515,3,IRWIN TO HEISE,station (.DPL),Snake River
 node,JCT_DIV_13033698,3,IRWIN TO HEISE,nearest traced reach (13 m),Snake River
@@ -976,7 +976,7 @@ edge,WRA_E_503,9,MINIDOKA TO MILNER,nearest traced reach (18 m),Snake River
 edge,WRA_E_506,9,MINIDOKA TO MILNER,nearest traced reach (107 m),North Side Main Canal
 edge,WRA_E_507,9,MINIDOKA TO MILNER,nearest traced reach (170 m),North Side Main Canal
 edge,WRA_E_508,9,MINIDOKA TO MILNER,nearest traced reach (9 m),Snake River
-edge,WRA_E_510,0,,,Snake River
+edge,WRA_E_510,9,MINIDOKA TO MILNER,end nodes' legacy reach,Snake River
 edge,WRA_E_512,19,ST ANTH TO TETON FORKS,nearest traced reach (545 m),Teton River
 edge,WRA_E_513,19,ST ANTH TO TETON FORKS,nearest traced reach (747 m),Teton River
 edge,WRA_E_514,19,ST ANTH TO TETON FORKS,nearest traced reach (734 m),Teton River
@@ -985,7 +985,7 @@ edge,WRA_E_516,19,ST ANTH TO TETON FORKS,nearest traced reach (580 m),Teton Rive
 edge,WRA_E_517,19,ST ANTH TO TETON FORKS,nearest traced reach (454 m),Teton River
 edge,WRA_E_518,19,ST ANTH TO TETON FORKS,nearest traced reach (636 m),Teton River
 edge,WRA_E_519,19,ST ANTH TO TETON FORKS,end nodes' legacy reach,Teton River
-edge,WRA_E_520,0,,,Teton River
+edge,WRA_E_520,19,ST ANTH TO TETON FORKS,end nodes' legacy reach,Teton River
 edge,WRA_E_522,47,TETON FORKS TO MOUTH,downstream node's legacy reach,Teton River
 edge,WRA_E_523,47,TETON FORKS TO MOUTH,end nodes' legacy reach,Teton River
 edge,WRA_E_524,47,TETON FORKS TO MOUTH,end nodes' legacy reach,Teton River
