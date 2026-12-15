@@ -68,7 +68,7 @@ public static class UnifiedAccountingEngine
     /// <summary>Network-mode canal deliveries (<see cref="BasinConfiguration.CanalDeliveries"/>): credits added to a station's supply not drawn
     /// from storage, so its storage use = diversion - natural flow - credit (the legacy RD reduction; reported with the natural flow, as
     /// SNKWRAPC's DM = DIV - RD includes it).</summary>
-    public static void ApplyCanalDeliveryCredits(BasinConfiguration basin, IReadOnlyList<DailyReachObservation> obs, Dictionary<int, double> supplyByStation)
+    public static void ApplyCanalDeliveryCredits(BasinConfiguration basin, IReadOnlyList<DailyReachObservation> obs, Dictionary<int, double> supplyByStation, IReadOnlyDictionary<int, double>? canalLossAf = null)
     {
         var flow = new Dictionary<int, double>(); var div = new Dictionary<int, double>();
         foreach (var (k, v) in obs.SelectMany(o => o.MeasuredDiversionsAf))
@@ -79,7 +79,8 @@ public static class UnifiedAccountingEngine
         double Unmet(int s) => Math.Max(0.0, div.GetValueOrDefault(s) - supplyByStation.GetValueOrDefault(s));
         foreach (var rule in basin.CanalDeliveries)
         {
-            double delivered = rule.DeliveredAt.Sum(s => Math.Max(0.0, flow.GetValueOrDefault(s)));
+            // delivered water less its share of the loss in the losing reach it enters
+            double delivered = rule.DeliveredAt.Sum(s => Math.Max(0.0, flow.GetValueOrDefault(s) - (canalLossAf?.GetValueOrDefault(s) ?? 0.0)));
             if (rule.Mode.Equals("CreditReceivers", StringComparison.OrdinalIgnoreCase))
             {
                 foreach (int r in rule.Receivers)
@@ -257,6 +258,45 @@ public static class UnifiedAccountingEngine
             // losing reach, unless the basin carries signed gains, is applied to the averaged gain below rather than to each day's.
             bool graphReaches = basin.ReachTopology == "graph";
             var reachGains = (reachLossMode == ReachLossAllocationMode.Proportional || basin.SignedReachGains || graphReaches) ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+            // Losing reaches (network mode): the loss is shared in proportion to the water carried - natural flow, stored water passing through,
+            // canal deliveries entering the reach - and natural flow bears only its share; a reservoir reach first gives the reservoir its share.
+            // Done on the raw daily gain, before averaging (as SNKWRAPC 24-1 splits the Willow Creek loss before 25-1).
+            var canalLossAf = new Dictionary<int, double>();
+            if (graphReaches && basin.LosingReachLossSharing)
+            {
+                var headRaw = ComputeGagedNaturalInflows(basin, adjustedObs);
+                var obsByR = adjustedObs.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
+                var flowKeys = adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("FLOW_") && int.TryParse(kv.Key.AsSpan(5), out _))
+                    .GroupBy(kv => int.Parse(kv.Key.AsSpan(5))).ToDictionary(g => g.Key, g => g.Sum(kv => kv.Value));
+                var natRaw = new Dictionary<int, double>();
+                double resShare = Math.Clamp(basin.ReservoirReachLossToReservoir, 0.0, 1.0);
+                foreach (var rd in basin.Reaches.OrderBy(x => x.ReachIndex))
+                {
+                    var inG = new HashSet<int>(rd.TributaryInflowStns ?? new List<int>()) { rd.UpstreamGageStn };
+                    double natIn = headRaw.GetValueOrDefault(rd.ReachIndex) + basin.Reaches
+                        .Where(p0 => p0.ReachIndex != rd.ReachIndex && (inG.Contains(p0.DownstreamGageStn) || p0.CoOutflowStns?.Any(inG.Contains) == true))
+                        .Sum(p0 => natRaw.GetValueOrDefault(p0.ReachIndex));
+                    double g0 = reachGains.GetValueOrDefault(rd.ReachIndex);
+                    if (g0 < 0.0 && obsByR.TryGetValue(rd.ReachIndex, out var ro))
+                    {
+                        double loss = -g0;
+                        double rest = rd.ReservoirStn is int ? loss * (1.0 - resShare) : loss;
+                        double upQ = Math.Max(0.0, ro.UpstreamGageAf);
+                        double natQ = Math.Min(Math.Max(0.0, natIn), upQ);        // natural water in the channel
+                        double stoQ = Math.Max(0.0, upQ - Math.Max(0.0, natIn));  // stored water passing through
+                        double canQ = Math.Max(0.0, ro.ReturnFlowsAf);             // canal deliveries and returns entering the reach
+                        double totQ = natQ + stoQ + canQ;
+                        reachGains[rd.ReachIndex] = -(totQ > 0.0 ? rest * natQ / totQ : rest);
+                        if (totQ > 0.0 && canQ > 0.0 && rd.CanalInflowStns is { Count: > 0 } cis)
+                            foreach (int cst in cis)
+                            {
+                                double cq = flowKeys.GetValueOrDefault(cst);
+                                if (cq > 0.0) canalLossAf[cst] = canalLossAf.GetValueOrDefault(cst) + rest * cq / totQ;
+                            }
+                    }
+                    natRaw[rd.ReachIndex] = natIn + reachGains.GetValueOrDefault(rd.ReachIndex);
+                }
+            }
             // Natural flow at reach r = gaged headwater/tributary inflows + reach gains. Reach gains net out the upstream gage, so headwater gages
             // (reach with no upstream reach) and tributary inflow gages must be added back or the allocator only sees local ungaged gains.
             // BOIWRA 25-1: allocate with each reach's gain averaged over its trailing IDA(L)-day window.
@@ -390,7 +430,7 @@ public static class UnifiedAccountingEngine
                         if (pool.LastOrDefault() is { } unc) unc.Balance += removed;
                     }
                 }
-            if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf);
+            if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf, canalLossAf);
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,
                 d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null, storageUseStart);

@@ -151,6 +151,12 @@ public class BasinConfiguration
     public List<RightTransfer> RightTransfers { get; set; } = new();
     /// <summary>Set by the reach deriver (network mode); see <see cref="ComputedTurnout"/>.</summary>
     public List<ComputedTurnout> ComputedTurnouts { get; set; } = new();
+    /// <summary>Network mode: a losing reach shares its loss in proportion to the water it carries (natural flow, stored water passing
+    /// through, canal deliveries entering it); natural flow bears only its share (SNKWRAPC 24-1 did this for Willow Creek only).</summary>
+    public bool LosingReachLossSharing { get; set; } = true;
+    /// <summary>Network mode: in a losing reach that holds a reservoir, the fraction of the loss assigned to the reservoir before the rest is
+    /// shared (0 to 1). A reservoir is usually large next to the channel, so by default it takes the whole loss.</summary>
+    public double ReservoirReachLossToReservoir { get; set; } = 1.0;
     /// <summary>Network mode: reservoir evaporation computed as this legacy program does ("SNKWRA": SNKWRAPC 17-1/18-2 from the reservoir
     /// records' pan and precipitation and the IND area curves). Set by the reach deriver from <see cref="LegacyProgram"/>.</summary>
     public string? ReservoirEvaporationFrom { get; set; }
