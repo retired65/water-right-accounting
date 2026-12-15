@@ -6999,6 +6999,30 @@
         </y:ShapeNode>
       </data>
     </node>
+    <node id="DIV_13058530">
+      <data key="d_label">Progressive Willow Creek</data>
+      <data key="d_type">DiversionNode</data>
+      <data key="d_reach">15</data>
+      <data key="d_id">13058530</data>
+      <data key="d_cap">0.0</data>
+      <data key="d_outlet">false</data>
+      <data key="d_rules">CanalDelivery receiver</data>
+      <data key="d_ongraph">true</data>
+      <data key="d_lreach">25</data>
+      <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
+      <data key="d_nhd">Ririe Outlet Canal</data>
+      <data key="d_x">2668592.40</data>
+      <data key="d_y">1377157.35</data>
+      <data key="d_nodegraphics">
+        <y:ShapeNode>
+          <y:Geometry height="18.0" width="18.0" x="904.59" y="655.37"/>
+          <y:Fill color="#F5A623" transparent="false"/>
+          <y:BorderStyle color="#000000" type="line" width="1.0"/>
+          <y:NodeLabel visible="false">Progressive Willow Creek</y:NodeLabel>
+          <y:Shape type="ellipse"/>
+        </y:ShapeNode>
+      </data>
+    </node>
     <node id="WRA_14310">
       <data key="d_label">B Parkinson Exchange Well</data>
       <data key="d_type">ReturnFlowInflowNode</data>
@@ -7063,30 +7087,6 @@
           <y:Fill color="#D0D0D0" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
           <y:NodeLabel visible="false">Demick River Turnout</y:NodeLabel>
-          <y:Shape type="ellipse"/>
-        </y:ShapeNode>
-      </data>
-    </node>
-    <node id="DIV_13058530">
-      <data key="d_label">Progressive Willow Creek</data>
-      <data key="d_type">DiversionNode</data>
-      <data key="d_reach">15</data>
-      <data key="d_id">13058530</data>
-      <data key="d_cap">0.0</data>
-      <data key="d_outlet">false</data>
-      <data key="d_rules">CanalDelivery receiver</data>
-      <data key="d_ongraph">true</data>
-      <data key="d_lreach">25</data>
-      <data key="d_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="d_nhd">Ririe Outlet Canal</data>
-      <data key="d_x">2668592.40</data>
-      <data key="d_y">1377157.35</data>
-      <data key="d_nodegraphics">
-        <y:ShapeNode>
-          <y:Geometry height="18.0" width="18.0" x="904.59" y="655.37"/>
-          <y:Fill color="#F5A623" transparent="false"/>
-          <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">Progressive Willow Creek</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -20890,22 +20890,6 @@
         </y:PolyLineEdge>
       </data>
     </edge>
-    <edge id="STUB_DIV_13058530" source="JCT_DIV_13058530" target="DIV_13058530">
-      <data key="e_label"></data>
-      <data key="e_lag">0</data>
-      <data key="e_eff">1.0000</data>
-      <data key="e_type">canal</data>
-      <data key="e_lreach">25</data>
-      <data key="e_lname">NR RIRIE TO FDWY NR UCON</data>
-      <data key="e_nhd">Boomer Slough</data>
-      <data key="e_main">false</data>
-      <data key="e_edgegraphics">
-        <y:PolyLineEdge>
-          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
-          <y:Arrows source="none" target="standard"/>
-        </y:PolyLineEdge>
-      </data>
-    </edge>
     <edge id="STUB_DIV_13048070" source="JCT_DIV_13048070" target="DIV_13048070">
       <data key="e_label"></data>
       <data key="e_lag">0</data>
@@ -21749,6 +21733,19 @@
       </data>
     </edge>
     <edge id="STUB_DIV_13058519" source="JCT_DIV_13058519" target="DIV_13058519">
+      <data key="e_label"></data>
+      <data key="e_lag">0</data>
+      <data key="e_eff">1.0000</data>
+      <data key="e_type">canal</data>
+      <data key="e_main">false</data>
+      <data key="e_edgegraphics">
+        <y:PolyLineEdge>
+          <y:LineStyle color="#E07B00" type="dashed" width="1.0"/>
+          <y:Arrows source="none" target="standard"/>
+        </y:PolyLineEdge>
+      </data>
+    </edge>
+    <edge id="WILLOW_NAT_E_1" source="WRA_15232" target="DIV_13058530">
       <data key="e_label"></data>
       <data key="e_lag">0</data>
       <data key="e_eff">1.0000</data>

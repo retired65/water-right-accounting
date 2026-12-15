@@ -3020,6 +3020,34 @@
     "Sand Creek nr Ucon (Progressive)"
    ],
    "why": "13058510 'Sand Creek nr Ucon' is the measurement at the Sand Creek head off Willow Creek (WD01 manual 10.7 fig. 4); 13058515 Idaho Canal diversion from Sand Creek is below it (user, 2026-12-15). Stations swapped between the head and the lower node."
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "STUB_DIV_13058530",
+   "field": "IsActive",
+   "old": 1,
+   "new": 0,
+   "why": "13058530 (Willow Creek nr Ucon, Progressive) is not off the floodway: it heads the natural Willow Creek channel, which leaves at WRA_15232 (user)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WILLOW_NAT_E_1",
+   "action": "add",
+   "from": "WRA_15232",
+   "to": "DIV_13058530",
+   "active": true,
+   "geometry": "straight line (approximate)",
+   "why": "natural Willow Creek leaves the floodway split at WRA_15232 through Progressive's headgate 13058530 (user; WD01 manual 10.7)"
+  },
+  {
+   "table": "AccountingReaches",
+   "id": "WILLOW_NAT_E_2",
+   "action": "add",
+   "from": "DIV_13058530",
+   "to": "WRA_11661",
+   "active": false,
+   "geometry": "straight line (approximate)",
+   "why": "natural Willow Creek below 13058530 to the Snake at WRA_11661 (user). Inactive (display): Progressive regulates and uses this water (manual 10.7); an active canal edge back to the river would credit the whole diversion as return"
   }
  ]
 }
