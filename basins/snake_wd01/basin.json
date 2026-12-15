@@ -514,6 +514,7 @@
                            "PriorityTier":  1,
                            "ReachIndex":  1,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -543,6 +544,7 @@
                            "PriorityTier":  2,
                            "ReachIndex":  4,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -572,6 +574,7 @@
                            "PriorityTier":  3,
                            "ReachIndex":  10,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -593,6 +596,7 @@
                            "PriorityTier":  4,
                            "ReachIndex":  11,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -618,6 +622,7 @@
                            "PriorityTier":  5,
                            "ReachIndex":  14,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -639,6 +644,7 @@
                            "PriorityTier":  6,
                            "ReachIndex":  31,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -664,6 +670,7 @@
                            "PriorityTier":  7,
                            "ReachIndex":  40,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -693,6 +700,7 @@
                            "PriorityTier":  8,
                            "ReachIndex":  41,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,
@@ -714,6 +722,7 @@
                            "PriorityTier":  9,
                            "ReachIndex":  42,
                            "ContractCapacityAf":  250000,
+                           "ReachLossShare":  1.0,
                            "AreaCapacityCurve":  [
                                                      {
                                                          "StorageAf":  0,

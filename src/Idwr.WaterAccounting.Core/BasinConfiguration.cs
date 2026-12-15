@@ -82,7 +82,9 @@ public sealed class CanalDeliveryRule
 }
 
 public record ReachDefinition(int ReachIndex, string Name, int UpstreamGageStn, int DownstreamGageStn, List<int> TributaryInflowStns, int? ReservoirStn, int LagDays = 0, double MaxReconcilableLossAf = double.PositiveInfinity, List<int>? CanalInflowStns = null, int OutletLagDays = 0, List<int>? CanalOutflowStns = null, List<int>? CoOutflowStns = null);
-public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null);
+/// <param name="ReachLossShare">Network mode: the fraction (0 to 1) of a losing reach's loss assigned to this reservoir before the rest is
+/// shared with the water carried; null uses the basin's ReservoirReachLossToReservoir.</param>
+public record ReservoirDefinition(int StationId, string Name, int PriorityTier, int ReachIndex, double ContractCapacityAf, List<AreaCapacityPoint>? AreaCapacityCurve = null, double? ReachLossShare = null);
 public class LegacyEvaporationConfig
 {
     public int PanReservoirStn { get; set; }

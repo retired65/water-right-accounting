@@ -280,7 +280,8 @@ public static class UnifiedAccountingEngine
                     if (g0 < 0.0 && obsByR.TryGetValue(rd.ReachIndex, out var ro))
                     {
                         double loss = -g0;
-                        double rest = rd.ReservoirStn is int ? loss * (1.0 - resShare) : loss;
+                        double rShare = rd.ReservoirStn is int rsn ? Math.Clamp(basin.Reservoirs.FirstOrDefault(rv => rv.StationId == rsn)?.ReachLossShare ?? resShare, 0.0, 1.0) : 0.0;
+                        double rest = loss * (1.0 - rShare);   // the reservoir's share (per reservoir, else the basin default) is not natural flow's
                         double upQ = Math.Max(0.0, ro.UpstreamGageAf);
                         double natQ = Math.Min(Math.Max(0.0, natIn), upQ);        // natural water in the channel
                         double stoQ = Math.Max(0.0, upQ - Math.Max(0.0, natIn));  // stored water passing through
