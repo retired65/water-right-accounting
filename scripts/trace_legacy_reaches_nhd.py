@@ -12,11 +12,12 @@ nhd = NHD_ARG or os.path.join(gdb, "NHDFlowline_UpperSnake"); nodes_fc = os.path
 out_name = f"LegacyReaches_snake_wd01_{YEAR}" + ("_fullNHD" if NHD_ARG else ""); out_fc = os.path.join(gdb, out_name)
 sr_tm = arcpy.Describe(nodes_fc).spatialReference
 # legacy reach network and names
-ind = {}; names = {}; usgs = {}
+ind = {}; names = {}; usgs = {}; supplied = set()
 for r in csv.DictReader(open(TABLE, encoding="utf-8")):
     l = int(r["LegacyReach"]); names[l] = r["ReachName"]
     ind[l] = dict(gage=int(r["Gage"]), ids=int(r["DownstreamReach"]), icf={"gaged": 0, "computed outflow": 1, "record only": 2}[r["Type"]])
     if r["UsgsLat"]: usgs[int(r["Gage"])] = (float(r["UsgsLon"]), float(r["UsgsLat"]))
+    if "supplied" in (r.get("UsgsName") or "").lower(): supplied.add(int(r["Gage"]))
 # gage positions from the accounting nodes (Idaho TM)
 gxy = {}
 with arcpy.da.SearchCursor(nodes_fc, ["StationOrGageId", "SHAPE@XY", "NodeSubtype"], "BasinId = 'snake_wd01'") as c:
@@ -29,7 +30,7 @@ src = {}
 for st, (lon, lat) in usgs.items():
     gxy_old = gxy.get(st)
     pt = arcpy.PointGeometry(arcpy.Point(lon, lat), sr_geo).projectAs(sr_tm).firstPoint
-    gxy[st] = (pt.X, pt.Y); src[st] = "USGS"
+    gxy[st] = (pt.X, pt.Y); src[st] = "supplied location" if st in supplied else "USGS"
 aliases = json.load(open(BASIN_JSON, encoding="utf-8")).get("GageAliases", {})
 for a, t in aliases.items():
     if int(t) not in gxy and int(a) in gxy: gxy[int(t)] = gxy[int(a)]; src[int(t)] = f"node of alias {a}"
@@ -117,8 +118,9 @@ for st, (tr, mn) in named_ends.items():
 node_xy = {}
 with arcpy.da.SearchCursor(nodes_fc, ["NodeId", "SHAPE@XY"], "BasinId = 'snake_wd01'") as c:
     for nid, xy in c: node_xy[nid] = xy
-prefer_name.update({13050590: "Henrys Fork", 13055300: "Henrys Fork", 13057260: "Snake River"})
-for st, nid, why in ((13050590, "WRA_13836", "North Fork Teton mouth on the accounting network"), (13055300, "WRA_13837", "Teton forks mouth on the accounting network")):
+prefer_name.update({13050590: "Henrys Fork", 13055300: "Henrys Fork", 13057260: "Snake River", 13046510: "Grassy Creek"})
+for st, nid, why in ((13050590, "WRA_13836", "North Fork Teton mouth on the accounting network"), (13055300, "WRA_13837", "Teton forks mouth on the accounting network"),
+                     (13046510, "RES_13046500", "Grassy Lake reservoir node (gage below the dam)")):
     if st not in src and nid in node_xy: gxy[st] = node_xy[nid]; src[st] = f"{why} ({nid})"
 if 13058550 in gxy and 13057260 not in gxy: gxy[13057260] = gxy[13058550]; src[13057260] = "floodway mouth (node of 13058550)"
 # snap: nearest flowline (prefer named, non-canal) within 1500 m
