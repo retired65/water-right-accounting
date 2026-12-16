@@ -249,3 +249,13 @@ Tests: 43 of 44 pass. The failure is the existing `FloodControlAndSpillTests` ca
 2. **Rule-effect report:** each choice switched off in turn, per canal.
 3. **Boise network mode:** -44.7 kAF.
 4. **Uncommitted changes from before this session:** Bear, Payette, `SESSION_HANDOFF.md`, `mass_balance_chart.py`, the Boise scripts, and two `.bak` files in Core. Left untouched; ask the user.
+
+## Update 2026-12-15 (late): charts and flood test
+- **Calculated flow at every node** (`NodeFlowRouter.cs`, network mode; `DailyLedgerEntry.NodeFlowAf`):
+  - Routed total flow by mass balance. Reach-end gages are anchored to their measurement; reach gain enters at the reach's upstream gage (as the allocator assumes); diversions come off at their nodes; stubs and canals carry the diversions below them; branches that end in sinks carry their diversions (GAGE_13053510 = DIV_13058510 + DIV_13058515); at forks the surplus stays in the mainstem.
+  - Live plot charts it for any selected node. The full export writes it for GAGE_/RES nodes only (size). DIV rows carry it as StreamflowAf.
+  - The accounting is unaffected.
+- **Toolbox:** CLI output now goes to `basins/gis_export/<basin>_run.log`. The old unread pipe filled on ALL-year runs and stalled the live plot.
+- **Live plot:** gage lookup rebuilt per year from the graph-derived reaches (it was mapping the wrong gages in network mode). Concise date axis; no 1970 axis before data arrives.
+- **Flood evacuation option B** (all tiers junior to senior): tried and reverted. It breaks the Boise STORPT match (WY2011 sum of account differences 3k → 272k AF). IDWR's reports follow A (contracted paper fill is not reduced by flood releases).
+  - The failing FloodControlAndSpill test encodes B. The user has not yet decided whether to rewrite it to A.

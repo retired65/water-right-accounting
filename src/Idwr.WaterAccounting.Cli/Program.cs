@@ -382,7 +382,6 @@ string mbOut = Path.Combine("basins", "gis_export", $"{basinId}_mass_balance_tim
 using var mbFs = new FileStream(mbOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var mbWriter = new StreamWriter(mbFs, System.Text.Encoding.UTF8) { AutoFlush = true };
 if (exportTs) mbWriter.WriteLine("SimDate,BasinId,HeadwaterInflowAf,NaturalGainAf,ReturnFlowAf,MeasuredDiversionAf,AllocatedDiversionAf,OutletPassThroughAf,FloodReleaseAf,ConveyanceLossAf,DeltaStorageAf,ObservedResidualAf,AccountingResidualAf");
-var computedGages = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);   // watched gages computed from the diversions below them
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);   // replaced per year by the year's (graph-derived) reaches
 
 RiverNetwork? activeNetwork = null;
@@ -416,32 +415,10 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
     {
         // a watched gage gets daily values only when it ends an accounting reach; say so once instead of leaving the chart waiting
         var endGages = reachGageMap.Values.Select(g => $"GAGE_{g}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        computedGages.Clear();
         foreach (var tok in watchSet.Where(t => t.StartsWith("GAGE_", StringComparison.OrdinalIgnoreCase) && !endGages.Contains(t)))
-        {
-            // a gage inside a branch that never reaches an accounting-reach outlet (e.g. Sand Creek, which ends in sinks): its flow is
-            // the sum of the recorded diversions below it (GAGE_13053510 = DIV_13058510 + DIV_13058515)
-            var below = new List<int>(); bool reachesOutlet = false;
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var q = new Queue<RiverNode>();
-            if ((yrNet ?? activeNetwork)?.GetNode(tok) is RiverNode g0) q.Enqueue(g0);
-            while (q.Count > 0)
-            {
-                var n = q.Dequeue();
-                if (!seen.Add(n.NodeId)) continue;
-                if (n.NodeId != tok && endGages.Contains(n.NodeId)) { reachesOutlet = true; break; }
-                if (n is DiversionNode dn && dn.StationId > 0) below.Add(dn.StationId);
-                foreach (var e in n.OutgoingEdges) q.Enqueue(e.ToNode);
-            }
-            if (!reachesOutlet && below.Count > 0)
-            {
-                computedGages[tok] = below.Distinct().ToList();
-                Console.WriteLine($"[{basinId}] {yr}: {tok} has no flow record and its branch ends in sinks: plotted as the sum of the recorded diversions below it ({string.Join(" + ", computedGages[tok])})");
-            }
-            else
-                Console.WriteLine($"[{basinId}] {yr}: {tok} does not end an accounting reach (no flow record or not a reach outlet): no daily values to plot for it");
-        }
+            Console.WriteLine($"[{basinId}] {yr}: {tok} has no flow record at a reach outlet: plotted with its calculated (routed) flow");
     }
-    var res = UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, instreamReportOut: yrIns, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
+    var res =UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, instreamReportOut: yrIns, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
         if (!exportTs) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         if (!watchOnly) {
@@ -458,7 +435,8 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
                 string nid = $"DIV_{stn}";
                 if (watchOnly && (watchSet is null || (!watchSet.Contains(nid) && !watchSet.Contains(stn.ToString())))) continue;
                 double nfAf = entry.StationNaturalFlowAf?.GetValueOrDefault(stn) ?? 0.0;
-                stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{nid},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{Math.Max(0.0, divAf - nfAf).ToString("F1", inv)},0.0");
+                double qDiv = entry.NodeFlowAf?.GetValueOrDefault(nid) ?? 0.0;
+                stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{nid},{stn},{divAf.ToString("F1", inv)},{nfAf.ToString("F1", inv)},{Math.Max(0.0, divAf - nfAf).ToString("F1", inv)},{qDiv.ToString("F1", inv)}");
                 stnRowCount++;
             }
         if (watchOnly && watchSet is not null)
@@ -467,11 +445,17 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
                     stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},DIV_{wStn},{wStn},0.0,0.0,0.0,0.0");
                     stnRowCount++;
                 }
-        foreach (var (gTok, gStns) in computedGages) {
-            double qAf = gStns.Sum(st => entry.StationDiversionsAf?.GetValueOrDefault(st) ?? 0.0);
-            string gNum = gTok.Substring(5);
-            stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{gTok},{gNum},0.0,0.0,0.0,{qAf.ToString("F1", inv)}");
-            stnRowCount++;
+        // calculated (routed) flow at nodes with no measured row: any watched node in live-plot mode; gage and reservoir nodes in the full export
+        if (entry.NodeFlowAf is not null) {
+            var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (entry.StationDiversionsAf is not null) foreach (var st0 in entry.StationDiversionsAf.Keys) written.Add($"DIV_{st0}");
+            if (entry.ReachStreamflowAf is not null) foreach (var r0 in entry.ReachStreamflowAf.Keys) if (reachGageMap.GetValueOrDefault(r0) > 0) written.Add($"GAGE_{reachGageMap[r0]}");
+            foreach (var (nid0, qAf) in entry.NodeFlowAf) {
+                if (written.Contains(nid0)) continue;
+                if (watchOnly ? (watchSet is null || !watchSet.Contains(nid0)) : !(nid0.StartsWith("GAGE_") || nid0.StartsWith("RES"))) continue;
+                stnWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{nid0},,0.0,0.0,0.0,{qAf.ToString("F1", inv)}");
+                stnRowCount++;
+            }
         }
         if (entry.ReachStreamflowAf is not null)
             foreach (var (rIdx, qAf) in entry.ReachStreamflowAf) {
