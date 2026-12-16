@@ -31,3 +31,4 @@ basins/reports/*.RPT
 basins/reports/*_rpt_*_compare.csv
 basins/reports/*_instream.csv
 *.bak
+basins/gis_export/*_run.log

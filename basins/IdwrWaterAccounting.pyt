@@ -362,10 +362,15 @@ class SyncAndRunWaterAccounting(object):
             cmd.append("--watch-only")
             if watch_tokens:
                 cmd.extend(["--watch-nodes", ",".join(dict.fromkeys(watch_tokens))])
-        _p = subprocess.Popen(cmd, cwd=repo_root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        # CLI output goes to a log file, not a pipe: a long run (ALL years) fills an unread pipe and the CLI blocks writing to it,
+        # so no day is ever solved and the live chart stays empty
+        _log_path = os.path.join(gis_dir, f"{basin_id}_run.log")
+        _log_fh = open(_log_path, "w", encoding="utf-8", errors="replace")
+        _p = subprocess.Popen(cmd, cwd=repo_root, stdout=_log_fh, stderr=subprocess.STDOUT, text=True)
         while _p.poll() is None:
             if getattr(arcpy.env, "isCancelled", False):
                 _p.kill()
+                _log_fh.close()
                 if watch_flag:
                     try:
                         with open(watch_flag, "w") as _wf: _wf.write("cancelled")
@@ -373,7 +378,11 @@ class SyncAndRunWaterAccounting(object):
                 arcpy.AddWarning("Cancelled IDWR Water Accounting run immediately.")
                 return
             _time.sleep(0.15)
-        _out, _err = _p.communicate()
+        _p.wait()
+        _log_fh.close()
+        with open(_log_path, encoding="utf-8", errors="replace") as _lf:
+            _out = _lf.read()
+        _err = chr(10).join(_out.splitlines()[-40:])
         if watch_flag:
             try:
                 with open(watch_flag, "w") as _wf:
