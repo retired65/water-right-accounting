@@ -47,7 +47,7 @@ for ax, cfg in zip(axes, nodes_cfg):
     nid, title, sub = cfg["id"], cfg["title"], int(cfg.get("subtype", 3))
     ax.set_title(title, fontweight="bold", fontsize=10)
     ax.grid(True, linestyle=":", alpha=0.5)
-    ax.xaxis.set_major_formatter(mdates.AutoDateFormatter(mdates.AutoDateLocator()))
+    _loc = mdates.AutoDateLocator(); ax.xaxis.set_major_locator(_loc); ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(_loc))
     entry = {"sub": sub, "ax": ax, "ax2": None, "dates": [], "v1": [], "v2": [], "v3": [], "lines": {}}
     if sub == 2:
         ax.set_ylabel("Storage (AF)", fontsize=9, color="#1a73e8")
