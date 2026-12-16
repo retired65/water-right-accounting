@@ -354,6 +354,17 @@ public static class UnifiedAccountingEngine
                         foreach (int h in cr.NeedLimitedHeads)
                             basin.DailyDemandCapAf[h] = dHeads > 0.0 ? needAf * Div(h) / dHeads : 0.0;
                     }
+                    if (cr.BranchRights is { } br)
+                    {
+                        // branch rights: the owner's unmeasured canal use is the heads' diversion less the owner's part of the spill (the other
+                        // heads' diversion is taken to reach the spill; an unmeasured canal tail is taken as used)
+                        double Dv(int st) => adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{st}").Sum(kv => kv.Value);
+                        double dOwn = br.HeadStations.Sum(Dv);
+                        double dOth = cr.Heads.Where(h => !br.HeadStations.Contains(h)).Sum(Dv);
+                        double spillOwn = Math.Clamp(Math.Max(0.0, q) - dOth, 0.0, dOwn);
+                        basin.BranchDemandAf ??= new Dictionary<int, (double, double)>();
+                        basin.BranchDemandAf[br.FromStation] = (dOwn - spillOwn, spillOwn);
+                    }
                     double nq = Math.Max(0.0, q - earmark) * Math.Clamp(streamReturnNatFrac.GetValueOrDefault(cr.CanalEnd, 1.0), 0.0, 1.0);
                     if (nq <= 0.0) continue;
                     reachGains[rdc.ReachIndex] = reachGains.GetValueOrDefault(rdc.ReachIndex) + nq;
@@ -558,6 +569,30 @@ public static class UnifiedAccountingEngine
             }
             foreach (var cr in basin.CanalStreamReturns)
             {
+                if (cr.BranchRights is { } br)
+                {
+                    // branch rights: the heads are conveyance. Booked at the heads: the natural flow delivered to the owner's canal use, plus the
+                    // owner's part of the spill (uncharged there: charged at the receivers). Storage at the heads = canal use - its natural flow.
+                    double Dv(int st) => obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{st}").Sum(kv => kv.Value);
+                    var (resAf, spillOwn) = basin.BranchDemandAf?.GetValueOrDefault(br.FromStation) ?? (0.0, 0.0);
+                    var dlv = basin.BranchDeliveredAf ?? new Dictionary<int, double>();
+                    double natUse = dlv.GetValueOrDefault(br.FromStation);
+                    double dOwn = br.HeadStations.Sum(Dv);
+                    foreach (int h in br.HeadStations)
+                        nfResult.AllocatedByStationAf[h] = dOwn > 0.0 ? (natUse + spillOwn) * Dv(h) / dOwn : 0.0;
+                    foreach (int s0 in br.Receivers)
+                        conveyedStreamNat[s0] = nfResult.AllocatedByStationAf.GetValueOrDefault(s0) - dlv.GetValueOrDefault(s0);   // own stream natural flow
+                    // natural share of the rest of the spill (mixed pool): the other heads' natural flow, and the owner's excess diversion only
+                    // up to the river natural flow left unallocated at the origin head; the rest of the excess is stored water and stays stored
+                    double toRecv = br.Receivers.Sum(r => dlv.GetValueOrDefault(r));
+                    double excess = Math.Max(0.0, spillOwn - toRecv);
+                    var oth = cr.Heads.Where(h => !br.HeadStations.Contains(h)).ToList();
+                    double natIn = oth.Sum(h => nfResult.AllocatedByStationAf.GetValueOrDefault(h)) + Math.Min(excess, basin.BranchOriginUnallocatedAf?.GetValueOrDefault(br.FromStation) ?? 0.0);
+                    double den = oth.Sum(Dv) + excess;
+                    streamReturnNatFrac[cr.CanalEnd] = den > 0.0 ? Math.Clamp(natIn / den, 0.0, 1.0) : 1.0;
+                    basin.BranchDemandAf?.Remove(br.FromStation);
+                    continue;
+                }
                 // conveyed water: covers the conveyed-to diversions' remaining (unmet in priority) diversion, in order, up to the set-aside
                 double left = conveyedEarmark.GetValueOrDefault(cr.CanalEnd);
                 foreach (int s0 in cr.ConveyedTo)

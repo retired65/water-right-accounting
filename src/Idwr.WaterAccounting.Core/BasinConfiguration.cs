@@ -111,7 +111,29 @@ public sealed class CanalStreamReturn
     /// used), plus the part of that spill the conveyed-to diversions need beyond their own stream natural flow. Storage above the need is
     /// waived; unneeded natural flow returns to the stream with the spill (user, 2026-12-16).</summary>
     public List<int> NeedLimitedHeads { get; set; } = new();
+    /// <summary>Branch rights (user, 2026-12-16): the canal heads are pure conveyance with no rights of their own. The rights decreed at
+    /// the heads (filed under <see cref="BranchRightDelivery.FromStation"/>) are held by the owner's diversions downstream: each right is
+    /// checked against river natural flow at the origin head in its own priority, its take debits the river from the head down, and the
+    /// water is routed through the canal (and spill) to the receiving diversion. Storage is charged where the water is used.</summary>
+    public BranchRightDelivery? BranchRights { get; set; }
     public string? Note { get; set; }
+}
+
+public sealed class BranchRightDelivery
+{
+    /// <summary>The station the head rights are filed under (e.g. 13037505 for Progressive's Snake rights).</summary>
+    public int FromStation { get; set; }
+    /// <summary>The head where the rights are checked against river natural flow (e.g. 13037975 Eagle Rock).</summary>
+    public int OriginStation { get; set; }
+    /// <summary>The measured heads carrying the owner's water (their diversion is conveyance). The owner's unmeasured canal use is
+    /// calculated as these heads' diversion less the owner's part of the canal end's spill, and booked at these heads.</summary>
+    public List<int> HeadStations { get; set; } = new();
+    /// <summary>Measured receiving diversions reached through the canal end's spill (e.g. Progressive's Willow Creek headgates); together
+    /// they receive at most the owner's part of the spill.</summary>
+    public List<int> Receivers { get; set; } = new();
+    /// <summary>Priority dates (yyyy-MM-dd) of rights filed at the head that belong to other owners with no identified receiving diversion;
+    /// they are left unused (e.g. Farmer's Friend 1-10504, 1888-01-18).</summary>
+    public List<string> ExcludePriorityDates { get; set; } = new();
 }
 
 public sealed class CanalDeliveryRule
@@ -196,6 +218,12 @@ public class BasinConfiguration
     public List<CanalStreamReturn> CanalStreamReturns { get; set; } = new();
     /// <summary>Runtime only: the day's downstream need by station for need-limited canal heads, set by the engine before allocation.</summary>
     [JsonIgnore] public Dictionary<int, double>? DailyDemandCapAf { get; set; }
+    /// <summary>Runtime only, branch rights: today's demand of the calculated canal use (by FromStation) and the cap on the spill receivers.</summary>
+    [JsonIgnore] public Dictionary<int, (double ResidualAf, double SpillOwnAf)>? BranchDemandAf { get; set; }
+    /// <summary>Runtime only, branch rights: natural flow delivered today by receiving station (FromStation = the calculated canal use),
+    /// and the river natural flow still unallocated at the origin head after all rights.</summary>
+    [JsonIgnore] public Dictionary<int, double>? BranchDeliveredAf { get; set; }
+    [JsonIgnore] public Dictionary<int, double>? BranchOriginUnallocatedAf { get; set; }
     /// <summary>Network mode: headgates split between two parties' rights (see <see cref="DiversionSplitRule"/>).</summary>
     public List<DiversionSplitRule> DiversionSplits { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();

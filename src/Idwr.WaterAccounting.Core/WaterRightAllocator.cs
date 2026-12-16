@@ -221,6 +221,8 @@ public static class WaterRightAllocator
         var divNodeByStn = topo.OfType<DiversionNode>().GroupBy(d => d.StationId).ToDictionary(g => g.Key, g => g.First());
         var stnNodeMap = divNodeByStn.ToDictionary(kv => kv.Key, kv => kv.Value.NodeId);
         var measuredByStn = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key.StartsWith("STN_") && int.TryParse(kv.Key.AsSpan(4), out _)).GroupBy(kv => int.Parse(kv.Key.AsSpan(4))).ToDictionary(g => g.Key, g => g.Sum(x => x.Value));
+        var branchRules = basin?.CanalStreamReturns.Select(c => c.BranchRights).Where(b => b is not null).Select(b => b!).ToList() ?? new List<BranchRightDelivery>();
+        if (branchRules.Count > 0) { basin!.BranchDeliveredAf = new Dictionary<int, double>(); basin.BranchOriginUnallocatedAf = new Dictionary<int, double>(); }
                 var reachStartMap = nodesByReach.ToDictionary(kv => kv.Key, kv => kv.Value.FirstOrDefault(n => !IsCanalNode(n))?.NodeId ?? kv.Value[0].NodeId);
         if (basin is not null)
         {
@@ -435,6 +437,34 @@ public static class WaterRightAllocator
                         remNat[srcId] = Math.Max(0.0, remNat.GetValueOrDefault(srcId) - sat);
                     }
                 }
+                else if (primaryStn > 0 && originId is null && branchRules.FirstOrDefault(b => b.FromStation == primaryStn) is { } br)
+                {
+                    // branch right (user, 2026-12-16): held by the owner's diversions, checked against river natural flow at the origin head in
+                    // its own priority, routed through the canal (and spill) to the receiver. The river is debited from the head down; the
+                    // stream the spill enters is not (the water rides in the spill, set aside from that stream's natural flow).
+                    if (br.ExcludePriorityDates.Contains(wr.PriorityDate.ToString("yyyy-MM-dd"))) continue;
+                    if (!stnNodeMap.TryGetValue(br.OriginStation, out var brOrigin)) continue;
+                    var (resAf, spillOwnAf) = basin!.BranchDemandAf?.GetValueOrDefault(br.FromStation) ?? (0.0, 0.0);
+                    var delivered = basin.BranchDeliveredAf!;
+                    double toReceivers = br.Receivers.Sum(r => delivered.GetValueOrDefault(r));
+                    foreach (int stn in br.Receivers.Append(br.FromStation))
+                    {
+                        if (remRightAf <= 0.0) break;
+                        double avail = GetPathAvail(brOrigin);
+                        if (avail <= 0.0) break;
+                        double need = stn == br.FromStation
+                            ? resAf - delivered.GetValueOrDefault(stn)
+                            : Math.Min(measuredByStn.GetValueOrDefault(stn) - nfAllocByStn.GetValueOrDefault(stn), spillOwnAf - toReceivers);
+                        double take = Math.Min(Math.Min(remRightAf, Math.Max(0.0, need)), avail);
+                        if (take <= 0.0) continue;
+                        if (stn != br.FromStation) { nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; toReceivers += take; }
+                        delivered[stn] = delivered.GetValueOrDefault(stn) + take;
+                        remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf);
+                        foreach (var e in GetBranchUpEdges(brOrigin)) branchRouted[e.EdgeId] += take;
+                        var deb = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var n in GetDown(ResolveSourceRiverNode(brOrigin))) if (!IsCanalNode(n) && deb.Add(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
+                    }
+                }
                 else if (primaryStn > 0)
                 {
                     foreach (int stn in CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, (IReadOnlyList<CombinedGroupMember>?)basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
@@ -499,6 +529,8 @@ public static class WaterRightAllocator
             if (lastGage is not null) outletNodes.Add(lastGage);
             else if (topo.Count > 0) outletNodes.Add(topo[^1]);
         }
+        foreach (var br in branchRules)
+            if (stnNodeMap.TryGetValue(br.OriginStation, out var oN)) basin!.BranchOriginUnallocatedAf![br.FromStation] = GetPathAvail(oN);
         return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn, ReservoirAccrualByRightCodeAf: gisResAccrualByCode);
     }
 
