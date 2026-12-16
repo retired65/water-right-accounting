@@ -3084,6 +3084,14 @@
     "JCT_DIV_13058530 and JCT_DIV_13058519 moved onto the floodway at the points nearest their diversions; floodway split into FLOODWAY_E_1 (WRA_15232 -> JCT_DIV_13058530), FLOODWAY_E_2 (JCT_DIV_13058530 -> JCT_DIV_13058519), WRA_E_585_J13058519 (JCT_DIV_13058519 -> GAGE_13058520)",
     "STUB_DIV_13058530 and STUB_DIV_13058519 added (branch diversion channels, copied from STUB_DIV_13058380)"
    ]
+  },
+  {
+   "table": "AccountingNodes",
+   "id": "DIV_13058515",
+   "field": "SHAPE",
+   "old": "(2660132.90, 1358286.54) at the Idaho Canal crossing",
+   "new": "(2663408.28, 1368570.81) on Sand Creek at the 25-224 POD (WaterRightPods.csv POD 650357, exactly at the POD on NHD Sand Creek; the edge passed 495 m away and now detours through it)",
+   "why": "user 2026-12-15: node had been moved to the Idaho Canal crossing when it was thought to dump there; put back at the POD. WRA_E_549/WRA_E_550 re-split at the new point; topology unchanged"
   }
  ]
 }
