@@ -211,3 +211,41 @@ Tests: 43 of 44 pass. The failure is the existing `FloodControlAndSpillTests` ca
 4. Eagle Rock receivers from the graph, once the Willow / Sand Creek drawing is final.
 5. Rule-effect report: each accounting choice switched off in turn, with the storage change for every canal.
 6. Boise network mode (-44.7 kAF).
+
+## Update 2026-12-15 (night)
+
+### Where things stand
+| Snake WY | Network vs Fortran, loss sharing ON (default) | Loss sharing OFF |
+|---|---|---|
+| 2010 | -81,445 AF (232 / 277 groups) | -420 AF (241 / 277) |
+| 2011 | -35,474 AF (242 / 276) | -12,314 AF (246 / 276) |
+
+- **The remaining gap is almost all deliberate policy.** The full breakdown, the patch-by-patch table and the sources are in
+  `basins/snake_wd01/NOTES_loss_sharing_and_fortran_patches.md`.
+- Legacy mode is unchanged. Tests: 43 of 44 pass (the old FloodControlAndSpill failure).
+- Last commit: fbdf574.
+
+### Map (user edits in Pro plus Claude edits; backups `UpperSnake_backup_20261215j` to `..._20261215n`; all logged)
+- **Willow Creek floodway:**
+  - Natural-channel edges deleted (by the user).
+  - Node DIV_13058530 (Progressive Willow) and node DIV_13058519 (Demick) are separate headgates off the floodway (FLOODWAY_E_1/E_2, stubs).
+- **Sand Creek:**
+  - Traced on the NHD (56.7 km, Willow Creek head to sink WRA_14625; on the NHD it continues as Blackfoot Slough).
+  - Node DIV_14319 is the head turnout (placeholder 14319).
+  - Node DIV_13058515 (Idaho, 25-224) sits at its POD.
+  - Node DIV_13058510 (Progressive, HST record 13058510 net) is below it. Node GAGE_13053510 = DIV_13058510 + DIV_13058515.
+- **Enterprise Canal** (ENTERPRISE_E_1): traced on the NHD from node DIV_13037985 to JCT_ENTERPRISE_ER on the Eagle Rock Canal (WRA_E_205 split), at SE¼SE¼ Sec 6 T3N R40E per claim 1-59.
+
+### Engine
+- **New `CanalStreamReturns`** (basin.json):
+  - The Eagle Rock end (13037977) rejoins Willow Creek.
+  - Its natural share (heads 13037975 + 13037985, previous day) is reach supply, allocated in priority.
+  - `ConveyedTo` [13058510, 13058530]: Progressive gets its own Snake water first, so it is not charged twice.
+- **Eagle Rock credit:** the CreditReceivers entry for HeadStation 13037975 is removed. Crosscut CreditHead stays.
+- **Ririe:** the measured gain is kept (user decision). The Fortran zeroes it.
+
+### Next steps
+1. **Small Willow Creek canals:** about 7-10 kAF of storage per year. Options: add them to `ConveyedTo` (needs a Farmer's Friend / Enterprise shareholder list) or leave them under strict priority (user's call).
+2. **Rule-effect report:** each choice switched off in turn, per canal.
+3. **Boise network mode:** -44.7 kAF.
+4. **Uncommitted changes from before this session:** Bear, Payette, `SESSION_HANDOFF.md`, `mass_balance_chart.py`, the Boise scripts, and two `.bak` files in Core. Left untouched; ask the user.
