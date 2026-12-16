@@ -138,3 +138,18 @@ Sources (in Downloads):
   rather than once on the day of allocation; with full refill the result is the same.
 - Not modelled yet: the 1954 Lucky Peak Guarantee and the cancelling of early-season charges.
 - Subsequent history (any appeal; the SRBA ruling on the late claims) has not been checked here.
+
+## 7. Rule-effect report (2026-12-16)
+
+`scripts/rule_effects.py` switches each choice off in turn (network mode, WY2010/2011) and writes
+`basins/reports/rule_effects_summary.csv` and `rule_effects_by_station.csv`. Storage-use change with the rule off:
+
+| Rule off | WY2010 | WY2011 | Main canals |
+|---|---|---|---|
+| Loss sharing | +80.4 kAF | +22.3 kAF | Twin Falls South, Aberdeen, Northside, Res Dist #2 |
+| Reservoir reach-loss share (0) | +34.6 kAF | +3.4 kAF | Twin Falls South, Northside |
+| Eagle Rock spill rule (removes Progressive conveyance) | +152.4 kAF | +126.5 kAF | Progressive Sand / Willow (the double charge prevented) |
+| Sand Creek 12-3 derivation | 0 | +13.8 kAF | Progressive Sand |
+| American Falls gain model | +8.0 kAF | +1.5 kAF | Northside, Twin Falls South |
+| Fort Hall split | 0 net | 0 | 3.0 kAF moved between Reservation and Reserv Mitig |
+| Boise flood option A; sliding-scale +100-year dating | 0 | 0 | affect account balances (STORPT), not storage use |

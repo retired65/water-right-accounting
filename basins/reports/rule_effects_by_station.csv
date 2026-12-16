@@ -1,0 +1,159 @@
+Basin,Rule switched off,WaterYear,StationId,Name,BaseStorageAf,RuleOffStorageAf,ChangeAf
+snake_wd01,American Falls gain model off (measured gain),2010,13087000,NORTHSIDE TF(28A,391470,394221,2752
+snake_wd01,American Falls gain model off (measured gain),2010,13087500,TWIN FALLS SOUTH,196371,199031,2660
+snake_wd01,American Falls gain model off (measured gain),2010,13086530,RES DIST #2,356331,358001,1669
+snake_wd01,American Falls gain model off (measured gain),2010,13086520,NS XCUT (28E),191238,191613,375
+snake_wd01,American Falls gain model off (measured gain),2010,13085500,A & B IRR DIST,49094,49281,187
+snake_wd01,American Falls gain model off (measured gain),2010,13086000,MILNER IRRIG,43675,43810,135
+snake_wd01,American Falls gain model off (measured gain),2011,13087500,TWIN FALLS SOUTH,72196,71334,-862
+snake_wd01,American Falls gain model off (measured gain),2011,13085500,A & B IRR DIST,19012,19762,749
+snake_wd01,American Falls gain model off (measured gain),2011,13087000,NORTHSDE TF (28A,160122,160750,628
+snake_wd01,American Falls gain model off (measured gain),2011,13080500,MINIDOKA S (27B),64587,65112,525
+snake_wd01,American Falls gain model off (measured gain),2011,13076400,FALLS IRRIGATION,7296,7619,323
+snake_wd01,American Falls gain model off (measured gain),2011,13086000,MILNER IRRIG,18495,18782,287
+snake_wd01,American Falls gain model off (measured gain),2011,13086530,RES DIST #2,167948,167705,-242
+snake_wd01,American Falls gain model off (measured gain),2011,13080000,MINIDOKA N (27A),57643,57812,169
+snake_wd01,American Falls gain model off (measured gain),2011,13086520,NS XCUT (28E),81398,81265,-133
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058510,PROGRESSIVE SAND,132,113494,113361
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058530,PROGRESSIVE WILL,1608,28125,26518
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058515,IDAHO FR SAND CK,3949,6149,2201
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13061610,ABERDEEN,167412,169317,1905
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13086530,RES DIST #2,356331,357463,1132
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13087000,NORTHSIDE TF(28A,391470,392391,921
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13085500,A & B IRR DIST,49094,49699,605
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058310,ROY AVERY,2363,2913,551
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13038110,BURGESS  (4A),28669,29159,490
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13080500,MINIDOKA S (27B),157643,158125,483
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13086520,NS XCUT (28E),191238,191608,371
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13087500,TWIN FALLS SOUTH,196371,196707,336
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13086000,MILNER IRRIG,43675,44004,329
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13038055,HARRISON,31810,32095,285
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13080000,MINIDOKA N (27A),166770,167019,249
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13060500,RESERV MITIG,29526,29773,247
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13076400,FALLS IRRIGATION,20959,21179,221
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13061525,PEOPLES (25A),36125,36333,208
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13037975,EAGLE ROCK (1B),27901,28071,171
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058125,FERGUSON,191,357,166
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058514,W & O COOPER,877,1038,161
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13050545,CONSOLIDATED FRS,15521,15665,143
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13061650,CORBETT,1579,1684,105
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2010,13058380,ROY COOPER WILL,806,907,101
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058510,PROGRESSIVE SAND,6739,94851,88112
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058530,PROGRESSIVE WILL,3318,20249,16931
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058515,IDAHO FR SAND CK,5416,14716,9299
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13086530,RES DIST #2,167948,170488,2540
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13087500,TWIN FALLS SOUTH,72196,74271,2075
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13080000,MINIDOKA N (27A),57643,59111,1468
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13087000,NORTHSDE TF (28A,160122,161331,1208
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13080500,MINIDOKA S (27B),64587,65699,1113
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13085500,A & B IRR DIST,19012,19541,529
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13086000,MILNER IRRIG,18495,18935,440
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058310,ROY AVERY,3439,3827,387
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13059525,SNAKE R VY (23A),4338,4720,382
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13086520,NS XCUT (28E),81398,81754,356
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13076400,FALLS IRRIGATION,7296,7537,241
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13049550,LAST CHANCE,1300,1511,211
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058514,W & O COOPER,651,775,124
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058015,BOYD FOSTER,120,237,117
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13037985,ENTERPRIZE,2142,2258,116
+snake_wd01,Eagle Rock/Enterprise spill not routed as Willow Creek flow,2011,13058380,ROY COOPER WILL,798,901,103
+snake_wd01,Fort Hall split off,2010,13060501,RESERVATION,2995,0,-2995
+snake_wd01,Fort Hall split off,2010,13060500,RESERV MITIG,29526,32521,2995
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13087500,TWIN FALLS SOUTH,196371,216823,20452
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13061610,ABERDEEN,167412,175555,8143
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13087000,NORTHSIDE TF(28A,391470,398021,6551
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038055,HARRISON,31810,35233,3423
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038110,BURGESS  (4A),28669,31786,3117
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13086530,RES DIST #2,356331,359440,3108
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13086520,NS XCUT (28E),191238,194147,2909
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13060500,RESERV MITIG,29526,32014,2488
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13060501,RESERVATION,2995,5238,2243
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13080000,MINIDOKA N (27A),166770,168986,2216
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13080500,MINIDOKA S (27B),157643,159799,2156
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13050545,CONSOLIDATED FRS,15521,17573,2052
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13057025,BUTTE-MRKT L(20A,9854,11691,1838
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13061525,PEOPLES (25A),36125,37930,1805
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13055210,TETON ISLAND FDR,3562,5182,1620
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13061430,BLACKFOOT,983,2389,1406
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13057250,PORTER (21B),31717,32906,1189
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13059525,SNAKE R VY (23A),38040,39084,1045
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13085500,A & B IRR DIST,49094,50111,1017
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13037975,EAGLE ROCK (1B),27901,28874,973
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13037985,ENTERPRIZE,23430,24319,889
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13057135,GREAT WEST (21A),9485,10241,756
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13049805,SALEM UNION CANA,19727,20445,717
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13062050,TREGO,1506,2219,712
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13058530,PROGRESSIVE WILL,1608,2206,599
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038085,RUDY,21323,21880,557
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13086000,MILNER IRRIG,43675,44121,446
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13076400,FALLS IRRIGATION,20959,21402,443
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13037980,FARMERS FRIEND,16118,16498,379
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038426,LENROOT,7595,7907,312
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13059505,WOODVILLE (22A),7216,7520,304
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13058310,ROY AVERY,2363,2643,281
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038392,SUNNYDELL (29A),5922,6184,263
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038210,ISLAND,1060,1324,263
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13062051,JENSEN GROVE,7537,7789,252
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13061650,CORBETT,1579,1817,238
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13049010,SILKEY,207,398,191
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13049561,XCUT FALL R(16B),1759,1933,174
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13058510,PROGRESSIVE SAND,132,298,166
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13085800,PA LATERAL (28B),11988,12135,147
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13055030,WILFORD,1118,1258,140
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13049710,TWIN GROVES,4491,4625,134
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13046310,DEWEY,1661,1793,132
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13085350,SWID PUMPS,12991,13120,129
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13058515,IDAHO FR SAND CK,3949,4075,127
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13055334,REXBURG IRRIG,2023,2139,116
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2010,13038431,REID,2490,2598,108
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13086530,RES DIST #2,167948,178125,10177
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13080000,MINIDOKA N (27A),57643,60176,2533
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13087500,TWIN FALLS SOUTH,72196,74127,1931
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13087000,NORTHSDE TF (28A,160122,161439,1317
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13080500,MINIDOKA S (27B),64587,65902,1315
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13059525,SNAKE R VY (23A),4338,5403,1065
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13085500,A & B IRR DIST,19012,19962,950
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13049550,LAST CHANCE,1300,1683,383
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13050535,INDEPENDENT,704,1060,356
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13076400,FALLS IRRIGATION,7296,7636,340
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13038110,BURGESS (4A),5589,5907,318
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13058510,PROGRESSIVE SAND,6739,6907,168
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13047475,MARYSVILLE (9A),615,779,164
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13058530,PROGRESSIVE WILL,3318,3471,153
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13062051,JENSEN GROVE,3261,3404,143
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13037985,ENTERPRIZE,2142,2262,120
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13086000,MILNER IRRIG,18495,18613,118
+snake_wd01,Loss sharing off (WD01 practice: reach losses to natural flow),2011,13058515,IDAHO FR SAND CK,5416,5525,109
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13087500,TWIN FALLS SOUTH,196371,214951,18580
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13087000,NORTHSIDE TF(28A,391470,396182,4712
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13086530,RES DIST #2,356331,358849,2518
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13086520,NS XCUT (28E),191238,192770,1532
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13080000,MINIDOKA N (27A),166770,168135,1364
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13085500,A & B IRR DIST,49094,49931,837
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13080500,MINIDOKA S (27B),157643,158273,630
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13037975,EAGLE ROCK (1B),27901,28424,523
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13086000,MILNER IRRIG,43675,44095,420
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13076400,FALLS IRRIGATION,20959,21340,381
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13037980,FARMERS FRIEND,16118,16436,317
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13038055,HARRISON,31810,32089,279
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13058530,PROGRESSIVE WILL,1608,1780,173
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13058310,ROY AVERY,2363,2532,169
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13038110,BURGESS  (4A),28669,28835,166
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13061610,ABERDEEN,167412,167574,162
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13057025,BUTTE-MRKT L(20A,9854,10013,159
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13085800,PA LATERAL (28B),11988,12135,147
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13085350,SWID PUMPS,12991,13120,129
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2010,13057250,PORTER (21B),31717,31844,127
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13086530,RES DIST #2,167948,168828,880
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13087500,TWIN FALLS SOUTH,72196,72718,522
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13087000,NORTHSDE TF (28A,160122,160586,464
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13085500,A & B IRR DIST,19012,19397,385
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13080500,MINIDOKA S (27B),64587,64824,237
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13059525,SNAKE R VY (23A),4338,4470,132
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13076400,FALLS IRRIGATION,7296,7422,126
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13058515,IDAHO FR SAND CK,5416,5525,109
+snake_wd01,Reservoirs bear no reach loss (ReachLossShare 0),2011,13086000,MILNER IRRIG,18495,18600,104
+snake_wd01,Sand Creek 12-3 derivation off,2010,13058530,PROGRESSIVE WILL,1608,1907,300
+snake_wd01,Sand Creek 12-3 derivation off,2011,13058510,PROGRESSIVE SAND,6739,19973,13235
+snake_wd01,Sand Creek 12-3 derivation off,2011,13058530,PROGRESSIVE WILL,3318,4300,982
+snake_wd01,Sand Creek 12-3 derivation off,2011,13058515,IDAHO FR SAND CK,5416,5269,-147
