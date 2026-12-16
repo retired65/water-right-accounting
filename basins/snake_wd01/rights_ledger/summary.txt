@@ -1,0 +1,6 @@
+IDWR WD01 surface rights in the POD export: 2787 (2787 active)
+Linked to a model station: unlinked 1632, workbook2012 848, pod<= 300m 307
+Legacy files used: 1996, 1998, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011 (2015-2025 files are copies of 2005; not used)
+2011 legacy groups (station, priority) vs IDWR active rights at that station and priority: equal 374, no IDWR right linked 240, rate differs 99
+Active IDWR rights linked to a station but with no 2011 legacy group at that station and priority: 484
+Legacy year-to-year changes: 1998 added 2; 1998 rate changed 4; 1998 removed 1; 2000 added 54; 2000 rate changed 60; 2000 removed 23; 2001 added 21; 2001 rate changed 22; 2001 removed 8; 2002 added 16; 2002 rate changed 55; 2002 removed 18; 2003 added 24; 2003 rate changed 36; 2003 removed 7; 2004 added 19; 2004 rate changed 29; 2004 removed 21; 2005 added 10; 2005 rate changed 19; 2005 removed 15; 2006 added 22; 2006 rate changed 42; 2006 removed 24; 2007 added 26; 2007 rate changed 31; 2007 removed 8; 2008 added 25; 2008 rate changed 62; 2008 removed 41; 2009 added 4; 2009 rate changed 5; 2010 added 8; 2010 rate changed 12; 2010 removed 4; 2011 added 88; 2011 rate changed 138; 2011 removed 86
