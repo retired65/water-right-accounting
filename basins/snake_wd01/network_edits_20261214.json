@@ -3109,6 +3109,17 @@
     "WRA_E_553 DIV_13058510->WRA_14625: 5378 m -> 6097 m",
     "Topology unchanged. The NHD continues past the sink as Blackfoot Slough -> Corbett Slough Canal with no flowline link to the Snake."
    ]
+  },
+  {
+   "table": "AccountingNodes/AccountingReaches",
+   "action": "Sand Creek: Progressive share moved down Sand Creek beside Idaho Canal take (user, 2026-12-15)",
+   "edits": [
+    "User in Pro: node DIV_13058510 moved from below the drop to Sand Creek ~916 m below node DIV_13058515",
+    "node DIV_13058510 StationOrGageId 14319 -> 13058510 (Progressive Sand Creek); node DIV_14319 13058510 -> 14319 (head turnout, no HST record)",
+    "WRA_E_550 split at node DIV_13058510 (node was 0 m off the line): WRA_E_550 DIV_13058515 -> DIV_13058510, WRA_E_550B DIV_13058510 -> DIV_14903 added",
+    "WRA_E_552 now WRA_15222 -> WRA_14625 (merged with WRA_E_553); WRA_E_553 inactive",
+    "Intent: flow at node GAGE_13053510 = node DIV_13058510 (HST 13058510 net of 13058515) + node DIV_13058515 (HST 13058515)"
+   ]
   }
  ]
 }
