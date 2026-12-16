@@ -45,10 +45,50 @@ if os.path.exists(doc):
     for r in csv.DictReader(open(doc, encoding="utf-8")):
         r = dict(r); r.setdefault("DateBasis", "documented"); events.append(r)
 
-cols = ["EffectiveDate", "DateBasis", "Station", "Priority", "Change", "RateBefore", "RateAfter", "WaterRights", "Source"]
+# --- classify legacy events from each group's timeline across the files
+series = collections.defaultdict(dict)   # (station, priority) -> {year: rate}
+for r in csv.DictReader(open(os.path.join(LED, "legacy_groups.csv"), encoding="utf-8")):
+    series[(r["Station"], r["Priority"])][int(r["Year"])] = float(r["LegacyRateCfs"])
+years = sorted({y for v in series.values() for y in v})
+def rate_in(key, y): return series[key].get(y)
+REVERT_FILES = 3
+by_year_pri_rate = collections.defaultdict(set)   # (year, priority, rate) -> stations (to spot station moves)
+for key, v in series.items():
+    for y, rt in v.items(): by_year_pri_rate[(y, key[1], round(rt, 3))].add(key[0])
+for e in events:
+    if not e["DateBasis"].startswith("legacy file"): e.setdefault("Status", "documented" if "documented" in e["DateBasis"] or "estimated:" in e["DateBasis"] else "unknown"); continue
+    key = (e["Station"], e["Priority"]); y = int(e["Source"].split()[-1]); i = years.index(y)
+    before = rate_in(key, years[i - 1]) if i > 0 else None
+    later = [rate_in(key, yy) for yy in years[i + 1:i + 1 + REVERT_FILES]]
+    status = "unknown"
+    bef_, aft_ = float(e["RateBefore"] or 0), float(e["RateAfter"] or 0)
+    if max(series[key].values()) >= 10000: e["Status"] = "storage right (volume, AF): compare separately"; continue
+    if e["Change"] == "rate changed" and abs(aft_ - bef_) <= max(0.02, 0.005 * max(aft_, bef_)): e["Status"] = "rounding"; continue
+    if e["Change"] in ("rate changed", "removed") and before is not None and any(l is not None and abs(l - before) < 0.0005 for l in later):
+        status = "probable legacy error: reverts within %d files" % REVERT_FILES
+    elif e["Change"] == "added" and i > 0 and rate_in(key, y) is not None and any(l is None for l in later):
+        status = "probable legacy error: added then removed again within %d files" % REVERT_FILES
+    if status == "unknown" and e["Change"] in ("added", "removed"):
+        rt = float(e["RateAfter"] or e["RateBefore"])
+        yy = y if e["Change"] == "added" else years[i - 1]
+        other = (by_year_pri_rate.get((y, e["Priority"], round(rt, 3)), set()) | by_year_pri_rate.get((years[i - 1] if i > 0 else y, e["Priority"], round(rt, 3)), set())) - {e["Station"]}
+        if other: status = "station move (same priority and rate at " + ";".join(sorted(other)) + ")"
+    if status == "unknown":
+        # does the change bring the legacy group to the current IDWR rate (likely a real update), or away from it?
+        ws = idwr_at.get(key, [])
+        if ws:
+            now = sum(w[1] for w in ws); aft = float(e["RateAfter"] or 0); bef = float(e["RateBefore"] or 0)
+            tol = lambda a_, b_: abs(a_ - b_) <= max(0.01, 0.005 * max(a_, b_))
+            if tol(aft, now) and not tol(bef, now): status = "likely real: brings the file to the current IDWR rate"
+            elif tol(bef, now) and not tol(aft, now): status = "questionable: moves the file away from the current IDWR rate"
+    e["Status"] = status
+
+cols = ["EffectiveDate", "DateBasis", "Status", "Station", "Priority", "Change", "RateBefore", "RateAfter", "WaterRights", "Source"]
 with open(os.path.join(LED, "ledger_events.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore"); w.writeheader()
     w.writerows(sorted(events, key=lambda e: (e["EffectiveDate"] or "9999", e["Priority"], e["Station"])))
-ct = collections.Counter((e["DateBasis"].split(" (")[0].split(",")[0], e["Change"]) for e in events)
+ct = collections.Counter((e["Status"].split(":")[0].split(" (")[0], e["Change"]) for e in events)
 print(len(events), "events"); [print(f"  {n:4d}  {b} / {c}") for (b, c), n in sorted(ct.items())]
 print("with right numbers:", sum(1 for e in events if e["WaterRights"]))
+yc = collections.Counter((e["Source"].split()[-1], e["Status"].split(":")[0].split(" (")[0]) for e in events if e["DateBasis"].startswith("legacy file"))
+for y in sorted({k[0] for k in yc}): print("  ", y, ", ".join(f"{s_} {n}" for (yy, s_), n in sorted(yc.items()) if yy == y))
