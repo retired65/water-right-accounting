@@ -84,12 +84,12 @@ the same amount. This is the main policy difference left.
 
 ## 4. Open items
 
-- **Small Willow Creek canals** (Roy Avery 13058310, Roy Cooper 13058370/13058380, Schwendiman #2 13058340, W & O Cooper
-  13058514 and others) now show about 7–10 kAF of storage a year. That is water beyond their own Willow Creek rights,
-  likely Farmer's Friend shares carried in the Eagle Rock Canal.
-
-  Two options: add the shareholders to `ConveyedTo` (needs a shareholder list), or leave them under strict priority.
-  Demick (13058519) has no water right on file.
+- **Small Willow Creek canals: decided (user, 2026-12-16).** These are Roy Avery 13058310, Roy Cooper 13058370/13058380,
+  Schwendiman #2 13058340, W & O Cooper 13058514, Bean 13058512, Keeler 13058508 and the small pumps.
+  - They stay under strict priority. The 7-10 kAF/yr of storage they now show is water beyond their own Willow Creek rights.
+  - The 1982 pooled credit and the Enterprise/Farmer's Friend assumption are treated as a no-network special condition, like
+    the special conditions in the other basins.
+  - Progressive's ConveyedTo stays. It is conveyance of Progressive's own Snake rights through Willow Creek, not a credit.
 - **Fortran comparisons with loss sharing on** should be reported with the loss-sharing amount shown separately. The Fortran
   storage-use totals also exclude the year-end hand entries for the Willow Creek stored loss (`GT(7)`: −4,368 AF in 2010,
   −2,236 AF in 2011) and the Ririe total (`GT(6)`), and those printed totals cover only the last run segment.
