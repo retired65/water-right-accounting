@@ -392,6 +392,8 @@ public static class WaterRightAllocator
                     string targetId = reachStartMap.GetValueOrDefault(storReach)
                                    ?? topo.OfType<ReservoirNode>().FirstOrDefault(r => r.ReservoirTier == wr.RightTypeCode)?.NodeId
                                    ?? topo[0].NodeId;
+                    // a reservoir right placed at its reach's start gage uses that reach's gain, which enters just below the gage
+                    if (gainEntryBelow.TryGetValue(targetId, out var resBelow)) targetId = resBelow;
                     var downPath = GetDown(targetId);
                     double downAvail = downPath.Count > 0 ? downPath.Min(n => remNat.GetValueOrDefault(n.NodeId)) : 0.0;
                     double take = Math.Min(remRightAf, downAvail);
@@ -440,6 +442,7 @@ public static class WaterRightAllocator
                         if (remRightAf <= 0.0) break;
                         int stnReach = stnToReach.GetValueOrDefault(stn, wr.ReachIndex);
                         string reachFallbackId = Enumerable.Range(1, Math.Max(1, stnReach)).Reverse().Select(r => reachStartMap.GetValueOrDefault(r)).FirstOrDefault(id => id is not null) ?? topo[0].NodeId;
+                        if (gainEntryBelow.TryGetValue(reachFallbackId, out var fbBelow)) reachFallbackId = fbBelow;   // a reach-start placement draws on that reach
                         string targetId = stnNodeMap.TryGetValue(stn, out var mappedId) ? mappedId : reachFallbackId;
                         double avail = GetPathAvail(targetId);
                         if (avail <= 0.0 && targetId != reachFallbackId)
@@ -449,7 +452,7 @@ public static class WaterRightAllocator
                         }
                         if (avail <= 0.0 && reachDefByIdx.TryGetValue(stnReach, out var stnRDef) && gageNodeByStn.TryGetValue(stnRDef.UpstreamGageStn, out var upGageId) && targetId != upGageId)
                         {
-                            targetId = upGageId;
+                            targetId = gainEntryBelow.TryGetValue(upGageId, out var ugBelow) ? ugBelow : upGageId;
                             avail = GetPathAvail(targetId);
                         }
                         if (originId is not null) avail = Math.Min(avail, GetPathAvail(originId));
