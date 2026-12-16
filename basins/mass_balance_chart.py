@@ -92,7 +92,7 @@ if dates:
     ax2.set_ylabel("Reach Gain/Loss (AF/d)", fontsize=9, color="#d93025")
     _l2 = mdates.AutoDateLocator(); ax2.xaxis.set_major_locator(_l2); ax2.xaxis.set_major_formatter(mdates.ConciseDateFormatter(_l2))
     ax2b = ax2.twinx()
-    ax2b.plot(dates, pp_kaf_l, color="#1a73e8", linewidth=1.2, label="Paper - Physical Storage (kAF)")
+    ax2b.plot(dates, pp_kaf_l, color="#1a73e8", linewidth=1.2, label="Fill Counted but Not Held: Paper - Physical (kAF)")
     ax2b.set_ylabel("Paper - Physical (kAF)", fontsize=9, color="#1a73e8")
     h1, l1 = ax2.get_legend_handles_labels(); h2, l2 = ax2b.get_legend_handles_labels()
     ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.5, ncol=3)
@@ -124,7 +124,7 @@ if wys:
     ax3.legend(loc="upper right", fontsize=7.5, ncol=4)
 
 ax1.set_title(f"{args.basin} — Daily Basin Inflows, Outputs & Storage Change (AF/day)", fontweight="bold", fontsize=10)
-ax2.set_title(f"{args.basin} — Unmeasured Reach Gain/Loss and Paper vs Physical Storage", fontweight="bold", fontsize=10)
+ax2.set_title(f"{args.basin} — Unmeasured Reach Gain/Loss and Fill Counted in Priority but Not Held (Paper - Physical)", fontweight="bold", fontsize=10)
 ax3.set_title(f"{args.basin} — Water-Year Mass Balance Summary (kAF)", fontweight="bold", fontsize=10)
 for ax in (ax1, ax2, ax3): ax.grid(True, linestyle=":", alpha=0.5)
 fig.tight_layout()

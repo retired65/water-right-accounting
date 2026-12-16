@@ -93,3 +93,18 @@ the same amount. This is the main policy difference left.
 - **Fortran comparisons with loss sharing on** should be reported with the loss-sharing amount shown separately. The Fortran
   storage-use totals also exclude the year-end hand entries for the Willow Creek stored loss (`GT(7)`: −4,368 AF in 2010,
   −2,236 AF in 2011) and the Ririe total (`GT(6)`), and those printed totals cover only the last run segment.
+
+## 5. Storage fill vs physical storage (user decision, 2026-12-16)
+
+- **Fill counts in priority.** A storage right's fill counts whenever the right is in priority, even if the water is passed
+  at once for flood control or another reason. It may be physically held in another (usually upstream) reservoir. If the
+  reservoir or user rejects the fill, that is the user's problem, not the water right's.
+- **What the model does.** Fill counters accrue in priority and are never reduced by releases; they reset only at the start of
+  the year. Account balances follow the counted fill.
+- **The paper-minus-physical gap is expected.** On the mass-balance chart it measures fill counted but not held in that
+  reservoir. It is not an error. Example, Boise WY2011, legacy mode, monthly mean: about 35k AF in November, about 190k AF
+  during the May–June flood releases, about 45k AF in October. The end-of-season gap is accepted in the STORPT reports.
+- **Flood releases (option F).** When a flood release physically drops a reservoir, the stored water is taken from accounts
+  junior to senior (the users' loss), and later refill that no right can take restores it. Fill counters are not touched.
+- **Snake.** Snake runs in the validated storage mode, and paper equals physical storage there. Earlier ordinary runs used
+  another mode and drifted about 870 kAF apart; fixed 2026-12-16.
