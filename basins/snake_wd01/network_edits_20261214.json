@@ -3092,6 +3092,23 @@
    "old": "(2660132.90, 1358286.54) at the Idaho Canal crossing",
    "new": "(2663408.28, 1368570.81) on Sand Creek at the 25-224 POD (WaterRightPods.csv POD 650357, exactly at the POD on NHD Sand Creek; the edge passed 495 m away and now detours through it)",
    "why": "user 2026-12-15: node had been moved to the Idaho Canal crossing when it was thought to dump there; put back at the POD. WRA_E_549/WRA_E_550 re-split at the new point; topology unchanged"
+  },
+  {
+   "table": "AccountingReaches",
+   "action": "Sand Creek traced on the Idaho NHD (named Sand Creek, 56.7 km, Willow Creek head to WRA_14625 sink) (user, 2026-12-15)",
+   "edits": [
+    "WRA_E_543 DIV_14319->WRA_9864: 354 m -> 356 m",
+    "WRA_E_544 WRA_9864->DIV_13058370: 64 m -> 65 m",
+    "WRA_E_545 DIV_13058370->DIV_15231: 624 m -> 650 m",
+    "WRA_E_546 DIV_15231->DIV_13058508: 35 m -> 57 m",
+    "WRA_E_547 DIV_13058508->GAGE_13053510: 22 m -> 22 m",
+    "WRA_E_549 GAGE_13053510->DIV_13058515: 11522 m -> 12014 m",
+    "WRA_E_550 DIV_13058515->DIV_14903: 31705 m -> 36147 m",
+    "WRA_E_551 DIV_14903->WRA_15222: 131 m -> 135 m",
+    "WRA_E_552 WRA_15222->DIV_13058510: 1126 m -> 1258 m",
+    "WRA_E_553 DIV_13058510->WRA_14625: 5378 m -> 6097 m",
+    "Topology unchanged. The NHD continues past the sink as Blackfoot Slough -> Corbett Slough Canal with no flowline link to the Snake."
+   ]
   }
  ]
 }
