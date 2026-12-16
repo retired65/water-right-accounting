@@ -70,7 +70,32 @@ public static partial class LegacyFortranParser
         (99999080, "ANDSN_UNCONTRACTED", 0, 41000, 0, 2),
         (99999100, "EAGLE_IS_CANALS", 0, 0, 1718, 8)
     };
-    private static DateOnly GetPassAdjustedDate(DateOnly rawDate, bool isStor, ref DateOnly prevPri, ref int ssPass) { if (!isStor && prevPri != DateOnly.MinValue && rawDate < prevPri && (rawDate == new DateOnly(1864, 6, 1) || rawDate == new DateOnly(1894, 7, 2) || rawDate == new DateOnly(1911, 1, 13))) ssPass++; if (!isStor) prevPri = rawDate; return ssPass > 0 ? rawDate.AddYears(100 * ssPass) : rawDate; } public static DateOnly JulianToDate(int yyyyddd)
+    // Decree order (option SlidingScaleDecreeOrder): BOIWRA.RTS lists the sliding-scale rights in passes (Stewart 60%, 15%, 25%; then the Bryan rights with the Arrowrock right in their
+    // ladder; then later storage rights) and BOIWRA allocates in file order. Bryan Decree (1929) / Sutton Order (1932): cuts go to 75% and
+    // then 60%, latest right first, and Arrowrock (1911) is cut in its entirety before any prior right is cut. Every line after the first
+    // pass reset therefore gets a priority in a band just after the last first-pass date, in file order (equal raw dates in a pass share a
+    // day), so sorting by priority reproduces BOIWRA's order. (The earlier +100 years per pass put the unshifted storage rights - Arrowrock
+    // 1911, Anderson 1940, Lucky Peak 1963 - ahead of the 15% and 25% parts.)
+    private static DateOnly GetPassAdjustedDate(DateOnly rawDate, bool isStor, ref DateOnly prevPri, ref int ssPass, ref DateOnly bandBase, ref int bandDay, ref string lastKey, ref DateOnly maxPass0, bool decreeOrder)
+    {
+        if (!decreeOrder)
+        {
+            // BOIWRA as run (reproduces the Fortran): +100 years per pass; storage rights keep their dates and rank ahead of the cut parts
+            if (!isStor && prevPri != DateOnly.MinValue && rawDate < prevPri && (rawDate == new DateOnly(1864, 6, 1) || rawDate == new DateOnly(1894, 7, 2) || rawDate == new DateOnly(1911, 1, 13))) ssPass++;
+            if (!isStor) prevPri = rawDate;
+            return ssPass > 0 ? rawDate.AddYears(100 * ssPass) : rawDate;
+        }
+        if (!isStor && prevPri != DateOnly.MinValue && rawDate < prevPri && (rawDate == new DateOnly(1864, 6, 1) || rawDate == new DateOnly(1894, 7, 2) || rawDate == new DateOnly(1911, 1, 13)))
+        {
+            if (ssPass == 0) bandBase = maxPass0;
+            ssPass++;
+        }
+        if (!isStor) prevPri = rawDate;
+        if (ssPass == 0) { if (rawDate > maxPass0) maxPass0 = rawDate; return rawDate; }
+        string key = $"{ssPass}|{rawDate:yyyyMMdd}|{isStor}";
+        if (key != lastKey) { bandDay++; lastKey = key; }
+        return bandBase.AddDays(bandDay);
+    } public static DateOnly JulianToDate(int yyyyddd)
     {
         int yr = yyyyddd / 1000;
         int doy = Math.Clamp(yyyyddd % 1000, 1, 366);
@@ -117,13 +142,13 @@ public static partial class LegacyFortranParser
     private static int ParseFixedInt(string s, int start, int len, int fb = 0) => (s.Length > start && int.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), out int v)) ? v : fb;
     private static double ParseFixedDbl(string s, int start, int len, double fb = 0.0) => (s.Length > start && double.TryParse(s.AsSpan(start, Math.Min(len, s.Length - start)).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double v)) ? v : fb;
 
-    public static List<WaterRight> ParseRts(string text, IReadOnlyDictionary<int, int>? stationToReach = null, double[]? storageRightCaps = null)
+    public static List<WaterRight> ParseRts(string text, IReadOnlyDictionary<int, int>? stationToReach = null, double[]? storageRightCaps = null, bool decreeOrder = false)
     {
         var list = new List<WaterRight>();
         // RST caps change by year (e.g. Lucky Peak 207,531 / last fill 56,839 in WY2004 vs 228,169 / 36,201 in WY2005): prefer the year's own DATA RST.
         double[] caps = storageRightCaps is { Length: > 0 } ? storageRightCaps
             : (stationToReach is not null && stationToReach.Keys.Any(k => k >= 10000000 && k < 11000000)) ? new[] { 1421000.0, 0.0, 0.0, 75000.0 } : new[] { 260624.0, 11600.0, 413770.4, 228169.0, 36259.6, 36201.0 };
-        int idx = 0, ssPass = 0; DateOnly prevPri = DateOnly.MinValue;
+        int idx = 0, ssPass = 0, bandDay = 0; DateOnly prevPri = DateOnly.MinValue, bandBase = DateOnly.MinValue, maxPass0 = DateOnly.MinValue; string lastKey = "";
         var rawLines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .SelectMany(l => l.Length < 160 ? new[] { l } : System.Text.RegularExpressions.Regex.Split(l, "(?=(?:1000|18[0-9]{2}|19[0-9]{2}|20[0-9]{2})[0-9]{4}\\s)").Where(x => x.Length >= 25 && char.IsDigit(x[0])).Select(x => "  " + x));
         foreach (var raw in rawLines)
@@ -156,7 +181,7 @@ public static partial class LegacyFortranParser
             string sStart = new DateOnly(2001, 1, 1).AddDays(Math.Min(kbg, 365) - 1).ToString("MM-dd");
             string sEnd = new DateOnly(2001, 1, 1).AddDays(Math.Min(ken, 365) - 1).ToString("MM-dd");
             list.Add(new WaterRight($"R{idx:D3}_{stn}", isStor ? $"RES_RIGHT_{jr}" : $"STN_{stn}",
-                GetPassAdjustedDate(new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, DateTime.DaysInMonth(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12)))), isStor, ref prevPri, ref ssPass),
+                GetPassAdjustedDate(new DateOnly(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12), Math.Clamp(id, 1, DateTime.DaysInMonth(Math.Clamp(iy, 1850, 2100), Math.Clamp(im, 1, 12)))), isStor, ref prevPri, ref ssPass, ref bandBase, ref bandDay, ref lastKey, ref maxPass0, decreeOrder),
                 (stationToReach is not null && stationToReach.TryGetValue(stn, out int mappedR) ? mappedR : StationToReach.GetValueOrDefault(stn, 6)), cfs, maxVol, isStor, isStor && iy >= 1965, sStart, sEnd,
                 SeasonalVolumeLimitAf: svl > 0.0 ? svl : double.PositiveInfinity, SeasonStartDoy: kbg, SeasonEndDoy: ken, RightTypeCode: (jr == 0 && stn is 13201990 or 13201991) ? -2 : jr, SpecialRuleCode: iv));
         }
