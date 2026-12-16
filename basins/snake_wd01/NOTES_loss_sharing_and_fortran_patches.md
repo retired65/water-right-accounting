@@ -108,3 +108,33 @@ the same amount. This is the main policy difference left.
   junior to senior (the users' loss), and later refill that no right can take restores it. Fill counters are not touched.
 - **Snake.** Snake runs in the validated storage mode, and paper equals physical storage there. Earlier ordinary runs used
   another mode and drifted about 870 kAF apart; fixed 2026-12-16.
+
+## 6. Legal basis for storage fill: WD63 Final Order (2015) and District Court (2016)
+
+Sources (in Downloads):
+- `WD63-20151020-Amended-Final-Order.pdf` (IDWR Director)
+- `WD63-20160901-District-Court-Memorandum-Decision-and-Order-re-CV-WA-2015-21376.pdf` (Judge Wildman)
+
+**Affirmed by the court:**
+- All natural flow entering a federal on-stream reservoir in priority accrues to the reservoir right. This holds even if
+  the water is released for flood control or another purpose; the right is measured at the point of diversion (the dam).
+- The right is satisfied at "paper fill" (in-priority accrual equals the decreed volume). After that it cannot call against
+  juniors.
+
+**Set aside and remanded:**
+- The Director treated water stored after paper fill ("unaccounted for storage") as stored and used without a water right.
+- The court held that this conflicts with I.C. 42-201(2). Historic pre-1971 use may have vested a constitutional right; the
+  late claims 63-33732, -33733, -33734, -33737 and -33738 are pending (the Director recommended disallowance).
+
+**Practice (Final Order paragraphs 109-111, 140, 146-147):**
+- Paper fill does not mean physical fill, and it does not affect reservoir operations.
+- Unaccounted-for storage is "credited back to the reservoirs in order of priority on the day of allocation". Spaceholders
+  are allocated per the BOR contracts, including the 1954 Supplemental Contracts "Guarantee" (decreed in the Lucky Peak
+  right). Spaceholders can receive full allocations despite flood control, and early-season charges can be cancelled.
+
+**How the model compares (option F):**
+- Fill counters accrue in priority and are never reduced by releases (affirmed points).
+- Flood releases are taken from accounts junior to senior. Refill restores them in reservoir-priority (tier) order, daily
+  rather than once on the day of allocation; with full refill the result is the same.
+- Not modelled yet: the 1954 Lucky Peak Guarantee and the cancelling of early-season charges.
+- Subsequent history (any appeal; the SRBA ruling on the late claims) has not been checked here.
