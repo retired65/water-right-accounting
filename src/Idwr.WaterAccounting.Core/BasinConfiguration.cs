@@ -125,6 +125,8 @@ public sealed class RightStationOverride
     /// <summary>yyyy-MM-dd</summary>
     public string PriorityDate { get; set; } = "";
     public int ToStation { get; set; }
+    /// <summary>Optional corrected rate (cfs); 0 keeps the file's rate.</summary>
+    public double RateCfs { get; set; }
     public string? Note { get; set; }
 }
 
@@ -143,6 +145,9 @@ public sealed class BranchRightDelivery
     /// <summary>Priority dates (yyyy-MM-dd) of rights filed at the head that belong to other owners with no identified receiving diversion;
     /// they are left unused (e.g. Farmer's Friend 1-10504, 1888-01-18).</summary>
     public List<string> ExcludePriorityDates { get; set; } = new();
+    /// <summary>Priority dates (yyyy-MM-dd) of rights at the head that serve only the calculated (unmeasured) canal use, not the spill
+    /// receivers (e.g. Farmers Friend 1-10504/1-10701, delivered through the Anderson and Eagle Rock canals with no identified diversion).</summary>
+    public List<string> ResidualOnlyPriorityDates { get; set; } = new();
 }
 
 public sealed class CanalDeliveryRule

@@ -447,7 +447,8 @@ public static class WaterRightAllocator
                     var (resAf, spillOwnAf) = basin!.BranchDemandAf?.GetValueOrDefault(br.FromStation) ?? (0.0, 0.0);
                     var delivered = basin.BranchDeliveredAf!;
                     double toReceivers = br.Receivers.Sum(r => delivered.GetValueOrDefault(r));
-                    foreach (int stn in br.Receivers.Append(br.FromStation))
+                    bool residualOnly = br.ResidualOnlyPriorityDates.Contains(wr.PriorityDate.ToString("yyyy-MM-dd"));
+                    foreach (int stn in (residualOnly ? Enumerable.Empty<int>() : br.Receivers).Append(br.FromStation))
                     {
                         if (remRightAf <= 0.0) break;
                         double avail = GetPathAvail(brOrigin);

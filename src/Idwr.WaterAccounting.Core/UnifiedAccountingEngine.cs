@@ -188,7 +188,7 @@ public static class UnifiedAccountingEngine
         // rights filed at the wrong station in the legacy file (network mode): moved to the diversion that holds them
         if (basin.ReachTopology == "graph" && basin.RightStationOverrides.Count > 0)
             rights = rights.Select(w => basin.RightStationOverrides.FirstOrDefault(o => !w.IsStorageRight && w.OwnerName == $"STN_{o.FromStation}" && w.PriorityDate.ToString("yyyy-MM-dd") == o.PriorityDate) is { } o
-                ? w with { OwnerName = $"STN_{o.ToStation}", ReachIndex = basin.StationToReach.GetValueOrDefault(o.ToStation, w.ReachIndex) }
+                ? w with { OwnerName = $"STN_{o.ToStation}", ReachIndex = basin.StationToReach.GetValueOrDefault(o.ToStation, w.ReachIndex), MaxRateCfs = o.RateCfs > 0.0 ? o.RateCfs : w.MaxRateCfs }
                 : w).ToList();
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
