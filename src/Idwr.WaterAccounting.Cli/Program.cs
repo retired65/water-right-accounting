@@ -381,7 +381,7 @@ if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,N
 string mbOut = Path.Combine("basins", "gis_export", $"{basinId}_mass_balance_timeseries.csv");
 using var mbFs = new FileStream(mbOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var mbWriter = new StreamWriter(mbFs, System.Text.Encoding.UTF8) { AutoFlush = true };
-if (exportTs) mbWriter.WriteLine("SimDate,BasinId,HeadwaterInflowAf,NaturalGainAf,ReturnFlowAf,MeasuredDiversionAf,AllocatedDiversionAf,OutletPassThroughAf,FloodReleaseAf,ConveyanceLossAf,DeltaStorageAf,ObservedResidualAf,AccountingResidualAf");
+if (exportTs) mbWriter.WriteLine("SimDate,BasinId,HeadwaterInflowAf,NaturalGainAf,ReturnFlowAf,MeasuredDiversionAf,AllocatedDiversionAf,OutletPassThroughAf,FloodReleaseAf,ConveyanceLossAf,DeltaStorageAf,ObservedResidualAf,AccountingResidualAf,ReachGainNetAf,PaperMinusPhysicalAf,WaterYear");
 var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);   // replaced per year by the year's (graph-derived) reaches
 
 RiverNetwork? activeNetwork = null;
@@ -475,7 +475,7 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
                 edgeRowCount++;
             }
         if (entry.MassBalance is { } mb)
-            mbWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{mb.HeadwaterInflowAf.ToString("F1", inv)},{mb.NaturalGainAf.ToString("F1", inv)},{mb.ReturnFlowAf.ToString("F1", inv)},{mb.MeasuredDiversionAf.ToString("F1", inv)},{mb.AllocatedDiversionAf.ToString("F1", inv)},{mb.OutletPassThroughAf.ToString("F1", inv)},{mb.FloodReleaseAf.ToString("F1", inv)},{mb.ConveyanceLossAf.ToString("F1", inv)},{mb.DeltaStorageAf.ToString("F1", inv)},{mb.ObservedResidualAf.ToString("F1", inv)},{mb.AccountingResidualAf.ToString("F1", inv)}");
+            mbWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{mb.HeadwaterInflowAf.ToString("F1", inv)},{mb.NaturalGainAf.ToString("F1", inv)},{mb.ReturnFlowAf.ToString("F1", inv)},{mb.MeasuredDiversionAf.ToString("F1", inv)},{mb.AllocatedDiversionAf.ToString("F1", inv)},{mb.OutletPassThroughAf.ToString("F1", inv)},{mb.FloodReleaseAf.ToString("F1", inv)},{mb.ConveyanceLossAf.ToString("F1", inv)},{mb.DeltaStorageAf.ToString("F1", inv)},{mb.ObservedResidualAf.ToString("F1", inv)},{mb.AccountingResidualAf.ToString("F1", inv)},{mb.ReachGainNetAf.ToString("F1", inv)},{mb.PaperMinusPhysicalAf.ToString("F1", inv)},{yr}");
     }); if (res is not null && isContinuous) continuousCarryover = UnifiedAccountingEngine.ExtractCarryoverMap(res);
     if (res is null) continue; runSummaries.Add(res);
     if (yrIns.Count > 0) Console.WriteLine($"[{basinId}] {yr}: instream flows -> {InstreamFlowReport.WriteCsv(Path.Combine("basins", "reports", $"{basinId}_{yr}_instream.csv"), yrIns)}");

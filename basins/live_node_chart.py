@@ -18,7 +18,14 @@ p.add_argument("--stor-csv", default="")
 p.add_argument("--edge-csv", default="")
 p.add_argument("--nodes-json", required=True)
 p.add_argument("--done-flag", required=True)
+p.add_argument("--start-date", default="")   # the run's date range: the date axis is drawn in full at the start
+p.add_argument("--end-date", default="")
+p.add_argument("--pad-days", type=int, default=0)
 args = p.parse_args()
+x_range = None
+if args.start_date and args.end_date:
+    _pad = datetime.timedelta(days=args.pad_days)
+    x_range = (datetime.date.fromisoformat(args.start_date) - _pad, datetime.date.fromisoformat(args.end_date) + _pad)
 
 stor_csv = args.stor_csv or args.csv.replace("_station_timeseries.csv", "_storage_timeseries.csv")
 edge_csv = args.edge_csv or args.csv.replace("_station_timeseries.csv", "_edge_timeseries.csv")
@@ -42,7 +49,10 @@ fig = Figure(figsize=(9.8, max(3.8, 2.5 * n_plots)), dpi=105)
 axes = fig.subplots(n_plots, 1, sharex=True) if n_plots > 1 else [fig.add_subplot(111)]
 
 series = {}
-axes[-1].tick_params(axis="x", labelbottom=False)   # no dates until data arrives (an empty date axis shows 1970)
+if x_range:
+    for _ax in axes: _ax.set_xlim(*x_range)        # whole run on the axis from the start
+else:
+    axes[-1].tick_params(axis="x", labelbottom=False)   # no dates until data arrives (an empty date axis shows 1970)
 for ax, cfg in zip(axes, nodes_cfg):
     nid, title, sub = cfg["id"], cfg["title"], int(cfg.get("subtype", 3))
     ax.set_title(title, fontweight="bold", fontsize=10)
@@ -206,8 +216,8 @@ def tick():
                 e["lines"]["v1"].set_data(e["dates"], e["v1"])
                 if "v2" in e["lines"]: e["lines"]["v2"].set_data(e["dates"], e["v2"])
                 if "v3" in e["lines"]: e["lines"]["v3"].set_data(e["dates"], e["v3"])
-                e["ax"].relim(); e["ax"].autoscale_view()
-                if e["ax2"]: e["ax2"].relim(); e["ax2"].autoscale_view()
+                e["ax"].relim(); e["ax"].autoscale_view(scalex=x_range is None)
+                if e["ax2"]: e["ax2"].relim(); e["ax2"].autoscale_view(scalex=x_range is None)
         if any(e["dates"] for e in series.values()): axes[-1].tick_params(axis="x", labelbottom=True)
         canvas.draw_idle()
         plotted = max((len(e["dates"]) for e in series.values()), default=0)

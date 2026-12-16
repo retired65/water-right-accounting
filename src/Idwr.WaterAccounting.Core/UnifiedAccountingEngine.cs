@@ -350,6 +350,7 @@ public static class UnifiedAccountingEngine
             // Losing reaches (network mode): the loss is shared in proportion to the water carried - natural flow, stored water passing through,
             // canal deliveries entering the reach - and natural flow bears only its share; a reservoir reach first gives the reservoir its share.
             // Done on the raw daily gain, before averaging (as SNKWRAPC 24-1 splits the Willow Creek loss before 25-1).
+            double rawReachGainNet = reachGains.Values.Sum() - streamReturnNatAf.Values.Sum();   // signed daily reach gains (+ gain / - loss), before sharing and averaging; canal water rejoining a stream is not gain
             var canalLossAf = new Dictionary<int, double>();
             if (graphReaches && (basin.LosingReachLossSharing || basin.ProportionalLossReaches.Count > 0))
             {
@@ -565,6 +566,20 @@ public static class UnifiedAccountingEngine
             var dayNf = nfResult.AllocatedByStationAf.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1));
             int outletReach = basin.Reaches.Count > 0 ? basin.Reaches.Max(r => r.ReachIndex) : 1;
             double hwIn = adjustedObs.Where(o => o.ReachIndex == 1).Sum(o => o.UpstreamGageAf);
+            if (basin.ReachTopology == "graph")
+            {
+                // headwater inflow: every reach's measured inflow less what upstream reaches deliver to it (not reach 1 alone)
+                var obsR = adjustedObs.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.First());
+                hwIn = 0.0;
+                foreach (var rd in basin.Reaches)
+                {
+                    if (!obsR.TryGetValue(rd.ReachIndex, out var o0)) continue;
+                    var inG = new HashSet<int>(rd.TributaryInflowStns ?? new List<int>()) { rd.UpstreamGageStn };
+                    double fed = basin.Reaches.Where(p0 => p0.ReachIndex != rd.ReachIndex && (inG.Contains(p0.DownstreamGageStn) || p0.CoOutflowStns?.Any(inG.Contains) == true) && obsR.ContainsKey(p0.ReachIndex))
+                        .Sum(p0 => obsR[p0.ReachIndex].DownstreamGageAf);
+                    hwIn += Math.Max(0.0, o0.UpstreamGageAf - fed);
+                }
+            }
             double retIn = adjustedObs.Sum(o => o.ReturnFlowsAf);
             double measDiv = dayDivs.Values.Sum();
             double rawOutletOut = adjustedObs.Where(o => o.ReachIndex == outletReach).Sum(o => o.DownstreamGageAf); double outletOut = rawOutletOut > 0.0 ? rawOutletOut : netPass;
@@ -577,7 +592,8 @@ public static class UnifiedAccountingEngine
             double totIn = hwIn + natGain + retIn;
             double obsOut = measDiv + outletOut + convLoss;
             double accOut = allocDiv + outletOut + convLoss;
-            var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1));
+            var mb = new BasinDailyMassBalance(Math.Round(hwIn, 1), Math.Round(natGain, 1), Math.Round(retIn, 1), Math.Round(measDiv, 1), Math.Round(allocDiv, 1), Math.Round(netPass, 1), flRel, Math.Round(convLoss, 1), Math.Round(deltaS, 1), Math.Round(obsOut + deltaS - totIn, 1), Math.Round(accOut + deltaS - totIn, 1),
+                Math.Round(rawReachGainNet, 1), Math.Round(accounts.Sum(a => a.Balance) - curPhys, 1));
             var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
                 dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb, reachNatural,

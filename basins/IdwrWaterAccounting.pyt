@@ -352,7 +352,20 @@ class SyncAndRunWaterAccounting(object):
                         _py_exe = os.path.join(sys.exec_prefix, "pythonw.exe")
                         if not os.path.exists(_py_exe): _py_exe = os.path.join(sys.exec_prefix, "python.exe")
                         _flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-                        subprocess.Popen([_py_exe, _watcher_py, "--csv", _stn_csv, "--stor-csv", _stor_csv, "--edge-csv", _edge_csv, "--nodes-json", _nodes_json, "--done-flag", watch_flag], creationflags=_flags, close_fds=True)
+                        # the run's full date range, so the chart draws its whole date axis at the start
+                        _rng = []
+                        try:
+                            _sy = int(cmd[cmd.index("--start-year") + 1]) if "--start-year" in cmd else None
+                            _ey = int(cmd[cmd.index("--end-year") + 1]) if "--end-year" in cmd else _sy
+                            if _sy:
+                                _bj = os.path.join(repo_root, "basins", basin_id, "basin.json")
+                                _m0 = 10
+                                if os.path.exists(_bj):
+                                    with open(_bj, encoding="utf-8-sig") as _bf: _m0 = int(json.load(_bf).get("AccountingYearStartMonth") or 10)
+                                _rng = ["--start-date", f"{_sy - 1}-{_m0:02d}-01", "--end-date", f"{_ey}-{(_m0 - 1) or 12:02d}-28", "--pad-days", "15"]
+                        except Exception:
+                            _rng = []
+                        subprocess.Popen([_py_exe, _watcher_py, "--csv", _stn_csv, "--stor-csv", _stor_csv, "--edge-csv", _edge_csv, "--nodes-json", _nodes_json, "--done-flag", watch_flag] + _rng, creationflags=_flags, close_fds=True)
                         arcpy.AddMessage(f"Opened live chart window for {len(_nodes_cfg)} selected feature(s): {', '.join(c['title'] for c in _nodes_cfg)}")
         except Exception as _wex:
             arcpy.AddWarning(f"Live chart note: {_wex}")

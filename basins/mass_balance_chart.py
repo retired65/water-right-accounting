@@ -36,7 +36,10 @@ if os.path.exists(mb_csv):
             ds_af = float(r.get("DeltaStorageAf") or 0)
             obs_err = float(r.get("ObservedResidualAf") or 0)
             acc_err = float(r.get("AccountingResidualAf") or 0)
-            rows.append((d, hw, ng, rf, md, ad, pt, fl, cl, ds_af, obs_err, acc_err))
+            rg = float(r.get("ReachGainNetAf") or 0)                  # signed reach gains (+ gain / - loss)
+            pp = float(r.get("PaperMinusPhysicalAf") or 0)            # storage accounts - measured reservoir content
+            ry = int(r.get("WaterYear") or wy_chk)                    # the run's water year (network dates are in outlet time)
+            rows.append((d, hw, ng, rf, md, ad, pt, fl, cl, ds_af, rg, pp, ry))
 
 rows.sort(key=lambda x: x[0])
 raw_rows = list(rows)
@@ -44,7 +47,7 @@ gapped = []
 for idx, r in enumerate(rows):
     if idx > 0 and (r[0] - rows[idx - 1][0]).days > 30:
         nan_d = rows[idx - 1][0] + datetime.timedelta(days=1)
-        gapped.append((nan_d,) + (float("nan"),) * 11)
+        gapped.append((nan_d,) + (float("nan"),) * 11 + (r[12],))
     gapped.append(r)
 rows = gapped
 dates = [r[0] for r in rows]
@@ -54,21 +57,15 @@ pt_l = [r[6] for r in rows]
 fl_l = [r[7] for r in rows]
 cl_l = [r[8] for r in rows]
 ds_l = [r[9] for r in rows]
-obs_err_l = [r[10] for r in rows]
-acc_err_l = [r[11] for r in rows]
-
-cum_obs_kaf, cum_acc_kaf = [], []
-c1 = c2 = 0.0
-for oe, ae in zip(obs_err_l, acc_err_l):
-    if oe == oe: c1 += oe / 1000.0
-    if ae == ae: c2 += ae / 1000.0
-    cum_obs_kaf.append(c1); cum_acc_kaf.append(c2)
+rg_l = [r[10] for r in rows]
+pp_kaf_l = [r[11] / 1000.0 for r in rows]
+c1 = sum(v for v in rg_l if v == v) / 1000.0
 
 wy_map = {}
 for r in raw_rows:
     d = r[0]
-    wy = d.year + 1 if d.month >= 10 else d.year
-    rec = wy_map.setdefault(wy, [0.0]*7)  # in, md, pt, fl, cl, ds, err
+    wy = r[12]
+    rec = wy_map.setdefault(wy, [0.0]*7)  # in, md, pt, fl, cl, ds, net reach gain
     rec[0] += (r[1] + r[2] + r[3]) / 1000.0
     rec[1] += r[4] / 1000.0
     rec[2] += r[6] / 1000.0
@@ -86,17 +83,17 @@ if dates:
     ax1.plot(dates, tot_in, color="#202124", linewidth=1.1, label="Total Inflows (HW + Gain + Ret)")
     ax1.plot(dates, ds_l, color="#f9ab00", linewidth=0.9, alpha=0.85, label="Storage Change dS (AF/d)")
     ax1.set_ylabel("AF / day", fontsize=9)
-    ax1.xaxis.set_major_formatter(mdates.AutoDateFormatter(mdates.AutoDateLocator()))
+    _l1 = mdates.AutoDateLocator(); ax1.xaxis.set_major_locator(_l1); ax1.xaxis.set_major_formatter(mdates.ConciseDateFormatter(_l1))
     ax1.legend(loc="upper right", fontsize=7.5, ncol=3)
 
-    ax2.plot(dates, obs_err_l, color="#d93025", linewidth=0.85, alpha=0.8, label="Daily Residual: Out + dS - In (AF/d)")
-    ax2.plot(dates, acc_err_l, color="#1a73e8", linewidth=0.8, alpha=0.7, label="Daily Accounting Residual (AF/d)")
+    # the model's own budget closes by construction (gains are residuals); these are the real checks
+    ax2.plot(dates, rg_l, color="#d93025", linewidth=0.8, alpha=0.85, label="Net Reach Gain (+) / Loss (-) (AF/d)")
     ax2.axhline(0.0, color="#202124", linewidth=0.9, linestyle="--")
-    ax2.set_ylabel("Daily Error (AF/d)", fontsize=9, color="#d93025")
-    ax2.xaxis.set_major_formatter(mdates.AutoDateFormatter(mdates.AutoDateLocator()))
+    ax2.set_ylabel("Reach Gain/Loss (AF/d)", fontsize=9, color="#d93025")
+    _l2 = mdates.AutoDateLocator(); ax2.xaxis.set_major_locator(_l2); ax2.xaxis.set_major_formatter(mdates.ConciseDateFormatter(_l2))
     ax2b = ax2.twinx()
-    ax2b.plot(dates, cum_obs_kaf, color="#202124", linewidth=1.2, label="Cumulative Residual (kAF)")
-    ax2b.set_ylabel("Cumulative Error (kAF)", fontsize=9, color="#202124")
+    ax2b.plot(dates, pp_kaf_l, color="#1a73e8", linewidth=1.2, label="Paper - Physical Storage (kAF)")
+    ax2b.set_ylabel("Paper - Physical (kAF)", fontsize=9, color="#1a73e8")
     h1, l1 = ax2.get_legend_handles_labels(); h2, l2 = ax2b.get_legend_handles_labels()
     ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.5, ncol=3)
 
@@ -119,7 +116,7 @@ if wys:
     ax3.bar(x, y_cl, bottom=b3, label="Conv Loss (kAF)", color="#9334e6")
     ax3.plot(x, y_in, color="#202124", marker="s", markersize=3.5, linewidth=1.2, label="Total Inflow (kAF)")
     ax3.plot(x, y_ds, color="#f9ab00", marker="^", markersize=3.5, linewidth=1.1, label="Net dS (kAF)")
-    ax3.plot(x, y_er, color="#d93025", marker="o", markersize=4, linestyle="--", linewidth=1.2, label="Annual Closure Error (kAF)")
+    ax3.plot(x, y_er, color="#d93025", marker="o", markersize=4, linestyle="--", linewidth=1.2, label="Net Reach Gain/Loss (kAF)")
     ax3.axhline(0, color="#5f6368", linewidth=0.8)
     ax3.set_xticks(x)
     ax3.set_xticklabels([str(y) for y in wys], rotation=45, ha="right", fontsize=8)
@@ -127,8 +124,8 @@ if wys:
     ax3.legend(loc="upper right", fontsize=7.5, ncol=4)
 
 ax1.set_title(f"{args.basin} — Daily Basin Inflows, Outputs & Storage Change (AF/day)", fontweight="bold", fontsize=10)
-ax2.set_title(f"{args.basin} — Model Mass Balance Closure Residual (Total Outputs + dS - Total Inputs)", fontweight="bold", fontsize=10)
-ax3.set_title(f"{args.basin} — Water-Year Mass Balance & Closure Error Summary (kAF)", fontweight="bold", fontsize=10)
+ax2.set_title(f"{args.basin} — Unmeasured Reach Gain/Loss and Paper vs Physical Storage", fontweight="bold", fontsize=10)
+ax3.set_title(f"{args.basin} — Water-Year Mass Balance Summary (kAF)", fontweight="bold", fontsize=10)
 for ax in (ax1, ax2, ax3): ax.grid(True, linestyle=":", alpha=0.5)
 fig.tight_layout()
 
@@ -139,8 +136,8 @@ if not args.no_gui:
     root.title(f"IDWR Basin Mass Balance & Closure Error — {args.basin}")
     root.geometry("1150x860")
     bar = tk.Frame(root, bg="#f1f3f4"); bar.pack(fill=tk.X)
-    valid_oe = [abs(e) for e in obs_err_l if e == e]; mean_err = (sum(valid_oe) / len(valid_oe)) if valid_oe else 0.0
-    tk.Label(bar, text=f"{args.basin} ({f'WY {args.start_wy or min(wys, default=0)}-{args.end_wy or max(wys, default=0)}' if wys else 'No Data'}) Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
+    valid_pp = [abs(e) for e in pp_kaf_l if e == e]; mean_err = (sum(valid_pp) / len(valid_pp)) if valid_pp else 0.0
+    tk.Label(bar, text=f"{args.basin} ({f'WY {args.start_wy or min(wys, default=0)}-{args.end_wy or max(wys, default=0)}' if wys else 'No Data'}) Mass Balance ({len(dates):,} days) | Net Reach Gain/Loss: {c1:,.1f} kAF | Mean |Paper - Physical|: {mean_err:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
     def _save():
         fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance_closure.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
         if fp: fig.savefig(fp, dpi=150, bbox_inches="tight")
