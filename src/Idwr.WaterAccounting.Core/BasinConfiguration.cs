@@ -229,6 +229,11 @@ public class BasinConfiguration
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
+    /// <summary>Network mode: dated, documented right changes (CSV relative to the basin folder, columns EffectiveDate, Station, Priority,
+    /// RateAfter, optional ToStation). An event applies to accounting years starting on or after its date: the rights filed at that
+    /// station and priority are rescaled to RateAfter (and moved to ToStation). The legacy rights files keep the legacy validation.</summary>
+    public string? RightsLedgerEvents { get; set; }
+    [JsonIgnore] public string? BasinDirectory { get; set; }
     /// <summary>Network mode: rights filed at the wrong station in the legacy rights file, moved to the diversion that holds them.</summary>
     public List<RightStationOverride> RightStationOverrides { get; set; } = new();
     public List<CanalStreamReturn> CanalStreamReturns { get; set; } = new();
@@ -376,6 +381,7 @@ public class BasinConfiguration
             if (groups is { Count: > 0 }) cfg.ApplyCombinedGroups(groups);
         }
         else if (cfg.CombinedGroups.Count > 0) cfg.ApplyCombinedGroups(cfg.CombinedGroups);
+        cfg.BasinDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
         return cfg;
     }
 }

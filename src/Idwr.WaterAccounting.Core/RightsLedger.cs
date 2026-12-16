@@ -1,0 +1,53 @@
+using Microsoft.VisualBasic.FileIO;
+
+namespace Idwr.WaterAccounting.Core;
+
+/// <summary>Dated, documented right changes (rights ledger) applied to the legacy rights of a year in network mode.</summary>
+public static class RightsLedger
+{
+    public sealed record Event(DateOnly EffectiveDate, int Station, DateOnly Priority, double RateAfter, int ToStation, string Rights);
+
+    public static List<Event> Load(string path)
+    {
+        var list = new List<Event>();
+        if (!File.Exists(path)) return list;
+        using var p = new TextFieldParser(path) { TextFieldType = FieldType.Delimited, HasFieldsEnclosedInQuotes = true };
+        p.SetDelimiters(",");
+        var head = p.ReadFields() ?? Array.Empty<string>();
+        int Col(string n) => Array.FindIndex(head, h => h.Equals(n, StringComparison.OrdinalIgnoreCase));
+        int cD = Col("EffectiveDate"), cS = Col("Station"), cP = Col("Priority"), cR = Col("RateAfter"), cT = Col("ToStation"), cW = Col("WaterRights");
+        while (!p.EndOfData)
+        {
+            var f = p.ReadFields();
+            if (f is null || cD < 0 || cS < 0 || cP < 0 || cR < 0) continue;
+            if (!DateOnly.TryParse(f[cD], out var d) || !int.TryParse(f[cS], out int st) || !DateOnly.TryParse(f[cP], out var pr) || !double.TryParse(f[cR], out double rate)) continue;
+            int to = cT >= 0 && cT < f.Length && int.TryParse(f[cT], out int t) ? t : st;
+            list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : ""));
+        }
+        return list;
+    }
+
+    public static List<WaterRight> ApplyDocumentedEvents(BasinConfiguration basin, List<WaterRight> rights, int waterYear)
+    {
+        string path = Path.IsPathRooted(basin.RightsLedgerEvents!) ? basin.RightsLedgerEvents! : Path.Combine(basin.BasinDirectory ?? Path.Combine("basins", basin.BasinId), basin.RightsLedgerEvents!);
+        if (!File.Exists(path)) { Console.WriteLine($"  rights ledger: {path} not found; no documented events applied"); return rights; }
+        int m = basin.AccountingYearStartMonth;
+        var yearStart = new DateOnly(m > 1 ? waterYear - 1 : waterYear, m, 1);
+        // the latest applicable event per station and priority
+        var events = Load(path).Where(e => e.EffectiveDate <= yearStart).GroupBy(e => (e.Station, e.Priority)).Select(g => g.OrderBy(e => e.EffectiveDate).Last()).ToList();
+        var outList = new List<WaterRight>(rights);
+        foreach (var ev in events)
+        {
+            var grp = outList.Where(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.Station}" && w.PriorityDate == ev.Priority).ToList();
+            double sum = grp.Sum(w => w.MaxRateCfs);
+            if (grp.Count == 0 || sum <= 0.0) { Console.WriteLine($"  rights ledger: no legacy right at {ev.Station} {ev.Priority:yyyy-MM-dd} for the {ev.EffectiveDate:yyyy-MM-dd} event"); continue; }
+            double k = ev.RateAfter / sum;
+            Console.WriteLine($"  rights ledger: {ev.Station} {ev.Priority:yyyy-MM-dd} {sum:0.###} -> {ev.RateAfter:0.###} cfs ({grp.Count} legacy line(s)){(ev.ToStation != ev.Station ? $" moved to {ev.ToStation}" : "")}, event {ev.EffectiveDate:yyyy-MM-dd} {ev.Rights}");
+            foreach (var w in grp)
+                outList[outList.IndexOf(w)] = w with { MaxRateCfs = w.MaxRateCfs * k, OwnerName = $"STN_{ev.ToStation}",
+                    ReachIndex = basin.StationToReach.GetValueOrDefault(ev.ToStation, w.ReachIndex),
+                    OfficialWaterRightNumbers = string.IsNullOrWhiteSpace(ev.Rights) ? w.OfficialWaterRightNumbers : ev.Rights };
+        }
+        return outList;
+    }
+}

@@ -430,6 +430,7 @@ public static class NetworkReachDeriver
         // ---- derived basin configuration (a copy; the legacy-mode basin.json is untouched)
         var opts = new JsonSerializerOptions { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
         var b = JsonSerializer.Deserialize<BasinConfiguration>(JsonSerializer.Serialize(basin, opts), opts)!;
+        b.BasinDirectory = basin.BasinDirectory;
         b.Reaches = reaches;
         b.GainAveragingDays = avgDays;
         b.ComputedCanalReturns = channels;
