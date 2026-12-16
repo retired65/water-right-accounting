@@ -1,0 +1,43 @@
+{
+ "gdb": "D:/WRA/c4Basins/gis/Boise.gdb",
+ "backup": "D:/WRA/c4Basins/gis/Boise_backup_20261216.gdb",
+ "edits": [
+  {
+   "table": "AccountingNodes",
+   "field": "NodeSubtype",
+   "old": "1 (HeadwaterInflow)",
+   "new": "5 (Confluence)",
+   "ids": [
+    "JCT_DIV_13205515",
+    "JCT_DIV_13205517",
+    "JCT_DIV_13205640",
+    "JCT_DIV_13206090",
+    "JCT_DIV_13206205",
+    "JCT_DIV_13206220",
+    "JCT_DIV_13206260",
+    "JCT_DIV_13206270",
+    "JCT_DIV_13206290",
+    "JCT_DIV_13206292",
+    "JCT_DIV_13211725",
+    "JCT_DIV_13211735",
+    "JCT_DIV_13210984",
+    "JCT_DIV_13211745",
+    "JCT_DIV_13208738",
+    "JCT_DIV_13208740",
+    "JCT_DIV_13209480",
+    "JCT_DIV_13205643",
+    "JCT_DIV_13205641",
+    "JCT_DIV_13209482",
+    "JCT_DIV_14590",
+    "JCT_DIV_13206274",
+    "JCT_DIV_13210993_14633",
+    "JCT_DIV_14651",
+    "JCT_DIV_14767",
+    "JCT_DIV_15341",
+    "JCT_DIV_15408",
+    "JCT_DIV_15409"
+   ],
+   "why": "river-turnout junctions (JCT_DIV_*) were typed HeadwaterInflow, so the allocator treated each as a water source with no upstream flow; they are confluences on the river like the Snake turnouts (user request 2026-12-16)"
+  }
+ ]
+}

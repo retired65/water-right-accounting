@@ -135,6 +135,7 @@ public static class WaterRightAllocator
 
         var nodesByReach = topo.GroupBy(n => effReach.GetValueOrDefault(n.NodeId, n.ReachIndex)).ToDictionary(g => g.Key, g => g.ToList());
         var upGageByReach = obsList.GroupBy(o => o.ReachIndex).ToDictionary(g => g.Key, g => g.Sum(x => x.UpstreamGageAf));
+        var gainEntryBelow = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var localGain = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var localGainUnGaged = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         foreach (var (reachIdx, gainAf) in reachGains)
@@ -143,7 +144,22 @@ public static class WaterRightAllocator
             string? injectNodeId = null;
             if (reachDefByIdx.TryGetValue(reachIdx, out var rDef))
             {
-                if (gageNodeByStn.TryGetValue(rDef.UpstreamGageStn, out var upId)) injectNodeId = upId;
+                if (gageNodeByStn.TryGetValue(rDef.UpstreamGageStn, out var upId))
+                {
+                    // the reach's gain enters just below its upstream gage: the gage node itself is the end of the reach above (the legacy
+                    // RF of that reach), so a reservation there (e.g. Boise's 250 cfs operational flow above Middleton) is not met with the
+                    // next reach's gain (the Middleton-Parma drains)
+                    injectNodeId = upId;
+                    // only at a boundary between reaches (the gage also ends a reach above); a reach's own top gage with ungaged water
+                    // above it keeps the gain at the gage so diversions above it can use it
+                    bool reachBoundary = basin?.Reaches.Any(r0 => r0.ReachIndex != reachIdx && r0.DownstreamGageStn == rDef.UpstreamGageStn) == true;
+                    if (reachBoundary && network.GetNode(upId) is RiverNode upNode && upNode.IncomingEdges.Count > 0
+                        && PrimaryOutEdges(topo).TryGetValue(upId, out var upOut))
+                    {
+                        injectNodeId = upOut.ToNode.NodeId;
+                        gainEntryBelow[upId] = injectNodeId;   // headgates branching off the gage belong to the reach below
+                    }
+                }
                 else if (rDef.ReservoirStn is int resStn && topo.OfType<ReservoirNode>().FirstOrDefault(r => r.NodeId == $"RES_{resStn}") is { } rn) injectNodeId = rn.NodeId;
                 else if (gageNodeByStn.TryGetValue(rDef.DownstreamGageStn, out var dnId)) injectNodeId = dnId;
             }
@@ -244,7 +260,13 @@ public static class WaterRightAllocator
             while (q.Count > 0) foreach (var e in q.Dequeue().IncomingEdges) { list.Add(e); if (IsCanalNode(e.FromNode) && vis.Add(e.FromNode.NodeId)) q.Enqueue(e.FromNode); }
             return upCache[id] = list;
         }
-        string ResolveSourceRiverNode(string id) => (network.GetNode(id) is RiverNode n && IsCanalNode(n)) ? (GetBranchUpEdges(id).FirstOrDefault(e => !IsCanalNode(e.FromNode))?.FromNode.NodeId ?? id) : id;
+        string ResolveSourceRiverNode(string id)
+        {
+            if (network.GetNode(id) is not RiverNode n || !IsCanalNode(n)) return id;
+            string src = GetBranchUpEdges(id).FirstOrDefault(e => !IsCanalNode(e.FromNode))?.FromNode.NodeId ?? id;
+            // a headgate off a reach's upstream gage draws on that reach (its gain enters just below the gage)
+            return gainEntryBelow.TryGetValue(src, out var below) ? below : src;
+        }
         string ReachEndNode(int reach)
         {
             var rDef = basin?.Reaches.FirstOrDefault(r => r.ReachIndex == reach);
