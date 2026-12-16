@@ -3075,6 +3075,15 @@
     "JCT_DIV_13058530 active, moved 150 m down the natural channel from WRA_15232 (approximate); DIV_13058530 60 m off it; STUB_DIV_13058530 active",
     "WILLOW_NAT_E_1 inactive (replaced); WILLOW_NAT_E_2 now from JCT_DIV_13058530 to WRA_11661, still inactive (display)"
    ]
+  },
+  {
+   "table": "AccountingNodes/AccountingReaches",
+   "action": "13058530 and 13058519 as separate headgates off the Willow Creek floodway (user, 2026-12-15)",
+   "edits": [
+    "User in Pro: WRA_E_584, STUB_DIV_13058530, STUB_DIV_13058519, WILLOW_NAT_E_1/E_2, WRA_E_585 deleted; DIV_13058530/DIV_13058519 moved ~300 m above GAGE_13058520",
+    "JCT_DIV_13058530 and JCT_DIV_13058519 moved onto the floodway at the points nearest their diversions; floodway split into FLOODWAY_E_1 (WRA_15232 -> JCT_DIV_13058530), FLOODWAY_E_2 (JCT_DIV_13058530 -> JCT_DIV_13058519), WRA_E_585_J13058519 (JCT_DIV_13058519 -> GAGE_13058520)",
+    "STUB_DIV_13058530 and STUB_DIV_13058519 added (branch diversion channels, copied from STUB_DIV_13058380)"
+   ]
   }
  ]
 }
