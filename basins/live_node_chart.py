@@ -42,6 +42,7 @@ fig = Figure(figsize=(9.8, max(3.8, 2.5 * n_plots)), dpi=105)
 axes = fig.subplots(n_plots, 1, sharex=True) if n_plots > 1 else [fig.add_subplot(111)]
 
 series = {}
+axes[-1].tick_params(axis="x", labelbottom=False)   # no dates until data arrives (an empty date axis shows 1970)
 for ax, cfg in zip(axes, nodes_cfg):
     nid, title, sub = cfg["id"], cfg["title"], int(cfg.get("subtype", 3))
     ax.set_title(title, fontweight="bold", fontsize=10)
@@ -207,13 +208,14 @@ def tick():
                 if "v3" in e["lines"]: e["lines"]["v3"].set_data(e["dates"], e["v3"])
                 e["ax"].relim(); e["ax"].autoscale_view()
                 if e["ax2"]: e["ax2"].relim(); e["ax2"].autoscale_view()
+        if any(e["dates"] for e in series.values()): axes[-1].tick_params(axis="x", labelbottom=True)
         canvas.draw_idle()
         plotted = max((len(e["dates"]) for e in series.values()), default=0)
         status_var.set(f"Day: {latest_d:%Y-%m-%d}  |  Plotted: {plotted:,} days  |  Queued: {max_q:,} days")
     elif is_done and not state["finished"]:
         state["finished"] = True
         any_dates = next((e["dates"] for e in series.values() if e["dates"]), [])
-        status_var.set(f"Complete - {any_dates[0]:%Y-%m-%d} to {any_dates[-1]:%Y-%m-%d} ({len(any_dates):,} days)" if any_dates else "Complete - No matching rows")
+        status_var.set(f"Complete - {any_dates[0]:%Y-%m-%d} to {any_dates[-1]:%Y-%m-%d} ({len(any_dates):,} days)" if any_dates else "Complete - no daily values for the selected node(s): a gage must end an accounting reach (see the run messages)")
     if not state["finished"]:
         root.after(16, tick)
 

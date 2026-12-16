@@ -382,7 +382,7 @@ string mbOut = Path.Combine("basins", "gis_export", $"{basinId}_mass_balance_tim
 using var mbFs = new FileStream(mbOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var mbWriter = new StreamWriter(mbFs, System.Text.Encoding.UTF8) { AutoFlush = true };
 if (exportTs) mbWriter.WriteLine("SimDate,BasinId,HeadwaterInflowAf,NaturalGainAf,ReturnFlowAf,MeasuredDiversionAf,AllocatedDiversionAf,OutletPassThroughAf,FloodReleaseAf,ConveyanceLossAf,DeltaStorageAf,ObservedResidualAf,AccountingResidualAf");
-var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
+var reachGageMap = basin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);   // replaced per year by the year's (graph-derived) reaches
 
 RiverNetwork? activeNetwork = null;
 if (args.Contains("--use-gis-network"))
@@ -410,6 +410,14 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
     var (yrBasin, yrNet, yrRep) = activeNetwork is not null && args.Contains("--use-gis-network") ? NetworkReachDeriver.ForYear(basin, activeNetwork, dir, yr) : (basin, activeNetwork, null);
     if (yrRep is not null) Console.Write($"[{basinId}] {yr}: graph-derived gain reaches\n{yrRep}");
     var yrIns = new List<InstreamDay>();
+    reachGageMap = yrBasin.Reaches.ToDictionary(r => r.ReachIndex, r => r.DownstreamGageStn);
+    if (watchOnly && watchSet is not null)
+    {
+        // a watched gage gets daily values only when it ends an accounting reach; say so once instead of leaving the chart waiting
+        var endGages = reachGageMap.Values.Select(g => $"GAGE_{g}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var tok in watchSet.Where(t => t.StartsWith("GAGE_", StringComparison.OrdinalIgnoreCase) && !endGages.Contains(t)))
+            Console.WriteLine($"[{basinId}] {yr}: {tok} does not end an accounting reach (no flow record or not a reach outlet): no daily values to plot for it");
+    }
     var res = UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, instreamReportOut: yrIns, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
         if (!exportTs) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
