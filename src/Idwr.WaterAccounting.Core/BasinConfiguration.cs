@@ -90,6 +90,20 @@ public sealed class DiversionSplitRule
     public string? Note { get; set; }
 }
 
+/// <summary>A measured canal end that rejoins a stream as ordinary flow (network mode): the part of its flow matching the head diversion's
+/// natural share (previous day's allocation) is natural supply of the reach it enters, available to that reach's rights in priority like any
+/// tributary; the rest (stored water) stays netted out of the gain as before. Replaces SNKWRAPC 24-1/37-2's Eagle Rock credit (user, 2026-12-15).</summary>
+public sealed class CanalStreamReturn
+{
+    public int CanalEnd { get; set; }
+    public int HeadStation { get; set; }
+    /// <summary>Diversions the canal water is conveyed to through the stream (the head's rights' owner, e.g. Progressive): before allocation the
+    /// part of the canal flow they still need beyond their own stream natural flow (previous day) is set aside for them; after allocation it
+    /// covers their diversion not met in priority, so it is not charged twice. Only the rest of the canal water's natural part is stream flow.</summary>
+    public List<int> ConveyedTo { get; set; } = new();
+    public string? Note { get; set; }
+}
+
 public sealed class CanalDeliveryRule
 {
     public string Mode { get; set; } = "CreditHead";
@@ -168,6 +182,8 @@ public class BasinConfiguration
     public Dictionary<int, int> GageAliases { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
+    /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
+    public List<CanalStreamReturn> CanalStreamReturns { get; set; } = new();
     /// <summary>Network mode: headgates split between two parties' rights (see <see cref="DiversionSplitRule"/>).</summary>
     public List<DiversionSplitRule> DiversionSplits { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();

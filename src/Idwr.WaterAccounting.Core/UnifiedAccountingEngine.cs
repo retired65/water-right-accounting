@@ -264,6 +264,8 @@ public static class UnifiedAccountingEngine
         var ledger = new List<DailyLedgerEntry>();
         var lossHistory = new Queue<Dictionary<int, double>>();
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
+        var streamReturnNatFrac = basin.CanalStreamReturns.ToDictionary(c => c.HeadStation, _ => 1.0);   // head's natural share, previous day
+        var conveyedStreamNat = new Dictionary<int, double>();   // conveyed-to diversions' own stream natural flow, previous day
         int maxReach = Math.Max(1, basin.Reaches.Count);
         var cumulativeRightVolAf = new Dictionary<string, double>();
         StorageAllocator.ResetPreAllocationDraws();
@@ -328,6 +330,23 @@ public static class UnifiedAccountingEngine
             // losing reach, unless the basin carries signed gains, is applied to the averaged gain below rather than to each day's.
             bool graphReaches = basin.ReachTopology == "graph";
             var reachGains = (reachLossMode == ReachLossAllocationMode.Proportional || basin.SignedReachGains || graphReaches) ? reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf - kv.Value.ConveyanceLossAf) : reachBalances.ToDictionary(kv => kv.Key, kv => kv.Value.NaturalGainAf);
+            // canal ends rejoining a stream as ordinary flow: their natural part is supply of the reach they enter (not netted out of its gain)
+            var streamReturnNatAf = new Dictionary<int, double>();
+            var conveyedEarmark = new Dictionary<int, double>();
+            if (graphReaches)
+                foreach (var cr in basin.CanalStreamReturns)
+                {
+                    var rdc = basin.Reaches.FirstOrDefault(x => x.CanalInflowStns?.Contains(cr.CanalEnd) == true);
+                    if (rdc is null) continue;
+                    double q = adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"FLOW_{cr.CanalEnd}").Sum(kv => kv.Value);
+                    double need = cr.ConveyedTo.Sum(s0 => Math.Max(0.0, adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s0}").Sum(kv => kv.Value) - conveyedStreamNat.GetValueOrDefault(s0)));
+                    double earmark = Math.Min(Math.Max(0.0, q), need);
+                    conveyedEarmark[cr.CanalEnd] = earmark;
+                    double nq = Math.Max(0.0, q - earmark) * Math.Clamp(streamReturnNatFrac.GetValueOrDefault(cr.HeadStation, 1.0), 0.0, 1.0);
+                    if (nq <= 0.0) continue;
+                    reachGains[rdc.ReachIndex] = reachGains.GetValueOrDefault(rdc.ReachIndex) + nq;
+                    streamReturnNatAf[rdc.ReachIndex] = streamReturnNatAf.GetValueOrDefault(rdc.ReachIndex) + nq;
+                }
             // Losing reaches (network mode): the loss is shared in proportion to the water carried - natural flow, stored water passing through,
             // canal deliveries entering the reach - and natural flow bears only its share; a reservoir reach first gives the reservoir its share.
             // Done on the raw daily gain, before averaging (as SNKWRAPC 24-1 splits the Willow Creek loss before 25-1).
@@ -356,7 +375,9 @@ public static class UnifiedAccountingEngine
                         double upQ = Math.Max(0.0, ro.UpstreamGageAf);
                         double natQ = Math.Min(Math.Max(0.0, natIn), upQ);        // natural water in the channel
                         double stoQ = Math.Max(0.0, upQ - Math.Max(0.0, natIn));  // stored water passing through
-                        double canQ = Math.Max(0.0, ro.ReturnFlowsAf);             // canal deliveries and returns entering the reach
+                        double srn = streamReturnNatAf.GetValueOrDefault(rd.ReachIndex);   // natural canal water rejoining here counts as natural
+                        natQ += srn;
+                        double canQ = Math.Max(0.0, ro.ReturnFlowsAf - srn);       // canal deliveries and returns entering the reach
                         double totQ = natQ + stoQ + canQ;
                         reachGains[rd.ReachIndex] = -(totQ > 0.0 ? rest * natQ / totQ : rest);
                         if (totQ > 0.0 && canQ > 0.0 && rd.CanalInflowStns is { Count: > 0 } cis)
@@ -506,6 +527,23 @@ public static class UnifiedAccountingEngine
                 }
             if (cumBeforeSplit is not null) ApplyDiversionSplits(basin, rights, obsList, nfResult.AllocatedByStationAf, cumBeforeSplit, cumulativeRightVolAf, d);
             if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf, canalLossAf);
+            foreach (var cr in basin.CanalStreamReturns)
+            {
+                // conveyed water: covers the conveyed-to diversions' remaining (unmet in priority) diversion, in order, up to the set-aside
+                double left = conveyedEarmark.GetValueOrDefault(cr.CanalEnd);
+                foreach (int s0 in cr.ConveyedTo)
+                {
+                    double own = nfResult.AllocatedByStationAf.GetValueOrDefault(s0);
+                    conveyedStreamNat[s0] = own;
+                    double dv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s0}").Sum(kv => kv.Value);
+                    double c = Math.Min(left, Math.Max(0.0, dv - own));
+                    if (c <= 0.0) continue;
+                    nfResult.AllocatedByStationAf[s0] = own + c;
+                    left -= c;
+                }
+                double hdiv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{cr.HeadStation}").Sum(kv => kv.Value);
+                if (hdiv > 0.0) streamReturnNatFrac[cr.HeadStation] = Math.Clamp(nfResult.AllocatedByStationAf.GetValueOrDefault(cr.HeadStation) / hdiv, 0.0, 1.0);
+            }
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,
                 d == peakDt && deferredTransfers.Count > 0 ? () => StorageHistoryTracker.ApplyEventsForDate(accounts, deferredTransfers.Where(e => e.EffectiveDate >= dates.First() && e.EffectiveDate <= dates.Last()).Select(e => e with { EffectiveDate = d }), d) : null, storageUseStart);
