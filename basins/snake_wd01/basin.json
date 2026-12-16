@@ -4604,6 +4604,7 @@
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13087995": 13088000, "13057026": 13057000, "11669": 13057950 },
     "RightStationOverrides":  [
+        { "FromStation": 13037980, "PriorityDate": "1888-01-18", "ToStation": 13037980, "RateCfs": 284.5, "Note": "Farmers Friend 1888-01-18 at its own head: 1-10503 (282.5 cfs) + 1-10714 (2.0 cfs, named Eagle Rock Canal but its POD is the Farmers Friend Canal POD), current IDWR; SNKWRA.RTS carries 283.1. The 1888 Farmers Friend total stays 300 cfs (legacy 283.1 + 16.9; now 284.5 + 15.5)" },
         { "FromStation": 13037505, "PriorityDate": "1888-01-18", "ToStation": 13037505, "RateCfs": 15.5, "Note": "Farmers Friend Irrigation Co 1-10504 (14.9 cfs) + 1-10701 (0.6 cfs, missing from SNKWRA.RTS), both 1888-01-18, PODs at the Anderson (T3N R41E S5 SESW) and Eagle Rock (T4N R41E S31 L7 SWSW) heads, condition F01 'delivered through Anderson Canal and Eagle Rock Canal'; SNKWRA.RTS carries 16.9 cfs (current IDWR reports; user, 2026-12-16)" }
     ],
     "CanalStreamReturns":  [
