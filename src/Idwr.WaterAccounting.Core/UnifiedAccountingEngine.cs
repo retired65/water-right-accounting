@@ -185,6 +185,11 @@ public static class UnifiedAccountingEngine
         if (alcTxt is not null) hstTxt += "\n" + alcTxt;
 
         List<WaterRight> rights; if (carryForwardRights is { Count: > 0 }) { rights = new List<WaterRight>(carryForwardRights); } else { var parsedRights = LegacyFortranParser.ParseRts(rtsTxt, basin.StationToReach, basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadStorageRightCapsFromFortran(dataDir, year) : LegacySpaceholderLoader.LoadSnakeStorageRightCaps(dataDir, year), decreeOrder: basin.SlidingScaleDecreeOrder); if (basin.SlidingScaleDecreeOrder) rights = parsedRights; /* the file is already split, in BOIWRA's order */ else { var (consolidatedRights, _) = SlidingScaleWaterRightSplitter.ConsolidateAndVerifyFromRts(parsedRights); rights = SlidingScaleWaterRightSplitter.ApplySlidingScale(consolidatedRights, slidingScale ?? SlidingScaleConfig.BoiseDefault(true)); } }
+        // rights filed at the wrong station in the legacy file (network mode): moved to the diversion that holds them
+        if (basin.ReachTopology == "graph" && basin.RightStationOverrides.Count > 0)
+            rights = rights.Select(w => basin.RightStationOverrides.FirstOrDefault(o => !w.IsStorageRight && w.OwnerName == $"STN_{o.FromStation}" && w.PriorityDate.ToString("yyyy-MM-dd") == o.PriorityDate) is { } o
+                ? w with { OwnerName = $"STN_{o.ToStation}", ReachIndex = basin.StationToReach.GetValueOrDefault(o.ToStation, w.ReachIndex) }
+                : w).ToList();
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
         var dates = obsByDate.Keys.Order().ToList();
         // Network mode on a SNKWRA basin: reservoir evaporation as SNKWRAPC computes it (pan and precipitation on the reservoir records, the

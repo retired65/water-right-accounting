@@ -119,6 +119,15 @@ public sealed class CanalStreamReturn
     public string? Note { get; set; }
 }
 
+public sealed class RightStationOverride
+{
+    public int FromStation { get; set; }
+    /// <summary>yyyy-MM-dd</summary>
+    public string PriorityDate { get; set; } = "";
+    public int ToStation { get; set; }
+    public string? Note { get; set; }
+}
+
 public sealed class BranchRightDelivery
 {
     /// <summary>The station the head rights are filed under (e.g. 13037505 for Progressive's Snake rights).</summary>
@@ -215,6 +224,8 @@ public class BasinConfiguration
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
+    /// <summary>Network mode: rights filed at the wrong station in the legacy rights file, moved to the diversion that holds them.</summary>
+    public List<RightStationOverride> RightStationOverrides { get; set; } = new();
     public List<CanalStreamReturn> CanalStreamReturns { get; set; } = new();
     /// <summary>Runtime only: the day's downstream need by station for need-limited canal heads, set by the engine before allocation.</summary>
     [JsonIgnore] public Dictionary<int, double>? DailyDemandCapAf { get; set; }
