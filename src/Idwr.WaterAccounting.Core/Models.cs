@@ -31,6 +31,8 @@ public class SpaceholderAccount
     public required int ReachIndex { get; init; }
     public double StaticShrinkageRate { get; init; }
     public bool IsStreamflowAcct { get; init; }
+    /// <summary>Paper fill taken from this account by flood-control releases this year, not yet restored by refill (option F).</summary>
+    public double FloodDebitAf { get; set; }
 }
 
 public record DailyBasinInputs(DateOnly Date, double PhysStorageAf, Dictionary<string, double> NatFlowAllocAf, double EvapAf, Dictionary<string, double> IrrigDeliveriesAf, double WinterMinFlowReqAf, double ExitGageStorageOutflowAf, Dictionary<int, double> ReachStorageLossesAf);

@@ -282,6 +282,12 @@ public class BasinConfiguration
     public int FloodControlEndMonth { get; set; } = 6;
     public int FloodControlEndDay { get; set; } = 30;
     public double FloodControlStorageThresholdRatio { get; set; } = 0.65;
+    /// <summary>How a flood-control release reduces paper fill. "ReverseTierWithRefill" (default, option F, user 2026-12-16): the release
+    /// is taken junior to senior through every tier (Tier 99, 98, 5 .. 1, pro rata within a tier) so paper tracks the reservoir, and
+    /// later refill (physical gain while the storage rights are full) restores those debits senior tier first, before any goes to the
+    /// uncontracted pool; refill never adds to an account beyond what flood releases took (no free refill of used storage).
+    /// "UncontractedOnly" (option A): only Tier 98/99 are reduced; contracted paper fill is kept.</summary>
+    public string FloodEvacuationMode { get; set; } = "ReverseTierWithRefill";
     public bool IsFloodControlDate(DateOnly date, DateOnly? peakDate = null)
     {
         int cur = date.Month * 100 + date.Day, st = FloodControlStartMonth * 100 + FloodControlStartDay;

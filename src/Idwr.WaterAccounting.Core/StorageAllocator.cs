@@ -243,6 +243,8 @@ public static class StorageAllocator
                 remFill -= fillThisTier;
             }
 
+            if (remFill > 0 && !string.Equals(basin.FloodEvacuationMode, "UncontractedOnly", StringComparison.OrdinalIgnoreCase))
+                remFill = FloodControlAndSpillEngine.RestoreFloodDebits(accounts, remFill);   // option F: refill restores flood debits first
             if (remFill > 0)
             {
                 FloodControlAndSpillEngine.AccrueUncontractedOverflow(accounts, remFill);
@@ -279,7 +281,8 @@ public static class StorageAllocator
 
         double totalContractCap = basin.Reservoirs.Sum(r => r.ContractCapacityAf);
         lastFloodAndSpill = FloodControlAndSpillEngine.ReconcileFloodAndSpill(
-            accounts, curPhysStorageAf, deltaPhysStorageAf, nfResult.PassThroughAtOutletAf, basin.IsFloodControlDate(date, allocationPeakDate), totalContractCap, basin.FloodControlStorageThresholdRatio);
+            accounts, curPhysStorageAf, deltaPhysStorageAf, nfResult.PassThroughAtOutletAf, basin.IsFloodControlDate(date, allocationPeakDate), totalContractCap, basin.FloodControlStorageThresholdRatio,
+            !string.Equals(basin.FloodEvacuationMode, "UncontractedOnly", StringComparison.OrdinalIgnoreCase));
         return extraWwsAccrual;
     }
 

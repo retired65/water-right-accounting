@@ -35,6 +35,25 @@ public static class FloodControlAndSpillEngine
         return remainingFillAf;
     }
 
+    /// <summary>Refill (physical gain not credited to any storage right) first restores flood debits, senior tier first, pro rata within a
+    /// tier, never beyond what flood releases took (no free refill of used storage). Returns what is left for the uncontracted pool.</summary>
+    public static double RestoreFloodDebits(List<SpaceholderAccount> accounts, double refillAf)
+    {
+        foreach (var tierGrp in accounts.Where(a => a.FloodDebitAf > 1e-6).GroupBy(a => a.Tier).OrderBy(g => g.Key))
+        {
+            if (refillAf <= 1e-6) break;
+            double owed = tierGrp.Sum(a => a.FloodDebitAf);
+            double give = Math.Min(owed, refillAf);
+            foreach (var a in tierGrp)
+            {
+                double r = give * a.FloodDebitAf / owed;
+                a.Balance += r; a.FloodDebitAf -= r;
+            }
+            refillAf -= give;
+        }
+        return refillAf;
+    }
+
     /// <summary>
     /// Reconciles paper storage accounts against observed physical storage, evacuating flood-control releases
     /// in strict reverse priority order (Tier 99 Uncontracted -> Tier 98 -> Tier 3 -> Tier 2 -> Tier 1, pro-rata within each tier)
@@ -48,7 +67,8 @@ public static class FloodControlAndSpillEngine
         double outletPassThroughAf,
         bool inFloodControlWindow = true,
         double totalContractCapAf = 0.0,
-        double storageThresholdRatio = 0.65)
+        double storageThresholdRatio = 0.65,
+        bool reverseTierWithRefill = true)
     {
         double outletSpillAf = Math.Max(0.0, outletPassThroughAf);
         double floodReleaseAf = 0.0;
@@ -66,37 +86,46 @@ public static class FloodControlAndSpillEngine
             double remEvac = paperSum - curPhysStorageAf;
             bool isEvacDrop = deltaPhysStorageAf < 0;
 
-            foreach (var tierGrp in accounts.Where(a => a.Balance > 0 && a.Tier >= 98).GroupBy(a => a.Tier).OrderByDescending(g => g.Key))
+            // option F: on a flood-control day the release is today's physical drop; it is taken junior to senior through every tier and
+            // recorded as each account's flood debit. Any other excess of paper over physical (a standing offset settled at the day of
+            // allocation, or non-flood drawdown) takes only the uncontracted pools, as option A.
+            bool floodEvac = reverseTierWithRefill && allowFloodAttribution && isEvacDrop;
+            double floodPart = floodEvac ? Math.Min(remEvac, Math.Max(0.0, -deltaPhysStorageAf)) : 0.0;
+            foreach (var (amount, allTiers) in new[] { (floodPart, true), (remEvac - floodPart, false) })
             {
-                if (remEvac <= 1e-6) break;
-                double grpBal = tierGrp.Sum(a => a.Balance);
-                if (grpBal <= 0) continue;
-
-                double take = Math.Min(grpBal, remEvac);
-                foreach (var a in tierGrp)
-                    a.Balance = Math.Max(0.0, a.Balance - take * (a.Balance / grpBal));
-
-                if (allowFloodAttribution)
+                double left = amount;
+                foreach (var tierGrp in accounts.Where(a => a.Balance > 0 && (allTiers || a.Tier >= 98)).GroupBy(a => a.Tier).OrderByDescending(g => g.Key))
                 {
-                    if (tierGrp.Key == 99)
+                    if (left <= 1e-6) break;
+                    double grpBal = tierGrp.Sum(a => a.Balance);
+                    if (grpBal <= 0) continue;
+                    double take = Math.Min(grpBal, left);
+                    foreach (var a in tierGrp)
                     {
-                        uncontractedEvacAf += take;
-                        floodReleaseAf += take;
+                        double cut = Math.Min(a.Balance, take * (a.Balance / grpBal));
+                        a.Balance -= cut;
+                        if (allTiers && a.Tier < 98) a.FloodDebitAf += cut;
                     }
-                    else if (tierGrp.Key == 98 || isEvacDrop)
+                    if (allowFloodAttribution)
                     {
-                        contractedEvacAf += take;
-                        floodReleaseAf += take;
+                        if (tierGrp.Key == 99) { uncontractedEvacAf += take; floodReleaseAf += take; }
+                        else if (tierGrp.Key == 98 || isEvacDrop) { contractedEvacAf += take; floodReleaseAf += take; }
                     }
+                    left -= take;
                 }
-
-                remEvac -= take;
             }
 
             paperSum = accounts.Sum(a => a.Balance);
         }
 
-        if (curPhysStorageAf > paperSum + 0.01) AccrueUncontractedOverflow(accounts, curPhysStorageAf - paperSum);
+        if (curPhysStorageAf > paperSum + 0.01)
+        {
+            // refill (physical gain not credited to any storage right): first restores flood debits, senior tier first, pro rata within
+            // a tier, never beyond what flood releases took; the rest goes to the uncontracted pool
+            double refill = curPhysStorageAf - paperSum;
+            if (reverseTierWithRefill) refill = RestoreFloodDebits(accounts, refill);
+            if (refill > 0.01) AccrueUncontractedOverflow(accounts, refill);
+        }
 
         return new DailyFloodAndSpillResult(
             Math.Round(outletSpillAf, 2),
