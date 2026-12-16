@@ -1,4 +1,4 @@
-﻿import argparse, csv, datetime, os
+import argparse, csv, datetime, os
 import tkinter as tk
 from tkinter import filedialog
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -11,6 +11,7 @@ p.add_argument("--gis-dir", required=True)
 p.add_argument("--save-png", default="")
 p.add_argument("--start-wy", type=int, default=0)
 p.add_argument("--end-wy", type=int, default=0)
+p.add_argument("--no-gui", action="store_true")
 args = p.parse_args()
 
 mb_csv = os.path.join(args.gis_dir, f"{args.basin}_mass_balance_timeseries.csv")
@@ -38,6 +39,7 @@ if os.path.exists(mb_csv):
             rows.append((d, hw, ng, rf, md, ad, pt, fl, cl, ds_af, obs_err, acc_err))
 
 rows.sort(key=lambda x: x[0])
+raw_rows = list(rows)
 gapped = []
 for idx, r in enumerate(rows):
     if idx > 0 and (r[0] - rows[idx - 1][0]).days > 30:
@@ -63,7 +65,7 @@ for oe, ae in zip(obs_err_l, acc_err_l):
     cum_obs_kaf.append(c1); cum_acc_kaf.append(c2)
 
 wy_map = {}
-for r in rows:
+for r in raw_rows:
     d = r[0]
     wy = d.year + 1 if d.month >= 10 else d.year
     rec = wy_map.setdefault(wy, [0.0]*7)  # in, md, pt, fl, cl, ds, err
@@ -99,6 +101,8 @@ if dates:
     ax2.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=7.5, ncol=3)
 
 if wys:
+    wys = list(range(min(wys), max(wys) + 1))
+    for y in wys: wy_map.setdefault(y, [0.0]*7)
     x = list(range(len(wys)))
     y_in = [wy_map[y][0] for y in wys]
     y_md = [wy_map[y][1] for y in wys]
@@ -130,16 +134,17 @@ fig.tight_layout()
 
 if args.save_png: fig.savefig(args.save_png, dpi=150, bbox_inches="tight")
 
-root = tk.Tk()
-root.title(f"IDWR Basin Mass Balance & Closure Error — {args.basin}")
-root.geometry("1150x860")
-bar = tk.Frame(root, bg="#f1f3f4"); bar.pack(fill=tk.X)
-mean_err = (sum(abs(e) for e in obs_err_l) / len(obs_err_l)) if obs_err_l else 0.0
-tk.Label(bar, text=f"{args.basin} ({f'WY {args.start_wy or min(wys, default=0)}-{args.end_wy or max(wys, default=0)}' if wys else 'No Data'}) Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
-def _save():
-    fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance_closure.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
-    if fp: fig.savefig(fp, dpi=150, bbox_inches="tight")
-tk.Button(bar, text="Save PNG", command=_save, font=("Segoe UI", 9, "bold"), bg="#1a73e8", fg="white", relief=tk.FLAT, padx=10, pady=2).pack(side=tk.RIGHT, padx=10, pady=4)
-canvas = FigureCanvasTkAgg(fig, master=root)
-canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
-root.mainloop()
+if not args.no_gui:
+    root = tk.Tk()
+    root.title(f"IDWR Basin Mass Balance & Closure Error — {args.basin}")
+    root.geometry("1150x860")
+    bar = tk.Frame(root, bg="#f1f3f4"); bar.pack(fill=tk.X)
+    valid_oe = [abs(e) for e in obs_err_l if e == e]; mean_err = (sum(valid_oe) / len(valid_oe)) if valid_oe else 0.0
+    tk.Label(bar, text=f"{args.basin} ({f'WY {args.start_wy or min(wys, default=0)}-{args.end_wy or max(wys, default=0)}' if wys else 'No Data'}) Mass Balance ({len(dates):,} days) | Mean |Daily Residual|: {mean_err:,.1f} AF/d | Net Cumulative Residual: {c1:,.1f} kAF", font=("Segoe UI", 10, "bold"), bg="#f1f3f4", padx=10, pady=4).pack(side=tk.LEFT)
+    def _save():
+        fp = filedialog.asksaveasfilename(parent=root, title="Save Mass Balance PNG", initialdir=args.gis_dir, initialfile=f"{args.basin}_mass_balance_closure.png", defaultextension=".png", filetypes=[("PNG", "*.png")])
+        if fp: fig.savefig(fp, dpi=150, bbox_inches="tight")
+    tk.Button(bar, text="Save PNG", command=_save, font=("Segoe UI", 9, "bold"), bg="#1a73e8", fg="white", relief=tk.FLAT, padx=10, pady=2).pack(side=tk.RIGHT, padx=10, pady=4)
+    canvas = FigureCanvasTkAgg(fig, master=root)
+    canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+    root.mainloop()

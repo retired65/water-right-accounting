@@ -26,3 +26,8 @@ basins/reports/*.RPT
 # ...but track the network the model reads (Tool #1 exports it from the ArcGIS gdb), so each run's network is on record
 !basins/gis_export/*_nodes.csv
 !basins/gis_export/*_edges.csv
+
+# per-run comparison outputs (overwritten by every model run) and editor/backup copies
+basins/reports/*_rpt_*_compare.csv
+basins/reports/*_instream.csv
+*.bak

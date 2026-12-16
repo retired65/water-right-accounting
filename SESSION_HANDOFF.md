@@ -1,67 +1,67 @@
-# Session Handoff — IDWR Water Accounting (ArcGIS Pro & .NET CLI)
-**Date:** December 11, 2026
-**Active Test Basins:** Upper Snake (`snake_wd01` / `D:\Data\SnakeRiver`) & Boise River (`boise_wd63` / `D:\WRA\c4Basins\gis\Boise.gdb` / `D:\Data\BoiseRiver`)
-**Repository Root:** `C:\Users\gdnewton\Downloads\IdwrWaterAccounting`
+﻿# IDWR Water Accounting Engine — Session Handoff
 
-## 1. Completed & Verified Changes
-- **`src\Idwr.WaterAccounting.Core\UnifiedAccountingEngine.cs`:**
-  - Added `Action<DailyLedgerEntry>? onDaySolved = null` callback parameter to `RunYear(...)` and invoked it on every simulated day inside the daily accounting loop.
-- **`src\Idwr.WaterAccounting.Cli\Program.cs` (Rebuilt Release CLI):**
-  - Wired `onDaySolved` to stream `station_timeseries.csv` and `storage_timeseries.csv` incrementally (`FileShare.ReadWrite`, `AutoFlush = true`) as each simulation day solves.
-  - Added `--watch-only` and `--watch-nodes <ids>` so live-plot runs stream only selected nodes (~1 row/day/node instead of 180+ MB full-basin exports) and emit `0.0` placeholder rows on non-irrigation days for strict 1-to-1 daily date alignment across diversions, gages, and reservoirs.
-  - Added `--start-year <YYYY>` and `--end-year <YYYY>` range parameters alongside `--year <YYYY>`.
-- **`basins\live_node_chart.py` (Detached Multi-Panel Live Daily Chart Watcher):**
-  - Built a standalone Tkinter + Matplotlib (`FigureCanvasTkAgg`) detached GUI window launched automatically by **Tool #1** whenever one or more `AccountingNodes` features are selected on the map.
-  - Supports multi-node stacked subplots (`sharex=True`) with date-locked progression (`cutoff_date`) across:
-    - **Reservoirs (`NodeSubtype = 2`):** Dual-axis `Physical Storage (AF)` + `Flood Release (AF/day)` from `storage_timeseries.csv`.
-    - **Stream Gages (`NodeSubtype = 6`):** `Streamflow (AF/day)` with automatic `NodeId` and `StationOrGageId` resolution (including `WRA_10990` -> `GAGE_13077000`).
-    - **Diversions (`NodeSubtype = 3`):** `Natural Flow + Storage Draw (AF)`, `Natural Flow Alloc (AF)`, and `Measured Diversion (AF)`.
-  - Snaps immediately to completion when Tool #1 finishes (`done_flag`).
-- **`basins\IdwrWaterAccounting.pyt`:**
-  - **Tool #1 (`SyncAndRunWaterAccounting`):**
-    - Auto-adds and populates `ChartDate` (`DATE`) when truncating/inserting into pre-existing basin geodatabases (e.g., `UpperSnake.gdb`).
-    - Added **Live Plot Only (Plot Selected Nodes On-the-Fly Without Saving .gdb Tables)** checkbox (`True` by default, positioned at parameter index 3) for instant on-the-fly plotting without `.gdb` table writes.
-    - Replaced single `Water Year` dropdown with **Start Water Year** and **End Water Year** dropdowns (`ALL` or valid archive years).
-    - Updated `snake_wd01` default data folder to `D:\Data\SnakeRiver`.
-    - Added `subprocess.Popen` + `arcpy.env.isCancelled` checks in both the `.NET` runner loop and the `.gdb` `InsertCursor` loop for instant cancellation.
-  - **Tool #8 (`FilterChartToSelectedNode`):**
-    - Updated PNG renderer to generate multi-panel `sharex=True` subplots when multiple nodes are selected, supporting Reservoirs (`StorageDaily_*`), Stream Gages, and Diversions (`StationDaily_*`) with `ChartDate`/`SimDate` fallback.
-  - **Upper Snake Geodatabase Fix:** Updated `WRA_10990` (*At Neeley*) `StationOrGageId` to `13077000`.
-
-## 2. Planned Next Session Tasks
-- Update **Tool #8** (`FilterChartToSelectedNode`) `StationDaily_*` definition query / lookup so `WRA_10990` also resolves `GAGE_13077000` in native ArcGIS Pro table charts and multi-panel PNGs.
-- Optional: Add **Edge Reach (`AccountingReaches` / `EdgeDaily_*`)** selection support to the multi-panel live chart watcher and a **Save PNG** button on the Tkinter toolbar.
-
-## Missing Archive Years by Basin (`.HST` & `.RTS` Audit ? 2026-12-11)
-
-| Basin | Folder | Span Checked | Missing `.HST` Years (Flow/Diversion Data) | Missing `.RTS` Years (Using Nearest Fallback) |
-| :--- | :--- | :---: | :--- | :--- |
-| **Boise River (WD63)** (`boise_wd63`) | `D:\Data\BoiseRiver` | 1986-2011 | 1996, 1997, 1998 | 1986, 1987, 1988, 1996, 1997, 1998 |
-| **Upper Snake River (WD01)** (`snake_wd01`) | `D:\Data\SnakeRiver` | 1998-2014 | 2012, 2013 | 1999, 2012, 2013 |
-| **Big Lost River (WD34)** (`biglost_wd34`) | `D:\Data\BigLostRiver` | 1993-2005 | None | 1997, 1999, 2000 |
-| **Payette River (WD65)** (`payette_wd65`) | `D:\Data\PayetteRiver` | 1985-2011 | 1986, 1987, 1988, 1989, 1990, 1991, 1993 | 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1996, 1997, 1998, 2000, 2011 |
-| **Bear River (WD11)** (`bear_wd11`) | `D:\Data\BearRiver` | 1977-2011 | 1978, 1980, 1982, 1983, 1984, 2011 | 1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004 |
+## 1. Current Baseline & Pipeline Status
+- **Repository:** `C:\Users\gdnewton\Downloads\IdwrWaterAccounting`
+- **Legacy Archive Data:** `D:\Data` (`BoiseRiver`, `SnakeRiver`, `PayetteRiver`, `BearRiver`, `BigLostRiver`)
+- **Mass-Balance Closure:** All 5 basins (`snake_wd01`, `boise_wd63`, `payette_wd65`, `bear_wd11`, `biglost_wd34`) solve with `0.00 AF` daily accounting residual and sync to `basins\IdwrWaterAccounting.gdb` (21,370,628 total rows).
+- **System-Wide Storage Accuracy:** Ending physical storage matches legacy Fortran `.RPT` closely (within `-0.14%` in Boise WY 2005 and `-0.0003%` in WY 2025).
 
 ---
 
-## Session Update ? Late Evening (2026-12-11)
+## 2. Key Legacy Fortran Findings (`BOIWRA.FOR`, `BOISTO.FOR`, `BOIA2005WRA.IND`, `BOIA2005.DPL`)
+Auditing the legacy Fortran source code and data files in `D:\Data\BoiseRiver\2005\` resolved several structural mismatches:
 
-### Completed Features & Fixes
-- **Live Reach Plotting (`WRA_E_*`) & Deduplication:** Populated GIS `EdgeId`s in `RiverNetwork.LoadFromGisCsvs`, routed mainstem natural flow across `primaryOutEdge` in `WaterRightAllocator.cs`, added reach edge streaming to `basins/live_node_chart.py` and Tool #8 (`FilterChartToSelectedNode`), and deduplicated same-date gage points.
-- **Toolbar `Save PNG` & Water-Year Range Filter:** Added **Save PNG** buttons to `live_node_chart.py` and `mass_balance_chart.py`, plus optional **Start Water Year** / **End Water Year** range filter parameters (`--start-wy`, `--end-wy`) to **Tool #9 (`PlotBasinMassBalance`)** and `NaN` line breaks across multi-year archive gaps.
-- **Multi-Basin Mass Balance Closure & Legacy Archive Parsing:**
-  - Fixed basin-boundary mass balance closure (`ObservedResidualAf` = `0.0` across multi-headwater and un-gaged outlet basins) and reservoir storage accrual accounting (`AccountingResidualAf`) in `UnifiedAccountingEngine.cs`.
-  - Added OpenVMS variable-length `.RTS;1` record splitting and 2-space column alignment in `LegacyFortranParser.ParseRts` (`1986?1995` Boise `NF_Div` restored to ~1.5?1.7M AF/yr).
-  - Updated `LegacyBasinBuilder.EnumerateLegacyFiles` to prefer root-level full-basin files over sub-basin folders (`ABVRES/` / `BLWRES/` in Big Lost, `SherylFiles/` in Payette).
-  - Added root-level `BARyy.HST` discovery in `UnifiedAccountingEngine.FindAnyExtForYear` for Bear River (`1977?2004`).
-  - Fixed multi-outlet canal tail double-counting and un-gaged intermediate reach deduplication in `WaterRightAllocator.cs` for Payette (`payette_wd65`).
+1. **`.STOCRY` Fixed-Width Column Layout (`BOISTO.FOR` line 45):**
+   - Uses `FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1)`.
+   - Columns 48–53 (`2F3.1`, Anderson Ranch & Lucky Peak Last Fill carryover) print `0.00.0` with no whitespace, causing whitespace-delimited regexes to fail silently and skip Tier 2/3/5 carryover initialization.
+2. **Transfers & Rental Pool (`STORPT` Table 4):**
+   - Leased/transferred water (e.g., `RIDENBAUGH` `+44,156.0 AF`, `ENDANGERED SPECIES` `99999200` `+41,299.0 AF`, `BOISE R WATER BANK` `99999950` `+70.0 AF`) regularly exceeds base `ContractSpace` (or targets `0.0 AF` contract pool accounts) and is applied at peak irrigation season (`June 1`).
+3. **Instream / Minimum Streamflow Rights & Releases (`BOIWRA.FOR`, `BOIA2005.DPL`):**
+   - `13201990` (`F&G INSTREAM`, `80 cfs` target) and `13201991` (`USBR INSTREAM`, `160 cfs` target) have `JC = -2` in `BOIA2005.DPL;22` (and `JR = 0` in `.RTS`). They are **not physical canal diversions** and must never be recorded as diversions in `StationDaily_*`.
+   - They draw from **natural flow first** (`WaterRightAllocator`), protecting natural flow upstream/at the instream reach (`r <= insReach`) while leaving it available to downstream reaches (`r > insReach`). Only the **unmet natural-flow shortfall** (`Math.Max(0, targetAf - instreamNatFlowSatisfiedAf)`) is deducted from their storage accounts (`1,269.4 AF` and `2,538.9 AF` in WY 2005; `0.0 AF` in wet years).
+   - `99999200` (`ENDANGERED SPECIES`) and `99999950` (`BOISE R WATER BANK`) are non-diversion pool accounts that release their leased balance over summer (`0.0 AF` ending Oct 31).
+4. **Lumped Reach Boundaries & Reservoirs (`BOIA2005WRA.IND`, `BOIA2005.DPL`):**
+   - Legacy Fortran models are **lumped reach models** bounded only by measured `.HST` `F`-gages. Un-gaged intermediate nodes (`13203600`, `13205642`, `13210829`) and return drains (`13210810..13212890`) had previously been chained as mainstem reaches, creating phantom natural gain.
+   - `13203000` (`NEW YORK`) and `13202995` (`PENITENTIARY`) divert **above** `13202000` (`Boise River near Boise`, Reach 3), and the 4th reservoir is `13203550` (`DIVERSION_DAM_HUBBARD`).
+   - Reservoir storage right caps in `BOIWRA.FOR` are `DATA RST/260624.,11600.,413770.4,228169.0,36259.6,36201.0/` (`jr = 1..6`).
+5. **Sliding-Scale Multi-Pass Resets (`BOIWRA.FOR` lines 1529–1536):**
+   - Stewart (`1864–1906`) and Bryan (`1907–1929`) decrees run in 3 passes separated by priority date resets (`1864-06-01`, `1894-07-02`, `1911-01-13`). Because modelers occasionally entered non-standard ratios across years (e.g., `.65 / .15 / .25`), pass order must be preserved directly from `.RTS` file resets rather than assuming exact `60/15/25` sums.
 
-### Missing Archive Years by Basin (`.HST` & `.RTS` Audit ? 2026-12-11)
+---
 
-| Basin | Folder | Span Checked | Missing `.HST` Years (Flow/Diversion Data) | Missing `.RTS` Years (Using Nearest Fallback) |
-| :--- | :--- | :---: | :--- | :--- |
-| **Boise River (WD63)** (`boise_wd63`) | `D:\Data\BoiseRiver` | 1986-2011 | 1996, 1997, 1998 | 1986, 1987, 1988, 1996, 1997, 1998 |
-| **Upper Snake River (WD01)** (`snake_wd01`) | `D:\Data\SnakeRiver` | 1998-2014 | 2012, 2013 | 1999, 2012, 2013 |
-| **Big Lost River (WD34)** (`biglost_wd34`) | `D:\Data\BigLostRiver` | 1993-2005 | None | 1997, 1999, 2000 |
-| **Payette River (WD65)** (`payette_wd65`) | `D:\Data\PayetteRiver` | 1985-2011 | 1986, 1987, 1988, 1989, 1990, 1991, 1993 | 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1996, 1997, 1998, 2000, 2011 |
-| **Bear River (WD11)** (`bear_wd11`) | `D:\Data\BearRiver` | 1977-2011 | 1978, 1980, 1982, 1983, 1984, 2011 | 1977, 1978, 1979, 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004 |
+## 3. Code Changes Completed in This Session
+- **`src\Idwr.WaterAccounting.Core\StorageHistoryTracker.cs`:**
+  - Removed `ContractSpace` cap on positive `StorageTransfer` deltas.
+  - Auto-created `0.0 AF` contract pool accounts (`99999200`, `99999950`) on positive transfers and added seasonal release events so they draw down to `0.0 AF` by Oct 31.
+  - Scheduled `STORPT` Table 4 transfers/rental pool events on `June 1` of each water year.
+  - Regenerated `basins\boise_wd63\boise_wd63_storage_changes.json` (`2,284` events).
+- **`src\Idwr.WaterAccounting.Core\LegacySpaceholderLoader.cs`:**
+  - Implemented fixed-width `FORMAT(I8,1X,A18,F5.1,2F8.1,2F3.1,2F10.1)` parsing for `.STOCRY` plus `STORPT` Table 3 carryover fallback.
+- **`src\Idwr.WaterAccounting.Core\FloodControlAndSpillEngine.cs`:**
+  - Restricted reverse-tier flood evacuation to `Tier >= 98` (protecting Tier 1–5 contracted spaceholders during non-flood drawdown) and removed daily multiplicative `curPhysStorageAf / paperSum` scaling on contracted accounts.
+- **`src\Idwr.WaterAccounting.Core\LegacyStorptValidator.cs` & `Program.cs`:**
+  - Wired `--storage-changes`, `ReconciliationMode.StorageReport`, and per-year `ImportContractSpaceFromStorpt` into `--verify-storpt`.
+- **`src\Idwr.WaterAccounting.Core\LegacyFortranParser.cs`, `StorageAllocator.cs`, `ReachGainCalculator.cs`, `WaterRightAllocator.cs`, `SlidingScaleWaterRightSplitter.cs`:**
+  - Updated storage right caps to `RST = [260624.0, 11600.0, 413770.4, 228169.0, 36259.6, 36201.0]` (`jr = 1..6`).
+  - Added `TributaryInflowStns` summation in `ParseHst` and signed reach gain accumulation (`Math.Max(0.0, cumNat + reachGains[r])`).
+  - Separated `13201990` and `13201991` into `INSTREAM_{stn}` targets (excluded from canal `MeasuredDiversionsAf`), marked them `IsInstreamFlowRight = true`, protected upstream natural flow (`r <= insReach`), and deducted only unmet natural-flow shortfalls from storage.
+  - Preserved `.RTS` pass resets (`GetPassAdjustedDate`) without double-splitting pre-split `.RTS` files.
+- **`basins\boise_wd63\basin.json`:**
+  - Imported real 5-tier contract space (`986,624.0 AF`), added `BOISTO.FOR` station rollups (`13210005 -> 13209480`, Eagle Island canals -> `99999100`), collapsed un-gaged reaches, moved `13203000`/`13202995` to Reach 3 (above `13202000`), and set `13203550` as the 4th reservoir.
+
+---
+
+## 4. Next Steps to Resume
+1. **Run & Inspect WY 2005 Verification for Latest Instream Patch:**
+   ```powershell
+   dotnet run --project src\Idwr.WaterAccounting.Cli -c Release -- --basin boise_wd63 --dir D:\Data\BoiseRiver --verify-storpt --year 2005
+   ```
+   Confirm `13201990 F&G INSTREAM` (`~47,744.5 AF`) and `13201991 USBR INSTREAM` (`~93,995.8 AF`) draw natural flow first and deduct only their unmet seasonal shortfall.
+2. **Close Remaining Boise WY 2005 Account Variances:**
+   - Ensure `Tier 5` (`36,201.0 AF` Lucky Peak Last Fill for `13201991 USBR INSTREAM`) fills when `Tier 4` (Anderson Last Fill) does not fill.
+   - Apply `BOISTO.FOR` operational conveyance/evap shrinkage (`0.96433` on non-instream/non-power irrigation accounts) and reconcile `NEW YORK` (`116,798.9 AF`) and `RIDENBAUGH` (`0.2 AF`) against `BOIA2005.RPT;1`.
+3. **Audit Other 4 Basins (`SnakeRiver`, `PayetteRiver`, `BearRiver`, `BigLostRiver`):**
+   - Cross-check legacy `.FOR` (`SNKWRA*.FOR`, `PAYWRA*.FOR`, `BARWRA4.FOR`, `BL*.FOR`) and `.WRA.IND`/`.DPL` files to ensure lumped gaged reach boundaries, fixed-width `.STOCRY`/`.RTS` formats, and `basin.json` contract spaces are aligned across all basins.
+4. **Validate Individual Diversion Timeseries & Sync `.gdb`:**
+   - Add a legacy `.RPT` diversion validator (`CFS DIVN / CFS NAT / CFS STOR / AF USED`) against `StationDaily_*` exports.
+   - Export `--storage-changes` for all 5 basins, wire `--storage-changes` into `scripts\update_all_basins.ps1`, and re-run the full pipeline (ensure ArcGIS Pro is closed so `IdwrWaterAccounting.gdb` is unlocked).

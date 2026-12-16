@@ -379,7 +379,7 @@
       </data>
     </node>
     <node id="DIV_10044800">
-      <data key="d_label">USER_10044800 (10044800)</data>
+      <data key="d_label">Pugmire Canal (10044800)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">3</data>
       <data key="d_id">10044800</data>
@@ -392,7 +392,7 @@
           <y:Geometry height="18.0" width="18.0" x="1082.07" y="878.53"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10044800 (10044800)</y:NodeLabel>
+          <y:NodeLabel visible="false">Pugmire Canal (10044800)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -493,7 +493,7 @@
       </data>
     </node>
     <node id="DIV_10047305">
-      <data key="d_label">USER_10047305 (10047305)</data>
+      <data key="d_label">B Rowser (10047305)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">5</data>
       <data key="d_id">10047305</data>
@@ -506,7 +506,7 @@
           <y:Geometry height="18.0" width="18.0" x="1060.24" y="841.95"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10047305 (10047305)</y:NodeLabel>
+          <y:NodeLabel visible="false">B Rowser (10047305)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -588,7 +588,7 @@
       </data>
     </node>
     <node id="DIV_10067725">
-      <data key="d_label">USER_10067725 (10067725)</data>
+      <data key="d_label">L Stevens Pump (10067725)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10067725</data>
@@ -601,13 +601,13 @@
           <y:Geometry height="18.0" width="18.0" x="1006.58" y="795.61"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10067725 (10067725)</y:NodeLabel>
+          <y:NodeLabel visible="false">L Stevens Pump (10067725)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
     <node id="DIV_10067831">
-      <data key="d_label">USER_10067831 (10067831)</data>
+      <data key="d_label">Charles Kunz (10067831)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10067831</data>
@@ -620,13 +620,13 @@
           <y:Geometry height="18.0" width="18.0" x="1114.88" y="907.27"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10067831 (10067831)</y:NodeLabel>
+          <y:NodeLabel visible="false">Charles Kunz (10067831)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
     <node id="DIV_10067834">
-      <data key="d_label">USER_10067834 (10067834)</data>
+      <data key="d_label">S &amp; R Kunz (10067834)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10067834</data>
@@ -639,7 +639,7 @@
           <y:Geometry height="18.0" width="18.0" x="1014.02" y="808.10"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10067834 (10067834)</y:NodeLabel>
+          <y:NodeLabel visible="false">S &amp; R Kunz (10067834)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -683,7 +683,7 @@
       </data>
     </node>
     <node id="DIV_10067870">
-      <data key="d_label">USER_10067870 (10067870)</data>
+      <data key="d_label">Paul Kunz # 1 (10067870)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10067870</data>
@@ -696,13 +696,13 @@
           <y:Geometry height="18.0" width="18.0" x="1154.61" y="941.57"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10067870 (10067870)</y:NodeLabel>
+          <y:NodeLabel visible="false">Paul Kunz # 1 (10067870)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
     <node id="DIV_10067874">
-      <data key="d_label">USER_10067874 (10067874)</data>
+      <data key="d_label">Paul Kunz # 2 (10067874)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10067874</data>
@@ -715,7 +715,7 @@
           <y:Geometry height="18.0" width="18.0" x="1175.33" y="957.89"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10067874 (10067874)</y:NodeLabel>
+          <y:NodeLabel visible="false">Paul Kunz # 2 (10067874)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -778,7 +778,7 @@
       </data>
     </node>
     <node id="DIV_10068210">
-      <data key="d_label">USER_10068210 (10068210)</data>
+      <data key="d_label">Alan Phelps (10068210)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">6</data>
       <data key="d_id">10068210</data>
@@ -791,7 +791,7 @@
           <y:Geometry height="18.0" width="18.0" x="891.31" y="531.27"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10068210 (10068210)</y:NodeLabel>
+          <y:NodeLabel visible="false">Alan Phelps (10068210)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1063,7 +1063,7 @@
       </data>
     </node>
     <node id="DIV_10079800">
-      <data key="d_label">USER_10079800 (10079800)</data>
+      <data key="d_label">Bench &apos;B&apos; Canal (10079800)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">10</data>
       <data key="d_id">10079800</data>
@@ -1076,7 +1076,7 @@
           <y:Geometry height="18.0" width="18.0" x="349.49" y="379.94"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10079800 (10079800)</y:NodeLabel>
+          <y:NodeLabel visible="false">Bench &apos;B&apos; Canal (10079800)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1329,7 +1329,7 @@
       </data>
     </node>
     <node id="DIV_10083505">
-      <data key="d_label">USER_10083505 (10083505)</data>
+      <data key="d_label">L Fox (R Panter) (10083505)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">12</data>
       <data key="d_id">10083505</data>
@@ -1342,7 +1342,7 @@
           <y:Geometry height="18.0" width="18.0" x="358.41" y="886.77"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10083505 (10083505)</y:NodeLabel>
+          <y:NodeLabel visible="false">L Fox (R Panter) (10083505)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1557,7 +1557,7 @@
       </data>
     </node>
     <node id="DIV_10089970">
-      <data key="d_label">USER_10089970 (10089970)</data>
+      <data key="d_label">T Luchia (10089970)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">13</data>
       <data key="d_id">10089970</data>
@@ -1570,7 +1570,7 @@
           <y:Geometry height="18.0" width="18.0" x="249.76" y="1183.62"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10089970 (10089970)</y:NodeLabel>
+          <y:NodeLabel visible="false">T Luchia (10089970)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1633,7 +1633,7 @@
       </data>
     </node>
     <node id="DIV_10091110">
-      <data key="d_label">USER_10091110 (10091110)</data>
+      <data key="d_label">B Johnson Pump (10091110)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">14</data>
       <data key="d_id">10091110</data>
@@ -1646,7 +1646,7 @@
           <y:Geometry height="18.0" width="18.0" x="114.60" y="1231.58"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10091110 (10091110)</y:NodeLabel>
+          <y:NodeLabel visible="false">B Johnson Pump (10091110)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1690,7 +1690,7 @@
       </data>
     </node>
     <node id="DIV_10091460">
-      <data key="d_label">USER_10091460 (10091460)</data>
+      <data key="d_label">Bear Grove Llc (10091460)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">14</data>
       <data key="d_id">10091460</data>
@@ -1703,7 +1703,7 @@
           <y:Geometry height="18.0" width="18.0" x="123.83" y="1456.45"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10091460 (10091460)</y:NodeLabel>
+          <y:NodeLabel visible="false">Bear Grove Llc (10091460)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1747,7 +1747,7 @@
       </data>
     </node>
     <node id="DIV_10091503">
-      <data key="d_label">USER_10091503 (10091503)</data>
+      <data key="d_label">Inglet/Lamont Pump (10091503)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">14</data>
       <data key="d_id">10091503</data>
@@ -1760,13 +1760,13 @@
           <y:Geometry height="18.0" width="18.0" x="109.96" y="1482.14"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10091503 (10091503)</y:NodeLabel>
+          <y:NodeLabel visible="false">Inglet/Lamont Pump (10091503)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
     <node id="DIV_10091563">
-      <data key="d_label">USER_10091563 (10091563)</data>
+      <data key="d_label">Alex Inglet (10091563)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">14</data>
       <data key="d_id">10091563</data>
@@ -1779,7 +1779,7 @@
           <y:Geometry height="18.0" width="18.0" x="121.57" y="1501.07"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10091563 (10091563)</y:NodeLabel>
+          <y:NodeLabel visible="false">Alex Inglet (10091563)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -1842,7 +1842,7 @@
       </data>
     </node>
     <node id="DIV_10092755">
-      <data key="d_label">USER_10092755 (10092755)</data>
+      <data key="d_label">C Whitney (10092755)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">15</data>
       <data key="d_id">10092755</data>
@@ -1855,7 +1855,7 @@
           <y:Geometry height="18.0" width="18.0" x="496.04" y="1256.50"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10092755 (10092755)</y:NodeLabel>
+          <y:NodeLabel visible="false">C Whitney (10092755)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
@@ -3761,7 +3761,7 @@
       </data>
     </node>
     <node id="DIV_10117001">
-      <data key="d_label">USER_10117001 (10117001)</data>
+      <data key="d_label">East Wheelon Canal (10117001)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">15</data>
       <data key="d_id">10117001</data>
@@ -3774,13 +3774,13 @@
           <y:Geometry height="18.0" width="18.0" x="1530.73" y="2201.71"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10117001 (10117001)</y:NodeLabel>
+          <y:NodeLabel visible="false">East Wheelon Canal (10117001)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
     </node>
     <node id="DIV_10117002">
-      <data key="d_label">USER_10117002 (10117002)</data>
+      <data key="d_label">West Wheelon Canal (10117002)</data>
       <data key="d_type">DiversionNode</data>
       <data key="d_reach">15</data>
       <data key="d_id">10117002</data>
@@ -3793,7 +3793,7 @@
           <y:Geometry height="18.0" width="18.0" x="1540.73" y="2211.71"/>
           <y:Fill color="#F5A623" transparent="false"/>
           <y:BorderStyle color="#000000" type="line" width="1.0"/>
-          <y:NodeLabel visible="false">USER_10117002 (10117002)</y:NodeLabel>
+          <y:NodeLabel visible="false">West Wheelon Canal (10117002)</y:NodeLabel>
           <y:Shape type="ellipse"/>
         </y:ShapeNode>
       </data>
