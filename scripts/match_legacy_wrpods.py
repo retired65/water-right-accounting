@@ -46,9 +46,21 @@ for mem in grp.values():
 for a_, b_ in bj.get("CanalRollups", {}).items(): partners[str(a_)].add(str(b_)); partners[str(b_)].add(str(a_))
 def expand(st): return set(st) | {p for s_ in st for p in partners.get(s_, ())}
 
+pod_by_pri = collections.defaultdict(list)   # priority -> [(wr, rate, [xy...])]
+_tmp = collections.defaultdict(lambda: [0.0, set(), ""])
+for r in csv.DictReader(open(sys.argv[sys.argv.index("--pods") + 1] if "--pods" in sys.argv else r"C:/Users/gdnewton/Downloads/WaterRightPods.csv", encoding="utf-8-sig")):
+    if r["WaterDistrictNumber"].strip() != "01" or "GROUND" in (r["Source"] or "").upper(): continue
+    m = re.match(r"(\d{4})/(\d{2})/(\d{2})", r["PriorityDate"] or "")
+    if not m: continue
+    k = re.sub(r"\s+", "", r["WaterRightNumber"]).upper(); t = _tmp[k]
+    t[2] = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    try: t[0] = float(r["OverallMaxDiversionRate"] or 0); t[1].add((float(r["X"]), float(r["Y"])))
+    except ValueError: pass
+for k, (rt, xys, pr) in _tmp.items(): pod_by_pri[pr].append((k, rt, list(xys)))
+rowxy = collections.defaultdict(list)
 rows = collections.defaultdict(list)
 for oid, wid, did, rate, xy in arcpy.da.SearchCursor(FC, ["OBJECTID", "WaterRightID", "DiversionID", "RateLimit", "SHAPE@XY"]):
-    n, d = near(*xy); rows[wid].append((oid, did, rate or 0.0, n[1], n[0], d))
+    n, d = near(*xy); rows[wid].append((oid, did, rate or 0.0, n[1], n[0], d)); rowxy[wid].append(xy)
 
 def eq(a, b): return abs(a - b) <= max(0.005, 0.002 * max(a, b))
 result = {}
@@ -72,8 +84,25 @@ for wid, rs in rows.items():
     elif ws: result[wid] = ("; ".join(w[0] for w in ws), pr, sum(w[1] for w in ws), how + "; IDWR rights at station+priority (rate differs)")
     else:
         alt = [w for w in by_pri.get(pr, []) if eq(w[1], rate)]
-        result[wid] = ((alt[0][0], pr, alt[0][1], how + "; IDWR same priority and rate, other station") if len(alt) == 1
-                       else ("", pr, 0.0, how + "; no IDWR right at station+priority"))
+        part = [w for w in by_pri.get(pr, []) if set(w[2].split(";")) & expand({st} | stns)]
+        nearp = [w for w in pod_by_pri.get(pr, []) if any(math.dist(xy, q) <= 1500 for q in rowxy[wid] for xy in w[2])]
+        if len(alt) == 1: result[wid] = (alt[0][0], pr, alt[0][1], how + "; IDWR same priority and rate, other station")
+        elif part: result[wid] = ("; ".join(w[0] for w in part), pr, sum(w[1] for w in part), how + "; IDWR same priority at a partner station")
+        elif nearp:
+            ex = [w for w in nearp if eq(w[1], rate)]
+            pick = ex[:1] or nearp
+            result[wid] = ("; ".join(w[0] for w in pick), pr, sum(w[1] for w in pick), how + "; IDWR same priority, POD within 1.5 km" + (" and rate equal" if ex else ""))
+        else: result[wid] = ("", pr, 0.0, how + "; no IDWR right at station+priority")
+
+# last resort for rights still without a number: an IDWR right of equal rate with a POD within 1.5 km of a row (any priority)
+allpods = [w for lst in pod_by_pri.values() for w in lst]
+for wid, rs in rows.items():
+    if result[wid][0]: continue
+    rate = max(r[2] for r in rs)
+    if rate <= 0: continue
+    hit = [(w, pr) for pr, lst in pod_by_pri.items() for w in lst if eq(w[1], rate) and any(math.dist(xy, q) <= 1500 for q in rowxy[wid] for xy in w[2])]
+    if len(hit) == 1: result[wid] = (hit[0][0][0], hit[0][1], hit[0][0][1], (result[wid][3] + "; " if result[wid][3] != "unmatched" else "") + "IDWR equal rate, POD within 1.5 km")
+    elif len(hit) > 1: result[wid] = ("; ".join(h[0][0] for h in hit), "", 0.0, f"AMBIGUOUS: {len(hit)} IDWR rights of equal rate with a POD within 1.5 km")
 
 out = os.path.join(LED, "legacy_wrpods_match.csv")
 with open(out, "w", newline="", encoding="utf-8") as f:

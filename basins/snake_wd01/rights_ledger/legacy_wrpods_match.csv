@@ -3,7 +3,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1774,1,15223,260.0,DIV_15223,15223,0,,,0.000,unmatched
 1364,2,9638,41.567,DIV_13038025,13038025,0,1-35AC,1885-06-01,41.567,rate at own station; IDWR rate equal
 560,3,14047,1.53,DIV_13038065,13038065,0,1-10017,1916-01-22,1.530,rate at own station; IDWR rate equal
-110,4,9649,0.19,DIV_13038387,13038387,0,,1900-04-30,0.000,rate at own station; no IDWR right at station+priority
+110,4,9649,0.19,DIV_13038387,13038387,0,1-10028,1900-04-30,2.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 944,5,9834,5.3,WRA_9834,13037855,0,1-10026,1902-05-01,5.300,rate at own station; IDWR rate equal
 673,6,9834,2.1,WRA_9834,13037855,0,1-10027,1945-04-19,2.100,rate at own station; IDWR rate equal
 674,6,9835,2.1,WRA_9835,13037860,0,1-10027,1945-04-19,2.100,rate at own station; IDWR rate equal
@@ -12,16 +12,16 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 949,8,9834,5.39,WRA_9834,13037855,0,1-10520,1939-04-01,5.390,rate at own station; IDWR rate equal
 950,8,9835,5.39,WRA_9835,13037860,0,1-10520,1939-04-01,5.390,rate at own station; IDWR rate equal
 951,8,9836,5.39,WRA_9836,13037880,0,1-10520,1939-04-01,5.390,rate at own station; IDWR rate equal
-947,9,9700,5.333,DIV_13057125,13057125,0,,1889-06-01,0.000,rate unique in legacy files; no IDWR right at station+priority
+947,9,9700,5.333,DIV_13057125,13057125,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate unique in legacy files; IDWR same priority at a partner station
 434,11,9823,0.99,WRA_9823,13033643,0,1-10602,1885-06-01,0.990,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 7,12,9823,0.01,WRA_9823,13033643,0,1-10602,1885-06-01,0.990,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
 435,13,9823,0.99,WRA_9823,13033643,0,1-10602,1885-06-01,0.990,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 8,14,9823,0.01,WRA_9823,13033643,0,1-10602,1885-06-01,0.990,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
-702,15,14253,2.39,DIV_13057135,13057135,0,,1889-07-10,0.000,rate at own station; no IDWR right at station+priority
+702,15,14253,2.39,DIV_13057135,13057135,0,1-10069; 1-10162; 1-10705; 1-1A; 1-1R; 1-1S,1889-07-10,19.200,rate at own station; IDWR same priority at a partner station
 429,16,9814,0.92,WRA_9814,13055195,0,22-12528,1903-12-01,0.920,rate at own station; IDWR rate equal
 736,17,9705,2.6,DIV_13057250,13057250,0,1-1R,1889-07-10,2.600,"rate at own station; IDWR same priority and rate, other station"
 743,17,14253,2.6,DIV_13057135,13057135,0,1-1R,1889-07-10,2.600,"rate at own station; IDWR same priority and rate, other station"
-1675,18,14058,1510.0,WRA_14058,13081400,0,,,0.000,unmatched
+1675,18,14058,1510.0,WRA_14058,13081400,0,1-4025,1942-05-07,1510.000,"IDWR equal rate, POD within 1.5 km"
 323,19,10392,0.67,DIV_13085400,13085400,0,1-7127,1996-02-02,0.670,rate at own station; IDWR rate equal
 346,20,9832,0.76,WRA_9832,13037510,0,23-9B,,0.760,IDWR rate at row station (no legacy line)
 518,21,14096,1.2,WRA_14096,13032520,0,23-59,1890-05-01,1.200,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
@@ -137,42 +137,42 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 759,117,9903,2.8,DIV_13057116,13057116,0,1-36K,1890-10-16,2.800,rate at own station; IDWR rate equal
 557,121,9705,1.5,DIV_13057250,13057250,0,1-10131,1886-06-01,1.500,"rate at own station; IDWR same priority and rate, other station"
 564,122,9705,1.56,DIV_13057250,13057250,0,1-10246,1885-06-01,1.560,"rate at own station; IDWR same priority and rate, other station"
-136,123,9705,0.23,DIV_13057250,13057250,0,,1889-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-900,124,9705,4.13,DIV_13057250,13057250,0,,1883-06-01,0.000,rate at own station; no IDWR right at station+priority
+136,123,9705,0.23,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+900,124,9705,4.13,DIV_13057250,13057250,0,1-10066; 1-10073; 1-10095; 1-10506; 1-10709; 1-136D,1883-06-01,18.000,rate at own station; IDWR same priority at a partner station
 908,125,9705,4.5,DIV_13057250,13057250,0,1-10066,1883-06-01,4.500,"rate at own station; IDWR same priority and rate, other station"
 204,126,9705,0.35,DIV_13057250,13057250,0,1-10064,1889-06-01,0.350,"rate at own station; IDWR same priority and rate, other station"
 153,127,9705,0.25,DIV_13057250,13057250,0,1-10067,1889-06-01,0.250,"rate at own station; IDWR same priority and rate, other station"
 706,128,9705,2.4,DIV_13057250,13057250,0,1-10068,1887-06-01,2.400,"rate at own station; IDWR same priority and rate, other station"
 1409,129,9671,70.0,DIV_13038115,13038115,0,1-42,1885-02-27,70.000,rate at own station; IDWR rate equal
-701,132,9705,2.39,DIV_13057250,13057250,0,,1889-07-10,0.000,rate at own station; no IDWR right at station+priority
+701,132,9705,2.39,DIV_13057250,13057250,0,1-10069; 1-10162; 1-10705; 1-1A; 1-1R; 1-1S,1889-07-10,19.200,rate at own station; IDWR same priority at a partner station
 1494,135,15200,140.0,DIV_13038392_15200,13038392,0,1-46,1902-04-14,140.000,rate at own station; IDWR rate equal
 205,136,9705,0.35,DIV_13057250,13057250,0,1-10064,1889-06-01,0.350,"rate at own station; IDWR same priority and rate, other station"
-188,137,9705,0.32,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
-693,138,9705,2.2,DIV_13057250,13057250,0,,1887-06-01,0.000,rate at own station; no IDWR right at station+priority
+188,137,9705,0.32,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
+693,138,9705,2.2,DIV_13057250,13057250,0,1-10068; 1-10072; 1-10097; 1-10106; 1-10708; 1-116A; 1-116AM,1887-06-01,10.216,rate at own station; IDWR same priority at a partner station
 1543,139,9705,220.0,DIV_13057250,13057250,0,1-320,1939-04-01,220.000,rate at own station; IDWR rate equal
 1544,139,9920,220.0,DIV_13059490,13059490,0,1-320,1939-04-01,220.000,rate at own station; IDWR rate equal
 244,140,9705,0.45,DIV_13057250,13057250,0,1-10106,1887-06-01,0.450,"rate at own station; IDWR same priority and rate, other station"
 1471,141,10404,109.434,DIV_13061650,13061650,0,,1889-05-01,0.000,rate at own station; no IDWR right at station+priority
 245,142,9705,0.46,DIV_13057250,13057250,0,1-10107,1888-06-01,0.460,"rate at own station; IDWR same priority and rate, other station"
-697,143,14253,2.271,DIV_13057135,13057135,0,,1888-06-01,0.000,rate at own station; no IDWR right at station+priority
+697,143,14253,2.271,DIV_13057135,13057135,0,1-10055; 1-10107; 1-10511,1888-06-01,1.580,rate at own station; IDWR same priority at a partner station
 646,145,14253,1.98,DIV_13057135,13057135,0,1-2079,1912-12-09,1.980,rate unique in legacy files; IDWR rate equal
 1492,147,10404,130.0,DIV_13061650,13061650,0,,1892-05-01,0.000,rate at own station; no IDWR right at station+priority
-99,150,9705,0.16,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+99,150,9705,0.16,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 237,151,9705,0.418,DIV_13057250,13057250,0,1-35AL,1885-06-01,0.418,"rate at own station; IDWR same priority and rate, other station"
 1442,152,10395,97.5,DIV_13061995,13061995,0,1-52A,1886-07-23,97.500,rate at own station; IDWR rate equal
 726,153,10398,2.5,DIV_13062503,13062503,0,1-52B,1886-07-23,2.500,rate at own station; IDWR rate equal
 613,154,9705,1.66,DIV_13057250,13057250,0,1-10134,1885-06-01,1.660,"rate at own station; IDWR same priority and rate, other station"
 1296,158,14056,28.0,DIV_13038204,13038204,0,1-55,1894-06-01,28.000,rate at own station; IDWR rate equal
 716,159,9705,2.47,DIV_13057250,13057250,0,1-10161,1885-06-01,2.470,"rate at own station; IDWR same priority and rate, other station"
-394,162,9705,0.8,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
-395,163,9705,0.8,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+394,162,9705,0.8,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
+395,163,9705,0.8,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 340,164,9705,0.73,DIV_13057250,13057250,0,1-162K,1888-08-13,0.730,"rate at own station; IDWR same priority and rate, other station"
 267,165,9705,0.52,DIV_13057250,13057250,0,1-10402,1887-06-01,0.520,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 268,166,9705,0.52,DIV_13057250,13057250,0,1-10402,1887-06-01,0.520,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 511,167,9705,1.2,DIV_13057250,13057250,0,1-83AC,1891-06-01,1.200,"rate at own station; IDWR same priority and rate, other station"
 653,169,9705,2.0,DIV_13057250,13057250,0,1-195K,1885-06-01,2.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
-396,171,9705,0.8,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
-1138,172,9705,14.0,DIV_13057250,13057250,0,,1891-06-01,0.000,rate at own station; no IDWR right at station+priority
+396,171,9705,0.8,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
+1138,172,9705,14.0,DIV_13057250,13057250,0,1-10099; 1-10155; 1-10182; 1-83AC,1891-06-01,18.000,rate at own station; IDWR same priority at a partner station
 814,173,9705,3.1,DIV_13057250,13057250,0,1-10183,1900-04-30,3.100,"rate at own station; IDWR same priority and rate, other station"
 1517,174,15238,160.0,DIV_15238,15238,0,,,0.000,unmatched
 1518,174,15238,160.0,DIV_15238,15238,0,,,0.000,unmatched
@@ -181,17 +181,17 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1601,176,15238,340.0,DIV_15238,15238,0,,,0.000,unmatched
 1582,177,15238,300.0,DIV_15238,15238,0,,,0.000,unmatched
 1583,177,15238,300.0,DIV_15238,15238,0,,,0.000,unmatched
-144,178,9705,0.24,DIV_13057250,13057250,0,,1888-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1082,179,14253,10.0,DIV_13057135,13057135,0,,1883-06-01,0.000,rate at own station; no IDWR right at station+priority
-130,182,9705,0.22,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
-100,183,9705,0.16,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+144,178,9705,0.24,DIV_13057250,13057250,0,1-10055; 1-10107; 1-10511,1888-06-01,1.580,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+1082,179,14253,10.0,DIV_13057135,13057135,0,1-10066; 1-10073; 1-10095; 1-10506; 1-10709; 1-136D,1883-06-01,18.000,rate at own station; IDWR same priority at a partner station
+130,182,9705,0.22,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
+100,183,9705,0.16,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 117,184,9705,0.2,DIV_13057250,13057250,0,1-10173,1887-06-01,0.200,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 53,185,9705,0.07,DIV_13057250,13057250,0,1-164G,1900-06-01,0.070,"rate at own station; IDWR same priority and rate, other station"
-69,186,9705,0.11,DIV_13057250,13057250,0,,1900-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
+69,186,9705,0.11,DIV_13057250,13057250,0,1-164D; 1-164F; 1-164G; 1-164J; 1-164K,1900-06-01,1.185,"rate at own station; 3 legacy candidates, first used; IDWR same priority at a partner station"
 596,188,14253,1.6,DIV_13057135,13057135,0,,,0.000,unmatched
-62,189,9705,0.1,DIV_13057250,13057250,0,,1900-06-01,0.000,rate at own station; no IDWR right at station+priority
-161,190,9705,0.26,DIV_13057250,13057250,0,,1905-06-01,0.000,rate at own station; no IDWR right at station+priority
-103,192,9705,0.17,DIV_13057250,13057250,0,,1889-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+62,189,9705,0.1,DIV_13057250,13057250,0,1-164D; 1-164F; 1-164G; 1-164J; 1-164K,1900-06-01,1.185,rate at own station; IDWR same priority at a partner station
+161,190,9705,0.26,DIV_13057250,13057250,0,1-10104; 1-165D; 1-165F; 1-165G; 1-165J; 1-165K; 1-2009A,1905-06-01,20.851,rate at own station; IDWR same priority at a partner station
+103,192,9705,0.17,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
 1574,193,14255,300.0,DIV_13057415,13057415,0,,,0.000,unmatched
 1652,194,14255,700.0,DIV_13057415,13057415,0,1-76,1889-05-11,700.000,rate unique in legacy files; IDWR rate equal
 172,196,9705,0.29,DIV_13057250,13057250,0,1-165J,1905-06-01,0.290,"rate at own station; IDWR same priority and rate, other station"
@@ -210,22 +210,22 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1476,210,9705,119.65,DIV_13057250,13057250,0,1-134A,1886-01-07,119.650,"rate at own station; IDWR same priority and rate, other station"
 1147,212,14252,14.56,DIV_13038210,13038210,0,1-81C,1886-06-01,14.560,"rate at own station; IDWR same priority and rate, other station"
 325,213,9705,0.68,DIV_13057250,13057250,0,1-10054,1885-06-01,0.680,"rate at own station; IDWR same priority and rate, other station"
-456,215,9705,1.0,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+456,215,9705,1.0,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
 608,216,9705,1.65,DIV_13057250,13057250,0,1-10097,1887-06-01,1.646,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
 1300,218,14252,29.1,DIV_13038210,13038210,0,1-82C,1887-06-01,29.100,"rate at own station; IDWR same priority and rate, other station"
 761,220,9705,2.85,DIV_13057250,13057250,0,1-10095,1883-06-01,2.850,"rate at own station; IDWR same priority and rate, other station"
-78,221,9705,0.125,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
-404,222,14253,0.8,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+78,221,9705,0.125,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
+404,222,14253,0.8,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 607,223,9705,1.646,DIV_13057250,13057250,0,1-10097,1887-06-01,1.646,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
 122,224,14253,0.2,DIV_13057135,13057135,0,1-10173,1887-06-01,0.200,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
-79,226,9705,0.125,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+79,226,9705,0.125,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 1314,228,15200,30.0,DIV_13038392_15200,13038392,0,1-83A,1891-06-01,30.000,rate at own station; IDWR rate equal
 345,229,9705,0.76,DIV_13057250,13057250,0,1-35Z,1885-06-01,0.760,"rate at own station; IDWR same priority and rate, other station"
 307,230,9705,0.62,DIV_13057250,13057250,0,1-10510,,0.620,IDWR rate at row station (no legacy line)
-457,231,9705,1.0,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-289,232,9705,0.6,DIV_13057250,13057250,0,,1885-06-01,0.000,rate at own station; no IDWR right at station+priority
-1495,233,15211,140.0,WRA_15211,13059050,0,,,0.000,unmatched
-1372,234,15211,48.0,WRA_15211,13059050,0,,,0.000,unmatched
+457,231,9705,1.0,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+289,232,9705,0.6,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,rate at own station; IDWR same priority at a partner station
+1495,233,15211,140.0,WRA_15211,13059050,0,1-40,1900-04-20,140.000,"IDWR equal rate, POD within 1.5 km"
+1372,234,15211,48.0,WRA_15211,13059050,0,1-41,1904-10-22,48.000,"IDWR equal rate, POD within 1.5 km"
 1472,235,10414,110.0,DIV_13060055,13060055,0,1-10247,1903-09-01,110.000,rate at own station; IDWR rate equal
 1474,235,14107,110.0,DIV_13059525,13059525,0,1-10247,1903-09-01,110.000,rate at own station; IDWR rate equal
 1247,236,14253,21.36,DIV_13057135,13057135,0,22-11259,1889-10-01,21.400,rate unique in legacy files; IDWR rate equal
@@ -238,17 +238,17 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 817,243,10398,3.199,DIV_13062503,13062503,0,1-10046,1885-03-06,3.200,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 569,244,10398,1.59,DIV_13062503,13062503,0,1-10050,1889-06-01,1.590,rate at own station; IDWR rate equal
 1505,245,9694,160.0,DIV_13059520,13059520,6373,,,0.000,unmatched
-405,246,14253,0.8,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+405,246,14253,0.8,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 123,247,14253,0.2,DIV_13057135,13057135,0,1-10173,1887-06-01,0.200,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
-292,248,14253,0.6,DIV_13057135,13057135,0,,1885-06-01,0.000,rate at own station; no IDWR right at station+priority
+292,248,14253,0.6,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,rate at own station; IDWR same priority at a partner station
 1488,249,14252,125.16,DIV_13038210,13038210,0,1-83X,1891-06-01,125.260,"rate at own station; IDWR same priority and rate, other station"
-478,250,9693,1.08,DIV_13058514,13058514,0,,1884-04-01,0.000,rate at own station; no IDWR right at station+priority
-293,251,14253,0.6,DIV_13057135,13057135,0,,1885-06-01,0.000,rate at own station; no IDWR right at station+priority
-412,252,9693,0.82,DIV_13058514,13058514,0,,1884-04-01,0.000,rate at own station; no IDWR right at station+priority
-492,253,9693,1.15,DIV_13058514,13058514,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
+478,250,9693,1.08,DIV_13058514,13058514,0,25-91; 25-12A,1884-04-01,1.800,"rate at own station; IDWR same priority, POD within 1.5 km"
+293,251,14253,0.6,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,rate at own station; IDWR same priority at a partner station
+412,252,9693,0.82,DIV_13058514,13058514,0,25-91; 25-12A,1884-04-01,1.800,"rate at own station; IDWR same priority, POD within 1.5 km"
+492,253,9693,1.15,DIV_13058514,13058514,0,25-13384; 25-14220; 25-14221,1888-05-01,61.060,"rate at own station; IDWR same priority, POD within 1.5 km"
 421,254,9693,0.89,DIV_13058514,13058514,0,25-136A,1888-05-01,0.890,"rate at own station; IDWR same priority and rate, other station"
 698,261,9689,2.28,DIV_13058290,13058290,0,,1880-04-01,0.000,rate at own station; no IDWR right at station+priority
-766,262,9689,2.95,DIV_13058290,13058290,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
+766,262,9689,2.95,DIV_13058290,13058290,0,25-138A; 25-139; 25-136A; 25-137A; 25-14550,1888-05-01,4.840,"rate at own station; IDWR same priority, POD within 1.5 km"
 524,265,9860,1.21,WRA_9860,13058230,0,25-61A,1884-04-01,1.210,rate at own station; IDWR rate equal
 319,266,9860,0.64,WRA_9860,13058230,0,25-14523; 25-14535,1874-04-01,1.850,rate at own station; IDWR rights at station+priority (rate differs)
 230,267,10395,0.4,DIV_13061995,13061995,0,1-92B,1886-06-01,0.400,rate at own station; IDWR rate equal
@@ -259,9 +259,9 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 829,271,14017,3.2,DIV_13058125,13058125,0,25-170,1888-05-01,3.200,rate at own station; IDWR rate equal
 1045,272,14020,9.5,DIV_13058015,13058015,0,25-7567,1992-11-09,9.500,rate at own station; IDWR rate equal
 1012,273,14020,7.9,DIV_13058015,13058015,0,25-7592,1991-04-23,7.900,rate at own station; IDWR rate equal
-294,274,14253,0.6,DIV_13057135,13057135,0,,1885-06-01,0.000,rate at own station; no IDWR right at station+priority
+294,274,14253,0.6,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,rate at own station; IDWR same priority at a partner station
 351,276,14253,0.76,DIV_13057135,13057135,0,1-35Z,1885-06-01,0.760,"rate at own station; IDWR same priority and rate, other station"
-1538,277,14064,200.0,DIV_13061525,13061525,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1538,277,14064,200.0,DIV_13061525,13061525,0,1-259; 1-263,1916-01-22,230.000,rate at own station; IDWR same priority at a partner station
 1008,278,14064,7.6,DIV_13061525,13061525,0,1-10474,1885-03-06,7.600,"rate at own station; IDWR same priority and rate, other station"
 1145,279,15200,14.0,DIV_13038392_15200,13038392,0,,,0.000,unmatched
 1167,280,14064,16.6,DIV_13061525,13061525,0,1-10476,1888-07-15,16.600,"rate at own station; IDWR same priority and rate, other station"
@@ -334,15 +334,15 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 758,387,9887,2.8,DIV_13057030,13057030,0,1-10467,1892-06-01,2.800,"rate at own station; 3 legacy candidates, first used; IDWR rate equal"
 772,389,9550,3.0,DIV_13049008,13049008,0,21-72C,1896-06-01,3.000,rate at own station; IDWR rate equal
 304,391,9550,0.61,DIV_13049008,13049008,0,,,0.000,unmatched
-604,392,9705,1.64,DIV_13057250,13057250,0,,1887-06-01,0.000,rate at own station; no IDWR right at station+priority
-605,392,14253,1.64,DIV_13057135,13057135,0,,1887-06-01,0.000,rate at own station; no IDWR right at station+priority
+604,392,9705,1.64,DIV_13057250,13057250,0,1-10068; 1-10072; 1-10097; 1-10106; 1-10708; 1-116A; 1-116AM,1887-06-01,10.216,rate at own station; IDWR same priority at a partner station
+605,392,14253,1.64,DIV_13057135,13057135,0,1-10068; 1-10072; 1-10097; 1-10106; 1-10708; 1-116A; 1-116AM,1887-06-01,10.216,rate at own station; IDWR same priority at a partner station
 657,393,9777,2.0,WRA_9777,13048430,0,,1950-05-01,0.000,rate at own station; no IDWR right at station+priority
 234,397,9777,0.41,WRA_9777,13048430,0,,,0.000,unmatched
 887,399,9777,4.0,WRA_9777,13048430,0,,,0.000,unmatched
 1230,400,9581,20.0,DIV_13047681,13047681,0,21-141,1901-05-01,20.000,rate at own station; IDWR rate equal
 1232,400,9776,20.0,WRA_9776,13048350,0,21-141,1901-05-01,20.000,rate at own station; IDWR rate equal
 1233,400,9790,20.0,WRA_9790,13048265,0,21-141,1901-05-01,20.000,rate at own station; IDWR rate equal
-131,402,14253,0.22,DIV_13057135,13057135,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+131,402,14253,0.22,DIV_13057135,13057135,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 241,405,14253,0.42,DIV_13057135,13057135,0,1-35AL,1885-06-01,0.418,"rate at own station; IDWR same priority and rate, other station"
 906,408,9805,4.4,WRA_9805,13047710,0,,1893-06-01,0.000,rate at own station; no IDWR right at station+priority
 344,409,10395,0.756,DIV_13061995,13061995,0,1-116BB,1887-06-01,0.760,rate at own station; IDWR rate equal
@@ -353,7 +353,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 6,413,14253,0.0,DIV_13057135,13057135,0,,1994-04-12,0.000,rate at own station; no IDWR right at station+priority
 253,414,9772,0.49,WRA_9772,13047625,0,21-13117,1977-08-08,0.490,rate at own station; IDWR rate equal
 626,415,9772,1.78,WRA_9772,13047625,0,21-13117,1977-08-08,0.490,rate at own station; IDWR rights at station+priority (rate differs)
-1588,416,9799,317.66,JCT_DIV_13046086,,15,,,0.000,unmatched
+1588,416,9799,317.66,JCT_DIV_13046086,,15,21-73J,1895-11-05,317.660,"IDWR equal rate, POD within 1.5 km"
 768,418,9764,2.98,WRA_9764,13045940,0,21-13108,1890-06-01,2.980,rate at own station; IDWR rate equal
 15,419,9764,0.02,WRA_9764,13045940,0,21-13109,,0.020,IDWR rate at row station (no legacy line)
 219,420,14253,0.387,DIV_13057135,13057135,0,,,0.000,unmatched
@@ -372,7 +372,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 60,459,10395,0.099,DIV_13061995,13061995,0,1-10091,1888-06-01,0.100,rate at own station; IDWR rate equal
 80,460,10395,0.129,DIV_13061995,13061995,0,1-10092,1889-06-01,0.130,rate at own station; IDWR rate equal
 1499,461,9593,150.0,DIV_13049710,13049710,0,21-12920,1892-06-01,150.000,"rate at own station; IDWR same priority and rate, other station"
-1304,464,9593,30.0,DIV_13049710,13049710,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1304,464,9593,30.0,DIV_13049710,13049710,0,21-12902,1916-01-22,30.000,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
 1478,467,9605,120.0,DIV_13050545,13050545,0,22-13342,1892-06-01,120.000,rate at own station; IDWR rate equal
 1381,469,9605,55.0,DIV_13050545,13050545,0,22-13343,1895-06-01,55.000,rate at own station; IDWR rate equal
 1407,470,9605,70.0,DIV_13050545,13050545,0,22-13344,1939-04-01,70.000,rate at own station; IDWR rate equal
@@ -382,11 +382,11 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1220,479,9579,19.0,DIV_13047900,13047900,0,,,0.000,unmatched
 529,481,9796,1.26,WRA_9796,13046072,0,21-7391,,1.260,IDWR rate at row station (no legacy line)
 202,5763,14250,0.34,DIV_13038180,13038180,0,1-116T,1887-06-01,0.340,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
-101,5769,14253,0.16,DIV_13057135,13057135,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+101,5769,14253,0.16,DIV_13057135,13057135,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 217,5793,14253,0.38,DIV_13057135,13057135,0,,,0.000,unmatched
 279,5795,9702,0.57,DIV_13057130,13057130,0,21-106B,1902-07-16,0.570,rate unique in legacy files; IDWR rate equal
 181,5806,14253,0.3,DIV_13057135,13057135,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
-305,5812,9918,0.61,DIV_13057171,13057171,0,,,0.000,unmatched
+305,5812,9918,0.61,DIV_13057171,13057171,0,1-117P,1888-06-01,0.608,"IDWR equal rate, POD within 1.5 km"
 221,5815,14253,0.39,DIV_13057135,13057135,0,,,0.000,unmatched
 170,5817,14253,0.28,DIV_13057135,13057135,0,1-10171,1885-06-01,0.277,"rate at own station; IDWR same priority and rate, other station"
 192,5823,14250,0.32,DIV_13038180,13038180,0,1-117Z,1888-06-01,0.320,rate at own station; IDWR rate equal
@@ -398,10 +398,10 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1263,5876,15200,24.0,DIV_13038392_15200,13038392,0,,,0.000,unmatched
 841,5878,14253,3.302,DIV_13057135,13057135,0,,,0.000,unmatched
 270,5881,14253,0.534,DIV_13057135,13057135,0,1-10021; 1-10028,1900-04-30,2.968,rate unique in legacy files; IDWR rights at station+priority (rate differs)
-232,5887,14253,0.404,DIV_13057135,13057135,0,,1890-06-01,0.000,rate at own station; no IDWR right at station+priority
+232,5887,14253,0.404,DIV_13057135,13057135,0,1-71D,1890-06-01,1.440,rate at own station; IDWR same priority at a partner station
 667,5891,14253,2.05,DIV_13057135,13057135,0,1-10535; 1-10536; 1-35F,1885-06-01,0.670,rate unique in legacy files; IDWR rights at station+priority (rate differs)
-397,5893,9705,0.8,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
-406,5893,14253,0.8,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+397,5893,9705,0.8,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
+406,5893,14253,0.8,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 124,5894,14253,0.2,DIV_13057135,13057135,0,1-10173,1887-06-01,0.200,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 474,5895,14253,1.05,DIV_13057135,13057135,0,,,0.000,unmatched
 535,5898,14253,1.334,DIV_13057135,13057135,0,,1886-05-01,0.000,rate at own station; no IDWR right at station+priority
@@ -444,23 +444,23 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 249,5993,9705,0.48,DIV_13057250,13057250,0,1-10403,1888-06-01,0.480,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
 251,5993,14253,0.48,DIV_13057135,13057135,0,1-10403,1888-06-01,0.480,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
 668,5994,14253,2.05,DIV_13057135,13057135,0,1-10535; 1-10536; 1-35F,1885-06-01,0.670,rate unique in legacy files; IDWR rights at station+priority (rate differs)
-127,5999,9705,0.216,DIV_13057250,13057250,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
-128,5999,14253,0.216,DIV_13057135,13057135,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+127,5999,9705,0.216,DIV_13057250,13057250,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
+128,5999,14253,0.216,DIV_13057135,13057135,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,rate at own station; IDWR same priority at a partner station
 620,6001,9705,1.727,DIV_13057250,13057250,0,1-163F,1889-06-01,1.727,"rate at own station; IDWR same priority and rate, other station"
 621,6001,14253,1.727,DIV_13057135,13057135,0,1-163F,1889-06-01,1.727,"rate at own station; IDWR same priority and rate, other station"
 88,6002,14253,0.14,DIV_13057135,13057135,0,,,0.000,unmatched
 312,6003,14253,0.62,DIV_13057135,13057135,0,1-10510,,0.620,IDWR rate at row station (no legacy line)
-65,6009,9705,0.101,DIV_13057250,13057250,0,,1900-06-01,0.000,rate at own station; no IDWR right at station+priority
-66,6009,14253,0.101,DIV_13057135,13057135,0,,1900-06-01,0.000,rate at own station; no IDWR right at station+priority
-409,6011,9705,0.804,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
-410,6011,14253,0.804,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+65,6009,9705,0.101,DIV_13057250,13057250,0,1-164D; 1-164F; 1-164G; 1-164J; 1-164K,1900-06-01,1.185,rate at own station; IDWR same priority at a partner station
+66,6009,14253,0.101,DIV_13057135,13057135,0,1-164D; 1-164F; 1-164G; 1-164J; 1-164K,1900-06-01,1.185,rate at own station; IDWR same priority at a partner station
+409,6011,9705,0.804,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
+410,6011,14253,0.804,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 56,6012,14253,0.07,DIV_13057135,13057135,0,1-164G,1900-06-01,0.070,"rate at own station; IDWR same priority and rate, other station"
 171,6013,14253,0.28,DIV_13057135,13057135,0,1-10171,1885-06-01,0.277,"rate at own station; IDWR same priority and rate, other station"
-158,6018,9705,0.258,DIV_13057250,13057250,0,,1905-06-01,0.000,rate at own station; no IDWR right at station+priority
-159,6018,14253,0.258,DIV_13057135,13057135,0,,1905-06-01,0.000,rate at own station; no IDWR right at station+priority
+158,6018,9705,0.258,DIV_13057250,13057250,0,1-10104; 1-165D; 1-165F; 1-165G; 1-165J; 1-165K; 1-2009A,1905-06-01,20.851,rate at own station; IDWR same priority at a partner station
+159,6018,14253,0.258,DIV_13057135,13057135,0,1-10104; 1-165D; 1-165F; 1-165G; 1-165J; 1-165K; 1-2009A,1905-06-01,20.851,rate at own station; IDWR same priority at a partner station
 669,6022,9705,2.063,DIV_13057250,13057250,0,1-165F,1905-06-01,2.063,"rate at own station; IDWR same priority and rate, other station"
 670,6022,14253,2.063,DIV_13057135,13057135,0,1-165F,1905-06-01,2.063,"rate at own station; IDWR same priority and rate, other station"
-105,6023,14253,0.17,DIV_13057135,13057135,0,,1889-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+105,6023,14253,0.17,DIV_13057135,13057135,0,1-10064; 1-10067; 1-10070; 1-10071; 1-10096; 1-10098; 1-10108; 1-10493; 1-10502; 1-10507; 1-10706; 1-10707; 1-163D; 1-163F; 1-163J; 1-163K; 1-163L,1889-06-01,5.939,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
 343,6024,14253,0.75,DIV_13057135,13057135,0,,,0.000,unmatched
 1243,6056,15200,20.0,DIV_13038392_15200,13038392,0,,,0.000,unmatched
 1450,6062,9700,100.0,DIV_13057125,13057125,0,1-181D,1900-06-16,100.000,"rate at own station; IDWR same priority and rate, other station"
@@ -469,9 +469,9 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 222,6066,14291,0.39,DIV_13038431,13038431,0,1-182C,1885-06-01,0.390,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 9,6067,11927,0.01,DIV_13038426,13038426,0,1-182D,1885-06-01,0.007,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 1121,6068,14292,12.0,DIV_13038434,13038434,0,1-183,1886-06-01,12.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
-1142,6070,14292,14.0,DIV_13038434,13038434,0,,1891-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
-1143,6071,14292,14.0,DIV_13038434,13038434,0,,1891-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
-1144,6073,14292,14.0,DIV_13038434,13038434,0,,1891-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
+1142,6070,14292,14.0,DIV_13038434,13038434,0,1-184,1891-06-01,14.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+1143,6071,14292,14.0,DIV_13038434,13038434,0,1-184,1891-06-01,14.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+1144,6073,14292,14.0,DIV_13038434,13038434,0,1-184,1891-06-01,14.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
 1135,6075,14292,13.6,DIV_13038434,13038434,0,1-187A,1894-06-01,13.600,"rate at own station; IDWR same priority and rate, other station"
 223,6077,14291,0.39,DIV_13038431,13038431,0,1-182C,1885-06-01,0.390,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 10,6078,11927,0.01,DIV_13038426,13038426,0,1-182D,1885-06-01,0.007,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
@@ -480,18 +480,18 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 744,6125,14253,2.63,DIV_13057135,13057135,0,,,0.000,unmatched
 252,6128,9725,0.49,DIV_13057139,13057139,0,21-13117,1977-08-08,0.490,rate unique in legacy files; IDWR rate equal
 254,6128,14069,0.49,DIV_13057124,13057124,0,21-13117,1977-08-08,0.490,rate unique in legacy files; IDWR rate equal
-83,6130,9701,0.13,DIV_13057126,13057126,0,,,0.000,unmatched
+83,6130,9701,0.13,DIV_13057126,13057126,0,1-194F,1896-06-01,0.130,"IDWR equal rate, POD within 1.5 km"
 709,6136,14253,2.4,DIV_13057135,13057135,0,1-10068,1887-06-01,2.400,"rate at own station; IDWR same priority and rate, other station"
 599,6137,15200,1.6,DIV_13038392_15200,13038392,0,,,0.000,unmatched
 281,6141,15200,0.575,DIV_13038392_15200,13038392,0,1-10174,1888-06-01,0.577,"rate unique in legacy files; IDWR same priority and rate, other station"
 655,6144,9705,2.0,DIV_13057250,13057250,0,1-195K,1885-06-01,2.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
-458,6146,9705,1.0,DIV_13057250,13057250,0,,1885-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-466,6146,14253,1.0,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+458,6146,9705,1.0,DIV_13057250,13057250,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+466,6146,14253,1.0,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
 863,6149,14253,3.64,DIV_13057135,13057135,0,1-10516,1939-04-01,3.640,rate unique in legacy files; IDWR rate equal
 851,6150,14253,3.5,DIV_13057135,13057135,0,,1913-05-31,0.000,rate at own station; no IDWR right at station+priority
 1404,6172,10414,68.0,DIV_13060055,13060055,0,1-250,1916-01-22,68.000,rate at own station; IDWR rate equal
 1406,6172,14107,68.0,DIV_13059525,13059525,0,1-250,1916-01-22,68.000,rate at own station; IDWR rate equal
-1650,6174,10387,655.88,DIV_13084725,13084725,0,,1903-03-26,0.000,rate unique in legacy files; no IDWR right at station+priority
+1650,6174,10387,655.88,DIV_13084725,13084725,0,1-211B,1903-03-26,1200.000,rate unique in legacy files; IDWR same priority at a partner station
 1618,6180,10387,380.0,DIV_13084725,13084725,0,,,0.000,unmatched
 1688,6184,14058,2500.0,WRA_14058,13081400,0,,1909-06-15,0.000,rate at own station; no IDWR right at station+priority
 1537,6185,14058,200.0,WRA_14058,13081400,0,,1912-07-01,0.000,rate at own station; no IDWR right at station+priority
@@ -516,13 +516,13 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1352,6229,14291,39.23,DIV_13038431,13038431,0,1-251A,1916-01-22,39.230,rate at own station; IDWR rate equal
 353,6230,11927,0.77,DIV_13038426,13038426,0,1-251B,1916-01-22,0.769,rate at own station; IDWR rate equal
 1444,6232,14250,98.0,DIV_13038180,13038180,0,1-252,1916-01-22,98.000,rate at own station; IDWR rate equal
-1163,6234,14292,16.0,DIV_13038434,13038434,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1163,6234,14292,16.0,DIV_13038434,13038434,0,1-254,1916-01-22,16.000,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
 795,6238,9638,3.0,DIV_13038025,13038025,0,1-10719; 1-231; 1-258,1916-01-22,13.000,rate at own station; IDWR rights at station+priority (rate differs)
 1343,6240,10399,36.0,DIV_13062506,13062506,0,1-260,1916-01-22,36.000,rate at own station; IDWR rate equal
 1234,6241,10395,20.0,DIV_13061995,13061995,0,1-261,1916-01-22,20.000,rate at own station; IDWR rate equal
-1309,6243,10407,30.0,DIV_13061520,13061520,0,,1916-01-22,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1311,6243,14104,30.0,DIV_13061705,13061705,0,,1916-01-22,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1312,6244,14104,30.0,DIV_13061705,13061705,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1309,6243,10407,30.0,DIV_13061520,13061520,0,1-264,1916-01-22,30.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+1311,6243,14104,30.0,DIV_13061705,13061705,0,1-264,1916-01-22,30.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority at a partner station"
+1312,6244,14104,30.0,DIV_13061705,13061705,0,1-264,1916-01-22,30.000,rate at own station; IDWR same priority at a partner station
 1497,6246,14253,143.7,DIV_13057135,13057135,0,,,0.000,unmatched
 1716,6271,14075,2.0,WRA_14075,13038365,0,1-10514; 1-10515,1888-06-01,8.800,"rate at own station; 3 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
 712,6272,15200,2.4,DIV_13038392_15200,13038392,0,,,0.000,unmatched
@@ -537,12 +537,12 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1156,6292,9638,16.0,DIV_13038025,13038025,0,1-301,1939-04-01,16.000,rate at own station; IDWR rate equal
 1483,6293,14247,120.0,DIV_13057025,13057025,0,1-302,1939-04-01,120.000,"rate at own station; IDWR same priority and rate, other station"
 929,6294,9671,5.0,DIV_13038115,13038115,0,1-303,1939-04-01,5.000,rate at own station; IDWR rate equal
-1133,6295,10404,13.0,DIV_13061650,13061650,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
+1133,6295,10404,13.0,DIV_13061650,13061650,0,1-313,1939-04-01,4.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 650,6296,9672,2.0,DIV_13038145,13038145,0,1-305,1939-04-01,2.000,rate at own station; IDWR rate equal
 1422,6297,10395,80.0,DIV_13061995,13061995,0,1-306,1939-04-01,80.000,rate at own station; IDWR rate equal
 972,6298,9675,6.0,DIV_13038205,13038205,0,1-307,1939-04-01,6.000,rate at own station; IDWR rate equal
 479,6307,9725,1.08,DIV_13057139,13057139,0,1-310D,,1.080,IDWR rate at row station (no legacy line)
-111,6313,9701,0.19,DIV_13057126,13057126,0,,,0.000,unmatched
+111,6313,9701,0.19,DIV_13057126,13057126,0,1-310K,1939-04-01,0.190,"IDWR equal rate, POD within 1.5 km"
 895,6316,10405,4.0,DIV_13061670,13061670,0,1-313,1939-04-01,4.000,rate at own station; IDWR rate equal
 1340,6320,9722,35.0,DIV_13038340,13038340,0,1-317,1939-04-01,35.000,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 890,6321,9842,4.0,WRA_9842,13038410,0,,,0.000,unmatched
@@ -550,13 +550,13 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1427,6325,15238,80.0,DIV_15238,15238,0,,,0.000,unmatched
 1335,6327,14291,34.33,DIV_13038431,13038431,0,1-323A,1939-04-01,34.326,rate at own station; IDWR rate equal
 324,6328,11927,0.67,DIV_13038426,13038426,0,1-323B,1939-04-01,0.674,rate at own station; IDWR rate equal
-1375,6329,14104,50.0,DIV_13061705,13061705,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
+1375,6329,14104,50.0,DIV_13061705,13061705,0,1-324,1939-04-01,50.000,rate at own station; IDWR same priority at a partner station
 652,6331,9701,2.0,DIV_13057126,13057126,0,1-305,1939-04-01,2.000,"rate at own station; IDWR same priority and rate, other station"
-1241,6340,14292,20.0,DIV_13038434,13038434,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
+1241,6340,14292,20.0,DIV_13038434,13038434,0,1-329,1939-04-01,20.000,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
 1246,6341,9700,21.0,DIV_13057125,13057125,0,1-330,1939-04-01,21.000,"rate at own station; IDWR same priority and rate, other station"
 1408,6344,9605,70.0,DIV_13050545,13050545,0,22-13344,1939-04-01,70.000,rate at own station; IDWR rate equal
-1620,6373,15211,388.0,WRA_15211,13059050,0,,,0.000,unmatched
-1621,6374,15211,394.0,WRA_15211,13059050,0,,,0.000,unmatched
+1620,6373,15211,388.0,WRA_15211,13059050,0,1-4002,1915-02-05,388.000,"IDWR equal rate, POD within 1.5 km"
+1621,6374,15211,394.0,WRA_15211,13059050,0,1-360,1919-07-18,394.000,"IDWR equal rate, POD within 1.5 km"
 1464,6383,14255,100.0,DIV_13057415,13057415,0,,,0.000,unmatched
 1465,6384,14255,100.0,DIV_13057415,13057415,0,,,0.000,unmatched
 1466,6385,14255,100.0,DIV_13057415,13057415,0,,,0.000,unmatched
@@ -564,15 +564,15 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 850,6399,14253,3.47,DIV_13057135,13057135,0,1-2009B,1908-08-12,3.470,"rate at own station; IDWR same priority and rate, other station"
 1011,6400,14253,7.88,DIV_13057135,13057135,0,1-10207,1915-07-17,7.880,"rate at own station; IDWR same priority and rate, other station"
 393,6402,9702,0.8,DIV_13057130,13057130,0,22-2019,1906-09-24,0.800,"rate at own station; IDWR same priority and rate, other station"
-1638,6408,15211,485.0,WRA_15211,13059050,0,,,0.000,unmatched
+1638,6408,15211,485.0,WRA_15211,13059050,0,1-2014; 1-361,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
 1673,6411,14063,1400.0,WRA_14063,13076751,0,1-2017,1908-09-03,1400.000,"rate at own station; IDWR same priority and rate, other station"
 915,6414,9702,4.56,DIV_13057130,13057130,0,,1911-03-03,0.000,rate at own station; no IDWR right at station+priority
 853,6417,14253,3.5,DIV_13057135,13057135,0,,1913-05-31,0.000,rate at own station; no IDWR right at station+priority
-407,6418,14253,0.8,DIV_13057135,13057135,0,,1885-06-01,0.000,"rate at own station; 6 legacy candidates, first used; no IDWR right at station+priority"
+407,6418,14253,0.8,DIV_13057135,13057135,0,1-10025; 1-10054; 1-10134; 1-10161; 1-10246; 1-195K; 1-195M; 1-195N; 1-195Q; 1-35AF; 1-35AL; 1-35AN; 1-35AP; 1-35Z,1885-06-01,15.490,"rate at own station; 6 legacy candidates, first used; IDWR same priority at a partner station"
 1548,6426,14063,236.0,WRA_14063,13076751,0,1-2032,1919-03-08,236.000,"rate at own station; IDWR same priority and rate, other station"
 1788,6440,14063,2000.0,WRA_14063,13076751,0,1-2046,1926-10-15,2000.000,"rate at own station; IDWR same priority and rate, other station"
-1642,6441,15207,500.0,WRA_11661,13058550,1658,,,0.000,unmatched
-1668,6443,15207,1080.0,WRA_11661,13058550,1658,,,0.000,unmatched
+1642,6441,15207,500.0,WRA_11661,13058550,1658,1-2047,1927-10-28,500.000,"IDWR equal rate, POD within 1.5 km"
+1668,6443,15207,1080.0,WRA_11661,13058550,1658,1-2049,1936-02-14,1080.000,"IDWR equal rate, POD within 1.5 km"
 1559,6454,10648,240.0,DIV_13085500,13085500,0,1-2060,,240.000,IDWR rate at row station (no legacy line)
 1772,6458,11004,153.0,DIV_13076400,13076400,0,1-2061,,153.000,IDWR rate at row station (no legacy line)
 1789,6461,11006,0.0,RES_13076500,13076500,0,,1999-12-30,0.000,rate at own station; no IDWR right at station+priority
@@ -580,19 +580,19 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 475,6472,10392,1.06,DIV_13085400,13085400,0,1-10639; 1-10640; 1-2073,1951-03-22,1.060,rate at own station; IDWR rights at station+priority (rate differs)
 1238,6475,14253,20.0,DIV_13057135,13057135,0,1-2074,1919-11-15,20.000,"rate at own station; IDWR same priority and rate, other station"
 857,6480,9822,3.6,DIV_13032510,13032510,0,1-2079,1912-12-09,1.980,rate at own station; IDWR rights at station+priority (rate differs)
-1639,6483,15211,485.0,WRA_15211,13059050,0,,,0.000,unmatched
-1645,6484,15207,580.0,WRA_11661,13058550,1658,,,0.000,unmatched
+1639,6483,15211,485.0,WRA_15211,13059050,0,1-2014; 1-361,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+1645,6484,15207,580.0,WRA_11661,13058550,1658,1-4003,1930-05-03,580.000,"IDWR equal rate, POD within 1.5 km"
 1218,6486,14252,18.0,DIV_13038210,13038210,0,1-4005,1969-03-13,18.000,"rate at own station; IDWR same priority and rate, other station"
 1367,6487,15238,43.1,DIV_15238,15238,0,,,0.000,unmatched
 1368,6487,15238,43.1,DIV_15238,15238,0,,,0.000,unmatched
 1467,6490,14255,100.0,DIV_13057415,13057415,0,,,0.000,unmatched
 1342,6493,15200,35.0,DIV_13038392_15200,13038392,0,,,0.000,unmatched
-1083,6495,14253,10.0,DIV_13057135,13057135,0,,1883-06-01,0.000,rate at own station; no IDWR right at station+priority
+1083,6495,14253,10.0,DIV_13057135,13057135,0,1-10066; 1-10073; 1-10095; 1-10506; 1-10709; 1-136D,1883-06-01,18.000,rate at own station; IDWR same priority at a partner station
 1150,6500,14252,15.0,DIV_13038210,13038210,0,,,0.000,unmatched
 1221,6506,9686,19.0,DIV_13038315,13038315,0,,,0.000,unmatched
 1485,6507,14253,120.0,DIV_13057135,13057135,0,,,0.000,unmatched
 1363,6508,14253,40.0,DIV_13057135,13057135,0,,,0.000,unmatched
-1653,6509,14058,825.0,WRA_14058,13081400,0,,,0.000,unmatched
+1653,6509,14058,825.0,WRA_14058,13081400,0,1-4024,1927-06-16,825.000,"IDWR equal rate, POD within 1.5 km"
 1400,6512,14250,60.0,DIV_13038180,13038180,0,,,0.000,unmatched
 1438,6513,14252,90.0,DIV_13038210,13038210,0,21-12961; 21-12962,1897-02-09,340.000,rate unique in legacy files; IDWR rights at station+priority (rate differs)
 1313,6514,14252,30.0,DIV_13038210,13038210,0,,,0.000,unmatched
@@ -603,26 +603,26 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 595,6551,14059,1.6,DIV_13084655,13084655,0,1-7082,1983-02-24,1.600,rate at own station; IDWR rate equal
 1753,6563,9839,7.38,WRA_9839,13038393,0,1-7006,1974-11-12,7.380,rate at own station; IDWR rate equal
 1733,6581,9899,2.0,DIV_13057106,13057106,0,1-10686; 1-10687; 1-7017,1978-03-14,0.820,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
-1693,6584,15258,5000.0,WRA_15258,15258,0,,,0.000,unmatched
+1693,6584,15258,5000.0,WRA_15258,15258,0,1-7018,1978-03-17,5000.000,"IDWR equal rate, POD within 1.5 km"
 1692,6627,15258,3000.0,WRA_15258,15258,0,1-209,1900-10-11,3000.000,rate unique in legacy files; IDWR rate equal
 1726,6695,10386,1.19,DIV_13084650,13084650,0,1-7099,1989-06-20,1.190,rate at own station; IDWR rate equal
 960,13299,9576,6.0,DIV_13049550,13049550,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
 966,13299,9603,6.0,DIV_13050530,13050530,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
 967,13299,9604,6.0,DIV_13050535,13050535,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
 968,13299,9605,6.0,DIV_13050545,13050545,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
-774,13304,9576,3.0,DIV_13049550,13049550,0,,,0.000,unmatched
-780,13304,9593,3.0,DIV_13049710,13049710,0,,,0.000,unmatched
-788,13304,9603,3.0,DIV_13050530,13050530,0,,,0.000,unmatched
-790,13304,9604,3.0,DIV_13050535,13050535,0,,,0.000,unmatched
-792,13304,9605,3.0,DIV_13050545,13050545,0,,,0.000,unmatched
-775,13305,9576,3.0,DIV_13049550,13049550,0,,,0.000,unmatched
-781,13305,9593,3.0,DIV_13049710,13049710,0,,,0.000,unmatched
-789,13305,9603,3.0,DIV_13050530,13050530,0,,,0.000,unmatched
-791,13305,9604,3.0,DIV_13050535,13050535,0,,,0.000,unmatched
-793,13305,9605,3.0,DIV_13050545,13050545,0,,,0.000,unmatched
+774,13304,9576,3.0,DIV_13049550,13049550,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+780,13304,9593,3.0,DIV_13049710,13049710,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+788,13304,9603,3.0,DIV_13050530,13050530,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+790,13304,9604,3.0,DIV_13050535,13050535,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+792,13304,9605,3.0,DIV_13050545,13050545,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+775,13305,9576,3.0,DIV_13049550,13049550,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+781,13305,9593,3.0,DIV_13049710,13049710,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+789,13305,9603,3.0,DIV_13050530,13050530,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+791,13305,9604,3.0,DIV_13050535,13050535,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+793,13305,9605,3.0,DIV_13050545,13050545,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
 1475,13314,9591,112.0,DIV_13048705,13048705,0,,1896-04-01,0.000,rate at own station; no IDWR right at station+priority
-287,13360,9591,0.6,DIV_13048705,13048705,0,,1887-06-10,0.000,rate at own station; no IDWR right at station+priority
-236,13380,14025,0.417,WRA_14025,13048556,0,,1895-11-05,0.000,rate at own station; no IDWR right at station+priority
+287,13360,9591,0.6,DIV_13048705,13048705,0,21-4075; 21-4076; 21-4065; 21-61A; 21-60D; 21-60E; 21-60C,1887-06-10,5.050,"rate at own station; IDWR same priority, POD within 1.5 km"
+236,13380,14025,0.417,WRA_14025,13048556,0,21-73B; 21-73F; 21-73J,1895-11-05,325.580,"rate at own station; IDWR same priority, POD within 1.5 km"
 258,13382,9633,0.5,DIV_13047575,13047575,0,,,0.000,unmatched
 725,13383,9800,2.5,WRA_9800,13046095,0,21-74A,1892-06-01,2.500,rate at own station; IDWR rate equal
 707,13392,9805,2.4,WRA_9805,13047710,0,,1893-06-01,0.000,rate at own station; no IDWR right at station+priority
@@ -634,30 +634,30 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 573,13440,9593,1.6,DIV_13049710,13049710,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 577,13440,9603,1.6,DIV_13050530,13050530,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 579,13440,9604,1.6,DIV_13050535,13050535,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
-438,13441,9576,1.0,DIV_13049550,13049550,0,,,0.000,unmatched
-442,13441,9593,1.0,DIV_13049710,13049710,0,,,0.000,unmatched
-450,13441,9603,1.0,DIV_13050530,13050530,0,,,0.000,unmatched
-452,13441,9604,1.0,DIV_13050535,13050535,0,,,0.000,unmatched
-454,13441,9605,1.0,DIV_13050545,13050545,0,,,0.000,unmatched
-363,13442,9576,0.8,DIV_13049550,13049550,0,,,0.000,unmatched
-381,13442,9603,0.8,DIV_13050530,13050530,0,,,0.000,unmatched
-384,13442,9604,0.8,DIV_13050535,13050535,0,,,0.000,unmatched
-387,13442,9605,0.8,DIV_13050545,13050545,0,,,0.000,unmatched
-364,13443,9576,0.8,DIV_13049550,13049550,0,,,0.000,unmatched
-369,13443,9593,0.8,DIV_13049710,13049710,0,,,0.000,unmatched
-382,13443,9603,0.8,DIV_13050530,13050530,0,,,0.000,unmatched
-385,13443,9604,0.8,DIV_13050535,13050535,0,,,0.000,unmatched
-388,13443,9605,0.8,DIV_13050545,13050545,0,,,0.000,unmatched
-439,13444,9576,1.0,DIV_13049550,13049550,0,,,0.000,unmatched
-443,13444,9593,1.0,DIV_13049710,13049710,0,,,0.000,unmatched
-451,13444,9603,1.0,DIV_13050530,13050530,0,,,0.000,unmatched
-453,13444,9604,1.0,DIV_13050535,13050535,0,,,0.000,unmatched
-455,13444,9605,1.0,DIV_13050545,13050545,0,,,0.000,unmatched
-365,13445,9576,0.8,DIV_13049550,13049550,0,,,0.000,unmatched
-370,13445,9593,0.8,DIV_13049710,13049710,0,,,0.000,unmatched
-383,13445,9603,0.8,DIV_13050530,13050530,0,,,0.000,unmatched
-386,13445,9604,0.8,DIV_13050535,13050535,0,,,0.000,unmatched
-389,13445,9605,0.8,DIV_13050545,13050545,0,,,0.000,unmatched
+438,13441,9576,1.0,DIV_13049550,13049550,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+442,13441,9593,1.0,DIV_13049710,13049710,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+450,13441,9603,1.0,DIV_13050530,13050530,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+452,13441,9604,1.0,DIV_13050535,13050535,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+454,13441,9605,1.0,DIV_13050545,13050545,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+363,13442,9576,0.8,DIV_13049550,13049550,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+381,13442,9603,0.8,DIV_13050530,13050530,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+384,13442,9604,0.8,DIV_13050535,13050535,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+387,13442,9605,0.8,DIV_13050545,13050545,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+364,13443,9576,0.8,DIV_13049550,13049550,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+369,13443,9593,0.8,DIV_13049710,13049710,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+382,13443,9603,0.8,DIV_13050530,13050530,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+385,13443,9604,0.8,DIV_13050535,13050535,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+388,13443,9605,0.8,DIV_13050545,13050545,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+439,13444,9576,1.0,DIV_13049550,13049550,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+443,13444,9593,1.0,DIV_13049710,13049710,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+451,13444,9603,1.0,DIV_13050530,13050530,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+453,13444,9604,1.0,DIV_13050535,13050535,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+455,13444,9605,1.0,DIV_13050545,13050545,0,21-121A; 21-2120; 21-124A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+365,13445,9576,0.8,DIV_13049550,13049550,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+370,13445,9593,0.8,DIV_13049710,13049710,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+383,13445,9603,0.8,DIV_13050530,13050530,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+386,13445,9604,0.8,DIV_13050535,13050535,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+389,13445,9605,0.8,DIV_13050545,13050545,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
 682,13446,9576,2.2,DIV_13049550,13049550,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
 683,13446,9593,2.2,DIV_13049710,13049710,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
 687,13446,9603,2.2,DIV_13050530,13050530,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
@@ -699,7 +699,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1766,13882,12496,0.0,RES_13046500,13046500,0,21-4155,,0.000,IDWR rate at row station (no legacy line)
 1781,13883,12832,0.0,RES_13042000,13042000,0,,,0.000,unmatched
 1732,13929,9774,8.0,WRA_9774,13048280,0,21-7030,1973-10-05,8.000,rate at own station; IDWR rate equal
-1712,13956,9745,0.25,WRA_9745,13045710,0,,1954-10-31,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+1712,13956,9745,0.25,WRA_9745,13045710,0,21-7054,1974-08-26,0.250,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 1729,13967,9788,1.0,WRA_9788,13047570,0,,1975-01-14,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
 1725,14003,9781,0.47,WRA_9781,13045655,0,21-13274; 21-7101,1978-12-19,0.470,rate at own station; IDWR rights at station+priority (rate differs)
 1749,14071,9771,3.33,WRA_9771,13047616,0,,1978-12-18,0.000,rate at own station; no IDWR right at station+priority
@@ -717,11 +717,11 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1079,15309,14111,10.0,DIV_13055321,13055321,1969,,,0.000,unmatched
 1469,15311,14111,108.0,DIV_13055321,13055321,1969,22-13388,1884-06-01,120.000,rate unique in legacy files; IDWR rights at station+priority (rate differs)
 1448,15376,9632,100.0,DIV_13055280,13055280,0,22-605,1901-01-23,100.000,rate at own station; IDWR rate equal
-821,15392,9813,3.2,WRA_9813,13055193,0,,,0.000,unmatched
+821,15392,9813,3.2,WRA_9813,13055193,0,22-288,1883-05-15,3.200,"IDWR equal rate, POD within 1.5 km"
 512,15407,9813,1.2,WRA_9813,13055193,0,22-634,1903-12-01,0.640,rate at own station; IDWR rights at station+priority (rate differs)
 509,15408,9607,1.2,DIV_9607,13055040,0,,1903-12-01,0.000,rate at own station; no IDWR right at station+priority
 520,15408,14111,1.2,DIV_13055321,13055321,1969,,1903-12-01,0.000,rate at own station; no IDWR right at station+priority
-591,15410,9813,1.6,WRA_9813,13055193,0,,,0.000,unmatched
+591,15410,9813,1.6,WRA_9813,13055193,0,22-207A,1898-05-15,1.600,"IDWR equal rate, POD within 1.5 km"
 1373,15436,9606,50.0,DIV_13055030,13055030,0,22-673,1939-04-01,50.000,rate at own station; IDWR rate equal
 242,15628,9608,0.44,DIV_13055060,13055060,627,,,0.000,unmatched
 1727,15844,14068,2.88,DIV_13055321,13055321,0,22-4012A,1955-04-01,2.880,rate at own station; IDWR rate equal
@@ -736,7 +736,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 804,17355,9829,3.0,WRA_9829,13034480,0,,,0.000,unmatched
 833,17884,14271,3.2,JCT_DIV_13058530,,11,,,0.000,unmatched
 426,17889,14271,0.9,JCT_DIV_13058530,,11,,,0.000,unmatched
-485,17893,14271,1.1,JCT_DIV_13058530,,11,,,0.000,unmatched
+485,17893,14271,1.1,JCT_DIV_13058530,,11,25-80,1883-04-01,1.100,"IDWR equal rate, POD within 1.5 km"
 1713,17933,14020,0.54,DIV_13058015,13058015,0,25-57A,1876-04-01,0.540,rate at own station; IDWR rate equal
 1724,17934,14020,1.06,DIV_13058015,13058015,0,25-57B,1876-04-01,1.060,rate at own station; IDWR rate equal
 594,17935,14057,1.6,DIV_13058210,13058210,0,25-58,1876-04-01,1.600,rate at own station; IDWR rate equal
@@ -752,17 +752,17 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 480,17961,14271,1.08,JCT_DIV_13058530,,11,,,0.000,unmatched
 483,17962,9693,1.1,DIV_13058514,13058514,0,25-80,1883-04-01,1.100,rate at own station; IDWR rate equal
 486,17962,14271,1.1,JCT_DIV_13058530,,11,25-80,1883-04-01,1.100,rate at own station; IDWR rate equal
-408,17973,14271,0.8,JCT_DIV_13058530,,11,,,0.000,unmatched
-521,17974,14271,1.2,JCT_DIV_13058530,,11,,,0.000,unmatched
+408,17973,14271,0.8,JCT_DIV_13058530,,11,25-90,1882-04-01,0.800,"IDWR equal rate, POD within 1.5 km"
+521,17974,14271,1.2,JCT_DIV_13058530,,11,25-91,1884-04-01,1.200,"IDWR equal rate, POD within 1.5 km"
 661,17975,14271,2.0,JCT_DIV_13058530,,11,,,0.000,unmatched
 815,17979,14271,3.14,JCT_DIV_13058530,,11,,1885-04-01,0.000,rate unique in legacy files; no IDWR right at station+priority
 629,18027,9862,1.8,WRA_9862,13058270,0,25-139; 25-14550,1888-05-01,1.800,rate at own station; IDWR rights at station+priority (rate differs)
-522,18033,14271,1.2,JCT_DIV_13058530,,11,,,0.000,unmatched
+522,18033,14271,1.2,JCT_DIV_13058530,,11,25-91,1884-04-01,1.200,"IDWR equal rate, POD within 1.5 km"
 665,18038,14271,2.04,JCT_DIV_13058530,,11,,,0.000,unmatched
 517,18063,14057,1.2,DIV_13058210,13058210,0,25-168,1888-05-01,1.200,rate at own station; IDWR rate equal
 710,18066,14271,2.4,JCT_DIV_13058530,,11,,,0.000,unmatched
 858,18070,14271,3.6,JCT_DIV_13058530,,11,,,0.000,unmatched
-523,18071,14271,1.2,JCT_DIV_13058530,,11,,,0.000,unmatched
+523,18071,14271,1.2,JCT_DIV_13058530,,11,25-91,1884-04-01,1.200,"IDWR equal rate, POD within 1.5 km"
 859,18072,14271,3.6,JCT_DIV_13058530,,11,,,0.000,unmatched
 427,18073,14271,0.9,JCT_DIV_13058530,,11,,,0.000,unmatched
 711,18077,14271,2.4,JCT_DIV_13058530,,11,,,0.000,unmatched
@@ -787,7 +787,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1715,28854,14020,0.61,DIV_13058015,13058015,0,25-137B,1888-05-01,0.610,rate at own station; IDWR rate equal
 214,28974,9702,0.36,DIV_13057130,13057130,0,1-1V,1889-07-10,0.363,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
 1790,32550,14346,3200.0,DIV_13087500,13087500,408,,,0.000,unmatched
-1667,35602,15249,1000.0,WRA_15249,15249,0,,,0.000,unmatched
+1667,35602,15249,1000.0,WRA_15249,15249,0,21-7282,1981-06-19,1000.000,"IDWR equal rate, POD within 1.5 km"
 1755,40870,15238,24.0,DIV_15238,15238,0,,,0.000,unmatched
 174,50839,9518,0.3,WRA_10668,13087995,221884,,,0.000,unmatched
 839,50841,9735,3.3,WRA_10668,13087995,224830,,,0.000,unmatched
@@ -802,17 +802,17 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1752,62437,12941,0.0,WRA_14804,14804,271085,,,0.000,unmatched
 1493,72404,14255,130.0,DIV_13057415,13057415,0,,,0.000,unmatched
 555,86773,9633,1.5,DIV_13047575,13047575,0,,,0.000,unmatched
-1689,99742,15207,2600.0,WRA_11661,13058550,1658,,,0.000,unmatched
-1690,99744,15211,2600.0,WRA_15211,13059050,0,,,0.000,unmatched
-1672,99747,15207,1240.0,WRA_11661,13058550,1658,,,0.000,unmatched
-1674,99748,15211,1460.0,WRA_15211,13059050,0,,,0.000,unmatched
+1689,99742,15207,2600.0,WRA_11661,13058550,1658,1-7013,1977-11-09,2600.000,"IDWR equal rate, POD within 1.5 km"
+1690,99744,15211,2600.0,WRA_15211,13059050,0,1-7015,1977-11-09,2600.000,"IDWR equal rate, POD within 1.5 km"
+1672,99747,15207,1240.0,WRA_11661,13058550,1658,1-7023,1979-02-15,1240.000,"IDWR equal rate, POD within 1.5 km"
+1674,99748,15211,1460.0,WRA_15211,13059050,0,1-7024,1979-02-15,1460.000,"IDWR equal rate, POD within 1.5 km"
 1756,99800,9816,18.0,WRA_9816,13054420,0,22-7270,1978-03-02,18.000,rate at own station; IDWR rate equal
 1748,99805,14101,6.0,DIV_13054772,13054772,0,22-7286,1978-10-05,6.000,rate at own station; IDWR rate equal
 870,100356,9577,3.92,DIV_13047305,13047305,0,21-73F,1895-11-05,3.920,"rate at own station; IDWR same priority and rate, other station"
 871,100356,9578,3.92,DIV_13047475,13047475,0,21-73F,1895-11-05,3.920,"rate at own station; IDWR same priority and rate, other station"
 872,100356,9633,3.92,DIV_13047575,13047575,0,21-73F,1895-11-05,3.920,"rate at own station; IDWR same priority and rate, other station"
 875,100356,9788,3.92,WRA_9788,13047570,0,21-73F,1895-11-05,3.920,"rate at own station; IDWR same priority and rate, other station"
-1705,101247,9827,0.2,WRA_9827,13033690,0,,,0.000,unmatched
+1705,101247,9827,0.2,WRA_9827,13033690,0,23-67B,1888-05-01,0.200,"IDWR equal rate, POD within 1.5 km"
 1740,101349,9577,4.0,DIV_13047305,13047305,0,21-73B,1895-11-05,4.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 1742,101349,9578,4.0,DIV_13047475,13047475,0,21-73B,1895-11-05,4.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
 1744,101349,9633,4.0,DIV_13047575,13047575,0,21-73B,1895-11-05,4.000,"rate at own station; 3 legacy candidates, first used; IDWR same priority and rate, other station"
@@ -841,7 +841,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1760,102763,10397,65.41,DIV_13062050,13062050,0,1-2A,1890-06-01,65.410,"rate at own station; IDWR same priority and rate, other station"
 1738,102791,10397,4.0,DIV_13062050,13062050,0,1-148,1902-06-01,4.000,"rate at own station; IDWR same priority and rate, other station"
 1704,102792,14042,0.12,WRA_14042,13038148,0,1-7130,1983-06-23,0.120,rate at own station; IDWR rate equal
-1759,102796,10397,18.0,DIV_13062050,13062050,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1759,102796,10397,18.0,DIV_13062050,13062050,0,1-247,1916-01-22,30.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 1758,102802,10397,9.89,DIV_13062050,13062050,0,22-145B,1916-01-22,9.900,rate unique in legacy files; IDWR rate equal
 1626,103013,10414,400.0,DIV_13060055,13060055,0,1-171,1896-07-09,400.000,rate at own station; IDWR rate equal
 1630,103013,14107,400.0,DIV_13059525,13059525,0,1-171,1896-07-09,400.000,rate at own station; IDWR rate equal
@@ -856,8 +856,8 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 29,135981,9552,0.04,DIV_13049015,13049015,0,21-4076,1887-06-10,0.040,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 33,135981,10007,0.04,WRA_14804,14804,56100,21-4076,1887-06-10,0.040,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 20,205956,14801,0.02,DIV_13075900,13075900,18736,,,0.000,unmatched
-627,214023,9884,1.78,WRA_9884,13057015,0,,,0.000,unmatched
-547,228169,14014,1.4,DIV_13058310,13058310,0,,1885-04-01,0.000,rate at own station; no IDWR right at station+priority
+627,214023,9884,1.78,WRA_9884,13057015,0,35-2920,1954-01-14,1.780,"IDWR equal rate, POD within 1.5 km"
+547,228169,14014,1.4,DIV_13058310,13058310,0,25-73,1884-04-01,1.400,"rate at own station; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 1778,285799,10885,0.0,RES_13081000,13081000,0,,,0.000,unmatched
 1782,285802,12104,0.0,RES_13010500,13010500,0,,,0.000,unmatched
 1785,285803,12104,0.0,RES_13010500,13010500,0,,,0.000,unmatched
@@ -866,7 +866,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 17,367744,9828,0.02,WRA_9828,13034460,0,,,0.000,unmatched
 659,383248,13193,2.0,WRA_14804,14804,309294,,,0.000,unmatched
 1694,402625,9817,0.0,WRA_9817,13054705,0,,,0.000,unmatched
-21,404328,15200,0.02,DIV_13038392_15200,13038392,0,,,0.000,unmatched
+21,404328,15200,0.02,DIV_13038392_15200,13038392,0,22-13070; 22-12959; 1-10298; 1-10299; 1-10300; 1-10346; 1-10347; 22-13071; 22-13106,,0.000,AMBIGUOUS: 9 IDWR rights of equal rate with a POD within 1.5 km
 1773,422831,13198,0.0,WRA_14804,14804,309491,,,0.000,unmatched
 1783,423887,12717,0.0,WRA_14804,14804,231488,,,0.000,unmatched
 1709,548865,9893,0.4,WRA_9893,13057046,0,1-7100,1989-08-23,0.400,rate at own station; IDWR rate equal
@@ -876,8 +876,8 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1579,554505,14337,300.0,DIV_13087000,13087000,0,1-5,1915-12-23,300.000,"rate at own station; IDWR same priority and rate, other station"
 1580,554505,14338,300.0,DIV_13086512,13086512,0,1-5,1915-12-23,300.000,"rate at own station; IDWR same priority and rate, other station"
 1581,554505,14374,300.0,DIV_13086520,13086520,0,1-5,1915-12-23,300.000,"rate at own station; IDWR same priority and rate, other station"
-1696,558864,11484,0.02,DIV_13033010,13033010,0,,,0.000,unmatched
-1077,567488,14039,10.0,DIV_13038179,13038179,0,,,0.000,unmatched
+1696,558864,11484,0.02,DIV_13033010,13033010,0,23-7027; 23-55E; 23-55F; 23-55D; 23-10149; 23-11486; 23-11409; 23-11500; 23-11525; 23-11540; 23-11553; 23-11560; 23-11570; 23-11501; 23-11526; 23-11541; 23-11554; 23-11561; 23-11571; 23-7175,,0.000,AMBIGUOUS: 20 IDWR rights of equal rate with a POD within 1.5 km
+1077,567488,14039,10.0,DIV_13038179,13038179,0,1-236; 1-246; 1-152; 1-153,,0.000,AMBIGUOUS: 4 IDWR rights of equal rate with a POD within 1.5 km
 484,567828,9830,1.1,WRA_9830,13037305,0,,1912-08-21,0.000,rate at own station; no IDWR right at station+priority
 1700,568152,11484,0.16,DIV_13033010,13033010,0,23-11495,,0.160,IDWR rate at row station (no legacy line)
 1739,569462,9839,4.6,WRA_9839,13038393,0,1-7087,,4.600,IDWR rate at row station (no legacy line)
@@ -910,18 +910,18 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1005,576458,14022,7.18,DIV_13054042,13054042,0,22-7392,1982-03-22,7.180,rate at own station; IDWR rate equal
 246,578013,11484,0.46,DIV_13033010,13033010,0,23-11265; 23-11305; 23-11389; 23-11403; 23-11404; 23-11409; 23-11410; 23-11455; 23-11485; 23-11488; 23-11491; 23-11493; 23-11495; 23-11496; 23-11500; 23-11503; 23-11522; 23-11523; 23-11525; 23-11528; 23-11540; 23-11543; 23-11553; 23-11556; 23-11557; 23-11560; 23-11563; 23-11570; 23-11573; 23-11J,1893-08-15,10.410,rate at own station; IDWR rights at station+priority (rate differs)
 432,578039,11484,0.96,DIV_13033010,13033010,0,23-11265; 23-11305; 23-11389; 23-11403; 23-11404; 23-11409; 23-11410; 23-11455; 23-11485; 23-11488; 23-11491; 23-11493; 23-11495; 23-11496; 23-11500; 23-11503; 23-11522; 23-11523; 23-11525; 23-11528; 23-11540; 23-11543; 23-11553; 23-11556; 23-11557; 23-11560; 23-11563; 23-11570; 23-11573; 23-11J,1893-08-15,10.410,rate at own station; IDWR rights at station+priority (rate differs)
-1697,578385,11484,0.04,DIV_13033010,13033010,0,,,0.000,unmatched
-645,580248,14014,1.95,DIV_13058310,13058310,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
-482,580304,9692,1.1,DIV_13058512,13058512,0,,,0.000,unmatched
-414,580317,14014,0.835,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-549,580327,14014,1.43,DIV_13058310,13058310,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
-415,580328,14014,0.835,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+1697,578385,11484,0.04,DIV_13033010,13033010,0,23-11407; 23-11220,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+645,580248,14014,1.95,DIV_13058310,13058310,0,25-139; 25-136A; 25-137A; 25-14550,1888-05-01,4.480,"rate at own station; IDWR same priority, POD within 1.5 km"
+482,580304,9692,1.1,DIV_13058512,13058512,0,25-80,1883-04-01,1.100,"IDWR equal rate, POD within 1.5 km"
+414,580317,14014,0.835,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+549,580327,14014,1.43,DIV_13058310,13058310,0,25-139; 25-136A; 25-137A; 25-14550,1888-05-01,4.480,"rate at own station; IDWR same priority, POD within 1.5 km"
+415,580328,14014,0.835,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
 611,580444,9861,1.65,WRA_9861,13058250,0,25-138A,1888-05-01,0.360,rate at own station; IDWR rights at station+priority (rate differs)
 568,580445,9861,1.59,WRA_9861,13058250,0,25-61B,1884-04-01,0.350,rate at own station; IDWR rights at station+priority (rate differs)
 741,580469,14014,2.6,DIV_13058310,13058310,0,,1880-04-01,0.000,rate at own station; no IDWR right at station+priority
 699,580481,14014,2.28,DIV_13058310,13058310,0,,1880-04-01,0.000,rate unique in legacy files; no IDWR right at station+priority
 767,580485,14014,2.95,DIV_13058310,13058310,0,,,0.000,unmatched
-411,580817,9692,0.82,DIV_13058512,13058512,0,,1884-04-01,0.000,rate unique in legacy files; no IDWR right at station+priority
+411,580817,9692,0.82,DIV_13058512,13058512,0,25-91; 25-12A,1884-04-01,1.800,"rate unique in legacy files; IDWR same priority, POD within 1.5 km"
 477,580818,9692,1.08,DIV_13058512,13058512,0,,,0.000,unmatched
 491,580819,9692,1.15,DIV_13058512,13058512,0,,,0.000,unmatched
 420,580820,9692,0.89,DIV_13058512,13058512,0,,,0.000,unmatched
@@ -937,19 +937,19 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 912,581850,11484,4.5,DIV_13033010,13033010,0,23-50D,1900-06-01,4.500,rate at own station; IDWR rate equal
 1276,581852,11484,26.4,DIV_13033010,13033010,0,23-50E,1900-06-01,26.400,rate at own station; IDWR rate equal
 1777,581971,11669,0.0,RES_11669,11669,0,,,0.000,unmatched
-133,582813,14014,0.225,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-134,582814,14014,0.225,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-197,582815,14014,0.34,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 4 legacy candidates, first used; no IDWR right at station+priority"
-198,582821,14014,0.34,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 4 legacy candidates, first used; no IDWR right at station+priority"
-199,582822,14014,0.34,DIV_13058310,13058310,0,,1884-04-01,0.000,"rate at own station; 4 legacy candidates, first used; no IDWR right at station+priority"
-266,582823,14014,0.51,DIV_13058310,13058310,0,,1888-05-01,0.000,rate at own station; no IDWR right at station+priority
+133,582813,14014,0.225,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+134,582814,14014,0.225,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+197,582815,14014,0.34,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 4 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+198,582821,14014,0.34,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 4 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+199,582822,14014,0.34,DIV_13058310,13058310,0,25-73; 25-63; 25-14549,1884-04-01,3.000,"rate at own station; 4 legacy candidates, first used; IDWR same priority, POD within 1.5 km"
+266,582823,14014,0.51,DIV_13058310,13058310,0,25-139; 25-136A; 25-137A; 25-14550,1888-05-01,4.480,"rate at own station; IDWR same priority, POD within 1.5 km"
 352,584001,9672,0.77,DIV_13038145,13038145,0,1-10024,1903-06-01,0.770,rate at own station; IDWR rate equal
 271,584626,9650,0.538,DIV_13038388,13038388,0,1-10021; 1-10028,1900-04-30,2.968,rate at own station; IDWR rights at station+priority (rate differs)
 209,584936,9650,0.354,DIV_13038388,13038388,0,1-10021; 1-10028,1900-04-30,2.968,rate at own station; IDWR rights at station+priority (rate differs)
 433,584940,9650,0.968,DIV_13038388,13038388,0,1-10021,1900-04-30,0.968,rate at own station; IDWR rate equal
 649,584942,9650,2.0,DIV_13038388,13038388,0,1-10028,1900-04-30,2.000,rate at own station; IDWR rate equal
 510,584943,9650,1.2,DIV_13038388,13038388,0,1-50C,1887-06-01,1.200,rate at own station; IDWR rate equal
-1013,584969,9650,7.95,DIV_13038388,13038388,0,,1916-01-22,0.000,rate at own station; no IDWR right at station+priority
+1013,584969,9650,7.95,DIV_13038388,13038388,0,1-248; 1-233,1916-01-22,222.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 757,584972,9650,2.8,DIV_13038388,13038388,0,1-50A; 1-50C,1887-06-01,2.000,rate at own station; IDWR rights at station+priority (rate differs)
 982,584973,9650,6.19,DIV_13038388,13038388,0,1-10021; 1-10028,1900-04-30,2.968,rate at own station; IDWR rights at station+priority (rate differs)
 390,584982,9650,0.8,DIV_13038388,13038388,0,1-50A,1887-06-01,0.800,rate at own station; IDWR rate equal
@@ -982,12 +982,12 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1658,585903,14338,832.0,DIV_13086512,13086512,0,1-16,1920-08-06,832.000,"rate at own station; IDWR same priority and rate, other station"
 1659,585903,14374,832.0,DIV_13086520,13086520,0,1-16,1920-08-06,832.000,"rate at own station; IDWR same priority and rate, other station"
 1648,585905,14345,600.0,DIV_13087500,13087500,0,1-4,1915-12-22,600.000,rate at own station; IDWR rate equal
-1624,585908,9714,400.0,DIV_13086510,13086510,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
-1625,585908,9715,400.0,DIV_13086530,13086530,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
-1628,585908,10650,400.0,DIV_13085800,13085800,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
-1631,585908,14337,400.0,DIV_13087000,13087000,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
-1632,585908,14338,400.0,DIV_13086512,13086512,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
-1633,585908,14374,400.0,DIV_13086520,13086520,0,,1900-10-11,0.000,rate at own station; no IDWR right at station+priority
+1624,585908,9714,400.0,DIV_13086510,13086510,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+1625,585908,9715,400.0,DIV_13086530,13086530,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+1628,585908,10650,400.0,DIV_13085800,13085800,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+1631,585908,14337,400.0,DIV_13087000,13087000,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+1632,585908,14338,400.0,DIV_13086512,13086512,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+1633,585908,14374,400.0,DIV_13086520,13086520,0,1-209,1900-10-11,3000.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 1682,585913,9714,2250.0,DIV_13086510,13086510,0,,1905-10-07,0.000,rate at own station; no IDWR right at station+priority
 1683,585913,9715,2250.0,DIV_13086530,13086530,0,,1905-10-07,0.000,rate at own station; no IDWR right at station+priority
 1684,585913,10650,2250.0,DIV_13085800,13085800,0,,1905-10-07,0.000,rate at own station; no IDWR right at station+priority
@@ -1047,8 +1047,8 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1360,588838,14050,40.0,WRA_14050,13059510,0,1-181B,1900-06-16,40.000,"rate at own station; IDWR same priority and rate, other station"
 1361,588838,14051,40.0,WRA_14051,13059515,0,1-181B,1900-06-16,40.000,"rate at own station; IDWR same priority and rate, other station"
 1362,588838,14052,40.0,DIV_13059520,13059520,0,1-181B,1900-06-16,40.000,"rate at own station; IDWR same priority and rate, other station"
-722,589447,9755,2.5,WRA_9755,13045813,0,,,0.000,unmatched
-724,589447,9763,2.5,WRA_9763,13045930,0,,,0.000,unmatched
+722,589447,9755,2.5,WRA_9755,13045813,0,21-171,1947-06-01,2.500,"IDWR equal rate, POD within 1.5 km"
+724,589447,9763,2.5,WRA_9763,13045930,0,21-171,1947-06-01,2.500,"IDWR equal rate, POD within 1.5 km"
 1046,589508,9868,9.9,WRA_9868,13053951,0,22-145B,1916-01-22,9.900,rate at own station; IDWR rate equal
 1047,589508,9869,9.9,WRA_9869,13053971,0,22-145B,1916-01-22,9.900,rate at own station; IDWR rate equal
 1048,589508,9870,9.9,WRA_9870,13054031,0,22-145B,1916-01-22,9.900,rate at own station; IDWR rate equal
@@ -1105,10 +1105,10 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 934,589555,9869,5.0,WRA_9869,13053971,0,22-7120,1975-01-14,5.000,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 935,589555,9870,5.0,WRA_9870,13054031,0,22-7120,1975-01-14,5.000,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
 937,589555,14022,5.0,DIV_13054042,13054042,0,22-7120,1975-01-14,5.000,"rate at own station; 2 legacy candidates, first used; IDWR rate equal"
-1019,589556,9868,8.0,WRA_9868,13053951,0,,1975-01-04,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1020,589556,9869,8.0,WRA_9869,13053971,0,,1975-01-04,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1021,589556,9870,8.0,WRA_9870,13054031,0,,1975-01-04,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-1022,589556,14022,8.0,DIV_13054042,13054042,0,,1975-01-04,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+1019,589556,9868,8.0,WRA_9868,13053951,0,22-7121,1975-01-14,8.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
+1020,589556,9869,8.0,WRA_9869,13053971,0,22-7121,1975-01-14,8.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
+1021,589556,9870,8.0,WRA_9870,13054031,0,22-7121,1975-01-14,8.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
+1022,589556,14022,8.0,DIV_13054042,13054042,0,22-7121,1975-01-14,8.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 997,589579,9868,7.0,WRA_9868,13053951,0,22-7148,1975-07-23,7.000,"rate at own station; IDWR same priority and rate, other station"
 998,589579,9869,7.0,WRA_9869,13053971,0,22-7148,1975-07-23,7.000,"rate at own station; IDWR same priority and rate, other station"
 999,589579,9870,7.0,WRA_9870,13054031,0,22-7148,1975-07-23,7.000,"rate at own station; IDWR same priority and rate, other station"
@@ -1162,10 +1162,10 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 210,590254,9552,0.355,DIV_13049015,13049015,0,21-53B,1889-06-01,0.355,rate at own station; IDWR rate equal
 211,590254,10007,0.355,WRA_14804,14804,56100,21-53B,1889-06-01,0.355,rate at own station; IDWR rate equal
 588,590382,9784,1.6,WRA_9784,13045705,0,21-2034,,1.600,IDWR rate at row station (no legacy line)
-1595,590683,14938,327.27,DIV_14938,13049561,0,,,0.000,unmatched
-1596,590683,15353,327.27,DIV_15353,13049561,0,,,0.000,unmatched
-1636,590689,14938,418.18,DIV_14938,13049561,0,,,0.000,unmatched
-1637,590689,15353,418.18,DIV_15353,13049561,0,,,0.000,unmatched
+1595,590683,14938,327.27,DIV_14938,13049561,0,21-12953,1889-06-01,327.270,"IDWR equal rate, POD within 1.5 km"
+1596,590683,15353,327.27,DIV_15353,13049561,0,21-12953,1889-06-01,327.270,"IDWR equal rate, POD within 1.5 km"
+1636,590689,14938,418.18,DIV_14938,13049561,0,21-12956,1889-06-01,418.180,"IDWR equal rate, POD within 1.5 km"
+1637,590689,15353,418.18,DIV_15353,13049561,0,21-12956,1889-06-01,418.180,"IDWR equal rate, POD within 1.5 km"
 212,590816,9551,0.36,DIV_13049010,13049010,0,21-12864; 21-12865; 21-13013; 21-41G; 21-51B,1890-06-01,14.440,rate at own station; IDWR rights at station+priority (rate differs)
 361,590851,9552,0.8,DIV_13049015,13049015,0,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
 400,590851,10007,0.8,WRA_14804,14804,56100,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
@@ -1185,16 +1185,16 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1256,591496,14051,22.88,WRA_14051,13059515,0,1-235A,,22.880,IDWR rate at row station (no legacy line)
 1257,591496,14052,22.88,DIV_13059520,13059520,0,1-235A,,22.880,IDWR rate at row station (no legacy line)
 1376,591525,10399,50.2,DIV_13062506,13062506,0,1-10475,1885-03-06,50.200,rate at own station; IDWR rate equal
-290,591526,9749,0.6,JCT_DIV_13045755,,5,,,0.000,unmatched
+290,591526,9749,0.6,JCT_DIV_13045755,,5,21-2056,1913-03-18,0.600,"IDWR equal rate, POD within 1.5 km"
 727,591551,10399,2.5,DIV_13062506,13062506,0,1-146B,1885-06-30,2.500,rate at own station; IDWR rate equal
 828,591558,10399,3.2,DIV_13062506,13062506,0,1-141,1888-05-13,3.200,rate at own station; IDWR rate equal
 1315,591564,10399,30.25,DIV_13062506,13062506,0,1-10477,1888-07-15,30.250,rate at own station; IDWR rate equal
-154,591585,9745,0.25,WRA_9745,13045710,0,,1954-10-31,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+154,591585,9745,0.25,WRA_9745,13045710,0,21-7054,1974-08-26,0.250,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 835,591608,10399,3.23,DIV_13062506,13062506,0,1-193B,1886-05-03,3.230,rate at own station; IDWR rate equal
 940,591698,9591,5.2,DIV_13048705,13048705,0,21-22,1889-09-26,5.200,rate at own station; IDWR rate equal
 723,591877,9760,2.5,WRA_9760,13045849,0,21-171,1947-06-01,2.500,rate at own station; IDWR rate equal
-459,592165,9751,1.0,WRA_9751,13045805,0,,1975-01-14,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-460,592165,9761,1.0,WRA_9761,13045860,0,,1975-01-14,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+459,592165,9751,1.0,WRA_9751,13045805,0,21-7167,1979-04-19,1.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
+460,592165,9761,1.0,WRA_9761,13045860,0,21-7167,1979-04-19,1.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 528,592384,9746,1.25,WRA_9746,13045721,0,21-4011,,1.250,IDWR rate at row station (no legacy line)
 206,592439,9752,0.35,WRA_9752,13045807,0,,1978-06-23,0.000,rate at own station; no IDWR right at station+priority
 922,592444,9820,4.8,WRA_9820,13048275,0,,1891-12-14,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
@@ -1210,19 +1210,19 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 44,592875,9877,0.05,DIV_13055319,13055319,0,22-4029,,0.050,IDWR rate at row station (no legacy line)
 989,592906,9921,6.5,DIV_13077755,13077755,0,1-10390,,6.500,IDWR rate at row station (no legacy line)
 893,593416,10390,4.0,WRA_10390,13085275,0,1-15,,4.000,IDWR rate at row station (no legacy line)
-184,593452,15255,0.31,WRA_15255,15255,0,,,0.000,unmatched
-1680,593470,10873,1726.0,DIV_13080500,13080500,0,,1903-03-26,0.000,rate at own station; no IDWR right at station+priority
-1681,593470,10887,1726.0,DIV_13080000,13080000,0,,1903-03-26,0.000,rate at own station; no IDWR right at station+priority
-1660,593474,10873,1000.0,DIV_13080500,13080500,0,,1908-08-06,0.000,rate at own station; no IDWR right at station+priority
-1661,593474,10887,1000.0,DIV_13080000,13080000,0,,1908-08-06,0.000,rate at own station; no IDWR right at station+priority
+184,593452,15255,0.31,WRA_15255,15255,0,1-4033A,1948-03-15,0.310,"IDWR equal rate, POD within 1.5 km"
+1680,593470,10873,1726.0,DIV_13080500,13080500,0,1-211B,1903-03-26,1200.000,rate at own station; IDWR same priority at a partner station
+1681,593470,10887,1726.0,DIV_13080000,13080000,0,1-211B,1903-03-26,1200.000,rate at own station; IDWR same priority at a partner station
+1660,593474,10873,1000.0,DIV_13080500,13080500,0,1-214B,1908-08-06,544.000,rate at own station; IDWR same priority at a partner station
+1661,593474,10887,1000.0,DIV_13080000,13080000,0,1-214B,1908-08-06,544.000,rate at own station; IDWR same priority at a partner station
 1018,593549,9820,8.0,WRA_9820,13048275,0,21-7030,1973-10-05,8.000,rate at own station; IDWR rate equal
 583,593629,9622,1.6,DIV_13055314,13055314,0,22-351,1887-06-01,1.600,rate at own station; IDWR rate equal
 584,593629,9629,1.6,DIV_13055315,13055315,0,22-351,1887-06-01,1.600,rate at own station; IDWR rate equal
 129,593650,9619,0.22,DIV_13055210,13055210,0,22-13139,1889-05-01,0.220,rate at own station; IDWR rate equal
 239,593656,9619,0.42,DIV_13055210,13055210,0,22-13137,1898-04-01,0.420,rate at own station; IDWR rate equal
-92,594138,14045,0.15,DIV_13038084,13038084,0,,,0.000,unmatched
-50,594139,14045,0.06,DIV_13038084,13038084,0,,,0.000,unmatched
-349,594140,14045,0.76,DIV_13038084,13038084,0,,,0.000,unmatched
+92,594138,14045,0.15,DIV_13038084,13038084,0,1-35B; 1-10695; 1-10710,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+50,594139,14045,0.06,DIV_13038084,13038084,0,1-71C; 1-10664,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+349,594140,14045,0.76,DIV_13038084,13038084,0,1-177A,1889-06-02,0.760,"IDWR equal rate, POD within 1.5 km"
 587,594154,9766,1.6,WRA_9766,13045960,0,,,0.000,unmatched
 590,594154,9793,1.6,WRA_9793,13046025,0,,,0.000,unmatched
 1278,594155,9697,27.0,DIV_13055323,13055323,0,22-204C,1883-06-10,27.000,rate at own station; IDWR rate equal
@@ -1230,8 +1230,8 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1281,594155,9868,27.0,WRA_9868,13053951,0,22-204C,1883-06-10,27.000,rate at own station; IDWR rate equal
 1282,594155,9870,27.0,WRA_9870,13054031,0,22-204C,1883-06-10,27.000,rate at own station; IDWR rate equal
 1283,594155,14022,27.0,DIV_13054042,13054042,0,22-204C,1883-06-10,27.000,rate at own station; IDWR rate equal
-227,594158,9766,0.4,WRA_9766,13045960,0,,1890-06-01,0.000,rate at own station; no IDWR right at station+priority
-462,594182,9791,1.0,WRA_9791,13046015,0,,1890-06-01,0.000,rate at own station; no IDWR right at station+priority
+227,594158,9766,0.4,WRA_9766,13045960,0,21-13108; 21-13109,1890-06-01,3.000,"rate at own station; IDWR same priority, POD within 1.5 km"
+462,594182,9791,1.0,WRA_9791,13046015,0,21-102D; 21-13351,1890-06-01,1.000,"rate at own station; IDWR same priority, POD within 1.5 km"
 216,594421,9752,0.38,WRA_9752,13045807,0,,1978-06-23,0.000,rate at own station; no IDWR right at station+priority
 189,594429,9752,0.32,WRA_9752,13045807,0,,1978-06-23,0.000,rate at own station; no IDWR right at station+priority
 537,594458,9751,1.36,WRA_9751,13045805,0,21-2123,,1.360,IDWR rate at row station (no legacy line)
@@ -1272,7 +1272,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1028,596384,9876,8.7,WRA_9876,13054577,0,22-630,1917-06-15,8.700,rate at own station; IDWR rate equal
 193,596767,9552,0.33,DIV_13049015,13049015,0,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
 194,596767,10007,0.33,WRA_14804,14804,56100,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
-943,597550,9809,5.3,WRA_9809,13054801,0,,1985-04-10,0.000,rate at own station; no IDWR right at station+priority
+943,597550,9809,5.3,WRA_9809,13054801,0,22-7490,1985-04-10,5.010,"rate at own station; IDWR same priority, POD within 1.5 km"
 983,597698,9868,6.3,WRA_9868,13053951,0,22-7505,1985-07-01,6.300,"rate at own station; IDWR same priority and rate, other station"
 984,597698,9869,6.3,WRA_9869,13053971,0,22-7505,1985-07-01,6.300,"rate at own station; IDWR same priority and rate, other station"
 985,597698,9870,6.3,WRA_9870,13054031,0,22-7505,1985-07-01,6.300,"rate at own station; IDWR same priority and rate, other station"
@@ -1284,7 +1284,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1432,598020,14338,82.66,DIV_13086512,13086512,0,,,0.000,unmatched
 1433,598020,14374,82.66,DIV_13086520,13086520,0,,,0.000,unmatched
 882,598728,9685,4.0,DIV_13038437,13038437,0,1-10490,1887-06-01,4.000,"rate at own station; IDWR same priority and rate, other station"
-556,598730,9684,1.5,DIV_13038436,13038436,0,,,0.000,unmatched
+556,598730,9684,1.5,DIV_13038436,13038436,0,1-10491,1887-06-01,1.500,"IDWR equal rate, POD within 1.5 km"
 73,600006,14074,0.11,WRA_14074,13038079,0,1-35F,,0.110,IDWR rate at row station (no legacy line)
 64,600010,14074,0.1,WRA_14074,13038079,0,1-177E,,0.100,IDWR rate at row station (no legacy line)
 700,600407,14247,2.302,DIV_13057025,13057025,0,1-80B,1884-06-01,2.300,"rate at own station; IDWR same priority and rate, other station"
@@ -1298,8 +1298,8 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1134,600959,14291,13.6,DIV_13038431,13038431,0,1-187A,1894-06-01,13.600,"rate unique in legacy files; IDWR same priority and rate, other station"
 1120,600961,14291,12.0,DIV_13038431,13038431,0,1-183,1886-06-01,12.000,rate at own station; IDWR rate equal
 1161,600964,14291,16.0,DIV_13038431,13038431,0,,,0.000,unmatched
-1239,600966,14291,20.0,DIV_13038431,13038431,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
-1242,600966,14292,20.0,DIV_13038434,13038434,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
+1239,600966,14291,20.0,DIV_13038431,13038431,0,1-316; 1-323A; 1-329,1939-04-01,74.326,rate at own station; IDWR same priority at a partner station
+1242,600966,14292,20.0,DIV_13038434,13038434,0,1-316; 1-323A; 1-329,1939-04-01,74.326,rate at own station; IDWR same priority at a partner station
 1024,600987,14291,8.0,DIV_13038431,13038431,0,1-104,,8.000,IDWR rate at row station (no legacy line)
 1345,601001,14291,38.0,DIV_13038431,13038431,0,1-107,1888-06-01,38.000,rate at own station; IDWR rate equal
 1346,601003,14291,38.0,DIV_13038431,13038431,0,1-107,1888-06-01,38.000,rate at own station; IDWR rate equal
@@ -1339,12 +1339,12 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1168,602634,9677,16.8,DIV_13038225,13038225,0,1-10439,1884-06-01,16.800,rate at own station; IDWR rate equal
 1170,602634,9912,16.8,DIV_13057141,13057141,0,1-10439,1884-06-01,16.800,rate at own station; IDWR rate equal
 1301,602650,9677,29.198,DIV_13038225,13038225,0,1-80C,1884-06-01,29.198,rate at own station; IDWR rate equal
-1078,603093,14039,10.0,DIV_13038179,13038179,0,,,0.000,unmatched
-1236,603095,14039,20.0,DIV_13038179,13038179,0,,,0.000,unmatched
-1482,603108,14039,120.0,DIV_13038179,13038179,0,,,0.000,unmatched
-200,603145,14039,0.34,DIV_13038179,13038179,0,,,0.000,unmatched
-191,603146,14039,0.32,DIV_13038179,13038179,0,,,0.000,unmatched
-201,603147,14039,0.34,DIV_13038179,13038179,0,,,0.000,unmatched
+1078,603093,14039,10.0,DIV_13038179,13038179,0,1-236; 1-246; 1-152; 1-153,,0.000,AMBIGUOUS: 4 IDWR rights of equal rate with a POD within 1.5 km
+1236,603095,14039,20.0,DIV_13038179,13038179,0,1-154,1887-06-15,20.000,"IDWR equal rate, POD within 1.5 km"
+1482,603108,14039,120.0,DIV_13038179,13038179,0,1-155,1888-06-15,120.000,"IDWR equal rate, POD within 1.5 km"
+200,603145,14039,0.34,DIV_13038179,13038179,0,1-118T; 1-116T,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+191,603146,14039,0.32,DIV_13038179,13038179,0,1-117Z,1888-06-01,0.320,"IDWR equal rate, POD within 1.5 km"
+201,603147,14039,0.34,DIV_13038179,13038179,0,1-118T; 1-116T,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
 1443,603148,14039,98.0,DIV_13038179,13038179,0,1-252,1916-01-22,98.000,rate unique in legacy files; IDWR rate equal
 1370,603177,9673,45.8,DIV_13038150,13038150,0,1-93E,1885-06-01,45.800,rate at own station; IDWR rate equal
 1412,603184,9673,74.4,DIV_13038150,13038150,0,1-94G,1888-06-01,74.400,rate at own station; IDWR rate equal
@@ -1502,23 +1502,23 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 461,605201,9782,1.0,WRA_9782,13045675,0,21-2045,1911-12-03,1.000,rate at own station; IDWR rate equal
 321,605256,9685,0.66,DIV_13038437,13038437,0,1-37B,1891-06-01,0.660,"rate at own station; IDWR same priority and rate, other station"
 705,605265,9685,2.4,DIV_13038437,13038437,0,23-80,1891-06-01,2.400,"rate at own station; IDWR same priority and rate, other station"
-140,605420,9684,0.24,DIV_13038436,13038436,0,,1887-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
+140,605420,9684,0.24,DIV_13038436,13038436,0,1-10118,1887-06-01,0.240,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
 476,605640,9685,1.075,DIV_13038437,13038437,0,,,0.000,unmatched
 341,605731,9685,0.74,DIV_13038437,13038437,0,1-37C,1891-06-01,0.740,"rate at own station; IDWR same priority and rate, other station"
 505,605821,14291,1.17,DIV_13038431,13038431,0,1-10392,,1.170,IDWR rate at row station (no legacy line)
 326,605848,14291,0.69,DIV_13038431,13038431,0,1-10388,,0.690,IDWR rate at row station (no legacy line)
 796,605876,9684,3.0,DIV_13038436,13038436,0,1-161,1902-06-01,3.000,"rate at own station; IDWR same priority and rate, other station"
-718,605908,9684,2.5,DIV_13038436,13038436,0,,1903-06-01,0.000,rate at own station; no IDWR right at station+priority
-75,606094,9684,0.12,DIV_13038436,13038436,0,,1886-06-01,0.000,rate at own station; no IDWR right at station+priority
-338,606104,9684,0.72,DIV_13038436,13038436,0,,1891-06-01,0.000,rate at own station; no IDWR right at station+priority
-141,606105,9684,0.24,DIV_13038436,13038436,0,,1887-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
-97,606106,9684,0.16,DIV_13038436,13038436,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
-930,606200,9685,5.0,DIV_13038437,13038437,0,,1939-04-01,0.000,rate at own station; no IDWR right at station+priority
+718,605908,9684,2.5,DIV_13038436,13038436,0,1-34A,1903-06-01,2.500,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+75,606094,9684,0.12,DIV_13038436,13038436,0,1-10109,1886-06-01,0.120,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+338,606104,9684,0.72,DIV_13038436,13038436,0,1-10112,1891-06-01,0.720,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+141,606105,9684,0.24,DIV_13038436,13038436,0,1-10118,1887-06-01,0.240,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+97,606106,9684,0.16,DIV_13038436,13038436,0,1-10117,1889-06-01,0.160,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+930,606200,9685,5.0,DIV_13038437,13038437,0,1-319B; 1-319A; 1-10659; 1-10660,1939-04-01,2.010,"rate at own station; IDWR same priority, POD within 1.5 km"
 1105,606292,9682,12.0,DIV_13038435,13038435,0,1-139,1889-06-01,12.000,rate at own station; IDWR rate equal
 820,606294,9682,3.2,DIV_13038435,13038435,0,1-140,1905-05-01,3.200,rate at own station; IDWR rate equal
 1771,607891,10655,0.0,RES_13087900,13087900,0,,,0.000,unmatched
 800,608085,9779,3.0,WRA_9779,13048470,0,21-19,1900-09-24,3.000,rate at own station; IDWR rate equal
-526,608152,9779,1.23,WRA_9779,13048470,0,,1885-06-01,0.000,rate unique in legacy files; no IDWR right at station+priority
+526,608152,9779,1.23,WRA_9779,13048470,0,21-7082,1975-12-20,1.230,"rate unique in legacy files; no IDWR right at station+priority; IDWR equal rate, POD within 1.5 km"
 102,609648,9552,0.17,DIV_13049015,13049015,0,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
 104,609648,10007,0.17,WRA_14804,14804,56100,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
 362,609649,9552,0.8,DIV_13049015,13049015,0,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,"rate at own station; 2 legacy candidates, first used; IDWR rights at station+priority (rate differs)"
@@ -1545,15 +1545,15 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 14,610523,9752,0.02,WRA_9752,13045807,0,,1956-11-19,0.000,rate at own station; no IDWR right at station+priority
 561,610573,9552,1.536,DIV_13049015,13049015,0,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
 562,610573,10007,1.536,WRA_14804,14804,56100,21-4065; 21-4075; 21-4076; 21-60C; 21-60D; 21-60E; 21-61A,1887-06-10,5.050,rate at own station; IDWR rights at station+priority (rate differs)
-225,610583,9552,0.4,DIV_13049015,13049015,0,,,0.000,unmatched
-229,610583,10007,0.4,WRA_14804,14804,56100,,,0.000,unmatched
+225,610583,9552,0.4,DIV_13049015,13049015,0,21-13013,1890-06-01,0.400,"IDWR equal rate, POD within 1.5 km"
+229,610583,10007,0.4,WRA_14804,14804,56100,21-13013,1890-06-01,0.400,"IDWR equal rate, POD within 1.5 km"
 280,610972,9804,0.57,WRA_9804,13049495,0,21-106B,1902-07-16,0.570,rate at own station; IDWR rate equal
 166,610973,9804,0.27,WRA_9804,13049495,0,21-12846,1887-06-10,0.270,rate at own station; IDWR rate equal
 58,610974,9804,0.08,WRA_9804,13049495,0,21-12848,1889-06-01,0.080,rate at own station; IDWR rate equal
 666,613407,14045,2.05,DIV_13038084,13038084,0,1-10535; 1-10536; 1-35F,1885-06-01,0.670,rate unique in legacy files; IDWR rights at station+priority (rate differs)
-27,613409,14074,0.03,WRA_14074,13038079,0,,,0.000,unmatched
+27,613409,14074,0.03,WRA_14074,13038079,0,1-10536; 1-10666; 1-10538; 1-10667,,0.000,AMBIGUOUS: 4 IDWR rights of equal rate with a POD within 1.5 km
 635,613411,14045,1.87,DIV_13038084,13038084,0,,,0.000,unmatched
-28,613413,14074,0.03,WRA_14074,13038079,0,,,0.000,unmatched
+28,613413,14074,0.03,WRA_14074,13038079,0,1-10536; 1-10666; 1-10538; 1-10667,,0.000,AMBIGUOUS: 4 IDWR rights of equal rate with a POD within 1.5 km
 1029,613415,9647,8.87,DIV_13038050,13038050,0,1-10539; 1-10540; 1-10665; 1-10668; 1-10678; 1-10685; 1-10697; 1-10704; 1-10712,1939-04-01,9.000,rate at own station; IDWR rights at station+priority (rate differs)
 82,613417,9647,0.13,DIV_13038050,13038050,0,1-10540,1939-04-01,0.130,rate at own station; IDWR rate equal
 1157,613981,9696,16.0,DIV_13054515,13054515,0,22-195,1900-06-01,16.000,rate at own station; IDWR rate equal
@@ -1564,20 +1564,20 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1378,613985,9723,54.0,WRA_9723,13054590,0,22-196,1902-06-01,54.000,rate at own station; IDWR rate equal
 1379,613985,9809,54.0,WRA_9809,13054801,0,22-196,1902-06-01,54.000,rate at own station; IDWR rate equal
 1380,613985,9876,54.0,WRA_9876,13054577,0,22-196,1902-06-01,54.000,rate at own station; IDWR rate equal
-719,616413,9684,2.5,DIV_13038436,13038436,0,,1903-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
-720,616413,9685,2.5,DIV_13038437,13038437,0,,1903-06-01,0.000,"rate at own station; 2 legacy candidates, first used; no IDWR right at station+priority"
+719,616413,9684,2.5,DIV_13038436,13038436,0,1-34A,1903-06-01,2.500,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+720,616413,9685,2.5,DIV_13038437,13038437,0,1-34A,1903-06-01,2.500,"rate at own station; 2 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
 664,616695,14291,2.03,DIV_13038431,13038431,0,1-10393,,2.030,IDWR rate at row station (no legacy line)
-260,616709,9685,0.5,DIV_13038437,13038437,0,,1887-06-01,0.000,rate at own station; no IDWR right at station+priority
-431,616729,9685,0.93,DIV_13038437,13038437,0,,,0.000,unmatched
+260,616709,9685,0.5,DIV_13038437,13038437,0,1-10489,1887-06-01,0.500,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+431,616729,9685,0.93,DIV_13038437,13038437,0,1-319A,1939-04-01,0.930,"IDWR equal rate, POD within 1.5 km"
 534,617208,9809,1.33,WRA_9809,13054801,0,22-163A,1896-04-01,1.330,rate at own station; IDWR rate equal
 1253,617211,9809,22.7,WRA_9809,13054801,0,22-7276,1978-04-21,22.700,rate at own station; IDWR rate equal
 1025,617217,9809,8.02,WRA_9809,13054801,0,22-13739,,8.020,IDWR rate at row station (no legacy line)
 996,617375,9669,7.0,DIV_13038098,13038098,0,1-10022,1890-06-01,7.000,rate at own station; IDWR rate equal
-76,617423,9684,0.12,DIV_13038436,13038436,0,,1886-06-01,0.000,rate at own station; no IDWR right at station+priority
-142,617424,9684,0.24,DIV_13038436,13038436,0,,1887-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
-339,617425,9684,0.72,DIV_13038436,13038436,0,,1891-06-01,0.000,rate at own station; no IDWR right at station+priority
-143,617426,9684,0.24,DIV_13038436,13038436,0,,1887-06-01,0.000,"rate at own station; 3 legacy candidates, first used; no IDWR right at station+priority"
-98,617431,9684,0.16,DIV_13038436,13038436,0,,1889-06-01,0.000,rate at own station; no IDWR right at station+priority
+76,617423,9684,0.12,DIV_13038436,13038436,0,1-10109,1886-06-01,0.120,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+142,617424,9684,0.24,DIV_13038436,13038436,0,1-10118,1887-06-01,0.240,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+339,617425,9684,0.72,DIV_13038436,13038436,0,1-10112,1891-06-01,0.720,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
+143,617426,9684,0.24,DIV_13038436,13038436,0,1-10118,1887-06-01,0.240,"rate at own station; 3 legacy candidates, first used; IDWR same priority, POD within 1.5 km and rate equal"
+98,617431,9684,0.16,DIV_13038436,13038436,0,1-10117,1889-06-01,0.160,"rate at own station; IDWR same priority, POD within 1.5 km and rate equal"
 59,617481,10403,0.08,DIV_13062505,13062505,0,1-10558,1965-04-01,0.080,rate at own station; IDWR rate equal
 36,617483,10403,0.04,DIV_13062505,13062505,0,1-10559,1965-04-01,0.040,rate at own station; IDWR rate equal
 565,617485,10403,1.56,DIV_13062505,13062505,0,1-10560,1965-04-01,1.560,rate at own station; IDWR rate equal
@@ -1638,7 +1638,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1321,637880,9629,33.6,DIV_13055315,13055315,0,22-11260,1898-04-01,33.600,rate at own station; IDWR rate equal
 1322,637880,9878,33.6,WRA_9878,13055325,0,22-11260,1898-04-01,33.600,rate at own station; IDWR rate equal
 651,639362,9688,2.0,DIV_13038362,13038362,0,1-286A,1888-06-01,2.000,"rate at own station; 2 legacy candidates, first used; IDWR same priority and rate, other station"
-920,639364,9688,4.8,DIV_13038362,13038362,0,,1888-06-01,0.000,rate at own station; no IDWR right at station+priority
+920,639364,9688,4.8,DIV_13038362,13038362,0,1-117F; 1-363,1888-06-01,33.560,rate at own station; IDWR same priority at a partner station
 1146,639373,9688,14.56,DIV_13038362,13038362,0,1-81C,1886-06-01,14.560,"rate at own station; IDWR same priority and rate, other station"
 1299,639374,9688,29.1,DIV_13038362,13038362,0,1-82C,1887-06-01,29.100,"rate at own station; IDWR same priority and rate, other station"
 1297,639375,9688,28.76,DIV_13038362,13038362,0,1-117F,1888-06-01,28.760,"rate at own station; IDWR same priority and rate, other station"
@@ -1652,48 +1652,48 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 963,640166,9594,6.0,DIV_13049725,13049725,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
 964,640166,9601,6.0,DIV_13049805,13049805,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
 965,640166,9602,6.0,DIV_13050525,13050525,0,21-24A,,6.000,IDWR rate at row station (no legacy line)
-770,640205,9549,3.0,DIV_13046310,13046310,0,,,0.000,unmatched
-778,640205,9592,3.0,DIV_13049705,13049705,0,,,0.000,unmatched
-782,640205,9594,3.0,DIV_13049725,13049725,0,,,0.000,unmatched
-784,640205,9601,3.0,DIV_13049805,13049805,0,,,0.000,unmatched
-786,640205,9602,3.0,DIV_13050525,13050525,0,,,0.000,unmatched
-771,640232,9549,3.0,DIV_13046310,13046310,0,,,0.000,unmatched
-779,640232,9592,3.0,DIV_13049705,13049705,0,,,0.000,unmatched
-783,640232,9594,3.0,DIV_13049725,13049725,0,,,0.000,unmatched
-785,640232,9601,3.0,DIV_13049805,13049805,0,,,0.000,unmatched
-787,640232,9602,3.0,DIV_13050525,13050525,0,,,0.000,unmatched
+770,640205,9549,3.0,DIV_13046310,13046310,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+778,640205,9592,3.0,DIV_13049705,13049705,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+782,640205,9594,3.0,DIV_13049725,13049725,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+784,640205,9601,3.0,DIV_13049805,13049805,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+786,640205,9602,3.0,DIV_13050525,13050525,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+771,640232,9549,3.0,DIV_13046310,13046310,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+779,640232,9592,3.0,DIV_13049705,13049705,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+783,640232,9594,3.0,DIV_13049725,13049725,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+785,640232,9601,3.0,DIV_13049805,13049805,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+787,640232,9602,3.0,DIV_13050525,13050525,0,21-26A; 21-27A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
 570,640252,9549,1.6,DIV_13046310,13046310,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 572,640252,9592,1.6,DIV_13049705,13049705,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 574,640252,9594,1.6,DIV_13049725,13049725,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 575,640252,9601,1.6,DIV_13049805,13049805,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 576,640252,9602,1.6,DIV_13050525,13050525,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
 580,640252,9605,1.6,DIV_13050545,13050545,0,21-120A,,1.600,IDWR rate at row station (no legacy line)
-436,640255,9549,1.0,DIV_13046310,13046310,0,,,0.000,unmatched
-440,640255,9592,1.0,DIV_13049705,13049705,0,,,0.000,unmatched
-444,640255,9594,1.0,DIV_13049725,13049725,0,,,0.000,unmatched
-446,640255,9601,1.0,DIV_13049805,13049805,0,,,0.000,unmatched
-448,640255,9602,1.0,DIV_13050525,13050525,0,,,0.000,unmatched
-357,640258,9549,0.8,DIV_13046310,13046310,0,,,0.000,unmatched
-366,640258,9592,0.8,DIV_13049705,13049705,0,,,0.000,unmatched
-371,640258,9593,0.8,DIV_13049710,13049710,0,,,0.000,unmatched
-372,640258,9594,0.8,DIV_13049725,13049725,0,,,0.000,unmatched
-375,640258,9601,0.8,DIV_13049805,13049805,0,,,0.000,unmatched
-378,640258,9602,0.8,DIV_13050525,13050525,0,,,0.000,unmatched
-358,640261,9549,0.8,DIV_13046310,13046310,0,,,0.000,unmatched
-367,640261,9592,0.8,DIV_13049705,13049705,0,,,0.000,unmatched
-373,640261,9594,0.8,DIV_13049725,13049725,0,,,0.000,unmatched
-376,640261,9601,0.8,DIV_13049805,13049805,0,,,0.000,unmatched
-379,640261,9602,0.8,DIV_13050525,13050525,0,,,0.000,unmatched
-437,640264,9549,1.0,DIV_13046310,13046310,0,,,0.000,unmatched
-441,640264,9592,1.0,DIV_13049705,13049705,0,,,0.000,unmatched
-445,640264,9594,1.0,DIV_13049725,13049725,0,,,0.000,unmatched
-447,640264,9601,1.0,DIV_13049805,13049805,0,,,0.000,unmatched
-449,640264,9602,1.0,DIV_13050525,13050525,0,,,0.000,unmatched
-359,640267,9549,0.8,DIV_13046310,13046310,0,,,0.000,unmatched
-368,640267,9592,0.8,DIV_13049705,13049705,0,,,0.000,unmatched
-374,640267,9594,0.8,DIV_13049725,13049725,0,,,0.000,unmatched
-377,640267,9601,0.8,DIV_13049805,13049805,0,,,0.000,unmatched
-380,640267,9602,0.8,DIV_13050525,13050525,0,,,0.000,unmatched
+436,640255,9549,1.0,DIV_13046310,13046310,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+440,640255,9592,1.0,DIV_13049705,13049705,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+444,640255,9594,1.0,DIV_13049725,13049725,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+446,640255,9601,1.0,DIV_13049805,13049805,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+448,640255,9602,1.0,DIV_13050525,13050525,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+357,640258,9549,0.8,DIV_13046310,13046310,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+366,640258,9592,0.8,DIV_13049705,13049705,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+371,640258,9593,0.8,DIV_13049710,13049710,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+372,640258,9594,0.8,DIV_13049725,13049725,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+375,640258,9601,0.8,DIV_13049805,13049805,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+378,640258,9602,0.8,DIV_13050525,13050525,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+358,640261,9549,0.8,DIV_13046310,13046310,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+367,640261,9592,0.8,DIV_13049705,13049705,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+373,640261,9594,0.8,DIV_13049725,13049725,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+376,640261,9601,0.8,DIV_13049805,13049805,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+379,640261,9602,0.8,DIV_13050525,13050525,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+437,640264,9549,1.0,DIV_13046310,13046310,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+441,640264,9592,1.0,DIV_13049705,13049705,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+445,640264,9594,1.0,DIV_13049725,13049725,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+447,640264,9601,1.0,DIV_13049805,13049805,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+449,640264,9602,1.0,DIV_13050525,13050525,0,21-121A; 21-124A,,0.000,AMBIGUOUS: 2 IDWR rights of equal rate with a POD within 1.5 km
+359,640267,9549,0.8,DIV_13046310,13046310,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+368,640267,9592,0.8,DIV_13049705,13049705,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+374,640267,9594,0.8,DIV_13049725,13049725,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+377,640267,9601,0.8,DIV_13049805,13049805,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
+380,640267,9602,0.8,DIV_13050525,13050525,0,21-122A; 21-123A; 21-125A,,0.000,AMBIGUOUS: 3 IDWR rights of equal rate with a POD within 1.5 km
 680,640270,9549,2.2,DIV_13046310,13046310,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
 684,640270,9594,2.2,DIV_13049725,13049725,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
 685,640270,9601,2.2,DIV_13049805,13049805,0,21-126A,,2.200,IDWR rate at row station (no legacy line)
@@ -1752,26 +1752,26 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 1590,649601,9900,317.66,DIV_13057107,13057107,0,21-73J,,317.660,IDWR rate at row station (no legacy line)
 1591,649601,14054,317.66,WRA_14054,13047480,0,21-73J,,317.660,IDWR rate at row station (no legacy line)
 1592,649601,15254,317.66,WRA_15254,13045823,0,21-73J,,317.660,IDWR rate at row station (no legacy line)
-798,649602,9751,3.0,WRA_9751,13045805,0,,,0.000,unmatched
-799,649602,9761,3.0,WRA_9761,13045860,0,,,0.000,unmatched
-803,649602,9802,3.0,WRA_9802,13048551,0,,,0.000,unmatched
-809,649602,9900,3.0,DIV_13057107,13057107,0,,,0.000,unmatched
-811,649602,14054,3.0,WRA_14054,13047480,0,,,0.000,unmatched
-813,649602,15254,3.0,WRA_15254,13045823,0,,,0.000,unmatched
+798,649602,9751,3.0,WRA_9751,13045805,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
+799,649602,9761,3.0,WRA_9761,13045860,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
+803,649602,9802,3.0,WRA_9802,13048551,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
+809,649602,9900,3.0,DIV_13057107,13057107,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
+811,649602,14054,3.0,WRA_14054,13047480,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
+813,649602,15254,3.0,WRA_15254,13045823,0,21-19,1900-09-24,3.000,"IDWR equal rate, POD within 1.5 km"
 656,649775,9723,2.0,WRA_9723,13054590,0,22-7069,1973-04-19,2.000,rate at own station; IDWR rate equal
 1017,649776,9723,8.0,WRA_9723,13054590,0,22-7103,1974-09-03,8.000,rate at own station; IDWR rate equal
 765,649791,9723,2.94,WRA_9723,13054590,0,22-7114,1974-11-20,2.940,rate at own station; IDWR rate equal
 1245,650217,9592,20.16,DIV_13049705,13049705,0,21-12954,1889-06-01,20.160,"rate at own station; IDWR same priority and rate, other station"
 1271,650228,9592,26.0,DIV_13049705,13049705,0,21-12955,1889-06-01,26.000,"rate at own station; IDWR same priority and rate, other station"
 1057,650875,9789,10.0,WRA_9789,13048080,0,21-148A,1901-09-15,10.000,rate at own station; IDWR rate equal
-1545,651087,15260,220.0,DIV_13060500,13060500,824,,,0.000,unmatched
+1545,651087,15260,220.0,DIV_13060500,13060500,824,1-320,1939-04-01,220.000,"IDWR equal rate, POD within 1.5 km"
 864,651093,15260,3.64,DIV_13060500,13060500,824,1-10516,1939-04-01,3.640,rate unique in legacy files; IDWR rate equal
 603,651095,15260,1.62,DIV_13060500,13060500,824,1-235B,1916-01-22,1.620,"rate unique in legacy files; IDWR same priority and rate, other station"
-752,651549,9809,2.67,WRA_9809,13054801,0,,,0.000,unmatched
-356,655617,15256,0.79,DIV_13084690,13084690,0,,,0.000,unmatched
+752,651549,9809,2.67,WRA_9809,13054801,0,22-163B,1896-04-01,2.670,"IDWR equal rate, POD within 1.5 km"
+356,655617,15256,0.79,DIV_13084690,13084690,0,1-10483,1926-05-18,0.790,"IDWR equal rate, POD within 1.5 km"
 1058,656208,9789,10.0,WRA_9789,13048080,0,21-148A,1901-09-15,10.000,rate at own station; IDWR rate equal
 1435,656811,10642,83.0,DIV_13086000,13086000,0,1-10160,1969-03-13,83.000,rate unique in legacy files; IDWR rate equal
-1310,656813,10642,30.0,DIV_13086000,13086000,0,,,0.000,unmatched
+1310,656813,10642,30.0,DIV_13086000,13086000,0,1-9B,1967-07-12,30.000,"IDWR equal rate, POD within 1.5 km"
 42,658203,9552,0.05,DIV_13049015,13049015,0,,,0.000,unmatched
 45,658203,10007,0.05,WRA_14804,14804,56100,,,0.000,unmatched
 90,658204,9552,0.15,DIV_13049015,13049015,0,,,0.000,unmatched
@@ -1783,7 +1783,7 @@ OBJECTID,LegacyWaterRightID,DiversionID,RateLimit,NearestNode,NodeStation,NodeDi
 282,658231,9552,0.58,DIV_13049015,13049015,0,1-10174,1888-06-01,0.577,"rate unique in legacy files; IDWR same priority and rate, other station"
 283,658231,10007,0.58,WRA_14804,14804,56100,1-10174,1888-06-01,0.577,"rate unique in legacy files; IDWR same priority and rate, other station"
 13,658232,9552,0.02,DIV_13049015,13049015,0,,1929-12-06,0.000,rate at own station; no IDWR right at station+priority
-606,659919,14291,1.64,DIV_13038431,13038431,0,,1887-06-01,0.000,rate unique in legacy files; no IDWR right at station+priority
+606,659919,14291,1.64,DIV_13038431,13038431,0,1-10068; 1-10072; 1-10097; 1-10106; 1-10392; 1-10393; 1-106; 1-10708; 1-116A; 1-116AM,1887-06-01,51.416,rate unique in legacy files; IDWR same priority at a partner station
 494,659920,14291,1.16,DIV_13038431,13038431,0,,,0.000,unmatched
 1130,661140,9592,12.57,DIV_13049705,13049705,0,,,0.000,unmatched
 1153,661141,9592,15.82,DIV_13049705,13049705,0,,,0.000,unmatched
