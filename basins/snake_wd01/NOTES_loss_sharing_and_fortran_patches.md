@@ -1,0 +1,95 @@
+# Snake (WD01) network accounting: reach-loss sharing and the Fortran patches it replaces
+
+*Notes, 2026-12-15. Network mode (`--use-gis-network`) compared against the final SNKWRAPC accounting (`SNKWRA.NAL`) for WY2010 and WY2011.*
+
+## Summary
+
+The GIS network model reproduces the Fortran's water accounting when it is given the Fortran's loss rule. The remaining
+differences come from a short list of named policy choices. Each is a Fortran "special condition" that the network replaces
+with physical routing, legal priority and natural-flow allocation.
+
+| Storage use, network vs Fortran | Loss sharing ON (Snake default) | Loss sharing OFF (WD01 practice) |
+|---|---|---|
+| WY2010 | −81.4 kAF (232/277 canal groups within 10%) | **−0.4 kAF** (241/277) |
+| WY2011 | −35.5 kAF (242/276) | **−12.3 kAF** (246/276) |
+
+| Cause | WY2010 | WY2011 |
+|---|---|---|
+| Reach-loss sharing (natural and stored water share losses pro rata) | ≈ −81 kAF | ≈ −23 kAF |
+| Ririe reach gain kept, Eagle Rock/Enterprise natural water routed, pooled credit removed | ≈ 0 (offsets) | ≈ −12 kAF |
+| Everything else (structure, allocation) | ≤ 0.5 kAF | small |
+
+These patches were not legal requirements. Most were added to fix symptoms of having no network, often after water-user
+complaints. They became de facto practice because they were in the program, and each basin model did them differently.
+
+## 1. Reach-loss sharing
+
+**Fortran.** A losing reach's loss is a negative gain. It reduces natural flow and nothing else, even when most of the water
+in the channel is stored water passing through.
+
+Example, the May 2010 flood, Heise to Lorenzo:
+- The Fortran reach 4 (Heise–Dry Bed) gain is 0 every day.
+- Reach 32 (Dry Bed–Lorenzo) takes the whole loss, averaging up to **−1,363 cfs**.
+- Natural flow at Lorenzo falls to 2,452 cfs while actual flow is 11,600 cfs, mostly Palisades storage.
+
+**Network (default for the Snake).** `LosingReachLossSharing` is on. A losing reach's loss is shared in proportion to the
+water carried:
+- natural flow;
+- stored water passing through;
+- canal water entering the reach.
+
+In the same May 2010 flood, natural flow bears about −450 to −470 cfs and storage bears the rest. Stored water seeps like
+natural water. Charging the whole loss to natural users is a model convention, not a rule of law.
+
+**Options kept in basin.json:**
+- `LosingReachLossSharing`: on or off;
+- `ProportionalLossReaches`: share only in the listed reaches;
+- `ReservoirReachLossEnabled` and a per-reservoir `ReachLossShare`.
+
+**Effect:** storage holders are charged about 35–80 kAF more per year than in the Fortran, and natural users downstream gain
+the same amount. This is the main policy difference left.
+
+## 2. Fortran patches replaced by network structure
+
+| Fortran patch (SNKWRAPC) | Why it existed | Network replacement |
+|---|---|---|
+| **Eagle Rock credit (24-1 pt 2, 37-2; `ERC`, `RWCEX`)**. Sutter design, memo of Dec 17, 1982; identical code 2005–2014 | Willow Creek canals living on Eagle Rock water showed up as storage users. The credit was pooled, handed out in downstream order to the "miscellaneous" canals first, then Progressive Sand, then Progressive Willow. Idaho (13058515) was excluded by index. | `CanalStreamReturns`: the measured Eagle Rock end (13037977) rejoins Willow Creek. Its natural share (Eagle Rock 13037975 plus Enterprise 13037985 heads) is Willow Creek flow, allocated in priority. Progressive (13058510, 13058530) gets its own Snake water (1-156, 1-202, 1-322, 1-4006) conveyed, so it is not charged twice. |
+| **Willow Creek loss split (24-1 pt 2)**: loss below Ririe split among Eagle Rock (`ERL`), natural (`WCNL`) and stored (`WCSL`); the stored part was totaled and **subtracted by hand at year end** | To stop large losses below Ririe from wiping out small summer natural flows (1982 memo) | Loss sharing in every losing reach, charged daily. No year-end hand entry. |
+| **Ririe gain zeroed (`RIRL`)**: reach 24 gain set to 0 each day; season total subtracted by hand from "presumably unallocated" storage | The gain was "consistently negative" (1982) | The measured gain is kept (user decision, 2026-12-15). Losses are shared under the reservoir-loss option. Positive gain is natural inflow: WY2011 May–June, about +16 kAF. |
+| **`RWCEX` cap in priority allocation**: Willow Creek natural flow capped for every reach-25 canal except Idaho | Made the pooled credit "work" | None. All Willow Creek rights take natural flow in priority. Station 13058515 storage use is now 5,235 AF vs the Fortran's 5,605 AF (WY2011). |
+| **Sand Creek 12-3**: HST record 13058510 net of 13058515 | Both shares are measured at one headgate | Kept as `DiversionDerivations`. Node DIV_13058510 (Progressive) and node DIV_13058515 (Idaho) sit on Sand Creek below the head (node GAGE_13053510 = DIV_13058510 + DIV_13058515). |
+| **Crosscut to Teton (24-1 pt 1, 38-1)**, **Dry Bed channel (23-1)**, **Great Western spill**, **Teton forks** | No network | Found from the graph: canal typing, channel heads, co-outflows. |
+| **American Falls reach gain from Spring Creek (25-2)** | Reservoir storage change swamps the measured gain | Kept as a gain model; can be switched off (`ReachGainModels.Enabled`). |
+| **Reservation Canal split (36-1 pt 4)**: 1891 non-Tribal first, then the 1867 Tribal right; Tribal volume measured at the Drop (13065500) | Decreed administration (manual 10.8) | Kept as `DiversionSplits`. WY2011 matches exactly. |
+
+## 3. What the historical record shows
+
+- **Sutter memo to Carlson, Dec 17, 1982** (WD01 letters binder 1977–1982, pp. 61–63). It describes the Willow Creek
+  procedure:
+  - the reach 25 loss split;
+  - the Eagle Rock credit, given to the "miscellaneous" users first because they hold **Enterprise and Farmer's Friend** water;
+  - Ririe gain zeroed and settled by hand at year end;
+  - the floodway (reach 28) assumed lossless.
+
+  It also says the deputy watermaster had to check that the Enterprise and Farmer's Friend water was really there, or
+  Progressive would be overcharged.
+- **Enterprise claim A01-00059 (right 1-59, 1989).** Enterprise is a separate canal from the Snake to SE¼SE¼ Sec 6 T3N R40E,
+  where it **enters the Eagle Rock Canal**. It is dumped into Willow Creek and delivered by the Progressive system, and the
+  lower shareholders take it from the **McGill Ditch** (SE¼SW¼ Sec 19 T3N R39E).
+
+  In the model, the McGill Ditch is a lateral of the Progressive Willow Creek diversion (HST record 13058530). It has no
+  right or record of its own.
+- **Farmer's Friend.** Rights 1-10504, 1-10701 and 1-10714 (1888, about 17.5 cfs) are decreed through the Eagle Rock and
+  Anderson canals.
+
+## 4. Open items
+
+- **Small Willow Creek canals** (Roy Avery 13058310, Roy Cooper 13058370/13058380, Schwendiman #2 13058340, W & O Cooper
+  13058514 and others) now show about 7–10 kAF of storage a year. That is water beyond their own Willow Creek rights,
+  likely Farmer's Friend shares carried in the Eagle Rock Canal.
+
+  Two options: add the shareholders to `ConveyedTo` (needs a shareholder list), or leave them under strict priority.
+  Demick (13058519) has no water right on file.
+- **Fortran comparisons with loss sharing on** should be reported with the loss-sharing amount shown separately. The Fortran
+  storage-use totals also exclude the year-end hand entries for the Willow Creek stored loss (`GT(7)`: −4,368 AF in 2010,
+  −2,236 AF in 2011) and the Ririe total (`GT(6)`), and those printed totals cover only the last run segment.
