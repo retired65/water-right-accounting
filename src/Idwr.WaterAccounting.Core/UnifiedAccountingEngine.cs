@@ -342,6 +342,18 @@ public static class UnifiedAccountingEngine
                     double need = cr.ConveyedTo.Sum(s0 => Math.Max(0.0, adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s0}").Sum(kv => kv.Value) - conveyedStreamNat.GetValueOrDefault(s0)));
                     double earmark = Math.Min(Math.Max(0.0, q), need);
                     conveyedEarmark[cr.CanalEnd] = earmark;
+                    if (cr.NeedLimitedHeads.Count > 0)
+                    {
+                        // the heads divert natural flow only for the owner's downstream need; the rest is not charged and returns to the stream
+                        double Div(int st) => adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{st}").Sum(kv => kv.Value);
+                        double dHeads = cr.NeedLimitedHeads.Sum(Div);
+                        double dOther = cr.Heads.Where(h => !cr.NeedLimitedHeads.Contains(h)).Sum(Div);
+                        double spillOwn = Math.Clamp(Math.Max(0.0, q) - dOther, 0.0, dHeads);
+                        double needAf = (dHeads - spillOwn) + Math.Min(spillOwn, need);
+                        basin.DailyDemandCapAf ??= new Dictionary<int, double>();
+                        foreach (int h in cr.NeedLimitedHeads)
+                            basin.DailyDemandCapAf[h] = dHeads > 0.0 ? needAf * Div(h) / dHeads : 0.0;
+                    }
                     double nq = Math.Max(0.0, q - earmark) * Math.Clamp(streamReturnNatFrac.GetValueOrDefault(cr.CanalEnd, 1.0), 0.0, 1.0);
                     if (nq <= 0.0) continue;
                     reachGains[rdc.ReachIndex] = reachGains.GetValueOrDefault(rdc.ReachIndex) + nq;
@@ -528,6 +540,22 @@ public static class UnifiedAccountingEngine
                 }
             if (cumBeforeSplit is not null) ApplyDiversionSplits(basin, rights, obsList, nfResult.AllocatedByStationAf, cumBeforeSplit, cumulativeRightVolAf, d);
             if (basin.CanalDeliveries.Count > 0) ApplyCanalDeliveryCredits(basin, obsList, nfResult.AllocatedByStationAf, canalLossAf);
+            // need-limited heads: allocation stays physical (the heads take natural flow for what they divert, so the river is debited),
+            // but storage is charged only up to the owner's downstream need: storage = min(diversion, need) - natural; the rest is waived.
+            // The heads' natural share for the returning spill uses the natural flow before the waiver.
+            var preWaiverNf = new Dictionary<int, double>();
+            if (basin.DailyDemandCapAf is { Count: > 0 } caps)
+            {
+                foreach (var (h, needAf) in caps)
+                {
+                    double dv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{h}").Sum(kv => kv.Value);
+                    double nf0 = nfResult.AllocatedByStationAf.GetValueOrDefault(h);
+                    preWaiverNf[h] = nf0;
+                    double waived = Math.Max(0.0, dv - Math.Max(needAf, nf0));
+                    if (waived > 0.0) nfResult.AllocatedByStationAf[h] = nf0 + waived;
+                }
+                caps.Clear();
+            }
             foreach (var cr in basin.CanalStreamReturns)
             {
                 // conveyed water: covers the conveyed-to diversions' remaining (unmet in priority) diversion, in order, up to the set-aside
@@ -544,7 +572,7 @@ public static class UnifiedAccountingEngine
                 }
                 var hk = cr.Heads.Select(h => $"STN_{h}").ToHashSet();
                 double hdiv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => hk.Contains(kv.Key)).Sum(kv => kv.Value);
-                if (hdiv > 0.0) streamReturnNatFrac[cr.CanalEnd] = Math.Clamp(cr.Heads.Sum(h => nfResult.AllocatedByStationAf.GetValueOrDefault(h)) / hdiv, 0.0, 1.0);
+                if (hdiv > 0.0) streamReturnNatFrac[cr.CanalEnd] = Math.Clamp(cr.Heads.Sum(h => preWaiverNf.TryGetValue(h, out double p0) ? p0 : nfResult.AllocatedByStationAf.GetValueOrDefault(h)) / hdiv, 0.0, 1.0);
             }
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,

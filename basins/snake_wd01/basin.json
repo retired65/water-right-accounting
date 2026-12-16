@@ -4604,7 +4604,7 @@
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13087995": 13088000, "13057026": 13057000, "11669": 13057950 },
     "CanalStreamReturns":  [
-        { "CanalEnd": 13037977, "HeadStation": 13037975, "HeadStations": [ 13037975, 13037985 ], "ConveyedTo": [ 13058510, 13058530 ], "Note": "Eagle Rock Canal spill into Willow Creek (Eagle Rock plus Enterprise water, which joins at SE SE Sec 6 T3N R40E per claim 1-59): its natural water is Willow Creek flow, allocated in priority like any tributary, except the part Progressive (13058510, 13058530) needs beyond its Willow Creek rights, which is its Snake water (1-156, 1-202, 1-322, 1-4006) conveyed through Willow Creek and not charged twice (replaces the SNKWRAPC 24-1/37-2 pooled Eagle Rock credit; user, 2026-12-15)" }
+        { "CanalEnd": 13037977, "HeadStation": 13037975, "HeadStations": [ 13037975, 13037985 ], "ConveyedTo": [ 13058510, 13058530 ], "NeedLimitedHeads": [ 13037505, 13037975 ], "Note": "Eagle Rock Canal spill into Willow Creek (Eagle Rock plus Enterprise water, which joins at SE SE Sec 6 T3N R40E per claim 1-59): its natural water is Willow Creek flow, allocated in priority like any tributary, except the part Progressive (13058510, 13058530) needs beyond its Willow Creek rights, which is its Snake water (1-156, 1-202, 1-322, 1-4006) conveyed through Willow Creek and not charged twice (replaces the SNKWRAPC 24-1/37-2 pooled Eagle Rock credit; user, 2026-12-15)" }
     ],
     "CanalDeliveries":  [
         { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ ], "Note": "Crosscut: the head is credited with the water its canal delivers into the Teton (SNKWRAPC 38-1); the delivery gage comes from the graph" }],

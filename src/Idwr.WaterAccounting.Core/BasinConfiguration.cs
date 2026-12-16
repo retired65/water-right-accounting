@@ -105,6 +105,12 @@ public sealed class CanalStreamReturn
     /// part of the canal flow they still need beyond their own stream natural flow (previous day) is set aside for them; after allocation it
     /// covers their diversion not met in priority, so it is not charged twice. Only the rest of the canal water's natural part is stream flow.</summary>
     public List<int> ConveyedTo { get; set; } = new();
+    /// <summary>Canal heads that carry the conveyed-to owner's river rights (e.g. Progressive's Snake rights at the Eagle Rock / Anderson
+    /// heads, combined group 1B). Allocation stays physical, but storage is charged only up to the owner's downstream need: the heads' diversion less the
+    /// owner's part of the canal end's spill (the other heads' diversion is taken to reach the spill; an unmeasured canal tail is taken as
+    /// used), plus the part of that spill the conveyed-to diversions need beyond their own stream natural flow. Storage above the need is
+    /// waived; unneeded natural flow returns to the stream with the spill (user, 2026-12-16).</summary>
+    public List<int> NeedLimitedHeads { get; set; } = new();
     public string? Note { get; set; }
 }
 
@@ -188,6 +194,8 @@ public class BasinConfiguration
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
     public List<CanalStreamReturn> CanalStreamReturns { get; set; } = new();
+    /// <summary>Runtime only: the day's downstream need by station for need-limited canal heads, set by the engine before allocation.</summary>
+    [JsonIgnore] public Dictionary<int, double>? DailyDemandCapAf { get; set; }
     /// <summary>Network mode: headgates split between two parties' rights (see <see cref="DiversionSplitRule"/>).</summary>
     public List<DiversionSplitRule> DiversionSplits { get; set; } = new();
     public List<RightRateSchedule> RightRateSchedules { get; set; } = new();
