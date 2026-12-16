@@ -80,7 +80,7 @@ public static partial class LegacyFortranParser
     {
         if (!decreeOrder)
         {
-            // BOIWRA as run (reproduces the Fortran): +100 years per pass; storage rights keep their dates and rank ahead of the cut parts
+            // older encoding: +100 years per pass; storage rights keep their dates and so rank ahead of the cut parts (not BOIWRA's file order)
             if (!isStor && prevPri != DateOnly.MinValue && rawDate < prevPri && (rawDate == new DateOnly(1864, 6, 1) || rawDate == new DateOnly(1894, 7, 2) || rawDate == new DateOnly(1911, 1, 13))) ssPass++;
             if (!isStor) prevPri = rawDate;
             return ssPass > 0 ? rawDate.AddYears(100 * ssPass) : rawDate;

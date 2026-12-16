@@ -1,4 +1,5 @@
-﻿{
+{
+    "SlidingScaleDecreeOrder": true,
     "BasinId": "boise_wd63",
     "BasinName": "boise_wd63 Accounting Model",
     "Reaches": [

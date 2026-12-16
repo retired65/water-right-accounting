@@ -282,10 +282,11 @@ public class BasinConfiguration
     public int FloodControlEndMonth { get; set; } = 6;
     public int FloodControlEndDay { get; set; } = 30;
     public double FloodControlStorageThresholdRatio { get; set; } = 0.65;
-    /// <summary>Sliding-scale ranking (Boise). False (default): as BOIWRA ran, reproducing the Fortran - the 15% and 25% cut parts rank
-    /// +100/+200 years and storage rights (Arrowrock 1911, Anderson 1940, Lucky Peak 1963) rank ahead of them. True: as the Bryan Decree
-    /// (1929) / Sutton Order (1932) read - the cut parts rank ahead of every post-decree right and Arrowrock is cut before any prior
-    /// right's cut part (network mode only).</summary>
+    /// <summary>Sliding-scale ranking (Boise, set true in its basin.json). True: rights keep BOIWRA.RTS file order, which is how BOIWRA
+    /// allocates (BOIWRAPC section 30-1 walks the list in file order, allowing the date to drop only at the pass starts 1864-06-01,
+    /// 1894-07-02, 1911-01-13) and is the Bryan Decree (1929) / Sutton Order (1932) ladder: Stewart 60%, 15%, 25% parts, then the Bryan
+    /// rights with Arrowrock (1911) in their ladder, then later storage. False: the older encoding that dated each pass +100 years, which
+    /// ranks storage rights ahead of the 15%/25% parts; identical results in WY2005/2010/2011 but not faithful in a year where they compete.</summary>
     public bool SlidingScaleDecreeOrder { get; set; }
     /// <summary>How a flood-control release reduces paper fill. "ReverseTierWithRefill" (default, option F, user 2026-12-16): the release
     /// is taken junior to senior through every tier (Tier 99, 98, 5 .. 1, pro rata within a tier) so paper tracks the reservoir, and
