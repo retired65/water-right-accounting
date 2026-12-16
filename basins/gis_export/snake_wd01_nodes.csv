@@ -551,3 +551,4 @@ JCT_DIV_13058340,Schwendiman #2 Pump River Turnout,snake_wd01,5,Confluence,1,,0.
 DIV_13058340,Schwendiman #2 Pump,snake_wd01,3,Diversion,1,13058340,0.0,0,2671775.64,1377800.74,Measured,,1.0000,,0.0000,0
 JCT_DIV_13058519,Demick River Turnout,snake_wd01,5,Confluence,1,,0.0,0,2668568.31,1377156.39,Measured,,1.0000,,0.0000,0
 DIV_13058519,Demick,snake_wd01,3,Diversion,1,13058519,0.0,0,2668565.33,1377135.68,Measured,,1.0000,,0.0000,0
+JCT_ENTERPRISE_ER,Enterprise Canal into Eagle Rock Canal (SE SE Sec 6 T3N R40E),snake_wd01,5,Confluence,1,,0.0,0,2678133.55,1381773.82,Measured,,1.0000,,0.0000,0

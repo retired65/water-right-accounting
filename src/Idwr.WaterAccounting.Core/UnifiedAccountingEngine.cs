@@ -264,7 +264,7 @@ public static class UnifiedAccountingEngine
         var ledger = new List<DailyLedgerEntry>();
         var lossHistory = new Queue<Dictionary<int, double>>();
         double prevPhys = initPhys, totNfAccrual = 0.0, totPassThrough = 0.0;
-        var streamReturnNatFrac = basin.CanalStreamReturns.ToDictionary(c => c.HeadStation, _ => 1.0);   // head's natural share, previous day
+        var streamReturnNatFrac = basin.CanalStreamReturns.ToDictionary(c => c.CanalEnd, _ => 1.0);   // heads' natural share, previous day
         var conveyedStreamNat = new Dictionary<int, double>();   // conveyed-to diversions' own stream natural flow, previous day
         int maxReach = Math.Max(1, basin.Reaches.Count);
         var cumulativeRightVolAf = new Dictionary<string, double>();
@@ -342,7 +342,7 @@ public static class UnifiedAccountingEngine
                     double need = cr.ConveyedTo.Sum(s0 => Math.Max(0.0, adjustedObs.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{s0}").Sum(kv => kv.Value) - conveyedStreamNat.GetValueOrDefault(s0)));
                     double earmark = Math.Min(Math.Max(0.0, q), need);
                     conveyedEarmark[cr.CanalEnd] = earmark;
-                    double nq = Math.Max(0.0, q - earmark) * Math.Clamp(streamReturnNatFrac.GetValueOrDefault(cr.HeadStation, 1.0), 0.0, 1.0);
+                    double nq = Math.Max(0.0, q - earmark) * Math.Clamp(streamReturnNatFrac.GetValueOrDefault(cr.CanalEnd, 1.0), 0.0, 1.0);
                     if (nq <= 0.0) continue;
                     reachGains[rdc.ReachIndex] = reachGains.GetValueOrDefault(rdc.ReachIndex) + nq;
                     streamReturnNatAf[rdc.ReachIndex] = streamReturnNatAf.GetValueOrDefault(rdc.ReachIndex) + nq;
@@ -541,8 +541,9 @@ public static class UnifiedAccountingEngine
                     nfResult.AllocatedByStationAf[s0] = own + c;
                     left -= c;
                 }
-                double hdiv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => kv.Key == $"STN_{cr.HeadStation}").Sum(kv => kv.Value);
-                if (hdiv > 0.0) streamReturnNatFrac[cr.HeadStation] = Math.Clamp(nfResult.AllocatedByStationAf.GetValueOrDefault(cr.HeadStation) / hdiv, 0.0, 1.0);
+                var hk = cr.Heads.Select(h => $"STN_{h}").ToHashSet();
+                double hdiv = obsList.SelectMany(o => o.MeasuredDiversionsAf).Where(kv => hk.Contains(kv.Key)).Sum(kv => kv.Value);
+                if (hdiv > 0.0) streamReturnNatFrac[cr.CanalEnd] = Math.Clamp(cr.Heads.Sum(h => nfResult.AllocatedByStationAf.GetValueOrDefault(h)) / hdiv, 0.0, 1.0);
             }
             totNfAccrual += StorageAllocator.StepDailyStorage(
                 basin, accounts, stnToSub, obsList, nfResult, d, curPhys, deltaS, lossHistory, mode, peakDt, tierYield, opLossFactor,

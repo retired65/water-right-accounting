@@ -3120,6 +3120,15 @@
     "WRA_E_552 now WRA_15222 -> WRA_14625 (merged with WRA_E_553); WRA_E_553 inactive",
     "Intent: flow at node GAGE_13053510 = node DIV_13058510 (HST 13058510 net of 13058515) + node DIV_13058515 (HST 13058515)"
    ]
+  },
+  {
+   "table": "AccountingNodes/AccountingReaches",
+   "action": "Enterprise Canal joins the Eagle Rock Canal (user, 2026-12-15)",
+   "edits": [
+    "Source: claim A01-00059 (1-59) remarks: Enterprise is a separate canal from the river to SE1/4 SE1/4 Sec 6 T3N R40E where it enters the Eagle Rock Canal, then is dumped into Willow Creek and delivered via the Progressive system",
+    "ENTERPRISE_E_1 added: node DIV_13037985 -> JCT_ENTERPRISE_ER, canal (branch diversion channel), traced on the NHD Enterprise Canal (10781 m) to its closest approach to the Eagle Rock Canal (77 m, at the estimated SE SE Sec 6 T3N R40E corner)",
+    "JCT_ENTERPRISE_ER added on WRA_E_205 (above DIV_15233 Eagle Rock to Anderson); WRA_E_205 split, WRA_E_205B added"
+   ]
   }
  ]
 }

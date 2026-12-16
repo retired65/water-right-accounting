@@ -97,6 +97,10 @@ public sealed class CanalStreamReturn
 {
     public int CanalEnd { get; set; }
     public int HeadStation { get; set; }
+    /// <summary>All heads feeding the canal end (e.g. Eagle Rock and Enterprise); the natural share is their combined natural / diversion.
+    /// Empty: <see cref="HeadStation"/> alone.</summary>
+    public List<int> HeadStations { get; set; } = new();
+    public IEnumerable<int> Heads => HeadStations.Count > 0 ? HeadStations : new[] { HeadStation };
     /// <summary>Diversions the canal water is conveyed to through the stream (the head's rights' owner, e.g. Progressive): before allocation the
     /// part of the canal flow they still need beyond their own stream natural flow (previous day) is set aside for them; after allocation it
     /// covers their diversion not met in priority, so it is not charged twice. Only the rest of the canal water's natural part is stream flow.</summary>
