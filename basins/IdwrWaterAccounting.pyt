@@ -1,4 +1,5 @@
-import arcpy, csv, os, subprocess
+import arcpy
+import csv, os, subprocess
 
 
 GDB_TO_BASIN = {
@@ -1829,7 +1830,7 @@ class FilterChartToSelectedNode(object):
             stor_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("storagedaily_")), None)
             resv_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("reservoirdaily_")), None)
             edge_tbl_obj = next((t for t in m.listTables() if t.name.lower().startswith("edgedaily_")), None)
-            if stn_tbl_obj or stor_tbl_obj or edge_tbl_obj or resv_tbl_obj:
+            if True:
                 dedup_nodes, seen_n = [], set()
                 for nid, nm, sub, sv in sel_nodes:
                     if nid not in seen_n:
@@ -1845,10 +1846,31 @@ class FilterChartToSelectedNode(object):
                     axes = [axes]
                 plotted_any = False
                 for ax, (nid, nm, sub, sv) in zip(axes, dedup_nodes):
-                    if sub == 2 and (stor_tbl_obj or resv_tbl_obj):
+                    if sub == 2:
                         # reservoir: its contents, its storage account (all accounts held in it) or the user accounts in it
-                        any_tbl = stor_tbl_obj or resv_tbl_obj
-                        basin_id = any_tbl.name.split("_", 1)[1] if "_" in any_tbl.name else ""
+                        any_tbl = stor_tbl_obj or resv_tbl_obj or stn_tbl_obj
+                        basin_id = any_tbl.name.split("_", 1)[1] if any_tbl is not None and "_" in any_tbl.name else ""
+                        def _res_rows(stn_txt):
+                            """(date, contents, account total, natural accrual) for a reservoir: the ReservoirDaily table, else the run's CSV
+                            (written also by Live Plot Only runs, which do not save .gdb tables)."""
+                            out_rows = []
+                            if resv_tbl_obj is not None:
+                                rf_low = {f.name.lower(): f.name for f in arcpy.ListFields(resv_tbl_obj.dataSource)}
+                                rdt = rf_low.get("chartdate") or rf_low.get("simdate")
+                                for r in arcpy.da.SearchCursor(resv_tbl_obj.dataSource, [rdt, "ContentsAf", "AccountTotalAf", "NaturalAccrualAf"], f"ReservoirStn = {int(stn_txt)}"):
+                                    if r[0]:
+                                        dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
+                                        out_rows.append((dv, float(r[1] or 0), float(r[2] or 0), float(r[3] or 0)))
+                            if not out_rows:
+                                cpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gis_export", f"{basin_id}_reservoir_timeseries.csv")
+                                if os.path.exists(cpath):
+                                    with open(cpath, encoding="utf-8-sig") as _cf:
+                                        for r in csv.DictReader(_cf):
+                                            if r.get("ReservoirStn") == stn_txt:
+                                                out_rows.append((_dt.date.fromisoformat(r["SimDate"][:10]), float(r["ContentsAf"] or 0), float(r["AccountTotalAf"] or 0), float(r["NaturalAccrualAf"] or 0)))
+                                    if out_rows: arcpy.AddMessage(f"Reservoir data read from {os.path.basename(cpath)} (last run; no ReservoirDaily table).")
+                            out_rows.sort()
+                            return out_rows
                         tiers, res_name = [], nm
                         alias = {"11669": "13057950"}   # Ririe Lake node carries an IDWR network number; the reservoir record is 13057950
                         rs = str(alias.get(sv, sv))
@@ -1860,17 +1882,8 @@ class FilterChartToSelectedNode(object):
                         except Exception as _bx:
                             arcpy.AddWarning(f"basin.json not read for {basin_id}: {_bx}")
                         if res_mode.startswith("Reservoir contents"):
-                            if not resv_tbl_obj:
-                                arcpy.AddWarning("No ReservoirDaily table in Contents: rerun tool 1 (the run now exports reservoir_timeseries.csv).")
-                            else:
-                                rf_low = {f.name.lower(): f.name for f in arcpy.ListFields(resv_tbl_obj.dataSource)}
-                                rdt = rf_low.get("chartdate") or rf_low.get("simdate")
-                                rows_r = []
-                                for r in arcpy.da.SearchCursor(resv_tbl_obj.dataSource, [rdt, "ContentsAf", "AccountTotalAf", "NaturalAccrualAf"], f"ReservoirStn = {int(rs)}" if rs.isdigit() else "1=0"):
-                                    if not r[0]: continue
-                                    dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
-                                    rows_r.append((dv, float(r[1] or 0), float(r[2] or 0), float(r[3] or 0)))
-                                rows_r.sort()
+                            rows_r = _res_rows(rs) if rs.isdigit() else []
+                            if True:
                                 if rows_r:
                                     plotted_any = True
                                     rd = [x[0] for x in rows_r]; cum, acc = [], 0.0
@@ -1883,9 +1896,14 @@ class FilterChartToSelectedNode(object):
                                     ax.legend(loc="upper left", fontsize=8)
                                     nm = f"{nm}: contents"
                                 else:
-                                    arcpy.AddWarning(f"No ReservoirDaily rows for reservoir {rs}.")
+                                    arcpy.AddWarning(f"No reservoir data for {rs}: run tool 1 once (the run writes {basin_id}_reservoir_timeseries.csv).")
+                        elif not res_mode.startswith("User") and rs.isdigit() and _res_rows(rs):
+                            rows_r = _res_rows(rs); plotted_any = True
+                            ax.plot([x[0] for x in rows_r], [x[2] for x in rows_r], color="#1a73e8", linewidth=1.5, label="Reservoir storage account: all accounts held in it (AF)")
+                            ax.legend(loc="upper right", fontsize=8)
+                            nm = f"{nm}: reservoir storage account (account columns T{','.join(str(t) for t in tiers)})"
                         elif not tiers or not stor_tbl_obj:
-                            arcpy.AddWarning(f"No storage accounts known for {nm} ({sv}).")
+                            arcpy.AddWarning(f"No storage accounts known for {nm} ({sv})" + ("" if stor_tbl_obj else ": no StorageDaily table (run tool 1 with Live Plot Only off)") + ".")
                         else:
                             sdt = {f.name.lower(): f.name for f in arcpy.ListFields(stor_tbl_obj.dataSource)}
                             sdt = sdt.get("chartdate") or sdt.get("simdate")
@@ -1895,6 +1913,8 @@ class FilterChartToSelectedNode(object):
                                 if not r[0] or not r[1] or not str(r[1]).endswith(sfxs): continue
                                 dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
                                 by_acct.setdefault(str(r[1]), {})[dv] = r[2] or 0.0
+                            if by_acct and not any(b for v in by_acct.values() for b in v.values()):
+                                arcpy.AddWarning(f"Every balance in {stor_tbl_obj.name} for these accounts is 0: the table is from an old load. Run tool 1 with Live Plot Only off to reload it.")
                             if acct_filter and res_mode.startswith("User"):
                                 by_acct = {a: v for a, v in by_acct.items() if acct_filter in a.upper()}
                             if by_acct:
