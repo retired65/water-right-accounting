@@ -58,7 +58,19 @@ public static class RightsLedger
         {
             var grp = outList.Where(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.Station}" && w.PriorityDate == ev.Priority).ToList();
             double sum = grp.Sum(w => w.MaxRateCfs);
-            if (grp.Count == 0 || sum <= 0.0) { Console.WriteLine($"  rights ledger: no legacy right at {ev.Station} {ev.Priority:yyyy-MM-dd} for the {ev.EffectiveDate:yyyy-MM-dd} event"); continue; }
+            if (grp.Count == 0 || sum <= 0.0)
+            {
+                // the right exists but this year's legacy file does not carry it: add it, taking the season and type from another
+                // natural-flow line at the diversion (or at any diversion if this one has none in this year's file)
+                var tpl = outList.FirstOrDefault(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.ToStation}")
+                          ?? outList.FirstOrDefault(w => !w.IsStorageRight && w.OwnerName.StartsWith("STN_") && w.RightTypeCode >= 0);
+                if (tpl is null || ev.RateAfter <= 0.0) { Console.WriteLine($"  rights ledger: no legacy right at {ev.Station} {ev.Priority:yyyy-MM-dd} for the {ev.EffectiveDate:yyyy-MM-dd} event"); continue; }
+                outList.Add(tpl with { RightId = $"LEDGER_{ev.ToStation}_{ev.Priority:yyyyMMdd}", OwnerName = $"STN_{ev.ToStation}", PriorityDate = ev.Priority,
+                    MaxRateCfs = ev.RateAfter, MaxVolumeAf = 0.0, SeasonalVolumeLimitAf = double.PositiveInfinity,
+                    ReachIndex = basin.StationToReach.GetValueOrDefault(ev.ToStation, tpl.ReachIndex), OfficialWaterRightNumbers = ev.Rights });
+                Console.WriteLine($"  rights ledger: {ev.ToStation} {ev.Priority:yyyy-MM-dd} not in this year's file: added {ev.RateAfter:0.###} cfs, event {ev.EffectiveDate:yyyy-MM-dd} {ev.Rights}");
+                continue;
+            }
             double k = ev.RateAfter / sum;
             Console.WriteLine($"  rights ledger: {ev.Station} {ev.Priority:yyyy-MM-dd} {sum:0.###} -> {ev.RateAfter:0.###} cfs ({grp.Count} legacy line(s)){(ev.ToStation != ev.Station ? $" moved to {ev.ToStation}" : "")}, event {ev.EffectiveDate:yyyy-MM-dd} {ev.Rights}");
             foreach (var w in grp)
