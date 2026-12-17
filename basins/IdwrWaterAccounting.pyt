@@ -1707,9 +1707,19 @@ class FilterChartToSelectedNode(object):
         self.canRunInBackground = False
 
     def getParameterInfo(self):
-        return []
+        p_mode = arcpy.Parameter(displayName="Reservoir Chart (when a reservoir node is selected)", name="reservoir_mode", datatype="GPString", parameterType="Optional", direction="Input")
+        p_mode.filter.type = "ValueList"
+        p_mode.filter.list = ["Reservoir storage account (all accounts in the reservoir)", "User storage accounts in the reservoir"]
+        p_mode.value = "Reservoir storage account (all accounts in the reservoir)"
+        p_acct = arcpy.Parameter(displayName="User Account Filter (optional: station number or name text, e.g. 13037505)", name="account_filter", datatype="GPString", parameterType="Optional", direction="Input")
+        p_max = arcpy.Parameter(displayName="Largest User Accounts to Show Individually (the rest are summed)", name="max_accounts", datatype="GPLong", parameterType="Optional", direction="Input")
+        p_max.value = 10
+        return [p_mode, p_acct, p_max]
 
     def execute(self, parameters, messages):
+        res_mode = (parameters[0].valueAsText or "Reservoir storage account") if parameters else "Reservoir storage account"
+        acct_filter = (parameters[1].valueAsText or "").strip().upper() if len(parameters) > 1 else ""
+        max_accts = int(parameters[2].value or 10) if len(parameters) > 2 and parameters[2].value else 10
         m = arcpy.mp.ArcGISProject("CURRENT").activeMap
         if m is None:
             arcpy.AddError("No active map found.")
@@ -1835,24 +1845,52 @@ class FilterChartToSelectedNode(object):
                 plotted_any = False
                 for ax, (nid, nm, sub, sv) in zip(axes, dedup_nodes):
                     if sub == 2 and stor_tbl_obj:
+                        # reservoir: its storage account (all accounts of the reservoir's priority tier) or the user accounts in it
                         sf_low = {f.name.lower(): f.name for f in arcpy.ListFields(stor_tbl_obj.dataSource)}
                         sdt = sf_low.get("chartdate") or sf_low.get("simdate")
-                        if sdt:
-                            by_d = {}
-                            for r in arcpy.da.SearchCursor(stor_tbl_obj.dataSource, [sdt, "PhysStorageAf", "FloodReleaseAf"]):
-                                if not r[0]: continue
+                        basin_id = stor_tbl_obj.name.split("_", 1)[1] if "_" in stor_tbl_obj.name else ""
+                        tier, res_name = None, nm
+                        try:
+                            import json as _json
+                            bj = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), basin_id, "basin.json"), encoding="utf-8-sig"))
+                            alias = {"11669": "13057950"}   # Ririe Lake node carries an IDWR network number; the reservoir record is 13057950
+                            rs = str(alias.get(sv, sv))
+                            tier = next((r.get("PriorityTier") for r in bj.get("Reservoirs", []) if str(r.get("StationId")) == rs), None)
+                        except Exception as _bx:
+                            arcpy.AddWarning(f"basin.json not read for {basin_id}: {_bx}")
+                        if tier is None:
+                            arcpy.AddWarning(f"No reservoir storage tier found for {nm} ({sv}); its accounts cannot be charted.")
+                        elif sdt:
+                            suffix = f"__T{tier}"
+                            by_acct = {}
+                            for r in arcpy.da.SearchCursor(stor_tbl_obj.dataSource, [sdt, "AccountName", "BalanceAf"], f"AccountName LIKE '%T{tier}'"):
+                                if not r[0] or not r[1] or not str(r[1]).endswith(suffix): continue
                                 dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
-                                if dv not in by_d:
-                                    by_d[dv] = (r[1] or 0.0, r[2] or 0.0)
-                            if by_d:
+                                by_acct.setdefault(str(r[1]), {})[dv] = r[2] or 0.0
+                            if acct_filter and res_mode.startswith("User"):
+                                by_acct = {a: v for a, v in by_acct.items() if acct_filter in a.upper()}
+                            if by_acct:
                                 plotted_any = True
-                                s_dates = sorted(by_d.keys())
-                                ax.plot(s_dates, [by_d[d][0] for d in s_dates], color="#1a73e8", linewidth=1.4, label="Physical Storage (AF)")
-                                ax2 = ax.twinx()
-                                ax2.plot(s_dates, [by_d[d][1] for d in s_dates], color="#d93025", linestyle="--", linewidth=0.9, label="Flood Release (AF/d)")
-                                ax2.set_ylabel("Flood Rel (AF/d)", fontsize=8, color="#d93025")
-                                h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
-                                ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8)
+                                s_dates = sorted({d for v in by_acct.values() for d in v})
+                                if res_mode.startswith("User"):
+                                    ranked = sorted(by_acct, key=lambda a: -max(by_acct[a].values()))
+                                    top, rest = ranked[:max_accts], ranked[max_accts:]
+                                    series = [[by_acct[a].get(d, 0.0) for d in s_dates] for a in top]
+                                    labels = [a.replace(suffix, "") for a in top]
+                                    if rest:
+                                        series.append([sum(by_acct[a].get(d, 0.0) for a in rest) for d in s_dates]); labels.append(f"{len(rest)} other accounts")
+                                    cmap = plt.get_cmap("tab20")
+                                    ax.stackplot(s_dates, *series, labels=labels, colors=[cmap(i % 20) for i in range(len(series))], alpha=0.9)
+                                    ax.legend(loc="upper left", fontsize=7, ncol=2)
+                                    res_name = f"{nm}: user storage accounts (tier {tier})"
+                                else:
+                                    tot = [sum(v.get(d, 0.0) for v in by_acct.values()) for d in s_dates]
+                                    ax.plot(s_dates, tot, color="#1a73e8", linewidth=1.5, label=f"Reservoir storage account: {len(by_acct)} accounts (AF)")
+                                    ax.legend(loc="upper right", fontsize=8)
+                                    res_name = f"{nm}: reservoir storage account (tier {tier})"
+                                nm = res_name
+                            else:
+                                arcpy.AddWarning(f"No storage accounts ending in {suffix}" + (f" matching '{acct_filter}'" if acct_filter else "") + f" in {stor_tbl_obj.name}.")
                         ax.set_ylabel("Storage (AF)", color="#1a73e8")
                     elif sub == 100 and edge_tbl_obj:
                         ef_low = {f.name.lower(): f.name for f in arcpy.ListFields(edge_tbl_obj.dataSource)}

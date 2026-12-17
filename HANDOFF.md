@@ -1,4 +1,6 @@
-﻿# IDWR Water Accounting — Session Handoff (Dec 2026)
+> **Latest handoff: [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md)** (Snake network mode, rights ledger, charts). The notes below are older.
+
+# IDWR Water Accounting — Session Handoff (Dec 2026)
 
 ## 1. Current State (All 5 Basins Parsed, Solved & Synced)
 All five IDWR water accounting basins have been parsed from historical archives + modern PDF reports (through WY 2026), solved with `UnifiedAccountingEngine` (`--continuous --use-gis-network`), exported to `basins\gis_export\*.csv`, and loaded into `basins\IdwrWaterAccounting.gdb` (21,370,628 total rows across 15 daily tables, all with `ChartDate` populated).
