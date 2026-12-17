@@ -1712,14 +1712,58 @@ class FilterChartToSelectedNode(object):
         p_mode.filter.type = "ValueList"
         p_mode.filter.list = ["Reservoir contents", "Reservoir storage account (all accounts in the reservoir)", "User storage accounts in the reservoir"]
         p_mode.value = "Reservoir contents"
-        p_acct = arcpy.Parameter(displayName="User Account Filter (optional: station number or name text, e.g. 13037505)", name="account_filter", datatype="GPString", parameterType="Optional", direction="Input")
+        p_acct = arcpy.Parameter(displayName="Storage Account (accounts held in the selected reservoir)", name="account_filter", datatype="GPString", parameterType="Optional", direction="Input")
+        p_acct.filter.type = "ValueList"
+        p_acct.filter.list = ["All accounts"]
+        p_acct.value = "All accounts"
         p_max = arcpy.Parameter(displayName="Largest User Accounts to Show Individually (the rest are summed)", name="max_accounts", datatype="GPLong", parameterType="Optional", direction="Input")
         p_max.value = 10
         return [p_mode, p_acct, p_max]
 
+    @staticmethod
+    def _reservoir_accounts():
+        """Accounts held in the reservoir node selected on the active map: ["USER_x__T# - name (space AF)", ...], largest space first."""
+        try:
+            import json as _json
+            m = arcpy.mp.ArcGISProject("CURRENT").activeMap
+            if m is None: return []
+            basin_id = next((t.name.split("_", 1)[1] for t in m.listTables() if t.name.lower().startswith(("storagedaily_", "stationdaily_", "reservoirdaily_"))), "")
+            stn = None
+            for lyr in m.listLayers():
+                if not (lyr.isFeatureLayer and lyr.supports("DATASOURCE") and lyr.getSelectionSet()): continue
+                f_names = {f.name.lower(): f.name for f in arcpy.ListFields(lyr.dataSource)}
+                if "nodeid" not in f_names or "stationorgageid" not in f_names: continue
+                oid_fld = arcpy.Describe(lyr).OIDFieldName
+                sql = f"{oid_fld} IN ({','.join(str(o) for o in lyr.getSelectionSet())})"
+                for nid, sv in arcpy.da.SearchCursor(lyr.dataSource, [f_names["nodeid"], f_names["stationorgageid"]], sql):
+                    if str(nid).upper().startswith("RES"): stn = str(sv).strip(); break
+                if stn: break
+            if not stn or not basin_id: return []
+            stn = {"11669": "13057950"}.get(stn, stn)
+            bj = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), basin_id, "basin.json"), encoding="utf-8-sig"))
+            mp = bj.get("ReservoirAccountTiers") or {}
+            tiers = [str(t) for t in (mp.get(stn) or [r.get("PriorityTier") for r in bj.get("Reservoirs", []) if str(r.get("StationId")) == stn])]
+            names = bj.get("StationNames", {})
+            acc = []
+            for sp in bj.get("Spaceholders", []):
+                for t, cap in (sp.get("TierCapacitiesAf") or {}).items():
+                    if t in tiers and cap:
+                        acc.append((cap, f"{sp['Name']}__T{t} - {names.get(str(sp['StationId']), '')} ({cap:,.0f} AF)"))
+            return [a for _, a in sorted(acc, reverse=True)]
+        except Exception:
+            return []
+
+    def updateParameters(self, parameters):
+        if len(parameters) > 1:
+            lst = ["All accounts"] + self._reservoir_accounts()
+            parameters[1].filter.list = lst
+            if parameters[1].value not in lst: parameters[1].value = "All accounts"
+        return
+
     def execute(self, parameters, messages):
         res_mode = (parameters[0].valueAsText or "Reservoir contents") if parameters else "Reservoir contents"
-        acct_filter = (parameters[1].valueAsText or "").strip().upper() if len(parameters) > 1 else ""
+        _acct_val = (parameters[1].valueAsText or "").strip() if len(parameters) > 1 else ""
+        acct_filter = "" if (not _acct_val or _acct_val.startswith("All")) else _acct_val.split(" - ")[0].strip().upper()   # an exact account name
         max_accts = int(parameters[2].value or 10) if len(parameters) > 2 and parameters[2].value else 10
         m = arcpy.mp.ArcGISProject("CURRENT").activeMap
         if m is None:
@@ -1897,7 +1941,7 @@ class FilterChartToSelectedNode(object):
                                     nm = f"{nm}: contents"
                                 else:
                                     arcpy.AddWarning(f"No reservoir data for {rs}: run tool 1 once (the run writes {basin_id}_reservoir_timeseries.csv).")
-                        elif not res_mode.startswith("User") and rs.isdigit() and _res_rows(rs):
+                        elif not res_mode.startswith("User") and not acct_filter and rs.isdigit() and _res_rows(rs):
                             rows_r = _res_rows(rs); plotted_any = True
                             ax.plot([x[0] for x in rows_r], [x[2] for x in rows_r], color="#1a73e8", linewidth=1.5, label="Reservoir storage account: all accounts held in it (AF)")
                             ax.legend(loc="upper right", fontsize=8)
@@ -1915,8 +1959,8 @@ class FilterChartToSelectedNode(object):
                                 by_acct.setdefault(str(r[1]), {})[dv] = r[2] or 0.0
                             if by_acct and not any(b for v in by_acct.values() for b in v.values()):
                                 arcpy.AddWarning(f"Every balance in {stor_tbl_obj.name} for these accounts is 0: the table is from an old load. Run tool 1 with Live Plot Only off to reload it.")
-                            if acct_filter and res_mode.startswith("User"):
-                                by_acct = {a: v for a, v in by_acct.items() if acct_filter in a.upper()}
+                            if acct_filter:
+                                by_acct = {a: v for a, v in by_acct.items() if a.upper() == acct_filter}
                             if by_acct:
                                 plotted_any = True
                                 s_dates = sorted({d for v in by_acct.values() for d in v})
@@ -1935,7 +1979,7 @@ class FilterChartToSelectedNode(object):
                                     tot = [sum(v.get(d, 0.0) for v in by_acct.values()) for d in s_dates]
                                     ax.plot(s_dates, tot, color="#1a73e8", linewidth=1.5, label=f"Reservoir storage account: {len(by_acct)} accounts (AF)")
                                     ax.legend(loc="upper right", fontsize=8)
-                                    res_name = f"{nm}: reservoir storage account (account columns T{tier})"
+                                    res_name = f"{nm}: " + (f"account {acct_filter}" if acct_filter else f"reservoir storage account (account columns T{tier})")
                                 nm = res_name
                             else:
                                 arcpy.AddWarning(f"No storage accounts ending in {sfxs}" + (f" matching '{acct_filter}'" if acct_filter else "") + f" in {stor_tbl_obj.name}.")
