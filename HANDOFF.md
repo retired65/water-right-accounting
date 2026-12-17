@@ -1,4 +1,4 @@
-> **Latest handoff: [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md)** (Snake network mode, rights ledger, charts). The notes below are older.
+> **Latest handoffs: [HANDOFF_2026-12-17.md](HANDOFF_2026-12-17.md)** (reservoir charts, combined groups, water users) and [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md) (Snake network mode, rights ledger). The notes below are older.
 
 # IDWR Water Accounting — Session Handoff (Dec 2026)
 
