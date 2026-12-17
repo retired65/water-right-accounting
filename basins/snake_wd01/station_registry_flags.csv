@@ -1,0 +1,80 @@
+Station,Flag,Detail
+13033660,.DPL station with no map node,LYNN DIXON (last 2025)
+13038075,.DPL station with no map node,G SCOTT #1 (24) (last 2025)
+13038081,.DPL station with no map node,G SCOTT #2 (24) (last 2025)
+13038356,.DPL station with no map node,VON BARON (last 2025)
+13038363,.DPL station with no map node,D SCOTT (3) (last 2025)
+13038385,.DPL station with no map node,SKAAR PUMP (last 2011)
+13038415,.DPL station with no map node,BYBEE PUMP (29B) (last 2011)
+13046083,.DPL station with no map node,V & D KIRKHAM (last 2025)
+13046084,.DPL station with no map node,D NEDROW (last 2025)
+13046090,.DPL station with no map node,L BRATT (last 2025)
+13047636,.DPL station with no map node,C MALOUF (last 2025)
+13049310,.DPL station with no map node,RLF PUMP (last 2011)
+13049490,.DPL station with no map node,L LOOSLI #5 (last 2025)
+13054291,.DPL station with no map node,P L STOTT (last 2025)
+13055032,.DPL station with no map node,D ALLEN (14) (last 2025)
+13055033,.DPL station with no map node,B TUCKER (14) (last 2025)
+13055036,.DPL station with no map node,B PARKER (14) (last 2025)
+13055037,.DPL station with no map node,SIDDOWAY PMP (14 (last 2025)
+13055039,.DPL station with no map node,MCKINNLEY (14) (last 2025)
+13055042,.DPL station with no map node,SIDDOWAY (14) (last 2025)
+13056999,.DPL station with no map node,GROUNDWATER HENRYS (last 2025)
+13057090,.DPL station with no map node,A WILDE PUMP (last 2025)
+13057146,.DPL station with no map node,MORTIMER PU (33B) (last 2011)
+13057950,.DPL station with no map node,1RIRIE RESERVOIR (last 2025)
+13060501,.DPL station with no map node,RESERVATION (last 2025)
+13061523,.DPL station with no map node,ADAMS NORTH (25C) (last 2011)
+13074999,.DPL station with no map node,GROUNDWATER SHELLEY (last 2025)
+13079999,.DPL station with no map node,GROUNDWATER NEELEY (last 2025)
+13084598,.DPL station with no map node,MID MISC (last 2025)
+13084599,.DPL station with no map node,MILNER MISC (last 2025)
+13084710,.DPL station with no map node,R TILLEY PUMP (last 2025)
+13085390,.DPL station with no map node,M HOBSON (last 2025)
+13048025,diversion records but never on a .DPL and no map node,1996
+13032520,name changed to an unrelated name (possible reuse),L CUSHMAN (1996-1998) -> A ROSTAD (1999-2025)
+13033650,name changed to an unrelated name (possible reuse),J WEEKS (1996-2002) -> MERT OGDEN (2003-2025)
+13033690,name changed to an unrelated name (possible reuse),T LOTT 2 (1996-2002) -> JIM CHICK (2003-2003)
+13037985,name changed to an unrelated name (possible reuse),ENTERPRISE (1996-2003) -> ENTERPRIZE (2005-2025)
+13038147,name changed to an unrelated name (possible reuse),A ZAUGG (1996-2025) -> J EDWARDS (2011-2011)
+13038149,name changed to an unrelated name (possible reuse),L TYLER (1996-2003) -> G MUMA (2005-2025)
+13038352,name changed to an unrelated name (possible reuse),J W JONES 1 (1996-1998) -> D PHILLIPS (1999-2025)
+13045675,name changed to an unrelated name (possible reuse),F SUMMERS (1996-2003) -> N FK HIGHLANDS (2005-2025)
+13045710,name changed to an unrelated name (possible reuse),D WOODRUFF (1996-2003) -> S BOLLAERT (2005-2025)
+13046315,name changed to an unrelated name (possible reuse),J SEELEY (1996-2025) -> L LOOSLI (1999-2000)
+13048080,name changed to an unrelated name (possible reuse),D HARSHBARGER25 (2005-2025) -> HARSHBARGER (2008-2011)
+13048290,name changed to an unrelated name (possible reuse),C LOOSLI 1 (2002-2003) -> D BUDGE (2005-2025)
+13054042,name changed to an unrelated name (possible reuse),CLEMENTSVILLE (1996-2025) -> CLEMENTSVLL (2011-2011)
+13055315,name changed to an unrelated name (possible reuse),WOODMANSEEJSN (1996-2025) -> WDMANSEJSN (2008-2011)
+13055319,name changed to an unrelated name (possible reuse),R O WILDING (1996-1998) -> G GODFREY (1999-2025)
+13057014,name changed to an unrelated name (possible reuse),MILLERBARNS (2008-2010) -> MILLERBARN (2011-2011)
+13057143,name changed to an unrelated name (possible reuse),YORGENSON 13 (2002-2003) -> M BOAM 12 (2005-2025)
+13058090,name changed to an unrelated name (possible reuse),B JOHNSON (1996-2003) -> SCHWENDIMAN (2005-2025)
+13058165,name changed to an unrelated name (possible reuse),WALLACE REID (1996-1998) -> W REED 1 (1999-2025)
+13060500,name changed to an unrelated name (possible reuse),RESERVATION (1996-1999) -> RESERV MITIG (2000-2025)
+13061523,name changed to an unrelated name (possible reuse),PEOPLES PMP (2010-2010) -> ADAMS NORTH (2011-2011)
+13061685,name changed to an unrelated name (possible reuse),K CHRISTENSEN6 (1996-2025) -> CHRISTENSEN (2008-2011)
+13077775,name changed to an unrelated name (possible reuse),WEBB BSN DAIRY (1996-2003) -> R EVANS (2005-2025)
+13084610,name changed to an unrelated name (possible reuse),H WILLIAMS (1996-1998) -> LAWKER FARMS (1999-2025)
+13084725,name changed to an unrelated name (possible reuse),R BLEI (1996-2003) -> K SANDMANN (2005-2025)
+13085390,name changed to an unrelated name (possible reuse),CAREYADAMS (1996-2003) -> M HOBSON (2005-2025)
+13038392,number on several map nodes,DIV_13038392:Diversion:Sunny Dell Canal | DIV_13038392_15200:Diversion:Sunny Dell
+13049561,number on several map nodes,DIV_14938:Diversion:Cross Cut To Fall River | DIV_15353:Diversion:South Branch Fall River From Cross Cut
+13055045,number on several map nodes,DIV_13055045:Diversion:Nf Teton River | WRA_14313:ReturnFlowInflow:M Parkinson Exchange Well
+13037980;13049705,same name under several numbers (renumbering?),FARMERS FRIEND
+13037985;13048475,same name under several numbers (renumbering?),ENTERPRISE
+13045805;13045930,same name under several numbers (renumbering?),Z EGBERT 1
+13045810;13045811,same name under several numbers (renumbering?),R STEWART 2
+13045810;13045811,same name under several numbers (renumbering?),R STEWART 1
+13045813;13045860,same name under several numbers (renumbering?),Z EGBERT 3
+13047474;13047480;13048551,same name under several numbers (renumbering?),C ATCHLEY 10
+13047635;13048275,same name under several numbers (renumbering?),L LOOSLI 2
+13047635;13048290,same name under several numbers (renumbering?),C LOOSLI 1
+13048050;13048051,same name under several numbers (renumbering?),L ORME
+13048275;13048290,same name under several numbers (renumbering?),L LOOSLI 3
+13048280;13048440,same name under several numbers (renumbering?),L LOOSLI 4
+13048290;13048440,same name under several numbers (renumbering?),C LOOSLI 2
+13058508;13058513,same name under several numbers (renumbering?),D KEELER
+13058519;13058532,same name under several numbers (renumbering?),DEMICK
+13060500;13060501,same name under several numbers (renumbering?),RESERVATION
+13062504;13062505,same name under several numbers (renumbering?),WADSWORTH
