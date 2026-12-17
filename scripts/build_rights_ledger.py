@@ -94,12 +94,22 @@ legacy = {}   # year -> {(station, priority): rate}
 for yr, rel in RTS_FILES.items():
     p = os.path.join(SNAKE, rel)
     if not os.path.exists(p): continue
-    g = collections.Counter()
+    # a station+priority bundle's rate = the largest total of its lines in force on any one day: lines can be seasonal pieces of one
+    # right (2008+ files carry start/end day-of-year columns, e.g. 21-12922's 600/500/600/500/171 cfs schedule), not rights to add up
+    pieces = collections.defaultdict(list)
     for line in open(p, encoding="latin-1"):
         t = line.split()
         if len(t) < 3 or not re.fullmatch(r"\d{8}", t[0]): continue
-        try: g[(t[2], f"{t[0][:4]}-{t[0][4:6]}-{t[0][6:]}")] += int(t[1]) / 1000.0
-        except ValueError: pass
+        try:
+            rate = int(t[1]) / 1000.0
+            d0, d1 = (int(t[6]), int(t[7])) if len(t) >= 8 else (0, 0)
+        except ValueError: continue
+        pieces[(t[2], f"{t[0][:4]}-{t[0][4:6]}-{t[0][6:]}")].append((rate, d0, d1))
+    g = collections.Counter()
+    for k, ps in pieces.items():
+        if all(d0 == 0 and d1 == 0 for _, d0, d1 in ps): g[k] = sum(r for r, _, _ in ps); continue
+        def on(d, d0, d1): return True if d0 == 0 and d1 == 0 else (d0 <= d <= d1 if d0 <= d1 else (d >= d0 or d <= d1))
+        g[k] = max(sum(r for r, d0, d1 in ps if on(d, d0, d1)) for d in range(1, 367))
     legacy[yr] = g
 
 by_stn_pri = collections.defaultdict(list)
