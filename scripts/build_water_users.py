@@ -1,7 +1,7 @@
 """Draft water-user table (Snake WD01): who owns which diversions, rights and storage space.
 A water user = an owner of rights and/or storage space that diverts through one or more diversions. Seeded from the Fortran
 combined groups, then checked against the evidence for each diversion:
-  - measured in WY2011 (HST D records), map node
+  - measured in WY2011 (HST D diversion and P pump records), map node
   - its own legacy rights (2011 SNKWRA.RTS lines filed at the station) and the IDWR rights linked to it, with their owners
   - its own storage space (spaceholders) and its 2011 Fortran storage allocation (SNKCAN final)
 Flags where a group member looks like a separate user (own measurement + own rights/space/owner) and where a lead's IDWR right is
@@ -19,7 +19,7 @@ space = {str(s["StationId"]): sum((s.get("TierCapacitiesAf") or {}).values()) fo
 # measured 2011
 meas = collections.Counter()
 for line in open(r"D:/Data/SnakeRiver/2011/SNKWRA.HST", encoding="latin-1"):
-    if len(line) > 16 and line[8] == "D":
+    if len(line) > 16 and line[8] in "DP":   # D diversions, P pumps
         try:
             v = float(line[16:].split()[0])
             if v > 0: meas[line[:8]] += v * 1.9835
