@@ -38,6 +38,9 @@ rev = list(csv.DictReader(open(os.path.join(LED, "review_list_rights.csv"), enco
 # IDWR water right reports (scripts/fetch_idwr_reports.py): status, total rate, season schedule, key conditions
 REP = json.load(open(os.path.join(LED, "idwr_reports.json"), encoding="utf-8")) if os.path.exists(os.path.join(LED, "idwr_reports.json")) else {}
 KEY = re.compile(r"^(P\d+|T\d+|C0[35]|E\d+|F01|X\d+)$")
+def split_rep(w):
+    m = re.fullmatch(r"(\d+)-(\d+)([A-Z]*)", w)
+    return f"https://research.idwr.idaho.gov/apps/shared/WrExtSearch/Reports/WaterRightReport?basin={m.group(1)}&seq={m.group(2)}&suffix={m.group(3)}" if m else ""
 def rep_total(w):
     m = re.search(r"([\d.]+)\s*CFS", (REP.get(w) or {}).get("Total", ""))
     return float(m.group(1)) if m else None
@@ -49,6 +52,14 @@ def rep_cols(w):
     conds = " | ".join(f'{c["Code"]}: {c["Text"][:110]}' for c in r["Conditions"] if KEY.match(c["Code"] or ""))
     return [r.get("StatusText", ""), rep_total(w), seas[:250], conds[:600], r.get("DecreedDate") or r.get("LicensedDate") or ""]
 cand = {(r["Station"], r["Priority"]): r for r in rev}
+# a right missing from the IDWR POD export takes its rate from its IDWR report (active rights only)
+def rate_now(x):
+    if x in rate_of: return rate_of[x]
+    r = REP.get(x) or {}
+    return rep_total(x) if "active" in r.get("StatusText", "").lower() else None
+# decisions already made by the user (rights_ledger/review_decisions.csv), carried into each new workbook
+DEC_P = os.path.join(LED, "review_decisions.csv")
+decided = {(r["Station"], r["Priority"]): r for r in csv.DictReader(open(DEC_P, encoding="utf-8"))} if os.path.exists(DEC_P) else {}
 DECISIONS = '"Use IDWR rate,Keep Fortran rate,Fortran grouping (no change),Not accounted (power/other),Check later"'
 HDR_FILL = PatternFill("solid", fgColor="DDE6F0"); BUNDLE_FILL = PatternFill("solid", fgColor="F3F6F9")
 wb = Workbook()
@@ -67,8 +78,8 @@ bundles = [b for b in bundles if b[0] not in RES_STNS]
 for st, pr, b11, _ in bundles:
     rights = idwr.get((st, pr), [])
     noted = sorted(cu.get((st, pr), set()) - {w["WaterRight"] for w in rights})
-    now = sum(f(w["RateCfs"]) for w in rights) + sum(rate_of.get(x, 0.0) for x in noted)
-    missing = [x for x in noted if x not in rate_of]
+    now = sum(f(w["RateCfs"]) for w in rights) + sum(rate_now(x) or 0.0 for x in noted)
+    missing = [x for x in noted if rate_now(x) is None]
     if abs(now - b11) <= max(0.01, 0.005 * max(now, b11)): continue
     full.append((st, pr, b11, now, rights, noted, missing))
 full.sort(key=lambda b: -abs(b[3] - b[2]))
@@ -78,7 +89,12 @@ n = 0
 for st, pr, b11, now, rights, noted, missing in full:
     n += 1
     rows = [(w["WaterRight"], f(w["RateCfs"]), w["Owner"], "linked" + (" (one of many at this station/priority: check it belongs)" if len(rights) > 4 else ""), w["Report"]) for w in rights]
-    for extra in noted: rows.append((extra, rate_of.get(extra), owner_of.get(extra, ""), "noted on the legacy line (clean_unified.rts)" + ("; NOT IN THE IDWR POD EXPORT: rate unknown, difference may not be real" if extra in missing else ""), report_of.get(extra, "")))
+    for extra in noted:
+        src = "noted on the legacy line (clean_unified.rts)"
+        if extra in missing: src += "; NOT IN THE IDWR POD EXPORT and no active report: rate unknown, difference may not be real"
+        elif extra not in rate_of: src += "; not in the IDWR POD export: rate from the IDWR report"
+        p_ = split_rep(extra)
+        rows.append((extra, rate_now(extra), owner_of.get(extra) or (REP.get(extra) or {}).get("Owner", ""), src, report_of.get(extra) or p_))
     if not rows: rows = [("", None, "", "none found", "")]
     h = " | ".join(f"{y}:{v:g}" for y, v in sorted(hist[(st, pr)].items()))
     for i, (w, rc, own, src, rep) in enumerate(rows):
@@ -92,7 +108,7 @@ for st, pr, b11, now, rights, noted, missing in full:
             elif any(t is None for t in tots): chk = f"reports incomplete; active rights total {rsum:g} cfs"
             elif abs(rsum - b11) <= max(0.01, 0.005 * max(rsum, b11)): chk = f"reports total {rsum:g} = Fortran: the difference is a linking gap, not a change"
             elif abs(rsum - now) <= max(0.01, 0.005 * max(rsum, now)): chk = f"reports total {rsum:g} = IDWR now: Fortran {b11:g} differs"
-            else: chk = f"reports total {rsum:g} cfs (Fortran {b11:g}, linked {now:g})"
+            else: chk = f"reports total {rsum:g} cfs (Fortran {b11:g}, IDWR now {now:g})"
             inactive = [x[0] for x in rows if x[0] and REP.get(x[0], {}).get("Found") and x[0] not in act]
             if inactive: chk += "; not active: " + ", ".join(f'{x} ({REP[x]["StatusText"]})' for x in inactive)
             # suggestion from the reports' dates and conditions
@@ -105,7 +121,8 @@ for st, pr, b11, now, rights, noted, missing in full:
             xfer = [x for x in act if any(c["Code"] in ("T07", "T08") for c in REP[x]["Conditions"])]
             dname = names.get(st, "").upper()
             canal_words = {w for w in re.findall(r"[A-Z]{4,}", dname) if w not in ("CANAL", "PUMP", "DITCH")}
-            elsewhere = [x for x in act for c in REP[x]["Conditions"] if c["Code"] == "F01" and canal_words and not any(w in c["Text"].upper() for w in canal_words)]
+            # a right the watermaster noted on this Fortran line is not flagged: F01 then names the canal this diversion takes from
+            elsewhere = [x for x in act if x not in noted for c in REP[x]["Conditions"] if c["Code"] == "F01" and canal_words and not any(w in c["Text"].upper() for w in canal_words)]
             sugg = []
             if after: sugg.append("decreed/licensed after the 2011 file: " + ", ".join(f"{x} {d_:%Y-%m-%d}" for d_, x in after) + " -> Use IDWR rate from that date")
             if xfer: sugg.append("transfer conditions (T07/T08) on " + ", ".join(xfer) + " -> check the transfer date (Docs)")
@@ -113,7 +130,7 @@ for st, pr, b11, now, rights, noted, missing in full:
             if not sugg and rows[0][0] and abs(rsum - b11) > max(0.01, 0.005 * max(rsum, b11)) and late:
                 sugg.append(f"decreed by {late[-1][0]:%Y-%m-%d}, before the 2011 file -> Fortran grouped or out of date; Use IDWR rate unless the bundle holds other rights")
             if sugg: chk += " || SUGGEST: " + " | ".join(sugg)
-        ws.append([n, len(rows), st, names.get(st, "")[:40], pr, round(b11, 3), round(now, 3), round(now - b11, 3), w, rc, own, src, rep] + (rep_cols(w) if w else ["", None, "", "", ""]) + [chk, h, "", "", ""])
+        ws.append([n, len(rows), st, names.get(st, "")[:40], pr, round(b11, 3), round(now, 3), round(now - b11, 3), w, rc, own, src, rep] + (rep_cols(w) if w else ["", None, "", "", ""]) + [chk, h] + ([decided[(st, pr)]["Decision"], decided[(st, pr)]["EffectiveDate"], decided[(st, pr)]["Notes"]] if (st, pr) in decided else ["", "", ""]))
         if n % 2 == 0:
             for c in ws[ws.max_row][:8]: c.fill = BUNDLE_FILL
         if not first:
@@ -163,6 +180,8 @@ for line in [
     "  Question: was it a real change in the right (enter its date), a Fortran data error, or Fortran grouping?",
     "",
     "Source of the number: 'linked' = right linked to that station and priority (2012 WD1 workbook site or a POD within 300 m);",
+    "  'IDWR now' = linked rights + rights noted on the Fortran line; a noted right missing from the POD export takes its rate from its IDWR report.",
+    "  Decisions already made are kept in rights_ledger/review_decisions.csv and filled in on each new workbook.",
     "  'noted in clean_unified.rts' = decree number noted on the legacy line; 'candidates' = same priority with a POD within 1.5 km, or same priority and rate.",
     "Decisions marked 'Use IDWR rate' or 'Real change' become dated events in rights_ledger/documented_events.csv, which network mode applies by date.",
     "",
