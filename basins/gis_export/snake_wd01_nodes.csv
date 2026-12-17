@@ -397,24 +397,24 @@ DIV_13061610,Aberdeen Springfield,snake_wd01,3,Diversion,1,13061610,0.0,0,264162
 DIV_14290,Lenroot Canal,snake_wd01,3,Diversion,1,14290,0.0,0,2679015.36,1389129.94,Measured,,1.0000,0,0.0000,4
 DIV_13038431,Reid,snake_wd01,3,Diversion,1,13038431,0.0,0,2675959.48,1392867.81,Measured,,1.0000,0,0.0000,4
 DIV_13038434,Texas & Liberty,snake_wd01,3,Diversion,1,13038434,0.0,0,2676464.48,1392388.41,Measured,,1.0000,0,0.0000,4
-WRA_14296,Stucki Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13058170,0.0,0,2679062.43,1382639.82,Measured,,1.0000,0,0.0000,4
-WRA_14297,Usbr 1 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13056505,0.0,0,2665704.39,1401863.11,Measured,,1.0000,0,0.0000,4
-WRA_14298,Usbr 3 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055343,0.0,0,2675401.27,1406174.24,Measured,,1.0000,0,0.0000,5
-WRA_14299,Usbr 5 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055304,0.0,0,2672678.58,1411816.99,Measured,,1.0000,0,0.0000,5
-WRA_14300,R&J Brown Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055329,0.0,0,2681480.60,1407232.68,Measured,,1.0000,0,0.0000,5
-WRA_14302,Hink Inc Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055326,0.0,0,2682011.35,1407178.89,Measured,,1.0000,0,0.0000,5
-WRA_14303,Dl&R Ard Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055324,0.0,0,2682072.77,1407183.86,Measured,,1.0000,0,0.0000,5
-WRA_14304,R Ricks Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055317,0.0,0,2684635.07,1410210.93,Measured,,1.0000,0,0.0000,5
-WRA_14306,Hoopes Bros Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055316,0.0,0,2684636.00,1410155.44,Measured,,1.0000,0,0.0000,5
-WRA_14307,Ehco Ranch Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055318,0.0,0,2684638.66,1410104.28,Measured,,1.0000,0,0.0000,5
-WRA_14309,C Hoopes Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055200,0.0,0,2686430.36,1413355.65,Measured,,1.0000,0,0.0000,5
-WRA_14310,B Parkinson Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055043,0.0,0,2689320.41,1414171.12,Measured,,1.0000,0,0.0000,6
-WRA_14312,V Schwendiman Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055044,0.0,0,2689030.48,1414166.47,Measured,,1.0000,0,0.0000,6
-WRA_14313,M Parkinson Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055045,0.0,0,2688945.06,1414133.13,Measured,,1.0000,0,0.0000,6
-WRA_14314,Steveco Canyon Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13054588,0.0,0,2705411.17,1407731.06,Measured,,1.0000,0,0.0000,6
-WRA_14315,L Loosli Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13048549,0.0,0,2699004.31,1424922.22,Measured,,1.0000,0,0.0000,6
-WRA_14316,Usbr 2 Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13050570,0.0,0,2678081.65,1416258.85,Measured,,1.0000,0,0.0000,5
-WRA_14318,D Bott Exchange Well,snake_wd01,4,ReturnFlowInflow,1,13055199,0.0,0,2686462.92,1413373.55,Measured,,1.0000,0,0.0000,5
+WRA_14296,Stucki Exchange Well,snake_wd01,4,ExchangeWell,1,13058170,0.0,0,2679062.43,1382639.82,Measured,,1.0000,0,0.0000,4
+WRA_14297,Usbr 1 Exchange Well,snake_wd01,4,ExchangeWell,1,13056505,0.0,0,2665704.39,1401863.11,Measured,,1.0000,0,0.0000,4
+WRA_14298,Usbr 3 Exchange Well,snake_wd01,4,ExchangeWell,1,13055343,0.0,0,2675401.27,1406174.24,Measured,,1.0000,0,0.0000,5
+WRA_14299,Usbr 5 Exchange Well,snake_wd01,4,ExchangeWell,1,13055304,0.0,0,2672678.58,1411816.99,Measured,,1.0000,0,0.0000,5
+WRA_14300,R&J Brown Exchange Well,snake_wd01,4,ExchangeWell,1,13055329,0.0,0,2681480.60,1407232.68,Measured,,1.0000,0,0.0000,5
+WRA_14302,Hink Inc Exchange Well,snake_wd01,4,ExchangeWell,1,13055326,0.0,0,2682011.35,1407178.89,Measured,,1.0000,0,0.0000,5
+WRA_14303,Dl&R Ard Exchange Well,snake_wd01,4,ExchangeWell,1,13055324,0.0,0,2682072.77,1407183.86,Measured,,1.0000,0,0.0000,5
+WRA_14304,R Ricks Exchange Well,snake_wd01,4,ExchangeWell,1,13055317,0.0,0,2684635.07,1410210.93,Measured,,1.0000,0,0.0000,5
+WRA_14306,Hoopes Bros Exchange Well,snake_wd01,4,ExchangeWell,1,13055316,0.0,0,2684636.00,1410155.44,Measured,,1.0000,0,0.0000,5
+WRA_14307,Ehco Ranch Exchange Well,snake_wd01,4,ExchangeWell,1,13055318,0.0,0,2684638.66,1410104.28,Measured,,1.0000,0,0.0000,5
+WRA_14309,C Hoopes Exchange Well,snake_wd01,4,ExchangeWell,1,13055200,0.0,0,2686430.36,1413355.65,Measured,,1.0000,0,0.0000,5
+WRA_14310,B Parkinson Exchange Well,snake_wd01,4,ExchangeWell,1,13055043,0.0,0,2689320.41,1414171.12,Measured,,1.0000,0,0.0000,6
+WRA_14312,V Schwendiman Exchange Well,snake_wd01,4,ExchangeWell,1,13055044,0.0,0,2689030.48,1414166.47,Measured,,1.0000,0,0.0000,6
+WRA_14313,M Parkinson Exchange Well,snake_wd01,4,ExchangeWell,1,13055045,0.0,0,2688945.06,1414133.13,Measured,,1.0000,0,0.0000,6
+WRA_14314,Steveco Canyon Exchange Well,snake_wd01,4,ExchangeWell,1,13054588,0.0,0,2705411.17,1407731.06,Measured,,1.0000,0,0.0000,6
+WRA_14315,L Loosli Exchange Well,snake_wd01,4,ExchangeWell,1,13048549,0.0,0,2699004.31,1424922.22,Measured,,1.0000,0,0.0000,6
+WRA_14316,Usbr 2 Exchange Well,snake_wd01,4,ExchangeWell,1,13050570,0.0,0,2678081.65,1416258.85,Measured,,1.0000,0,0.0000,5
+WRA_14318,D Bott Exchange Well,snake_wd01,4,ExchangeWell,1,13055199,0.0,0,2686462.92,1413373.55,Measured,,1.0000,0,0.0000,5
 DIV_14319,Sand Creek head turnout (from Willow Creek),snake_wd01,3,Diversion,1,14319,0.0,0,2670934.21,1377411.53,Measured,,1.0000,0,0.0000,3
 WRA_14323,Discharge,snake_wd01,5,Confluence,1,14323,0.0,0,2653882.82,1387940.51,Measured,,1.0000,0,0.0000,3
 DIV_14335,Milner Gooding Canal,snake_wd01,3,Diversion,1,14335,0.0,0,2499567.47,1258443.95,Measured,,1.0000,0,0.0000,0

@@ -548,7 +548,7 @@ public sealed class RiverNetwork
                 HeadwaterInflowNode => (1, "HeadwaterInflow"),
                 ReservoirNode => (2, "Reservoir"),
                 DiversionNode => (3, "Diversion"),
-                ReturnFlowInflowNode => (4, "ReturnFlowInflow"),
+                ReturnFlowInflowNode => (4, "ExchangeWell"),   // subtype 4: exchange wells pumping into the river or a canal (was "ReturnFlowInflow")
                 ConfluenceNode => (5, "Confluence"),
                 StreamGageNode => (6, "StreamGage"),
                 _ => (3, "Diversion")

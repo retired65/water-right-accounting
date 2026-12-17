@@ -235,7 +235,7 @@ class SyncAndRunWaterAccounting(object):
         with open(node_csv, "w", newline="", encoding="utf-8") as fp:
             w = csv.writer(fp)
             w.writerow(["NodeId","NodeName","BasinId","NodeSubtype","SubtypeName","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","LonX","LatY","UnmeasuredMode","IndexStationId","IndexMultiplier","SourceStationId","ReturnFraction","ReturnLagDays"])
-            sub_map = {1:"HeadwaterInflow",2:"Reservoir",3:"Diversion",4:"ReturnFlowInflow",5:"Confluence",6:"StreamGage"}
+            sub_map = {1:"HeadwaterInflow",2:"Reservoir",3:"Diversion",4:"ExchangeWell",5:"Confluence",6:"StreamGage"}
             read_fields = ["NodeId","NodeName","BasinId","NodeSubtype","ReachIndex","StationOrGageId","CapacityAf","IsOutlet","SHAPE@XY"]
             if has_unmeas:
                 read_fields += ["UnmeasuredMode","IndexStationId","IndexMultiplier"]
