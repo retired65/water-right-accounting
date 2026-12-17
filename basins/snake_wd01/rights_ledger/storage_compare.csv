@@ -10,6 +10,6 @@ Station,Priority,Legacy2011CfsDays,Legacy2011Af,IdwrRights,IdwrVolumeAf,IdwrOwne
 13076500,1921-03-31,763344.000,1514093,,0,,not in the IDWR POD export
 13042000,1935-03-14,45374.338,90000,21-2156,90000,UNITED STATES (Henrys Fork; WD TBD in the export),equal (WD TBD in the export)
 13032450,1939-07-28,474117.371,940412,1-2068,940400,UNITED STATES OF AMERICA ACT,equal
-13057950,1969-06-16,40584.825,80500,25-7004,90500,UNITED STATES OF AMERICA ACT,differs
+13057950,1969-06-16,40584.825,80500,25-7004,90500,UNITED STATES OF AMERICA ACT,"differs, explained: 25-7004 90,500 AF = active capacity (80,500 joint flood/irrigation space held by Mitigation, Inc. + 10,000 exclusive flood pool); the legacy right carries the 80,500 AF irrigation space"
 13032450,2002-06-05,50000.000,99175,,0,,not in the IDWR POD export
 13032450,2002-06-06,79153.000,157000,1-10401,157000,US DEPT OF INTERIOR,equal
