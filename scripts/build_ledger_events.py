@@ -34,7 +34,7 @@ for r in csv.DictReader(open(os.path.join(LED, "legacy_groups.csv"), encoding="u
     if r["Year"] == "2011": last[(r["Station"], r["Priority"])] = float(r["LegacyRateCfs"])
 for key, rate in sorted(last.items(), key=lambda kv: (kv[0][1], kv[0][0])):
     ws = idwr_at.get(key, [])
-    if not ws: continue
+    if not ws or rate >= 10000: continue   # storage rights (cfs-days) are compared by volume in storage_compare.csv
     now = sum(w[1] for w in ws)
     if abs(now - rate) > max(0.01, 0.005 * rate):
         events.append({"EffectiveDate": "", "DateBasis": "after the 2011 file, date unknown", "Station": key[0], "Priority": key[1], "Change": "rate changed",
