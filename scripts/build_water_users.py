@@ -71,6 +71,7 @@ for s in stations:
         if own_owner and lead_owner and own_owner != lead_owner and own_only: sep_reasons.append(f"other owner ({own_owner[:30]})")
     if not is_member: proposal = f"user {s}" + (" (lead of group %d)" % g[0] if g else "")
     elif sep_reasons and meas.get(s, 0) > 0: proposal = f"SEPARATE USER? measured, " + "; ".join(sep_reasons)
+    elif leg.get(s) or (own_only and own_owner and own_owner != lead_owner): proposal = "SEPARATE USER: own rights (" + "; ".join(sep_reasons) + "), unmeasured: no demand until measured"
     elif sep_reasons: proposal = f"CHECK: unmeasured, " + "; ".join(sep_reasons)
     elif meas.get(s, 0) > 0: proposal = f"part of user {lead}: second measured headgate (rights split by measured use)"
     else: proposal = f"part of user {lead}: unmeasured headgate (inside {lead}'s record)"
@@ -86,12 +87,56 @@ with open(out, "w", newline="", encoding="utf-8") as f:
 users = collections.defaultdict(list)
 for r in rows:
     users[r["ProposedUser"] if not r["Proposal"].startswith("SEPARATE") else r["Station"]].append(r)
+# users with the same (non-federal) dominant IDWR owner are flagged as merge candidates, not merged
+by_owner = collections.defaultdict(list)
+for u in list(users):
+    o = owner_of(u)
+    if o and not o.upper().startswith(("UNITED STATES", "US DEPT", "STATE OF IDAHO")): by_owner[o].append(u)
+merged_note = {}
+for o, us in by_owner.items():
+    if len(us) < 2: continue
+    for x in us:   # suggestion only: owners come from location-linked rights and are noisy; the user confirms merges
+        merged_note[x] = "same IDWR owner as " + " ".join(y for y in us if y != x) + f" ({o}): merge?"
 summ = []
 for u, rs in users.items():
     summ.append({"User": u, "Name": names.get(u, ""), "Owner": owner_of(u), "Diversions": len(rs),
                  "MeasuredDiversions": sum(1 for r in rs if float(r["MeasuredAf2011"]) > 0), "MeasuredAf2011": f"{sum(float(r['MeasuredAf2011']) for r in rs):.0f}",
                  "LegacyRightsCfs": f"{sum(float(r['LegacyRightsCfs']) for r in rs):.2f}", "StorageSpaceAf": f"{sum(float(r['StorageSpaceAf']) for r in rs):.0f}",
-                 "Stations": " ".join(r["Station"] for r in rs), "Flags": " | ".join(sorted({r["Proposal"].split(':')[0] for r in rs if r["Proposal"].startswith(("SEPARATE", "CHECK"))}))})
+                 "Stations": " ".join(r["Station"] for r in rs), "Flags": " | ".join(sorted({r["Proposal"].split(':')[0] for r in rs if r["Proposal"].startswith(("SEPARATE", "CHECK"))} | ({merged_note[u]} if u in merged_note else set())))})
+# --- owner naming: stable ID, display name (current IDWR owner > storage-report spaceholder > canal name), aliases
+dpl_names = collections.defaultdict(set)
+reg_p = os.path.join(REPO, "basins/snake_wd01/station_registry.csv")
+if os.path.exists(reg_p):
+    for r in csv.DictReader(open(reg_p, encoding="utf-8")):
+        if r["DplName"]: dpl_names[r["Station"]].add(r["DplName"])
+ABBR = [(r"\bIRRIGATION DISTRICT\b", "ID"), (r"\bIRRIGATION DISTRI\w*", "ID"), (r"\bIRRIGATION CO(MPANY)?\b", "IRR CO"), (r"\bCANAL CO(MPANY)?\b", "CANAL CO"),
+        (r"\bCOMPANY\b", "CO"), (r"\bINCORPORATED\b", "INC"), (r"\b(LIMITED|LTD)\b", ""), (r"\bUNITED STATES OF AMERICA\b.*", "USA")]
+def make_id(name):
+    n = name.upper()
+    for pat, rep in ABBR: n = re.sub(pat, rep, n)
+    n = re.sub(r"[^A-Z0-9]+", "_", n).strip("_")
+    return "WU_" + (n[:40] or "UNNAMED")
+spaceholder_name = {str(sp["StationId"]): names.get(str(sp["StationId"]), "") for sp in B["Spaceholders"]}
+used_ids = collections.Counter()
+for u in summ:
+    st = u["Stations"].split()
+    own = re.sub(r"\s+", " ", u["Owner"]).strip()
+    federal = own.upper().startswith(("UNITED STATES", "US DEPT", "STATE OF IDAHO"))
+    if own and not federal: disp, src = own.title(), "IDWR owner"
+    elif u["User"].startswith("999") and names.get(u["User"]): disp, src = names[u["User"]], "storage-report spaceholder"
+    else:
+        canal = next(iter(sorted(dpl_names.get(u["User"], []))), "") or names.get(u["User"], "")
+        disp, src = (re.sub(r"\s*\(\d+[A-Z]\)", "", canal).strip() or f"Station {u['User']}"), ("canal name (rights owned by the USA: federal project)" if federal else "canal name")
+    uid = make_id(disp); used_ids[uid] += 1
+    if used_ids[uid] > 1: uid = f"{uid}_{used_ids[uid]}"
+    al = set()
+    for x in st:
+        al.add(x); al |= dpl_names.get(x, set())
+        if names.get(x): al.add(names[x])
+        if x in spaceholder_name: al.add(f"USER_{x}")
+    u["UserId"], u["DisplayName"], u["NameSource"] = uid, disp, src
+    u["Aliases"] = "; ".join(sorted(a for a in al if a and a != disp))[:400]
+summ = [{k: u[k] for k in ["UserId", "DisplayName", "NameSource"] + [k for k in u if k not in ("UserId", "DisplayName", "NameSource", "Aliases")] + ["Aliases"]} for u in summ]
 with open(os.path.join(REPO, "basins/snake_wd01/water_users_summary.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(summ[0])); w.writeheader(); w.writerows(sorted(summ, key=lambda r: -float(r["MeasuredAf2011"])))
 c = collections.Counter(r["Proposal"].split(":")[0].split(" (")[0].split(",")[0] for r in rows)
