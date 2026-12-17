@@ -233,6 +233,9 @@ public class BasinConfiguration
     /// RateAfter, optional ToStation). An event applies to accounting years starting on or after its date: the rights filed at that
     /// station and priority are rescaled to RateAfter (and moved to ToStation). The legacy rights files keep the legacy validation.</summary>
     public string? RightsLedgerEvents { get; set; }
+    /// <summary>Network mode: combined-group members that hold their own storage allocation (charged to their own accounts, not rolled up to
+    /// the lead). Every other member's storage space is folded into its lead's account, as the Fortran allocates it.</summary>
+    public List<int> CombinedStorageOwnAccountMembers { get; set; } = new();
     /// <summary>Storage accounts held in each reservoir: reservoir station -> account tiers (the __T suffix of the spaceholder accounts, i.e. the
     /// storage report's space columns, which are not the reservoirs' fill tiers). Used for charts and per-reservoir account totals; keys
     /// starting with "_" are notes. Empty: a reservoir's accounts are taken as those of its PriorityTier.</summary>

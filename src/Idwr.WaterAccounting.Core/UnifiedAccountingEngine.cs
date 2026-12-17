@@ -241,6 +241,29 @@ public static class UnifiedAccountingEngine
         double initPhys = physByDate.GetValueOrDefault(dates.First());
         DateOnly peakDt = physByDate.Count > 0 ? physByDate.MaxBy(kv => kv.Value).Key : dates.Last();
         List<SpaceholderAccount> accounts; if (carryForwardAccounts is { Count: > 0 }) { accounts = carryForwardAccounts.Select(a => new SpaceholderAccount { Name = a.Name, Tier = a.Tier, ContractSpace = a.ContractSpace, Balance = a.Balance, ReachIndex = a.ReachIndex, StaticShrinkageRate = a.StaticShrinkageRate, IsStreamflowAcct = a.IsStreamflowAcct }).ToList(); } else { var initCarryover = carryForwardFromPreviousYear ?? LegacySpaceholderLoader.LoadInitialCarryoverFromStocry(dataDir, year); accounts = StorageAllocator.InitializeAccounts(basin, initPhys, initCarryover); }
+        // Combined-group storage (network mode): a member's space is either folded into its lead's account (the Fortran's practice: member
+        // allocation 0, space in the lead's) or, for a member that holds its own allocation, filled and charged on its own. Otherwise a
+        // member account fills and is never drawn (a dead end).
+        var ownAcctMembers = new HashSet<int>(basin.CombinedStorageOwnAccountMembers);
+        if (basin.ReachTopology == "graph")
+            foreach (int m in ownAcctMembers) basin.CanalRollups.Remove(m);
+        void FoldMemberAccounts()
+        {
+            if (basin.ReachTopology != "graph" || basin.CombinedGroups.Count == 0 || Environment.GetEnvironmentVariable("IDWR_NOFOLD") == "1") return;
+            foreach (var (mem, lead) in basin.CanalRollups)
+            {
+                if (ownAcctMembers.Contains(mem) || !basin.CombinedGroups.Any(g => g.StationId == mem)) continue;
+                foreach (var ma in accounts.Where(x => x.Name.StartsWith($"USER_{mem}__", StringComparison.Ordinal) && (x.ContractSpace > 0.0 || x.Balance > 0.0)).ToList())
+                {
+                    string ln = $"USER_{lead}__T{ma.Tier}";
+                    var la = accounts.FirstOrDefault(x => x.Name == ln);
+                    if (la is null) { la = new SpaceholderAccount { Name = ln, Tier = ma.Tier, ContractSpace = 0.0, Balance = 0.0, ReachIndex = ma.ReachIndex, StaticShrinkageRate = ma.StaticShrinkageRate }; accounts.Add(la); }
+                    la.ContractSpace += ma.ContractSpace; la.Balance += ma.Balance; la.FloodDebitAf += ma.FloodDebitAf;
+                    ma.ContractSpace = 0.0; ma.Balance = 0.0; ma.FloodDebitAf = 0.0;
+                }
+            }
+        }
+        FoldMemberAccounts();
         var stnToSub = basin.Spaceholders.ToDictionary(
             sh => sh.StationId,
             sh => sh.TierCapacitiesAf.Keys.Select(t => $"{sh.Name}__T{t}").ToList());
@@ -324,7 +347,7 @@ public static class UnifiedAccountingEngine
         {
             bool warmup = d < accountStart;
             if (!warmup) WaterRightChangeEngine.ApplyEventsForDate(rights, waterRightChanges, d, waterRightAuditOut);
-            if (!warmup) StorageHistoryTracker.ApplyEventsForDate(accounts, dailyStorageChanges, d); foreach (var a in accounts) if (a.Name.StartsWith("USER_") && int.TryParse(a.Name.Split("__")[0].AsSpan(5), out int aStn)) { if (!stnToSub.TryGetValue(aStn, out var sl)) stnToSub[aStn] = sl = new(); if (!sl.Contains(a.Name)) sl.Add(a.Name); }
+            if (!warmup) StorageHistoryTracker.ApplyEventsForDate(accounts, dailyStorageChanges, d); FoldMemberAccounts(); foreach (var a in accounts) if (a.Name.StartsWith("USER_") && int.TryParse(a.Name.Split("__")[0].AsSpan(5), out int aStn)) { if (!stnToSub.TryGetValue(aStn, out var sl)) stnToSub[aStn] = sl = new(); if (!sl.Contains(a.Name)) sl.Add(a.Name); }
             var obsList = obsByDate.GetValueOrDefault(d, new());
             double curPhys = physByDate.GetValueOrDefault(d);
             double deltaS = curPhys - prevPhys;
