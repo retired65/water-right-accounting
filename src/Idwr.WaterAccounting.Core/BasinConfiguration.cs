@@ -130,6 +130,14 @@ public sealed class RightStationOverride
     public string? Note { get; set; }
 }
 
+public sealed class SharedDiversionUser
+{
+    public string UserId { get; set; } = "";
+    public List<string> PriorityDates { get; set; } = new();
+    public List<int> Receivers { get; set; } = new();
+    public string? Note { get; set; }
+}
+
 public sealed class BranchRightDelivery
 {
     /// <summary>The station the head rights are filed under (e.g. 13037505 for Progressive's Snake rights).</summary>
@@ -148,6 +156,14 @@ public sealed class BranchRightDelivery
     /// <summary>Priority dates (yyyy-MM-dd) of rights at the head that serve only the calculated (unmeasured) canal use, not the spill
     /// receivers (e.g. Farmers Friend 1-10504/1-10701, delivered through the Anderson and Eagle Rock canals with no identified diversion).</summary>
     public List<string> ResidualOnlyPriorityDates { get; set; } = new();
+    /// <summary>Water users of the shared heads (stage 3 of the water-user approach): each owner's rights filed at <see cref="FromStation"/>,
+    /// selected by priority date (empty = every right not claimed by another user), serve that owner's measured receiving diversions
+    /// (capped together at the owners' part of the canal end's spill) and the heads' calculated canal use. Replaces Receivers /
+    /// ResidualOnlyPriorityDates when given.</summary>
+    public List<SharedDiversionUser> Users { get; set; } = new();
+    public SharedDiversionUser? UserOf(DateOnly priority) =>
+        Users.FirstOrDefault(u => u.PriorityDates.Contains(priority.ToString("yyyy-MM-dd"))) ?? Users.FirstOrDefault(u => u.PriorityDates.Count == 0);
+    public IEnumerable<int> AllReceivers => Users.Count > 0 ? Users.SelectMany(u => u.Receivers).Distinct() : Receivers;
 }
 
 public sealed class CanalDeliveryRule

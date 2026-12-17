@@ -446,9 +446,12 @@ public static class WaterRightAllocator
                     if (!stnNodeMap.TryGetValue(br.OriginStation, out var brOrigin)) continue;
                     var (resAf, spillOwnAf) = basin!.BranchDemandAf?.GetValueOrDefault(br.FromStation) ?? (0.0, 0.0);
                     var delivered = basin.BranchDeliveredAf!;
-                    double toReceivers = br.Receivers.Sum(r => delivered.GetValueOrDefault(r));
-                    bool residualOnly = br.ResidualOnlyPriorityDates.Contains(wr.PriorityDate.ToString("yyyy-MM-dd"));
-                    foreach (int stn in (residualOnly ? Enumerable.Empty<int>() : br.Receivers).Append(br.FromStation))
+                    double toReceivers = br.AllReceivers.Sum(r => delivered.GetValueOrDefault(r));
+                    // the owner of this right among the heads' users: its own receiving diversions, then the heads' calculated canal use
+                    IEnumerable<int> recv = br.Users.Count > 0 ? (br.UserOf(wr.PriorityDate)?.Receivers ?? new List<int>())
+                        : br.ResidualOnlyPriorityDates.Contains(wr.PriorityDate.ToString("yyyy-MM-dd")) ? Enumerable.Empty<int>() : br.Receivers;
+                    if (br.Users.Count > 0 && br.UserOf(wr.PriorityDate) is null) continue;   // a right of no listed user is not used here
+                    foreach (int stn in recv.Append(br.FromStation))
                     {
                         if (remRightAf <= 0.0) break;
                         double avail = GetPathAvail(brOrigin);

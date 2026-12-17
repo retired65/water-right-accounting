@@ -617,11 +617,11 @@ public static class UnifiedAccountingEngine
                     double dOwn = br.HeadStations.Sum(Dv);
                     foreach (int h in br.HeadStations)
                         nfResult.AllocatedByStationAf[h] = dOwn > 0.0 ? (natUse + spillOwn) * Dv(h) / dOwn : 0.0;
-                    foreach (int s0 in br.Receivers)
+                    foreach (int s0 in br.AllReceivers)
                         conveyedStreamNat[s0] = nfResult.AllocatedByStationAf.GetValueOrDefault(s0) - dlv.GetValueOrDefault(s0);   // own stream natural flow
                     // natural share of the rest of the spill (mixed pool): the other heads' natural flow, and the owner's excess diversion only
                     // up to the river natural flow left unallocated at the origin head; the rest of the excess is stored water and stays stored
-                    double toRecv = br.Receivers.Sum(r => dlv.GetValueOrDefault(r));
+                    double toRecv = br.AllReceivers.Sum(r => dlv.GetValueOrDefault(r));
                     double excess = Math.Max(0.0, spillOwn - toRecv);
                     var oth = cr.Heads.Where(h => !br.HeadStations.Contains(h)).ToList();
                     double natIn = oth.Sum(h => nfResult.AllocatedByStationAf.GetValueOrDefault(h)) + Math.Min(excess, basin.BranchOriginUnallocatedAf?.GetValueOrDefault(br.FromStation) ?? 0.0);
