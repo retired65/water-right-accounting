@@ -9,19 +9,22 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LED = os.path.join(REPO, "basins", "snake_wd01", "rights_ledger")
-names = json.load(open(os.path.join(REPO, "basins", "snake_wd01", "basin.json"), encoding="utf-8-sig")).get("StationNames", {})
+_bj = json.load(open(os.path.join(REPO, "basins", "snake_wd01", "basin.json"), encoding="utf-8-sig"))
+names = _bj.get("StationNames", {})
+# reservoir stations: their Fortran lines are storage rights in cfs-days (x 1.9835 = AF), compared with IDWR volumes on their own sheet
+RES_STNS = {str(r["StationId"]) for r in _bj.get("Reservoirs", [])}
 # diversion names from the yearly .DPL (latest year listed), not StationNames (which also holds storage-report account names)
 _dpl = {}
 for r in csv.DictReader(open(os.path.join(REPO, "basins", "snake_wd01", "station_registry.csv"), encoding="utf-8")):
     if r["DplName"] and r["Year"] <= "2011": _dpl[r["Station"]] = r["DplName"]
 names = {**names, **_dpl}
 f = lambda s: float(s or 0)
-rate_of, owner_of, report_of = {}, {}, {}
+rate_of, owner_of, report_of, vol_of = {}, {}, {}, {}
 idwr = collections.defaultdict(list)
 for r in csv.DictReader(open(os.path.join(LED, "idwr_rights.csv"), encoding="utf-8")):
     for s in r["LinkedStation"].split(";"):
         if s: idwr[(s, r["Priority"])].append(r)
-    rate_of[r["WaterRight"]], owner_of[r["WaterRight"]], report_of[r["WaterRight"]] = f(r["RateCfs"]), r["Owner"], r["Report"]
+    rate_of[r["WaterRight"]], owner_of[r["WaterRight"]], report_of[r["WaterRight"]], vol_of[r["WaterRight"]] = f(r["RateCfs"]), r["Owner"], r["Report"], f(r["VolumeAf"])
 hist = collections.defaultdict(dict)
 for r in csv.DictReader(open(os.path.join(LED, "legacy_groups.csv"), encoding="utf-8")):
     hist[(r["Station"], r["Priority"])][r["Year"]] = f(r["LegacyRateCfs"])
@@ -46,6 +49,8 @@ for r in csv.DictReader(open(os.path.join(LED, "ledger_events.csv"), encoding="u
         bundles.append((r["Station"], r["Priority"], f(r["RateBefore"]), f(r["RateAfter"])))
 # IDWR now = linked rights + rights noted on the legacy line (clean_unified.rts) that are not linked; bundles that then agree are dropped
 full = []
+storage_b = [b for b in bundles if b[0] in RES_STNS]
+bundles = [b for b in bundles if b[0] not in RES_STNS]
 for st, pr, b11, _ in bundles:
     rights = idwr.get((st, pr), [])
     noted = sorted(cu.get((st, pr), set()) - {w["WaterRight"] for w in rights})
@@ -73,12 +78,29 @@ for st, pr, b11, now, rights, noted, missing in full:
             for c in ws[ws.max_row][5:8]: c.font = Font(color="999999")
         if rep: ws.cell(ws.max_row, 13).hyperlink = rep; ws.cell(ws.max_row, 13).value = "report"; ws.cell(ws.max_row, 13).font = Font(color="1A5FB4", underline="single")
 dv = DataValidation(type="list", formula1=DECISIONS, allow_blank=True); ws.add_data_validation(dv); dv.add(f"O2:O{ws.max_row}")
+# ---- storage sheet: reservoir-station bundles, Fortran cfs-days x 1.9835 = AF vs IDWR volume
+wsS = wb.create_sheet("Storage rights")
+wsS.append(["Station", "Reservoir", "Priority", "Fortran 2011 (cfs-days)", "Fortran 2011 AF", "IDWR right(s)", "IDWR volume AF", "Difference AF", "Owner", "IDWR report", "Decision", "Notes"])
+scmp = {(r["Station"], r["Priority"]): r for r in csv.DictReader(open(os.path.join(LED, "storage_compare.csv"), encoding="utf-8"))}
+for r in csv.DictReader(open(os.path.join(LED, "legacy_groups.csv"), encoding="utf-8")):
+    if r["Year"] != "2011" or r["Station"] not in RES_STNS: continue
+    st, pr, cd = r["Station"], r["Priority"], f(r["LegacyRateCfs"])
+    ws_ = idwr.get((st, pr), []); noted = sorted(cu.get((st, pr), set()) - {w["WaterRight"] for w in ws_})
+    nums = [w["WaterRight"] for w in ws_] + noted
+    sc = scmp.get((st, pr))
+    if sc and sc["IdwrRights"]:   # the volume match from storage_compare.csv (priority + volume, incl. rights filed outside WD01) wins
+        nums = [x.strip() for x in sc["IdwrRights"].split(";") if x.strip()]
+    vol = sum(vol_of.get(x, 0.0) for x in nums) or (f(sc["IdwrVolumeAf"]) if sc else 0.0)
+    wsS.append([st, names.get(st, "")[:30], pr, cd, round(cd * 1.9835), "; ".join(nums), round(vol) if nums else None, round(vol - cd * 1.9835) if nums else None,
+                ("; ".join(sorted({owner_of.get(x, "") for x in nums} - {""})) or (sc["IdwrOwners"] if sc else ""))[:60], " ".join(report_of.get(x, "") for x in nums if report_of.get(x)), "", (sc["Match"] if sc else "")[:200]])
+for c in wsS[1]: c.font = Font(bold=True); c.fill = HDR_FILL
+for i, wd in enumerate([10, 24, 11, 14, 12, 18, 13, 12, 40, 30, 22, 30]): wsS.column_dimensions[chr(65 + i)].width = wd
 # ---- sheet 2
 ws2 = wb.create_sheet("Historical changes")
 cols2 = ["IDWR right numbers", "Source of the numbers", "Station", "Diversion", "Priority", "File year", "Change", "Before cfs", "After cfs", "Difference cfs", "Status", "Fortran history (cfs by file year)", "IDWR now cfs", "Owners", "Decision", "Effective date", "Notes"]
 ws2.append(cols2)
 for r in rev:
-    if r["FileYear"].startswith("after"): continue
+    if r["FileYear"].startswith("after") or r["Station"] in RES_STNS: continue
     ws2.append([r["IdwrRightNumbers"], r["Match"][:120], r["Station"], r["Name"][:40], r["Priority"], r["FileYear"], r["Change"], f(r["RateBefore"]) if r["RateBefore"] else None,
                 f(r["RateAfter"]) if r["RateAfter"] else None, f(r["DeltaCfs"]), r["Status"][:60], r["LegacyHistory"], f(r["IdwrRateNow"]) if r["IdwrRateNow"] else None, r["Owners"][:80], "", "", ""])
 dv2 = DataValidation(type="list", formula1=DECISIONS.replace("Use IDWR rate,Keep Fortran rate", "Real change (enter date),Legacy data error"), allow_blank=True); ws2.add_data_validation(dv2); dv2.add(f"O2:O{ws2.max_row}")
@@ -100,7 +122,10 @@ for line in [
     "",
     "Source of the number: 'linked' = right linked to that station and priority (2012 WD1 workbook site or a POD within 300 m);",
     "  'noted in clean_unified.rts' = decree number noted on the legacy line; 'candidates' = same priority with a POD within 1.5 km, or same priority and rate.",
-    "Decisions marked 'Use IDWR rate' or 'Real change' become dated events in rights_ledger/documented_events.csv, which network mode applies by date."]:
+    "Decisions marked 'Use IDWR rate' or 'Real change' become dated events in rights_ledger/documented_events.csv, which network mode applies by date.",
+    "",
+    "Sheet 'Storage rights': the Fortran lines at reservoir stations are storage rights in cfs-days (x 1.9835 = acre-feet), compared with IDWR volumes",
+    "  (e.g. Grassy Lake 1936-02-13: 7,665.238 cfs-days = 15,204 AF). They are not on 'Current differences'."]:
     ws3.append([line])
 for w_, widths in ((ws, [7, 8, 10, 30, 11, 12, 12, 12, 11, 10, 34, 24, 9, 60, 26, 13, 30]), (ws2, [22, 40, 10, 30, 11, 10, 12, 10, 10, 11, 30, 60, 11, 40, 26, 13, 30]), (ws3, [180])):
     for i, wd in enumerate(widths): w_.column_dimensions[chr(65 + i)].width = wd
