@@ -3,7 +3,7 @@ Sheet 1 'Current differences': every station/priority bundle where the last Fort
   one row per IDWR right (right number, rate, owner, report link) under its Fortran bundle; largest differences first.
 Sheet 2 'Historical changes': the unexplained changes between yearly Fortran files (>= 10 cfs), with right numbers.
 Sheet 3 'How to read'. Decision columns have drop-down choices. Run with ArcGIS Pro's Python (openpyxl)."""
-import csv, os, json, re, collections
+import csv, os, json, re, sys, collections
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -38,7 +38,7 @@ HDR_FILL = PatternFill("solid", fgColor="DDE6F0"); BUNDLE_FILL = PatternFill("so
 wb = Workbook()
 # ---- sheet 1
 ws = wb.active; ws.title = "Current differences"
-cols = ["Bundle", "Station", "Diversion", "Priority", "Fortran 2011 cfs", "IDWR now cfs", "Difference cfs", "IDWR right", "Right cfs", "Owner", "Source of the number", "IDWR report", "Fortran history (cfs by file year)", "Decision", "Effective date", "Notes"]
+cols = ["Bundle", "Rights in bundle", "Station", "Diversion", "Priority", "Fortran 2011 cfs", "IDWR now cfs", "Difference cfs", "IDWR right", "Right cfs", "Owner", "Source of the number", "IDWR report", "Fortran history (cfs by file year)", "Decision", "Effective date", "Notes"]
 ws.append(cols)
 bundles = []
 for r in csv.DictReader(open(os.path.join(LED, "ledger_events.csv"), encoding="utf-8")):
@@ -65,12 +65,14 @@ for st, pr, b11, now, rights, noted, missing in full:
     h = " | ".join(f"{y}:{v:g}" for y, v in sorted(hist[(st, pr)].items()))
     for i, (w, rc, own, src, rep) in enumerate(rows):
         first = i == 0
-        ws.append([n if first else "", st if first else "", names.get(st, "")[:40] if first else "", pr if first else "", round(b11, 3) if first else None,
-                   round(now, 3) if first else None, round(now - b11, 3) if first else None, w, rc, own, src, rep, h if first else "", "", "", ""])
-        if first:
-            for c in ws[ws.max_row][:7]: c.fill = BUNDLE_FILL
-        if rep: ws.cell(ws.max_row, 12).hyperlink = rep; ws.cell(ws.max_row, 12).value = "report"; ws.cell(ws.max_row, 12).font = Font(color="1A5FB4", underline="single")
-dv = DataValidation(type="list", formula1=DECISIONS, allow_blank=True); ws.add_data_validation(dv); dv.add(f"N2:N{ws.max_row}")
+        # bundle columns repeated on every row so sorting and filtering keep each right with its bundle; the bundle totals shaded on its first row
+        ws.append([n, len(rows), st, names.get(st, "")[:40], pr, round(b11, 3), round(now, 3), round(now - b11, 3), w, rc, own, src, rep, h, "", "", ""])
+        if n % 2 == 0:
+            for c in ws[ws.max_row][:8]: c.fill = BUNDLE_FILL
+        if not first:
+            for c in ws[ws.max_row][5:8]: c.font = Font(color="999999")
+        if rep: ws.cell(ws.max_row, 13).hyperlink = rep; ws.cell(ws.max_row, 13).value = "report"; ws.cell(ws.max_row, 13).font = Font(color="1A5FB4", underline="single")
+dv = DataValidation(type="list", formula1=DECISIONS, allow_blank=True); ws.add_data_validation(dv); dv.add(f"O2:O{ws.max_row}")
 # ---- sheet 2
 ws2 = wb.create_sheet("Historical changes")
 cols2 = ["IDWR right numbers", "Source of the numbers", "Station", "Diversion", "Priority", "File year", "Change", "Before cfs", "After cfs", "Difference cfs", "Status", "Fortran history (cfs by file year)", "IDWR now cfs", "Owners", "Decision", "Effective date", "Notes"]
@@ -86,7 +88,9 @@ for line in [
     "What a 'bundle' is: the Fortran rights files have no right numbers. Each line is priority, rate, station. A bundle = all lines at one station with one priority date; it can hold one right or several.",
     "",
     "Sheet 'Current differences' (do these first): bundles where the 2011 Fortran file (the last one the model uses) differs from today's IDWR record.",
-    "  These affect every run from 2012 on. One row per IDWR right under its bundle (shaded). 'Fortran 2011' vs 'IDWR now' is the bundle total.",
+    "  These affect every run from 2012 on. One row per IDWR right; the bundle number, station and priority repeat on every row of the bundle",
+    "  (alternate bundles shaded, so sorting and filtering keep rights with their bundle). 'Fortran 2011', 'IDWR now' and 'Difference' are bundle totals",
+    "  (grey on the 2nd and later rows of a bundle). Make one decision per bundle, on any of its rows.",
     "  Question: should the model use today's IDWR rate for this bundle? Decision choices: Use IDWR rate / Keep Fortran rate / Fortran grouping (no change) / Not accounted / Check later.",
     "  'Effective date': when the change happened, if known (transfer approval, decree date); blank = from now on.",
     "",
@@ -98,10 +102,10 @@ for line in [
     "  'noted in clean_unified.rts' = decree number noted on the legacy line; 'candidates' = same priority with a POD within 1.5 km, or same priority and rate.",
     "Decisions marked 'Use IDWR rate' or 'Real change' become dated events in rights_ledger/documented_events.csv, which network mode applies by date."]:
     ws3.append([line])
-for w_, widths in ((ws, [7, 10, 30, 11, 12, 12, 12, 11, 10, 34, 24, 9, 60, 26, 13, 30]), (ws2, [22, 40, 10, 30, 11, 10, 12, 10, 10, 11, 30, 60, 11, 40, 26, 13, 30]), (ws3, [180])):
+for w_, widths in ((ws, [7, 8, 10, 30, 11, 12, 12, 12, 11, 10, 34, 24, 9, 60, 26, 13, 30]), (ws2, [22, 40, 10, 30, 11, 10, 12, 10, 10, 11, 30, 60, 11, 40, 26, 13, 30]), (ws3, [180])):
     for i, wd in enumerate(widths): w_.column_dimensions[chr(65 + i)].width = wd
     if w_ is not ws3:
         for c in w_[1]: c.font = Font(bold=True); c.fill = HDR_FILL; c.alignment = Alignment(wrap_text=True, vertical="top")
         w_.freeze_panes = "B2"; w_.auto_filter.ref = w_.dimensions
-out = os.path.join(LED, "rights_review.xlsx"); wb.save(out)
+out = os.path.join(LED, sys.argv[1] if len(sys.argv) > 1 else "rights_review.xlsx"); wb.save(out)
 print(f"{n} current-difference bundles ({sum(1 for b in bundles if abs(b[3]-b[2]) >= 10)} of 10 cfs or more), {ws.max_row - 1} rows; {ws2.max_row - 1} historical rows -> {out}")
