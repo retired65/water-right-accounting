@@ -35,13 +35,26 @@ for line in open(os.path.join(REPO, "basins", "snake_wd01", "clean_unified.rts")
         for w in m.group(1).split(";"):
             if w.strip(): cu[(t[2], f"{t[0][:4]}-{t[0][4:6]}-{t[0][6:]}")].add(w.strip())
 rev = list(csv.DictReader(open(os.path.join(LED, "review_list_rights.csv"), encoding="utf-8")))
+# IDWR water right reports (scripts/fetch_idwr_reports.py): status, total rate, season schedule, key conditions
+REP = json.load(open(os.path.join(LED, "idwr_reports.json"), encoding="utf-8")) if os.path.exists(os.path.join(LED, "idwr_reports.json")) else {}
+KEY = re.compile(r"^(P\d+|T\d+|C0[35]|E\d+|F01|X\d+)$")
+def rep_total(w):
+    m = re.search(r"([\d.]+)\s*CFS", (REP.get(w) or {}).get("Total", ""))
+    return float(m.group(1)) if m else None
+def rep_cols(w):
+    r = REP.get(w)
+    if not r: return ["not fetched", None, "", "", ""]
+    if not r.get("Found"): return ["no report", None, "", "", ""]
+    seas = "; ".join(f'{u["Use"][:5]} {u["From"]}-{u["To"]} {u["Rate"].replace(" CFS", "")}{(" " + u["Volume"]) if u["Volume"] else ""}' for u in r["Uses"])
+    conds = " | ".join(f'{c["Code"]}: {c["Text"][:110]}' for c in r["Conditions"] if KEY.match(c["Code"] or ""))
+    return [r.get("StatusText", ""), rep_total(w), seas[:250], conds[:600], r.get("DecreedDate") or r.get("LicensedDate") or ""]
 cand = {(r["Station"], r["Priority"]): r for r in rev}
 DECISIONS = '"Use IDWR rate,Keep Fortran rate,Fortran grouping (no change),Not accounted (power/other),Check later"'
 HDR_FILL = PatternFill("solid", fgColor="DDE6F0"); BUNDLE_FILL = PatternFill("solid", fgColor="F3F6F9")
 wb = Workbook()
 # ---- sheet 1
 ws = wb.active; ws.title = "Current differences"
-cols = ["Bundle", "Rights in bundle", "Station", "Diversion", "Priority", "Fortran 2011 cfs", "IDWR now cfs", "Difference cfs", "IDWR right", "Right cfs", "Owner", "Source of the number", "IDWR report", "Fortran history (cfs by file year)", "Decision", "Effective date", "Notes"]
+cols = ["Bundle", "Rights in bundle", "Station", "Diversion", "Priority", "Fortran 2011 cfs", "IDWR now cfs", "Difference cfs", "IDWR right", "Right cfs", "Owner", "Source of the number", "IDWR report", "Report status", "Report total cfs", "Report seasons (use from-to cfs)", "Report key conditions", "Decreed/licensed", "Report check (bundle)", "Fortran history (cfs by file year)", "Decision", "Effective date", "Notes"]
 ws.append(cols)
 bundles = []
 for r in csv.DictReader(open(os.path.join(LED, "ledger_events.csv"), encoding="utf-8")):
@@ -71,13 +84,42 @@ for st, pr, b11, now, rights, noted, missing in full:
     for i, (w, rc, own, src, rep) in enumerate(rows):
         first = i == 0
         # bundle columns repeated on every row so sorting and filtering keep each right with its bundle; the bundle totals shaded on its first row
-        ws.append([n, len(rows), st, names.get(st, "")[:40], pr, round(b11, 3), round(now, 3), round(now - b11, 3), w, rc, own, src, rep, h, "", "", ""])
+        if first:
+            tots = [rep_total(x[0]) for x in rows if x[0]]
+            act = [x[0] for x in rows if x[0] and "active" in (REP.get(x[0]) or {}).get("StatusText", "").lower()]
+            rsum = sum(rep_total(x) or 0.0 for x in act)
+            if not rows[0][0]: chk = "no right number"
+            elif any(t is None for t in tots): chk = f"reports incomplete; active rights total {rsum:g} cfs"
+            elif abs(rsum - b11) <= max(0.01, 0.005 * max(rsum, b11)): chk = f"reports total {rsum:g} = Fortran: the difference is a linking gap, not a change"
+            elif abs(rsum - now) <= max(0.01, 0.005 * max(rsum, now)): chk = f"reports total {rsum:g} = IDWR now: Fortran {b11:g} differs"
+            else: chk = f"reports total {rsum:g} cfs (Fortran {b11:g}, linked {now:g})"
+            inactive = [x[0] for x in rows if x[0] and REP.get(x[0], {}).get("Found") and x[0] not in act]
+            if inactive: chk += "; not active: " + ", ".join(f'{x} ({REP[x]["StatusText"]})' for x in inactive)
+            # suggestion from the reports' dates and conditions
+            import datetime as _d
+            def _dt(x):
+                try: m, d_, y = (int(v) for v in x.split("/")); return _d.date(y, m, d_)
+                except Exception: return None
+            late = sorted({(_dt(REP[x].get("DecreedDate") or REP[x].get("LicensedDate") or ""), x) for x in act if _dt(REP[x].get("DecreedDate") or REP[x].get("LicensedDate") or "")}, key=lambda t: t[0])
+            after = [(d_, x) for d_, x in late if d_ > _d.date(2011, 10, 31)]
+            xfer = [x for x in act if any(c["Code"] in ("T07", "T08") for c in REP[x]["Conditions"])]
+            dname = names.get(st, "").upper()
+            canal_words = {w for w in re.findall(r"[A-Z]{4,}", dname) if w not in ("CANAL", "PUMP", "DITCH")}
+            elsewhere = [x for x in act for c in REP[x]["Conditions"] if c["Code"] == "F01" and canal_words and not any(w in c["Text"].upper() for w in canal_words)]
+            sugg = []
+            if after: sugg.append("decreed/licensed after the 2011 file: " + ", ".join(f"{x} {d_:%Y-%m-%d}" for d_, x in after) + " -> Use IDWR rate from that date")
+            if xfer: sugg.append("transfer conditions (T07/T08) on " + ", ".join(xfer) + " -> check the transfer date (Docs)")
+            if elsewhere: sugg.append("delivered through another canal (F01): " + ", ".join(sorted(set(elsewhere))) + " -> probably linked to the wrong bundle")
+            if not sugg and rows[0][0] and abs(rsum - b11) > max(0.01, 0.005 * max(rsum, b11)) and late:
+                sugg.append(f"decreed by {late[-1][0]:%Y-%m-%d}, before the 2011 file -> Fortran grouped or out of date; Use IDWR rate unless the bundle holds other rights")
+            if sugg: chk += " || SUGGEST: " + " | ".join(sugg)
+        ws.append([n, len(rows), st, names.get(st, "")[:40], pr, round(b11, 3), round(now, 3), round(now - b11, 3), w, rc, own, src, rep] + (rep_cols(w) if w else ["", None, "", "", ""]) + [chk, h, "", "", ""])
         if n % 2 == 0:
             for c in ws[ws.max_row][:8]: c.fill = BUNDLE_FILL
         if not first:
             for c in ws[ws.max_row][5:8]: c.font = Font(color="999999")
         if rep: ws.cell(ws.max_row, 13).hyperlink = rep; ws.cell(ws.max_row, 13).value = "report"; ws.cell(ws.max_row, 13).font = Font(color="1A5FB4", underline="single")
-dv = DataValidation(type="list", formula1=DECISIONS, allow_blank=True); ws.add_data_validation(dv); dv.add(f"O2:O{ws.max_row}")
+dv = DataValidation(type="list", formula1=DECISIONS, allow_blank=True); ws.add_data_validation(dv); dv.add(f"U2:U{ws.max_row}")
 # ---- storage sheet: reservoir-station bundles, Fortran cfs-days x 1.9835 = AF vs IDWR volume
 wsS = wb.create_sheet("Storage rights")
 wsS.append(["Station", "Reservoir", "Priority", "Fortran 2011 (cfs-days)", "Fortran 2011 AF", "IDWR right(s)", "IDWR volume AF", "Difference AF", "Owner", "IDWR report", "Decision", "Notes"])
@@ -127,8 +169,8 @@ for line in [
     "Sheet 'Storage rights': the Fortran lines at reservoir stations are storage rights in cfs-days (x 1.9835 = acre-feet), compared with IDWR volumes",
     "  (e.g. Grassy Lake 1936-02-13: 7,665.238 cfs-days = 15,204 AF). They are not on 'Current differences'."]:
     ws3.append([line])
-for w_, widths in ((ws, [7, 8, 10, 30, 11, 12, 12, 12, 11, 10, 34, 24, 9, 60, 26, 13, 30]), (ws2, [22, 40, 10, 30, 11, 10, 12, 10, 10, 11, 30, 60, 11, 40, 26, 13, 30]), (ws3, [180])):
-    for i, wd in enumerate(widths): w_.column_dimensions[chr(65 + i)].width = wd
+for w_, widths in ((ws, [7, 8, 10, 30, 11, 12, 12, 12, 11, 10, 34, 24, 9, 16, 10, 40, 60, 12, 45, 60, 26, 13, 30]), (ws2, [22, 40, 10, 30, 11, 10, 12, 10, 10, 11, 30, 60, 11, 40, 26, 13, 30]), (ws3, [180])):
+    for i, wd in enumerate(widths): w_.column_dimensions[(chr(64 + i // 26) if i >= 26 else "") + chr(65 + i % 26)].width = wd
     if w_ is not ws3:
         for c in w_[1]: c.font = Font(bold=True); c.fill = HDR_FILL; c.alignment = Alignment(wrap_text=True, vertical="top")
         w_.freeze_panes = "B2"; w_.auto_filter.ref = w_.dimensions
