@@ -1946,19 +1946,34 @@ class FilterChartToSelectedNode(object):
                             ax.plot([x[0] for x in rows_r], [x[2] for x in rows_r], color="#1a73e8", linewidth=1.5, label="Reservoir storage account: all accounts held in it (AF)")
                             ax.legend(loc="upper right", fontsize=8)
                             nm = f"{nm}: reservoir storage account (account columns T{','.join(str(t) for t in tiers)})"
-                        elif not tiers or not stor_tbl_obj:
-                            arcpy.AddWarning(f"No storage accounts known for {nm} ({sv})" + ("" if stor_tbl_obj else ": no StorageDaily table (run tool 1 with Live Plot Only off)") + ".")
+                        elif not tiers:
+                            arcpy.AddWarning(f"No storage accounts known for {nm} ({sv}).")
                         else:
-                            sdt = {f.name.lower(): f.name for f in arcpy.ListFields(stor_tbl_obj.dataSource)}
-                            sdt = sdt.get("chartdate") or sdt.get("simdate")
                             sfxs = tuple(f"__T{t}" for t in tiers); tier = ",".join(str(t) for t in tiers)
                             by_acct = {}
-                            for r in arcpy.da.SearchCursor(stor_tbl_obj.dataSource, [sdt, "AccountName", "BalanceAf"], " OR ".join(f"AccountName LIKE '%T{t}'" for t in tiers)):
-                                if not r[0] or not r[1] or not str(r[1]).endswith(sfxs): continue
-                                dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
-                                by_acct.setdefault(str(r[1]), {})[dv] = r[2] or 0.0
-                            if by_acct and not any(b for v in by_acct.values() for b in v.values()):
-                                arcpy.AddWarning(f"Every balance in {stor_tbl_obj.name} for these accounts is 0: the table is from an old load. Run tool 1 with Live Plot Only off to reload it.")
+                            if stor_tbl_obj is not None:
+                                sdt = {f.name.lower(): f.name for f in arcpy.ListFields(stor_tbl_obj.dataSource)}
+                                sdt = sdt.get("chartdate") or sdt.get("simdate")
+                                for r in arcpy.da.SearchCursor(stor_tbl_obj.dataSource, [sdt, "AccountName", "BalanceAf"], " OR ".join(f"AccountName LIKE '%T{t}'" for t in tiers)):
+                                    if not r[0] or not r[1] or not str(r[1]).endswith(sfxs): continue
+                                    dv = r[0] if isinstance(r[0], (_dt.date, _dt.datetime)) else _dt.date.fromisoformat(str(r[0])[:10])
+                                    by_acct.setdefault(str(r[1]), {})[dv] = r[2] or 0.0
+                            if not any(b for v in by_acct.values() for b in v.values()):
+                                # no table, or a stale all-zero table: the last run's storage CSV (Live Plot Only runs write the watched reservoir's accounts)
+                                cpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gis_export", f"{basin_id}_storage_timeseries.csv")
+                                csv_acct = {}
+                                if os.path.exists(cpath):
+                                    with open(cpath, encoding="utf-8-sig") as _cf:
+                                        for r in csv.DictReader(_cf):
+                                            a = r.get("AccountName", "")
+                                            if a.endswith(sfxs):
+                                                csv_acct.setdefault(a, {})[_dt.date.fromisoformat(r["SimDate"][:10])] = float(r["BalanceAf"] or 0)
+                                if any(b for v in csv_acct.values() for b in v.values()):
+                                    by_acct = csv_acct
+                                    arcpy.AddMessage(f"Account balances read from {os.path.basename(cpath)} (last run)" + (f"; {stor_tbl_obj.name} balances are all 0 (old load)" if stor_tbl_obj is not None else "") + ".")
+                                elif by_acct or stor_tbl_obj is not None:
+                                    arcpy.AddWarning(f"No account balances for {nm}: {stor_tbl_obj.name if stor_tbl_obj else 'StorageDaily'} is all 0 and the last run's CSV has none. Rerun tool 1 with this reservoir selected (Live Plot Only is fine) or with Live Plot Only off.")
+                                    by_acct = {}
                             if acct_filter:
                                 by_acct = {a: v for a, v in by_acct.items() if a.upper() == acct_filter}
                             if by_acct:

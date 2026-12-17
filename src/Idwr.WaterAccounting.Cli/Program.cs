@@ -447,6 +447,20 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
         } else {
             storWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"TOTAL\",0.0");
             storRowCount++;
+            // watched reservoirs and diversions: also their storage accounts (the accounts held in a watched reservoir; a watched diversion's own accounts)
+            if (watchSet is not null)
+            {
+                var sfx = yrBasin.Reservoirs.Where(r => watchSet.Contains($"RES_{r.StationId}") || watchSet.Contains(r.StationId.ToString()))
+                    .SelectMany(r => yrBasin.AccountTiersOfReservoir(r.StationId, r.PriorityTier)).Select(t => $"__T{t}").ToHashSet();
+                foreach (var (acct, bal) in entry.Balances)
+                {
+                    string owner = acct.Split("__")[0];
+                    bool own = owner.StartsWith("USER_") && (watchSet.Contains(owner[5..]) || watchSet.Contains($"DIV_{owner[5..]}"));
+                    if (!own && !sfx.Any(x => acct.EndsWith(x, StringComparison.Ordinal))) continue;
+                    storWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
+                    storRowCount++;
+                }
+            }
         }
         if (entry.StationDiversionsAf is not null)
             foreach (var (stn, divAf) in entry.StationDiversionsAf) {
