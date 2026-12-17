@@ -4607,6 +4607,7 @@
     "RightStationOverrides":  [ ],
     "ReservoirAccountTiers":  { "13010500": [ 1 ], "13032450": [ 2, 3, 4 ], "13039000": [ 5 ], "13042000": [ 6 ], "13046500": [ 6 ], "13057950": [ 8 ], "13076500": [ 9, 10 ], "13081000": [ 11 ],
         "_note": "storage-report space columns (account __T suffix) by reservoir, matched on space totals vs SNKRRT.IND rights: T1 Jackson 847,000; T2 Palisades 1939 887,330 (+PALISADES_WWS__T2); T3 53,070 = Palisades space of Palisades Water Users Inc. (PWUI, account 99999300 PALISADES USRS 11,336) and its member/small canals (user, 2026-12-17); T4 Palisades WWS 259,600; T5 Henrys Lake 90,000; T6 Island Park + Grassy Lake 150,211 (one column for both); T8 80,500 = Ririe joint flood-control/irrigation space, all held by Mitigation, Inc. (99999700) under the 1994 USBR contract (Fort Hall agreement mitigation); Ririe's 10,000 AF exclusive flood pool and 10,000 AF dead space hold no accounts (user, 2026-12-17); T9 American Falls WWS 156,830; T10 American Falls 1,515,760; T11 Lake Walcott 95,200. Milner has no space." },
+    "CombinedRightsSplit":  "Proportional",
     "CombinedStorageOwnAccountMembers":  [ 13080500 ],
     "RightsLedgerEvents":  "rights_ledger/documented_events.csv",
     "CanalStreamReturns":  [

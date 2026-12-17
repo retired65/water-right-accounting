@@ -468,9 +468,9 @@ public static class WaterRightAllocator
                 }
                 else if (primaryStn > 0)
                 {
-                    foreach (int stn in CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, (IReadOnlyList<CombinedGroupMember>?)basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()))
+                    // a headgate's placement (its node, else its reach's start, else its reach's upstream gage), availability there and unmet demand
+                    (string Target, double Avail, double Need) Resolve(int stn)
                     {
-                        if (remRightAf <= 0.0) break;
                         int stnReach = stnToReach.GetValueOrDefault(stn, wr.ReachIndex);
                         string reachFallbackId = Enumerable.Range(1, Math.Max(1, stnReach)).Reverse().Select(r => reachStartMap.GetValueOrDefault(r)).FirstOrDefault(id => id is not null) ?? topo[0].NodeId;
                         if (gainEntryBelow.TryGetValue(reachFallbackId, out var fbBelow)) reachFallbackId = fbBelow;   // a reach-start placement draws on that reach
@@ -487,20 +487,50 @@ public static class WaterRightAllocator
                             avail = GetPathAvail(targetId);
                         }
                         if (originId is not null) avail = Math.Min(avail, GetPathAvail(originId));
-                        if (avail <= 0.0) continue;
                         double req = measuredByStn.GetValueOrDefault(stn, 0.0);
                         if (req <= 0.0 && divNodeByStn.TryGetValue(stn, out var dNode))
                             req = dNode.UnmeasuredMode switch { UnmeasuredDemandMode.FullDecreedRate => nfAllocByStn.GetValueOrDefault(stn) + remRightAf, UnmeasuredDemandMode.ProportionalToIndexStation when dNode.IndexStationId is int idxStn => measuredByStn.GetValueOrDefault(idxStn, 0.0) * dNode.IndexMultiplier, _ => 0.0 };
-                        double take = Math.Min(Math.Min(remRightAf, Math.Max(0.0, req - nfAllocByStn.GetValueOrDefault(stn))), avail);
-                        if (take > 0) { nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted);
-                            if (originId is not null)
-                            {
-                                // the water passes down the river from the original headgate: juniors in between can't take it
-                                var below = GetDown(ResolveSourceRiverNode(targetId)).Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                                foreach (var n in GetDown(ResolveSourceRiverNode(originId)))
-                                    if (!IsCanalNode(n) && !below.Contains(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
-                            }
+                        return (targetId, avail, Math.Max(0.0, req - nfAllocByStn.GetValueOrDefault(stn)));
+                    }
+                    void Apply(int stn, string targetId, double take)
+                    {
+                        nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf); DebitPath(targetId, take, branchRouted);
+                        if (originId is not null)
+                        {
+                            // the water passes down the river from the original headgate: juniors in between can't take it
+                            var below = GetDown(ResolveSourceRiverNode(targetId)).Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                            foreach (var n in GetDown(ResolveSourceRiverNode(originId)))
+                                if (!IsCanalNode(n) && !below.Contains(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
                         }
+                    }
+                    var stations = CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, (IReadOnlyList<CombinedGroupMember>?)basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>());
+                    if (stations.Count > 1 && basin?.CombinedRightsSplit == "Proportional")
+                    {
+                        // one owner's right at several measured headgates (water users): offered to them in proportion to their unmet demand, each
+                        // limited by the natural flow at its own node; what one cannot use is offered again to the others (a few passes)
+                        for (int pass = 0; pass < 6 && remRightAf > 1e-6; pass++)
+                        {
+                            var cand = stations.Select(st => (Stn: st, R: Resolve(st))).Where(c => c.R.Need > 1e-9 && c.R.Avail > 1e-9).ToList();
+                            if (cand.Count == 0) break;
+                            double pool = remRightAf, totNeed = cand.Sum(c => c.R.Need), placed = 0.0;
+                            foreach (var c in cand)
+                            {
+                                var now = Resolve(c.Stn);   // earlier takes this pass may have lowered the flow at shared nodes
+                                double take = Math.Min(Math.Min(pool * c.R.Need / totNeed, now.Need), Math.Min(now.Avail, remRightAf));
+                                if (take <= 0.0) continue;
+                                Apply(c.Stn, now.Target, take); placed += take;
+                            }
+                            if (placed <= 1e-9) break;
+                        }
+                    }
+                    else
+                    foreach (int stn in stations)
+                    {
+                        if (remRightAf <= 0.0) break;
+                        var (targetId, avail, need) = Resolve(stn);
+                        if (avail <= 0.0) continue;
+                        double take = Math.Min(Math.Min(remRightAf, need), avail);
+                        if (take > 0) Apply(stn, targetId, take);
                     }
                 }
               }

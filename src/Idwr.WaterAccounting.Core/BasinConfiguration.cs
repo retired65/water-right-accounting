@@ -236,6 +236,10 @@ public class BasinConfiguration
     /// <summary>Network mode: combined-group members that hold their own storage allocation (charged to their own accounts, not rolled up to
     /// the lead). Every other member's storage space is folded into its lead's account, as the Fortran allocates it.</summary>
     public List<int> CombinedStorageOwnAccountMembers { get; set; } = new();
+    /// <summary>Network mode: how a combined group's rights are shared by its headgates. "MemberOrder" (default): A, then B, C, ... in turn.
+    /// "Proportional" (water users): offered in proportion to each headgate's unmet measured demand, each limited by the natural flow at its
+    /// own node, with what one cannot use offered again to the others.</summary>
+    public string CombinedRightsSplit { get; set; } = "MemberOrder";
     /// <summary>Storage accounts held in each reservoir: reservoir station -> account tiers (the __T suffix of the spaceholder accounts, i.e. the
     /// storage report's space columns, which are not the reservoirs' fill tiers). Used for charts and per-reservoir account totals; keys
     /// starting with "_" are notes. Empty: a reservoir's accounts are taken as those of its PriorityTier.</summary>
