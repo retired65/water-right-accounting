@@ -153,3 +153,12 @@ Sources (in Downloads):
 | American Falls gain model | +8.0 kAF | +1.5 kAF | Northside, Twin Falls South |
 | Fort Hall split | 0 net | 0 | 3.0 kAF moved between Reservation and Reserv Mitig |
 | Boise flood option A; sliding-scale +100-year dating | 0 | 0 | affect account balances (STORPT), not storage use |
+
+## 8. Returns, unused water and branch tails (decided 2026-12-16)
+
+Both rules are kept; they cover different water.
+
+- **A, user diversions (the WD1 rule).** A user is charged its full measured diversion, natural flow first, then storage. Returns and unused water are not measured. The gages see them, so they count as natural gain where they come back. SNKWRAPC 18-1 says the same: "return flow is considered a part of natural flow and thus not estimated".
+- **B, branch water no user diverted.** Examples: the Dry Bed tail (gage 13038000 minus its measured users), the Eagle Rock spill 13037977 beyond Progressive's use, and the Great Western spillback 13057132. Nobody is charged for this water. It is netted out of the reach gain where it rejoins, so uncharged storage never becomes natural flow. The Eagle Rock spill keeps its natural share.
+- **Exchange wells** (node subtype 4, now labelled ExchangeWell). Their pumping is netted out of the gain, as in SNKWRAPC 18-1. The Minidoka drain credit (25% of measured returns, 2003–2007) is gone.
+- **Sinks** are appropriate only where the water is really used or lost. A canal end whose water returns above a gage should discharge to the river: as B if nobody was charged for it, or as A (reach gain) if it is a user's unused diversion.
