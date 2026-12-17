@@ -193,6 +193,7 @@ public static class UnifiedAccountingEngine
         if (basin.ReachTopology == "graph" && !string.IsNullOrWhiteSpace(basin.RightsLedgerEvents))
             rights = RightsLedger.ApplyDocumentedEvents(basin, rights, year);
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);
+        var resContentsByDate = LegacyFortranParser.LastReservoirContents;
         var dates = obsByDate.Keys.Order().ToList();
         // Network mode on a SNKWRA basin: reservoir evaporation as SNKWRAPC computes it (pan and precipitation on the reservoir records, the
         // IND area curves), added to the reservoir reach's storage change like the legacy reach gain (G = AF + dS + EVAP - ...). The HST
@@ -667,7 +668,8 @@ public static class UnifiedAccountingEngine
             var dayEntry = new DailyLedgerEntry(d, curPhys, netPass, flRel,
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
                 dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb, reachNatural,
-                network is not null && basin.ReachTopology == "graph" ? NodeFlowRouter.Route(basin, network, adjustedObs) : null);
+                network is not null && basin.ReachTopology == "graph" ? NodeFlowRouter.Route(basin, network, adjustedObs) : null,
+                resContentsByDate?.GetValueOrDefault(d), nfResult.ReservoirAccrualByRightCodeAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)));
             ledger.Add(dayEntry);
             onDaySolved?.Invoke(dayEntry);
         }

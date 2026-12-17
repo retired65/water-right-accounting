@@ -233,6 +233,13 @@ public class BasinConfiguration
     /// RateAfter, optional ToStation). An event applies to accounting years starting on or after its date: the rights filed at that
     /// station and priority are rescaled to RateAfter (and moved to ToStation). The legacy rights files keep the legacy validation.</summary>
     public string? RightsLedgerEvents { get; set; }
+    /// <summary>Storage accounts held in each reservoir: reservoir station -> account tiers (the __T suffix of the spaceholder accounts, i.e. the
+    /// storage report's space columns, which are not the reservoirs' fill tiers). Used for charts and per-reservoir account totals; keys
+    /// starting with "_" are notes. Empty: a reservoir's accounts are taken as those of its PriorityTier.</summary>
+    public Dictionary<string, System.Text.Json.JsonElement> ReservoirAccountTiers { get; set; } = new();
+    public IReadOnlyList<int> AccountTiersOfReservoir(int stn, int fallbackTier) =>
+        ReservoirAccountTiers.TryGetValue(stn.ToString(), out var e) && e.ValueKind == System.Text.Json.JsonValueKind.Array ? e.EnumerateArray().Select(x => x.GetInt32()).ToList()
+        : ReservoirAccountTiers.Keys.Any(k => !k.StartsWith('_')) ? Array.Empty<int>() : new[] { fallbackTier };   // mapped basin: an unlisted reservoir holds no accounts (Milner)
     [JsonIgnore] public string? BasinDirectory { get; set; }
     /// <summary>Network mode: rights filed at the wrong station in the legacy rights file, moved to the diversion that holds them.</summary>
     public List<RightStationOverride> RightStationOverrides { get; set; } = new();

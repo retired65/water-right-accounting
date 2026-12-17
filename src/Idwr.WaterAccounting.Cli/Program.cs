@@ -378,6 +378,12 @@ using var edgeFs = new FileStream(edgeOut, FileMode.Create, FileAccess.Write, Fi
 using var edgeWriter = new StreamWriter(edgeFs, System.Text.Encoding.UTF8) { AutoFlush = true };
 int edgeRowCount = 0;
 if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf");
+string resOut = Path.Combine("basins", "gis_export", $"{basinId}_reservoir_timeseries.csv");
+using var resFs = new FileStream(resOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+using var resWriter = new StreamWriter(resFs, System.Text.Encoding.UTF8) { AutoFlush = true };
+int resRowCount = 0;
+var resPrevContents = new Dictionary<int, double>();
+if (exportTs) resWriter.WriteLine("SimDate,BasinId,ReservoirStn,FillTier,ContentsAf,ChangeAf,NaturalAccrualAf,AccountTotalAf");
 string mbOut = Path.Combine("basins", "gis_export", $"{basinId}_mass_balance_timeseries.csv");
 using var mbFs = new FileStream(mbOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var mbWriter = new StreamWriter(mbFs, System.Text.Encoding.UTF8) { AutoFlush = true };
@@ -421,6 +427,18 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
     var res =UnifiedAccountingEngine.RunYear(yrBasin, dir, yr, recMode, 5, useLags, SlidingScaleConfig.BoiseDefault(useSlidingScale), rtsOverride, solverMode, rentalLeases, network: yrNet, instreamReportOut: yrIns, adjustments: wmTransactions?.Where(t => t.WaterYear == yr).ToList(), adjustmentAuditOut: wmAuditLog, carryForwardFromPreviousYear: isContinuous ? continuousCarryover : null, waterRightChanges: wrChanges, carryForwardRights: isContinuous ? continuousRights : null, endingRightsOut: isContinuous ? (continuousRights ??= new List<WaterRight>()) : null, storageChanges: stChanges, carryForwardAccounts: isContinuous ? continuousAccounts : null, endingAccountsOut: isContinuous ? (continuousAccounts ??= new List<SpaceholderAccount>()) : null, reachLossMode: reachLossMode, onDaySolved: entry => {
         if (!exportTs) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
+        // per reservoir: measured contents (HST R records), daily change, natural-flow accrual of its tier, total of its tier's accounts
+        foreach (var rv in yrBasin.Reservoirs.Where(r => r.StationId > 0))
+        {
+            double? cont = entry.ReservoirContentsAf is { } rc && rc.TryGetValue(rv.StationId, out double cv) ? cv : null;
+            double chg = cont is double c1 && resPrevContents.TryGetValue(rv.StationId, out double p1) ? c1 - p1 : 0.0;
+            if (cont is double c2) resPrevContents[rv.StationId] = c2;
+            double acc = entry.ReservoirAccrualByTierAf?.GetValueOrDefault(rv.PriorityTier) ?? 0.0;
+            var sfxs = yrBasin.AccountTiersOfReservoir(rv.StationId, rv.PriorityTier).Select(t => $"__T{t}").ToList();
+            double tot = entry.Balances.Where(kv => sfxs.Any(x => kv.Key.EndsWith(x, StringComparison.Ordinal))).Sum(kv => kv.Value);
+            resWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{rv.StationId},{rv.PriorityTier},{(cont ?? 0.0).ToString("F1", inv)},{chg.ToString("F1", inv)},{acc.ToString("F1", inv)},{tot.ToString("F1", inv)}");
+            resRowCount++;
+        }
         if (!watchOnly) {
             foreach (var (acct, bal) in entry.Balances) {
                 storWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{entry.PhysStorageAf.ToString("F1", inv)},{entry.PassThroughAf.ToString("F1", inv)},{entry.FloodReleaseAf.ToString("F1", inv)},\"{acct.Replace("\"", "\"\"")}\",{bal.ToString("F1", inv)}");
@@ -508,6 +526,7 @@ if (!string.IsNullOrWhiteSpace(wraRptPath) && runSummaries.Count > 0) { LegacyWr
     Console.WriteLine($"Exported {storRowCount:N0} storage rows -> {storOut}");
     Console.WriteLine($"Exported {stnRowCount:N0} station/gage flow rows -> {stnOut}");
     Console.WriteLine($"Exported {edgeRowCount:N0} edge natural-flow rows -> {edgeOut}");
+    resWriter.Flush(); Console.WriteLine($"Exported {resRowCount:N0} reservoir rows -> {resOut}");
 }
 
 static string FormatStn(string bJsonPath, string stnToken)

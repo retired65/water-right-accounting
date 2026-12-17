@@ -213,6 +213,9 @@ public static partial class LegacyFortranParser
     /// <summary>Days read before the accounting year in network mode, for the outlet-time shift and the gain averages.</summary>
     public const int NetworkWarmupDays = 20;
 
+    /// <summary>Per-reservoir contents (AF) by date from the HST R records of the last <see cref="ParseHst"/> call on this thread.</summary>
+    [ThreadStatic] public static Dictionary<DateOnly, Dictionary<int, double>>? LastReservoirContents;
+
     public static (Dictionary<DateOnly, List<DailyReachObservation>> Obs, Dictionary<DateOnly, double> Phys, Dictionary<DateOnly, double> Fish)
         ParseHst(string combinedText, int targetYear, BasinConfiguration? basin = null)
     {
@@ -449,6 +452,7 @@ public static partial class LegacyFortranParser
                     list[0].MeasuredDiversionsAf[$"FLOW_{fs}"] = df.GetValueOrDefault(fs) * CfsToAf;
             obsByDate.Add(d, list);
         }
+        LastReservoirContents = res.ToDictionary(kv => kv.Key, kv => kv.Value.Where(x => x.Value > 0.0).ToDictionary(x => x.Key, x => x.Value));
         return (obsByDate, physByDate, fishByDate);
     }
 }
