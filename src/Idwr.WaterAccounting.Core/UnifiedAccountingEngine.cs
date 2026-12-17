@@ -190,6 +190,12 @@ public static class UnifiedAccountingEngine
             rights = rights.Select(w => basin.RightStationOverrides.FirstOrDefault(o => !w.IsStorageRight && w.OwnerName == $"STN_{o.FromStation}" && w.PriorityDate.ToString("yyyy-MM-dd") == o.PriorityDate) is { } o
                 ? w with { OwnerName = $"STN_{o.ToStation}", ReachIndex = basin.StationToReach.GetValueOrDefault(o.ToStation, w.ReachIndex), MaxRateCfs = o.RateCfs > 0.0 ? o.RateCfs : w.MaxRateCfs }
                 : w).ToList();
+        if (basin.ReachTopology == "graph" && basin.CombinedGroupsDissolved.Count > 0)
+        {
+            var gone = basin.CombinedGroups.Where(g => basin.CombinedGroupsDissolved.Contains(g.GroupNum)).Select(g => g.StationId).ToHashSet();
+            basin.CombinedGroups = basin.CombinedGroups.Where(g => !basin.CombinedGroupsDissolved.Contains(g.GroupNum)).ToList();
+            foreach (int st in gone) basin.CanalRollups.Remove(st);
+        }
         if (basin.ReachTopology == "graph" && !string.IsNullOrWhiteSpace(basin.RightsLedgerEvents))
             rights = RightsLedger.ApplyDocumentedEvents(basin, rights, year);
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);

@@ -240,6 +240,9 @@ public class BasinConfiguration
     /// "Proportional" (water users): offered in proportion to each headgate's unmet measured demand, each limited by the natural flow at its
     /// own node, with what one cannot use offered again to the others.</summary>
     public string CombinedRightsSplit { get; set; } = "MemberOrder";
+    /// <summary>Network mode: combined groups that are dissolved (their members are separate water users with their own rights and storage),
+    /// e.g. Snake group 27 Minidoka North (Minidoka ID) / South (Burley ID).</summary>
+    public List<int> CombinedGroupsDissolved { get; set; } = new();
     /// <summary>Storage accounts held in each reservoir: reservoir station -> account tiers (the __T suffix of the spaceholder accounts, i.e. the
     /// storage report's space columns, which are not the reservoirs' fill tiers). Used for charts and per-reservoir account totals; keys
     /// starting with "_" are notes. Empty: a reservoir's accounts are taken as those of its PriorityTier.</summary>

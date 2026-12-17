@@ -5,7 +5,7 @@ namespace Idwr.WaterAccounting.Core;
 /// <summary>Dated, documented right changes (rights ledger) applied to the legacy rights of a year in network mode.</summary>
 public static class RightsLedger
 {
-    public sealed record Event(DateOnly EffectiveDate, int Station, DateOnly Priority, double RateAfter, int ToStation, string Rights);
+    public sealed record Event(DateOnly EffectiveDate, int Station, DateOnly Priority, double RateAfter, int ToStation, string Rights, string Change = "");
 
     public static List<Event> Load(string path)
     {
@@ -15,14 +15,14 @@ public static class RightsLedger
         p.SetDelimiters(",");
         var head = p.ReadFields() ?? Array.Empty<string>();
         int Col(string n) => Array.FindIndex(head, h => h.Equals(n, StringComparison.OrdinalIgnoreCase));
-        int cD = Col("EffectiveDate"), cS = Col("Station"), cP = Col("Priority"), cR = Col("RateAfter"), cT = Col("ToStation"), cW = Col("WaterRights");
+        int cD = Col("EffectiveDate"), cS = Col("Station"), cP = Col("Priority"), cR = Col("RateAfter"), cT = Col("ToStation"), cW = Col("WaterRights"), cC = Col("Change");
         while (!p.EndOfData)
         {
             var f = p.ReadFields();
             if (f is null || cD < 0 || cS < 0 || cP < 0 || cR < 0) continue;
             if (!DateOnly.TryParse(f[cD], out var d) || !int.TryParse(f[cS], out int st) || !DateOnly.TryParse(f[cP], out var pr) || !double.TryParse(f[cR], out double rate)) continue;
             int to = cT >= 0 && cT < f.Length && int.TryParse(f[cT], out int t) ? t : st;
-            list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : ""));
+            list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : "", cC >= 0 && cC < f.Length ? f[cC].Trim() : ""));
         }
         return list;
     }
@@ -34,8 +34,26 @@ public static class RightsLedger
         int m = basin.AccountingYearStartMonth;
         var yearStart = new DateOnly(m > 1 ? waterYear - 1 : waterYear, m, 1);
         // the latest applicable event per station and priority
-        var events = Load(path).Where(e => e.EffectiveDate <= yearStart).GroupBy(e => (e.Station, e.Priority)).Select(g => g.OrderBy(e => e.EffectiveDate).Last()).ToList();
+        var all = Load(path).Where(e => e.EffectiveDate <= yearStart).ToList();
         var outList = new List<WaterRight>(rights);
+        // splits: RateAfter cfs of the lines filed at Station/Priority belongs to another owner's diversion (ToStation); the lines are reduced
+        // pro rata and the moved part is filed at ToStation (e.g. Burley ID's rights inside Minidoka North's lines)
+        foreach (var ev in all.Where(e => e.Change.Equals("split", StringComparison.OrdinalIgnoreCase)))
+        {
+            var grp = outList.Where(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.Station}" && w.PriorityDate == ev.Priority).ToList();
+            double sum = grp.Sum(w => w.MaxRateCfs);
+            if (grp.Count == 0 || sum <= 0.0 || ev.RateAfter > sum + 1e-6) { Console.WriteLine($"  rights ledger: split of {ev.RateAfter} cfs at {ev.Station} {ev.Priority:yyyy-MM-dd} not possible (lines {sum:0.###} cfs)"); continue; }
+            double k = ev.RateAfter / sum;
+            foreach (var w in grp)
+            {
+                int i = outList.IndexOf(w);
+                outList[i] = w with { MaxRateCfs = w.MaxRateCfs * (1.0 - k), MaxVolumeAf = w.MaxVolumeAf * (1.0 - k) };
+                outList.Add(w with { RightId = $"{w.RightId}_TO_{ev.ToStation}", OwnerName = $"STN_{ev.ToStation}", MaxRateCfs = w.MaxRateCfs * k, MaxVolumeAf = w.MaxVolumeAf * k,
+                    ReachIndex = basin.StationToReach.GetValueOrDefault(ev.ToStation, w.ReachIndex), OfficialWaterRightNumbers = string.IsNullOrWhiteSpace(ev.Rights) ? w.OfficialWaterRightNumbers : ev.Rights });
+            }
+            Console.WriteLine($"  rights ledger: {ev.Station} {ev.Priority:yyyy-MM-dd} {sum:0.###} cfs: {ev.RateAfter:0.###} cfs to {ev.ToStation} ({ev.Rights}), {sum - ev.RateAfter:0.###} stays");
+        }
+        var events = all.Where(e => !e.Change.Equals("split", StringComparison.OrdinalIgnoreCase)).GroupBy(e => (e.Station, e.Priority)).Select(g => g.OrderBy(e => e.EffectiveDate).Last()).ToList();
         foreach (var ev in events)
         {
             var grp = outList.Where(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.Station}" && w.PriorityDate == ev.Priority).ToList();
