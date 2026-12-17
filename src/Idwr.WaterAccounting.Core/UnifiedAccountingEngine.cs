@@ -196,6 +196,9 @@ public static class UnifiedAccountingEngine
             basin.CombinedGroups = basin.CombinedGroups.Where(g => !basin.CombinedGroupsDissolved.Contains(g.GroupNum)).ToList();
             foreach (int st in gone) basin.CanalRollups.Remove(st);
         }
+        if (basin.ReachTopology == "graph" && !string.IsNullOrWhiteSpace(basin.IdwrRightsTable))
+            rights = IdwrRightsTable.Apply(basin, rights);
+        else IdwrRightsTable.Reset();
         if (basin.ReachTopology == "graph" && !string.IsNullOrWhiteSpace(basin.RightsLedgerEvents))
             rights = RightsLedger.ApplyDocumentedEvents(basin, rights, year);
         var (obsByDate, physByDate, _) = LegacyFortranParser.ParseHst(hstTxt, year, basin);

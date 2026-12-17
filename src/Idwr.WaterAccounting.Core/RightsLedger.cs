@@ -35,6 +35,13 @@ public static class RightsLedger
         var yearStart = new DateOnly(m > 1 ? waterYear - 1 : waterYear, m, 1);
         // the latest applicable event per station and priority
         var all = Load(path).Where(e => e.EffectiveDate <= yearStart).ToList();
+        // with the IDWR rights table, events fix legacy lines only: an event at a diversion the table covers is superseded by the IDWR record
+        if (!string.IsNullOrWhiteSpace(basin.IdwrRightsTable) && IdwrRightsTable.CoveredStations.Count > 0)
+        {
+            foreach (var e in all.Where(e => IdwrRightsTable.CoveredStations.Contains(e.Station)))
+                Console.WriteLine($"  rights ledger: {e.Station} {e.Priority:yyyy-MM-dd} event superseded by the IDWR rights table");
+            all = all.Where(e => !IdwrRightsTable.CoveredStations.Contains(e.Station)).ToList();
+        }
         var outList = new List<WaterRight>(rights);
         // splits: RateAfter cfs of the lines filed at Station/Priority belongs to another owner's diversion (ToStation); the lines are reduced
         // pro rata and the moved part is filed at ToStation (e.g. Burley ID's rights inside Minidoka North's lines)

@@ -249,6 +249,10 @@ public class BasinConfiguration
     /// RateAfter, optional ToStation). An event applies to accounting years starting on or after its date: the rights filed at that
     /// station and priority are rescaled to RateAfter (and moved to ToStation). The legacy rights files keep the legacy validation.</summary>
     public string? RightsLedgerEvents { get; set; }
+    /// <summary>Network mode: natural-flow rights from the IDWR record (CSV relative to the basin folder: Station, Priority, RateCfs,
+    /// SeasonStartDoy, SeasonEndDoy, WaterRight). They replace the legacy natural-flow lines at every diversion they cover; documented
+    /// ledger events then apply only to the legacy lines left.</summary>
+    public string? IdwrRightsTable { get; set; }
     /// <summary>Network mode: combined-group members that hold their own storage allocation (charged to their own accounts, not rolled up to
     /// the lead). Every other member's storage space is folded into its lead's account, as the Fortran allocates it.</summary>
     public List<int> CombinedStorageOwnAccountMembers { get; set; } = new();
