@@ -353,3 +353,9 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
   - Seasonal bias, Apr–Jun / Jul–Sep: about −50 / +50 cfs at Jackson 13011000 and Palisades 13032500; under 10 cfs at American Falls, Walcott and Milner.
 - **Conclusion:** neither option is worth adopting. The current trailing windows stay. The centered year-end run remains the way to measure what the lag did in a given year.
 
+
+**American Falls window set to 10 days (user, 2026-12-18).**
+- Setting: `GainAveragingDaysByGage` { "13077000": 10 } in basin.json; the Fortran uses 15.
+- Why: the 10-day window lags about 4.5 days instead of 7. Its total error is about the same (345 against 309 cfs in the window analysis above).
+- Storage vs Fortran: WY2010 −93,330 AF (was −91,308), WY2011 −22,664 AF (was −22,918).
+- The other reaches keep their Fortran windows.
