@@ -63,8 +63,8 @@ DIV_13038360,Bramwell,snake_wd01,3,Diversion,1,13038360,0.0,0,2666658.61,1391535
 DIV_13038362,Ellis,snake_wd01,3,Diversion,1,13038362,0.0,0,2666632.15,1391543.94,Measured,,1.0000,0,0.0000,4
 DIV_13058290,Orval Avery,snake_wd01,3,Diversion,1,13058290,0.0,0,2673022.66,1378552.35,Measured,,1.0000,0,0.0000,3
 DIV_13058380,Roy Cooper Willow Creek,snake_wd01,3,Diversion,1,13058380,0.0,0,2670099.17,1377229.17,Measured,,1.0000,0,0.0000,3
-DIV_13058512,Bean,snake_wd01,3,Diversion,1,13058512,0.0,0,2669992.55,1377006.47,Measured,,1.0000,0,0.0000,3
-DIV_13058514,W And O Cooper,snake_wd01,3,Diversion,1,13058514,0.0,0,2669978.00,1377015.87,Measured,,1.0000,0,0.0000,3
+DIV_13058512,Bean,snake_wd01,3,Diversion,1,13058512,0.0,0,2669985.41,1377033.62,Measured,,1.0000,0,0.0000,3
+DIV_13058514,W And O Cooper,snake_wd01,3,Diversion,1,13058514,0.0,0,2669971.22,1377031.68,Measured,,1.0000,0,0.0000,3
 DIV_13058515,Idaho Canal,snake_wd01,3,Diversion,1,13058515,0.0,0,2663408.28,1368570.81,Measured,,1.0000,0,0.0000,3
 DIV_13054515,Canyon Creek,snake_wd01,3,Diversion,1,13054515,0.0,0,2706057.44,1402338.92,Measured,,1.0000,0,0.0000,6
 DIV_13055323,City Of Rexburg,snake_wd01,3,Diversion,1,13055323,0.0,0,2683204.52,1408878.75,Measured,,1.0000,0,0.0000,5
@@ -480,7 +480,7 @@ DIV_15221,Sand Creek From Reservation,snake_wd01,3,Diversion,1,15221,0.0,0,26480
 WRA_15222,Discharge_15222,snake_wd01,5,Confluence,1,15222,0.0,0,2648009.50,1342262.22,Measured,,1.0000,0,0.0000,0
 DIV_15223,Reservation To Blackfoot Reservoir,snake_wd01,3,Diversion,1,15223,0.0,0,2647320.71,1339854.62,Measured,,1.0000,0,0.0000,0
 GAGE_13053510,"Sand Creek Near Ucon, Id",snake_wd01,6,StreamGage,1,13053510,0.0,0,2669982.52,1376957.10,Measured,,1.0000,0,0.0000,0
-WRA_15232,Discharge,snake_wd01,5,Confluence,1,15232,0.0,0,2669961.22,1377028.44,Measured,,1.0000,0,0.0000,0
+WRA_15232,Discharge,snake_wd01,5,Confluence,1,15232,0.0,0,2669996.03,1377035.08,Measured,,1.0000,0,0.0000,0
 DIV_15233,Eagle Rock To Anderson,snake_wd01,3,Diversion,1,15233,0.0,0,2678033.62,1381680.66,Measured,,1.0000,0,0.0000,0
 WRA_15234,Discharge_15234,snake_wd01,5,Confluence,1,15234,0.0,0,2677894.18,1381596.73,Measured,,1.0000,0,0.0000,0
 DIV_15238,Progressive Anderson,snake_wd01,3,Diversion,1,15238,0.0,0,2677848.08,1381590.49,Measured,,1.0000,0,0.0000,0
@@ -557,3 +557,4 @@ JCT_DIV_14335,Milner Gooding Canal Turnout (Milner Lake),snake_wd01,5,Confluence
 JCT_DIV_13086000,Milner Low Lift Turnout (Milner Lake),snake_wd01,5,Confluence,1,,0.0,0,2499465.38,1258455.93,Measured,,1.0000,,0.0000,0
 JCT_DIV_9717,Twin Falls Main Canal Head Turnout (Milner Lake),snake_wd01,5,Confluence,1,,0.0,0,2499209.08,1258391.53,Measured,,1.0000,,0.0000,0
 JCT_DIV_14336,North Side Main Canal Turnout (Milner Lake),snake_wd01,5,Confluence,1,,0.0,0,2499223.63,1258395.19,Measured,,1.0000,,0.0000,0
+JCT_DIV_13058508,Keeler Turnout (Sand Creek),snake_wd01,5,Confluence,1,,0.0,0,2670007.94,1376945.58,Measured,,1.0000,,0.0000,0
