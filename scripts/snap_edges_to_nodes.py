@@ -5,7 +5,7 @@ Use after moving nodes in Pro without map topology. Run with Pro closed, or from
 import sys, arcpy
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 gdb = args[0]; basin = args[1] if len(args) > 1 else None
-WRITE, TOL_M = "--write" in sys.argv, 0.5
+WRITE, TOL_M, MAX_M = "--write" in sys.argv, 0.5, 1000.0   # ends farther than MAX_M are a wrong node ID, not a moved node: listed only
 N, E = gdb + "/AccountingNodes", gdb + "/AccountingReaches"
 where = f"BasinId = '{basin}'" if basin else None
 pos = {}
@@ -18,6 +18,7 @@ with arcpy.da.SearchCursor(E, ["EdgeId", "FromNodeId", "ToNodeId", "SHAPE@"], wh
         f, l = g.firstPoint, g.lastPoint
         da = ((f.X - pos[a][0]) ** 2 + (f.Y - pos[a][1]) ** 2) ** .5 if a in pos else 0
         db = ((l.X - pos[b][0]) ** 2 + (l.Y - pos[b][1]) ** 2) ** .5 if b in pos else 0
+        if da > MAX_M or db > MAX_M: print(f"CHECK BY HAND {e}: start {da:.0f} m from {a}, end {db:.0f} m from {b} (wrong node ID?)"); continue
         if da > TOL_M or db > TOL_M: fixes.append((e, a, round(da, 1), b, round(db, 1)))
 for x in fixes: print(f"{x[0]}: start off {x[2]} m from {x[1]}, end off {x[4]} m from {x[3]}")
 print(f"{len(fixes)} edges to reconnect")
