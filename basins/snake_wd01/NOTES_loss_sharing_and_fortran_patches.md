@@ -279,3 +279,21 @@ Storage use against the Fortran:
 - **Setting:** `ReachGainModels` for 13077000 is `"Enabled": false` (kept for comparison runs).
 - `GainAveragingDaysByGage` can override a reach's averaging window if it is ever wanted.
 
+
+**Smoothing test (2026-12-18), American Falls reach, raw daily water-budget gain WY2005–2011.**
+- Produced by `IDWR_DBG_RAWGAIN=13077000`; analysed by `scripts/gain_smoothing_test.py <folder of raw_<year>.csv>`.
+- The raw daily gain is very noisy: day-to-day changes average 1,214 cfs. The Kalman fit puts the measurement noise near 860 cfs against real level changes of about 47 cfs a day, consistent with Kjelstrom's 250–500 cfs per 0.01 ft of reservoir stage.
+
+| Method | Monthly-mean error (cfs) | Day-to-day roughness (cfs) | Annual total off (kAF/yr) | In season? |
+|---|---|---|---|---|
+| Trailing 15-day average (current, = Fortran) | 133 | 94.5 | 10.3 | yes |
+| Seasonal curve (2 harmonics, fit on the other years, shifted to the year's total) | 264 | 2.3 | 0.0 | yes |
+| Kalman filter, one-sided | 158 | 53.5 | 13.9 | yes |
+| Kalman smoother, two-sided | 122 | 7.8 | 0.1 | end-of-year only |
+
+Monthly-mean error is measured against the raw monthly means, where stage noise mostly averages out.
+
+**Conclusions.**
+- A seasonal curve (or any regression) follows real year-to-year changes poorly.
+- In season, the trailing 15-day average is the best one-sided method; keep it.
+- For final end-of-year accounting, a two-sided smoother (or a centered 15-day average) would be smoother and keep the annual total exact. The gain over the trailing average is small (133 → 122 cfs), so it is low priority and not implemented.

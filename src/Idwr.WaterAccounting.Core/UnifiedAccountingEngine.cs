@@ -490,6 +490,10 @@ public static class UnifiedAccountingEngine
             }
             // Natural flow at reach r = gaged headwater/tributary inflows + reach gains. Reach gains net out the upstream gage, so headwater gages
             // (reach with no upstream reach) and tributary inflow gages must be added back or the allocator only sees local ungaged gains.
+            // diagnostic: the raw (unaveraged) daily gain of the reach ending at a given gage (IDWR_DBG_RAWGAIN=<gage>)
+            if (Environment.GetEnvironmentVariable("IDWR_DBG_RAWGAIN") is string rgs && int.TryParse(rgs, out int rgStn)
+                && basin.Reaches.FirstOrDefault(x => x.DownstreamGageStn == rgStn) is { } rgRd)
+                Console.WriteLine($"RAWGAIN,{d:yyyy-MM-dd},{rgRd.ReachIndex},{reachGains.GetValueOrDefault(rgRd.ReachIndex) / LegacyFortranParser.CfsToAf:F1}");
             // BOIWRA 25-1: allocate with each reach's gain averaged over its trailing IDA(L)-day window.
             foreach (var (gr, nDays) in basin.GainAveragingDays)
             {
