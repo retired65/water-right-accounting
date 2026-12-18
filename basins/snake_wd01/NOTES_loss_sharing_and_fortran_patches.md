@@ -315,3 +315,28 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - Reservoir reaches with real daily noise benefit up to about 10–15 days: American Falls 15 (now 15), Lake Walcott 10 (now 7), Milner 10 (now 7). No reach needs 30.
 
 *Decision.* The current windows are kept. Optional small changes (not made): American Falls 15 → 10; Walcott, Milner and near-Blackfoot 13069500 → 10. The larger accuracy problem is the persistent gage and reservoir error at Jackson, Alpine, Palisades and Idaho Falls, which needs gage-record review (like Kjelstrom's shift reanalysis), not a window change.
+
+**Year-end check: centered vs trailing averaging (2026-12-18).**
+
+*Method.* Each reach keeps its own window; only the timing changes: centered on the day rather than trailing. A trailing N-day mean describes the gain about (N − 1)/2 days earlier.
+- Centered gains are built by `scripts/make_centered_gains.py` from an `IDWR_DBG_RAWGAIN=all` run.
+- They are fed back through the test-only setting `IDWR_GAIN_OVERRIDE=<csv>`, which replaces the averaged gains; it is off unless set.
+
+*Results.*
+
+| | WY2010 | WY2011 |
+|---|---|---|
+| Storage vs Fortran, trailing (current) | −91,308 AF | −22,918 AF |
+| Storage vs Fortran, centered | −87,388 AF | −34,113 AF |
+| Natural allocated, centered − trailing | −3.8 kAF | +11.6 kAF |
+
+- *Timing, WY2010:* +11.9 kAF in May and +5.7 kAF in June, while the gain was rising; −25.8 kAF in July, while it was falling. The trailing average reads low on a rising gain and high on a falling one.
+- *Twin Falls Southside 13087500 is short-changed by the trailing lag in both years:* +4.4 kAF (WY2010) and +10.3 kAF (WY2011) under centered averaging.
+- *Other WY2010 changes:* South Side Minidoka 13080500 +3.6, North Side Minidoka 13080000 +2.4, Aberdeen-Springfield 13061610 +3.3, Milner-Gooding 13086530 −3.6, North Side Crosscut 13086520 −2.8, North Side Main 13087000 −2.3, Reservation 13060501 −2.5 kAF.
+- *Who is affected:* the effect falls mostly on the juniors below American Falls, where the windows are longest. It is about 1% of a canal's natural allocation, but steady in direction.
+
+*Use.* As evidence of what the averaging lag costs each user, not as the accounting method (user, 2026-12-18): it is after the fact, and IDWR may not want it. Ways it could improve real time:
+1. Choose each reach's trailing window by how well it tracks the centered gain over past years.
+2. A seasonal lag correction.
+3. A rolling settlement about half a window later.
+4. A year-end settlement of storage accounts.

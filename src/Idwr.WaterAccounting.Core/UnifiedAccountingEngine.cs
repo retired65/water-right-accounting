@@ -351,6 +351,18 @@ public static class UnifiedAccountingEngine
         var restartCounters = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.LoadRestartFillCounters(dataDir, year) : new Dictionary<int, double>();
         var finalFills = basin.UseLegacyBoiseFillCounters ? LegacySpaceholderLoader.ReadStorptTable1(dataDir, year) : new Dictionary<int, (double Space, double Fill, double Evap)>();
         var gainHistory = new Dictionary<int, Queue<double>>();
+        Dictionary<(DateOnly, int), double>? gainOverride = null;
+        if (Environment.GetEnvironmentVariable("IDWR_GAIN_OVERRIDE") is string gop && File.Exists(gop))
+        {
+            gainOverride = new();
+            foreach (var gl in File.ReadLines(gop).Skip(1))
+            {
+                var gp = gl.Split(',');
+                if (gp.Length >= 3 && DateOnly.TryParse(gp[0], out var gd) && int.TryParse(gp[1], out int gri) && double.TryParse(gp[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double gv))
+                    gainOverride[(gd, gri)] = gv;
+            }
+            Console.WriteLine($"  gain override: {gainOverride.Count} reach-days from {gop}");
+        }
         var gainModelDrift = new Dictionary<int, double>();
         bool boiseFill = basin.UseLegacyBoiseFillCounters;
         double lpRightCapAf = rights.Where(r => r.IsStorageRight && r.RightTypeCode == 4).Select(r => r.MaxVolumeAf).DefaultIfEmpty(double.PositiveInfinity).Min();
@@ -503,6 +515,10 @@ public static class UnifiedAccountingEngine
                 while (hist.Count > nDays) hist.Dequeue();
                 reachGains[gr] = hist.Average();
             }
+            // test hook: replace the day's (averaged) reach gains from a file of date,reach,cfs (e.g. centered averages for an end-of-year check)
+            if (gainOverride is not null)
+                foreach (var gr in reachGains.Keys.ToList())
+                    if (gainOverride.TryGetValue((d, gr), out double gcfs)) reachGains[gr] = gcfs * LegacyFortranParser.CfsToAf;
             if (warmup) continue;   // warm-up day: gain history only
             // modelled reach gains (network mode, e.g. WD01 American Falls): replace the averaged measured gain, carrying the drift term
             foreach (var gm in basin.ReachGainModels.Where(m => m.Enabled))
