@@ -260,3 +260,22 @@ WY2011 basin storage use vs Fortran: −24,420 AF (1891) against −23,504 AF (1
 - The method gives a smooth daily gain with the correct seasonal total. The daily shape comes from the equation, not from Spring Creek's real variation.
 - Worst misses: June 2010 (measured about 3,000 against 2,000 cfs; runoff and returns) and early August 2011 (measured 800–1,250 against 2,000–2,400 cfs; likely stage noise).
 - The steady bias suggests refitting the slope and intercept to recent years, or trying Kjelstrom's equation (3). That is a WD01 method choice; nothing has been changed.
+
+**Three-way comparison and decision (user, 2026-12-18): use the normal reach gain.**
+
+Storage use against the Fortran:
+
+| | WY2010 | WY2011 |
+|---|---|---|
+| A, Spring Creek model + drift correction | −99,507 AF | −24,420 AF |
+| B, normal reach gain, the Fortran's 15-day average | −91,308 AF | −22,918 AF |
+| C, normal reach gain, 30-day average | −101,930 AF | −19,718 AF |
+
+- **B against A:** natural flow allocated moves by −8.1 kAF (WY2010) and −1.5 kAF (WY2011), about 0.3% and 0.2% of total storage use. Only canals below American Falls are affected: Twin Falls South −2.5, North Side −2.2, Milner-Gooding −1.6 kAF in WY2010; under 1 kAF each in WY2011.
+- **C** (a longer window) smears real changes and does no better.
+- **Decision:** B. Both methods are estimates of a fuzzy quantity.
+  - The Spring Creek regression was refit by WD01 without documentation, needs a heavy correction (about 160–190 kAF a year) and can drift unnoticed.
+  - The normal reach gain is the same measured water budget used on every other reach, averaged over 15 days as the Fortran does.
+- **Setting:** `ReachGainModels` for 13077000 is `"Enabled": false` (kept for comparison runs).
+- `GainAveragingDaysByGage` can override a reach's averaging window if it is ever wanted.
+

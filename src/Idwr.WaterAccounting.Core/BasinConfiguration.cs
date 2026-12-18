@@ -358,6 +358,8 @@ public class BasinConfiguration
     public string DiversionRecordTypes { get; set; } = "";
     /// <summary>Per-reach trailing window (days) for averaging the reach gain before allocation (BOIWRA IDA(L), section 25-1). Unlisted reaches use the daily gain.</summary>
     public Dictionary<int, int> GainAveragingDays { get; set; } = new();
+    /// <summary>Network mode: gain averaging window (days) by reach-end gage, overriding the legacy gage timing (e.g. 13077000: 30).</summary>
+    public Dictionary<int, int> GainAveragingDaysByGage { get; set; } = new();
     /// <summary>BOIWRA reservoir evaporation model used in reach gains (null = use any evaporation found on .HST reservoir records).</summary>
     public LegacyEvaporationConfig? LegacyEvaporation { get; set; }
 

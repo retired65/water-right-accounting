@@ -326,6 +326,9 @@ public static class NetworkReachDeriver
                 reaches[i] = rd with { LagDays = lag, OutletLagDays = Math.Max(0, -dn.Value.LagToOutlet) };
                 if (dn.Value.AvgDays > 1) avgDays[rd.ReachIndex] = Math.Min(15, dn.Value.AvgDays);
             }
+        // basin override of the gain averaging window by reach-end gage (no cap)
+        foreach (var rd in reaches)
+            if (basin.GainAveragingDaysByGage.TryGetValue(rd.DownstreamGageStn, out int od) && od > 0) avgDays[rd.ReachIndex] = od;
         report.AppendLine(gageTiming is null
             ? "  no gage timing source: reaches have no lag and no gain averaging"
             : $"  timing from the legacy gages for {timed} of {reaches.Count} reaches ({reaches.Count(r => r.LagDays > 0)} lagged, {avgDays.Count} with gain averaging)");

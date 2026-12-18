@@ -4626,7 +4626,7 @@
         { "HeadStation": 13060500, "SplitStation": 13060501, "CappedRights": [ "1891-12-14:390" ], "CapCfs": 390, "CappedVolumeGage": 13065500, "Note": "Reservation Canal: RESERV MITIG (Tribal 1-10223, 390 cfs, 100,000 AF counted at the Drop 13065500 less RESERVATION) and RESERVATION (1890 rights, non-Tribal 1-10248 260 cfs / 60,000 AF, and storage beyond the cap); WD01 manual 10.8, SNKWRAPC 36-1 part 4" }
     ],
     "ReachGainModels":  [
-        { "Enabled": true, "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }
+        { "Enabled": false, "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "OFF (user, 2026-12-18): the normal reach gain with the 15-day average is used; see notes section 10. American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }
     ],
     "CanalChannels":  [
     ],
