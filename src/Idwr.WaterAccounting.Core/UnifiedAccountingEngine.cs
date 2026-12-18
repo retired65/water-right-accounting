@@ -165,6 +165,39 @@ public static class UnifiedAccountingEngine
         }
     }
 
+    /// <summary>HST-format lines (station, record type, year, day of year, cfs) for the basin's supplemental station records, covering
+    /// the accounting year with a month on either side (the history files run past the year's ends).</summary>
+    internal static string SupplementalHstRecords(BasinConfiguration basin, int year)
+    {
+        int m = basin.AccountingYearStartMonth;
+        var start = new DateOnly(m > 1 ? year - 1 : year, m, 1).AddMonths(-1);
+        var end = start.AddMonths(14);
+        var sb = new System.Text.StringBuilder(Environment.NewLine);
+        foreach (var grp in basin.SupplementalStationRecords.GroupBy(r => r.File))
+        {
+            string path = Path.IsPathRooted(grp.Key) ? grp.Key : Path.Combine(basin.BasinDirectory ?? Path.Combine("basins", basin.BasinId), grp.Key);
+            if (!File.Exists(path)) { Console.WriteLine($"  supplemental records: {path} not found"); continue; }
+            var lines = File.ReadAllLines(path);
+            var head = lines[0].Split(',');
+            int cDate = Array.FindIndex(head, h => h.Trim().Equals("Date", StringComparison.OrdinalIgnoreCase));
+            int n = 0;
+            foreach (var rec in grp)
+            {
+                int c = Array.FindIndex(head, h => h.Trim().Equals(rec.Column, StringComparison.OrdinalIgnoreCase));
+                if (c < 0 || cDate < 0) { Console.WriteLine($"  supplemental records: column {rec.Column} not in {path}"); continue; }
+                foreach (var line in lines.Skip(1))
+                {
+                    var f = line.Split(',');
+                    if (f.Length <= c || !DateOnly.TryParse(f[cDate], out var d) || d < start || d > end) continue;
+                    if (!double.TryParse(f[c], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double q)) continue;
+                    sb.Append($"{rec.Station:D8}{rec.RecordType}{d.Year:D4}{d.DayOfYear:D3}{q.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),7}").AppendLine(); n++;
+                }
+            }
+            Console.WriteLine($"  supplemental records: {n} days from {Path.GetFileName(path)}");
+        }
+        return sb.ToString();
+    }
+
     public static YearlyRunSummary? RunYear(
         BasinConfiguration basin,
         string dataDir,
@@ -181,6 +214,7 @@ public static class UnifiedAccountingEngine
         var hstTxt = FindAnyExtForYear(dataDir, year, "hst");
         if (rtsTxt is null || hstTxt is null) return null;
 
+        if (network is not null && basin.SupplementalStationRecords.Count > 0) hstTxt += SupplementalHstRecords(basin, year);
         var alcTxt = (!hstTxt.Contains("R19") && !hstTxt.Contains("R20")) ? FindAnyExtForYear(dataDir, year, "alc") : null;
         if (alcTxt is not null) hstTxt += "\n" + alcTxt;
 

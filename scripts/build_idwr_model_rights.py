@@ -109,7 +109,7 @@ POWER_PLANTS = {
     # plants without their own node sit at the gage just below them
     "1-7018": ("13060000", "Gem State Dam (at the Snake near Shelley gage below it)"), "1-4054": ("13032500", "Palisades Dam powerplant (at the Snake near Irwin gage below the dam)"),
     "21-12914": ("13050500", "St. Anthony Hydro (at the Henrys Fork at St. Anthony gage)"),
-    "1-7011": ("13087995", "Milner hydro: diverted at Milner Dam into the power canal, returns about a mile below; inside the Milner total-flow gage 13088000 (subordinated)"),
+    "1-7011": ("13087505", "Milner hydro: diverted at Milner Dam into the power canal, returns about a mile below; measured by USGS 13087505, returns to GAGE_13088000 (subordinated)"),
     **{w: ("13086530", "canal hydro on the Milner-Gooding Canal (at the canal node; its water is in the canal's measured diversion)") for w in ("1-7086", "37-7891", "1-10576", "1-7124", "1-10638", "1-7022")},
 }
 

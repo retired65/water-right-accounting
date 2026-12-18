@@ -242,6 +242,10 @@ public class BasinConfiguration
     public string? ReachTopology { get; set; }
     /// <summary>GIS station number -> history station number for the same measurement (e.g. 13087995 "At Milner" -> 13088000).</summary>
     public Dictionary<int, int> GageAliases { get; set; } = new();
+    /// <summary>Network mode: station records from other sources (e.g. USGS daily flows), CSV relative to the basin folder with a Date
+    /// column (yyyy-MM-dd) and one column per station, added to the year's history as HST records of the given type (D diversion,
+    /// F flow). E.g. the Lower Milner Power Plant (13087505) and the river past Milner Dam (13087995).</summary>
+    public List<SupplementalStationRecord> SupplementalStationRecords { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
@@ -421,4 +425,12 @@ public class BasinConfiguration
         cfg.BasinDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
         return cfg;
     }
+}
+
+public sealed class SupplementalStationRecord
+{
+    public string File { get; set; } = "";
+    public string Column { get; set; } = "";
+    public int Station { get; set; }
+    public string RecordType { get; set; } = "F";
 }
