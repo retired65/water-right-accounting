@@ -333,10 +333,23 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - *Timing, WY2010:* +11.9 kAF in May and +5.7 kAF in June, while the gain was rising; −25.8 kAF in July, while it was falling. The trailing average reads low on a rising gain and high on a falling one.
 - *Twin Falls Southside 13087500 is short-changed by the trailing lag in both years:* +4.4 kAF (WY2010) and +10.3 kAF (WY2011) under centered averaging.
 - *Other WY2010 changes:* South Side Minidoka 13080500 +3.6, North Side Minidoka 13080000 +2.4, Aberdeen-Springfield 13061610 +3.3, Milner-Gooding 13086530 −3.6, North Side Crosscut 13086520 −2.8, North Side Main 13087000 −2.3, Reservation 13060501 −2.5 kAF.
-- *Who is affected:* the effect falls mostly on the juniors below American Falls, where the windows are longest. It is about 1% of a canal's natural allocation, but steady in direction.
+- *Who is affected:* the effect falls mostly on the juniors below American Falls, where the windows are longest. It is about 1% of a canal's natural allocation. The 7-year test below finds the seasonal bias at these reaches small (under 10 cfs), so the WY2010–2011 shifts are mostly those years' timing, not a fixed pattern.
 
 *Use.* As evidence of what the averaging lag costs each user, not as the accounting method (user, 2026-12-18): it is after the fact, and IDWR may not want it. Ways it could improve real time:
 1. Choose each reach's trailing window by how well it tracks the centered gain over past years.
 2. A seasonal lag correction.
 3. A rolling settlement about half a window later.
 4. A year-end settlement of storage accounts.
+
+**Real-time options tested against the centered gain (2026-12-18, WY2005–2011).** Each year is judged with settings taken from the other years only (`scripts/realtime_gain_options_test.py <folder of rawall_<year>.csv>`).
+
+| Error against the centered gain, basin root-sum-square | Current windows | Option 1: window chosen | Option 2: seasonal lag correction |
+|---|---|---|---|
+| Reference: centered 15-day | 1,086 cfs | 973 cfs | 1,090 cfs |
+| Reference: centered 7-day | 790 cfs | 733 cfs | 790 cfs |
+
+- **Option 1 is circular.** It improves the error by about 7–10%, but the window it picks follows whatever smoothing is called the truth: about 5–10 days against a 15-day reference, about 3–4 days against a 7-day one. It cannot settle the window on its own.
+- **Option 2** removes the seasonal bias but does not reduce the error, because the bias is small next to the day-to-day error.
+  - Seasonal bias, Apr–Jun / Jul–Sep: about −50 / +50 cfs at Jackson 13011000 and Palisades 13032500; under 10 cfs at American Falls, Walcott and Milner.
+- **Conclusion:** neither option is worth adopting. The current trailing windows stay. The centered year-end run remains the way to measure what the lag did in a given year.
+
