@@ -735,7 +735,8 @@ public static class UnifiedAccountingEngine
                 accounts.ToDictionary(a => a.Name, a => Math.Round(a.Balance, 1)),
                 dayDivs, dayNf, dayFlows, nfResult.BranchNaturalFlowRoutedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeNaturalFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), nfResult.EdgeStoredFlowLossAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)), mb, reachNatural,
                 network is not null && basin.ReachTopology == "graph" ? NodeFlowRouter.Route(basin, network, adjustedObs) : null,
-                resContentsByDate?.GetValueOrDefault(d), nfResult.ReservoirAccrualByRightCodeAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)));
+                resContentsByDate?.GetValueOrDefault(d), nfResult.ReservoirAccrualByRightCodeAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)),
+                nfResult.BranchRightConveyedAf?.ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 1)));
             ledger.Add(dayEntry);
             onDaySolved?.Invoke(dayEntry);
         }

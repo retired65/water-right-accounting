@@ -2,7 +2,7 @@ using Idwr.WaterAccounting.Core.Accounting;
 namespace Idwr.WaterAccounting.Core;
 
 /// <summary>Captures daily natural-flow allocations by diversion station, reservoir accrual, outlet pass-through, instream flow satisfaction, and reach conveyance losses.</summary>
-public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null, Dictionary<int, double>? ReservoirAccrualByRightCodeAf = null);
+public record NaturalFlowAllocationResult(Dictionary<int, double> AllocatedByStationAf, double ReservoirNaturalFlowAccrualAf, double PassThroughAtOutletAf, Dictionary<string, double>? BranchNaturalFlowRoutedAf = null, Dictionary<int, double>? InstreamFlowSatisfiedAf = null, Dictionary<string, double>? EdgeNaturalFlowLossAf = null, Dictionary<string, double>? EdgeStoredFlowLossAf = null, Dictionary<int, double>? ReservoirAccrualByRightCodeAf = null, Dictionary<string, double>? BranchRightConveyedAf = null);
 
 /// <summary>Allocates daily natural flow in priority-date order across legacy reach models and directed GIS river networks, supporting both NaturalFlowWriteOff and Proportional reach-loss modes.</summary>
 public static class WaterRightAllocator
@@ -336,8 +336,9 @@ public static class WaterRightAllocator
         var instreamByStn = new Dictionary<int, double>();
         var measuredInstreamSet = new HashSet<int>(basin?.MeasuredInstreamStationSet ?? BasinConfiguration.DefaultMeasuredInstreamStations);
         var branchRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
-        // natural flow conveyed for branch rights from the origin head through the canal, its spill and the stream to each receiver (recorded on
-        // those edges after the day's river values are set: the water rides set aside from the streams' own natural flow)
+        // record (only) of natural flow conveyed for branch rights from the origin head through the canal, its spill and the stream to each
+        // receiver. The right is checked and debited at the origin river (e.g. the Snake below the Eagle Rock head); the natural flow of the
+        // channels it passes is not changed (user, 2026-12-17), so this is kept apart from the edges' natural flow.
         var conveyedAf = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var pathCache = new Dictionary<(string, string), List<string>?>();
         List<string>? DownPathEdges(string fromId, string toId)
@@ -578,7 +579,6 @@ public static class WaterRightAllocator
         foreach (var (nodeId, pe) in primaryOutEdge)
             if (onPrimarySpine.Contains(nodeId))
                 branchRouted[pe.EdgeId] = Math.Max(0.0, remNat.GetValueOrDefault(nodeId));
-        foreach (var (eid, af) in conveyedAf) branchRouted[eid] = branchRouted.GetValueOrDefault(eid) + af;
         var mainstemOutlets = topo.Where(n => n is StreamGageNode { IsOutlet: true } && onPrimarySpine.Contains(n.NodeId)).ToList();
         var rawOutlets = mainstemOutlets.Count > 0 ? mainstemOutlets : topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
         var rawOutletIds = rawOutlets.Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -601,7 +601,7 @@ public static class WaterRightAllocator
         }
         foreach (var br in branchRules)
             if (stnNodeMap.TryGetValue(br.OriginStation, out var oN)) basin!.BranchOriginUnallocatedAf![br.FromStation] = GetPathAvail(oN);
-        return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn, ReservoirAccrualByRightCodeAf: gisResAccrualByCode);
+        return new NaturalFlowAllocationResult(nfAllocByStn, resAccrual, outletNodes.Sum(n => remNat.GetValueOrDefault(n.NodeId)), branchRouted, instreamByStn, ReservoirAccrualByRightCodeAf: gisResAccrualByCode, BranchRightConveyedAf: conveyedAf);
     }
 
     /// <summary>Allocates natural flow along the GIS spine while partitioning reach conveyance losses proportionally between natural flow and stored water.</summary>

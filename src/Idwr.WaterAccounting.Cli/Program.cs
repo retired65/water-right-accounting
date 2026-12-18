@@ -377,7 +377,7 @@ string edgeOut = Path.Combine("basins", "gis_export", $"{basinId}_edge_timeserie
 using var edgeFs = new FileStream(edgeOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var edgeWriter = new StreamWriter(edgeFs, System.Text.Encoding.UTF8) { AutoFlush = true };
 int edgeRowCount = 0;
-if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf");
+if (exportTs) edgeWriter.WriteLine("SimDate,BasinId,EdgeId,NaturalFlowRoutedAf,NaturalFlowLossAf,StoredFlowLossAf,BranchRightConveyedAf");
 string resOut = Path.Combine("basins", "gis_export", $"{basinId}_reservoir_timeseries.csv");
 using var resFs = new FileStream(resOut, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 using var resWriter = new StreamWriter(resFs, System.Text.Encoding.UTF8) { AutoFlush = true };
@@ -503,7 +503,8 @@ for (int yr = runStartYr; yr <= runEndYr; yr++)
                 if (watchOnly && (watchSet is null || !watchSet.Contains(eid))) continue;
                 double nfL = entry.EdgeNaturalFlowLossAf?.GetValueOrDefault(eid) ?? 0.0;
                 double stL = entry.EdgeStoredFlowLossAf?.GetValueOrDefault(eid) ?? 0.0;
-                edgeWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)}");
+                double conv = entry.EdgeBranchRightConveyedAf?.GetValueOrDefault(eid) ?? 0.0;
+                edgeWriter.WriteLine($"{entry.Date:yyyy-MM-dd},{basinId},{eid},{nfRouted.ToString("F1", inv)},{nfL.ToString("F1", inv)},{stL.ToString("F1", inv)},{conv.ToString("F1", inv)}");
                 edgeRowCount++;
             }
         if (entry.MassBalance is { } mb)
