@@ -336,6 +336,31 @@ public static class WaterRightAllocator
         var instreamByStn = new Dictionary<int, double>();
         var measuredInstreamSet = new HashSet<int>(basin?.MeasuredInstreamStationSet ?? BasinConfiguration.DefaultMeasuredInstreamStations);
         var branchRouted = network.Edges.Select(e => e.EdgeId).Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(id => id, _ => 0.0, StringComparer.OrdinalIgnoreCase);
+        // natural flow conveyed for branch rights from the origin head through the canal, its spill and the stream to each receiver (recorded on
+        // those edges after the day's river values are set: the water rides set aside from the streams' own natural flow)
+        var conveyedAf = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        var pathCache = new Dictionary<(string, string), List<string>?>();
+        List<string>? DownPathEdges(string fromId, string toId)
+        {
+            if (pathCache.TryGetValue((fromId, toId), out var cached)) return cached;
+            var prev = new Dictionary<string, (string Node, string Edge)>(StringComparer.OrdinalIgnoreCase);
+            var q = new Queue<string>(); q.Enqueue(fromId); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fromId };
+            while (q.Count > 0 && !seen.Contains(toId))
+            {
+                var cur = q.Dequeue();
+                if (network.GetNode(cur) is not RiverNode cn) continue;
+                foreach (var e in cn.OutgoingEdges)
+                    if (seen.Add(e.ToNode.NodeId)) { prev[e.ToNode.NodeId] = (cur, e.EdgeId); q.Enqueue(e.ToNode.NodeId); }
+            }
+            List<string>? path = null;
+            if (seen.Contains(toId) && fromId != toId)
+            {
+                path = new List<string>();
+                for (var n = toId; n != fromId; n = prev[n].Node) path.Add(prev[n].Edge);
+            }
+            pathCache[(fromId, toId)] = path;
+            return path;
+        }
         double resAccrual = 0.0; var gisResAccrualByCode = new Dictionary<int, double>();
 
         // Rights with the same priority share the water in proportion to their requests (SNKWRAPC 31-1, BOIWRA): a group of several
@@ -461,7 +486,17 @@ public static class WaterRightAllocator
                             : Math.Min(measuredByStn.GetValueOrDefault(stn) - nfAllocByStn.GetValueOrDefault(stn), spillOwnAf - toReceivers);
                         double take = Math.Min(Math.Min(remRightAf, Math.Max(0.0, need)), avail);
                         if (take <= 0.0) continue;
-                        if (stn != br.FromStation) { nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; toReceivers += take; }
+                        if (stn != br.FromStation)
+                        {
+                            nfAllocByStn[stn] = nfAllocByStn.GetValueOrDefault(stn) + take; toReceivers += take;
+                            // record the conveyance: origin head -> canal end (spill gage) -> stream -> receiving headgate
+                            var csr = basin.CanalStreamReturns.FirstOrDefault(c => ReferenceEquals(c.BranchRights, br));
+                            string? endId = csr is null ? null : stnNodeMap.TryGetValue(csr.CanalEnd, out var en) ? en : gageNodeByStn.TryGetValue(csr.CanalEnd, out var eg) ? eg
+                                          : network.Nodes.FirstOrDefault(n => n is ConfluenceNode cf && cf.StationId == csr.CanalEnd)?.NodeId;
+                            if (endId is not null && stnNodeMap.TryGetValue(stn, out var recvId))
+                                foreach (var eid in (DownPathEdges(brOrigin, endId) ?? new List<string>()).Concat(DownPathEdges(endId, recvId) ?? new List<string>()))
+                                    conveyedAf[eid] = conveyedAf.GetValueOrDefault(eid) + take;
+                        }
                         delivered[stn] = delivered.GetValueOrDefault(stn) + take;
                         remRightAf -= take; RecordSeasonalUsage(wr, take, cumulativeRightVolumeAf);
                         foreach (var e in GetBranchUpEdges(brOrigin)) branchRouted[e.EdgeId] += take;
@@ -543,6 +578,7 @@ public static class WaterRightAllocator
         foreach (var (nodeId, pe) in primaryOutEdge)
             if (onPrimarySpine.Contains(nodeId))
                 branchRouted[pe.EdgeId] = Math.Max(0.0, remNat.GetValueOrDefault(nodeId));
+        foreach (var (eid, af) in conveyedAf) branchRouted[eid] = branchRouted.GetValueOrDefault(eid) + af;
         var mainstemOutlets = topo.Where(n => n is StreamGageNode { IsOutlet: true } && onPrimarySpine.Contains(n.NodeId)).ToList();
         var rawOutlets = mainstemOutlets.Count > 0 ? mainstemOutlets : topo.Where(n => n is StreamGageNode { IsOutlet: true }).ToList();
         var rawOutletIds = rawOutlets.Select(n => n.NodeId).ToHashSet(StringComparer.OrdinalIgnoreCase);
