@@ -297,3 +297,21 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - A seasonal curve (or any regression) follows real year-to-year changes poorly.
 - In season, the trailing 15-day average is the best one-sided method; keep it.
 - For final end-of-year accounting, a two-sided smoother (or a centered 15-day average) would be smoother and keep the annual total exact. The gain over the trailing average is small (133 → 122 cfs), so it is low priority and not implemented.
+
+**Averaging window and gain noise (2026-12-18).**
+
+*American Falls.*
+- The inflow lag Blackfoot → Neeley is right as it is: 1 day gives the least noise (832 cfs, against 900 at 0 days and 992–1,448 at 2–4 days), so timing is not the noise source.
+- The daily noise is about 700–1,000 cfs at every flow, so it is not proportional to river flow. Fitted, it is three short-lived parts: contents-type (differenced) error about 360 cfs, a 1-day correlated error about 590 cfs, and white error about 420 cfs.
+- The gage error that drifts slowly with stage (about ±10%, per the user) cannot be told from a real change in the gain, and no averaging window removes it.
+- Total error of the trailing N-day mean (noise left + lag cost): 883 (1 day), 396 (7), 345 (10), 309 (15), 301 (20), 305 (30) cfs. Any window from about 10 to 15 days is reasonable; longer windows are not justified.
+
+*Why reach gains are noisy.* The gain is a small difference of big measured flows, so the errors of every term add (in quadrature), and the largest flows dominate. Reservoir reaches add the storage-change error.
+
+*All 26 reaches.*
+- Raw gains WY2005–2011 from `IDWR_DBG_RAWGAIN=all`; analysed by `scripts/reach_gain_window_test.py <folder>`.
+- Most reaches gain little from averaging (within 10% of their best at 1–5 days).
+- Where averaging barely helps, the error is persistent gage or reservoir error, not daily noise: Jackson 13011000 about 1,080 cfs, Alpine 13022500 about 1,190, Palisades/Irwin 13032500 about 810, Idaho Falls 13057000 about 760.
+- Reservoir reaches with real daily noise benefit up to about 10–15 days: American Falls 15 (now 15), Lake Walcott 10 (now 7), Milner 10 (now 7). No reach needs 30.
+
+*Decision.* The current windows are kept. Optional small changes (not made): American Falls 15 → 10; Walcott, Milner and near-Blackfoot 13069500 → 10. The larger accuracy problem is the persistent gage and reservoir error at Jackson, Alpine, Palisades and Idaho Falls, which needs gage-record review (like Kjelstrom's shift reanalysis), not a window change.
