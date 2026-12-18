@@ -28,6 +28,20 @@ def main():
     dpl = {}
     for r in csv.DictReader(open(os.path.join(REPO, "basins", "snake_wd01", "station_registry.csv"), encoding="utf-8")):
         if r["DplName"] and r["Year"] <= "2011": dpl[r["Station"]] = r["DplName"]
+    # map head nodes: a diversion node with a map number (not a USGS-style station) whose off-river edge leads to exactly one measured
+    # canal node with a USGS-style number (e.g. DIV_14284 Aberdeen Springfield head -> DIV_13061610). Rights go to the measured canal.
+    usgs = lambda s_: s_.isdigit() and int(s_) >= 10000000
+    by_node = {n[0]: s_ for s_, n in nodes.items()}
+    down = collections.defaultdict(set)
+    for e in csv.DictReader(open(os.path.join(REPO, "basins", "gis_export", "snake_wd01_edges.csv"), encoding="utf-8")):
+        a_, b_ = e["FromNodeId"], e["ToNodeId"]
+        if e["SubtypeName"] != "MainstemReach" and a_ in by_node and b_ in by_node and not usgs(by_node[a_]) and usgs(by_node[b_]):
+            down[by_node[a_]].add(by_node[b_])
+    HEAD = {h: next(iter(d)) for h, d in down.items() if len(d) == 1}
+    alias = lambda xs: [HEAD.get(x, x) for x in xs]
+    fort = collections.defaultdict(float)     # Fortran rate by (station, priority), largest over the files
+    for r in csv.DictReader(open(os.path.join(LED, "legacy_groups.csv"), encoding="utf-8")):
+        k = (r["Station"], r["Priority"]); fort[k] = max(fort[k], float(r["LegacyRateCfs"] or 0))
     reviewed = {}
     rp = os.path.join(LED, "diversion_links_reviewed.csv")
     if os.path.exists(rp):
@@ -37,8 +51,8 @@ def main():
     for c in csv.DictReader(open(os.path.join(LED, "idwr_candidates.csv"), encoding="utf-8")):
         if c["Link"] == "unlinked": continue
         pod = [p.split(":") for p in c["PodStations"].split(";") if p]
-        pod_st = [s for s, _ in sorted(pod, key=lambda p: float(p[1].rstrip("m")))]
-        wb = [s for s in c["WorkbookSites"].split(";") if s]
+        pod_st = list(dict.fromkeys(alias([s for s, _ in sorted(pod, key=lambda p: float(p[1].rstrip("m")))])))
+        wb = list(dict.fromkeys(alias([s for s in c["WorkbookSites"].split(";") if s])))
         # name evidence: diversions near the POD (or near the workbook site) whose map or Fortran name shares a word with the POD name
         pw = words(c["PodNames"])
         anchor = [nodes[s] for s in pod_st + wb if s in nodes]
@@ -46,15 +60,22 @@ def main():
         if pw and anchor:
             ax, ay = anchor[0][2], anchor[0][3]
             for s, n in nodes.items():
-                if math.dist((ax, ay), (n[2], n[3])) <= NAME_RADIUS_M and pw & (words(n[1]) | words(dpl.get(s, ""))): name_st.append(s)
+                if math.dist((ax, ay), (n[2], n[3])) <= NAME_RADIUS_M and pw & (words(n[1]) | words(dpl.get(s, ""))): name_st.append(HEAD.get(s, s))
         ev = collections.Counter()
         for s in set(pod_st): ev[s] += 1
         for s in set(wb): ev[s] += 1
         for s in set(name_st): ev[s] += 1
         best = ev.most_common()
         top = [s for s, k in best if k == best[0][1]] if best else []
+        cand = set(pod_st) | set(wb)
         if c["WaterRight"] in reviewed:
             st, how = reviewed[c["WaterRight"]]["Station"], "reviewed"
+        elif len(cand) > 1:
+            # several PODs or sites: one right usable at any of them (shared, water-user stage 4). Placed at the candidate where the
+            # Fortran carried this priority (the watermaster's lead), otherwise left for review
+            lead = sorted((fort.get((s, c["Priority"]), 0.0), s) for s in cand)
+            if lead[-1][0] > 0: st, how = lead[-1][1], "auto: multi-POD, Fortran lead"
+            else: st, how = (top[0] if top else ""), "REVIEW"
         elif len(top) == 1 and best[0][1] >= 2:
             st, how = top[0], "auto: " + "+".join(k for k, v in (("POD", pod_st), ("workbook", wb), ("name", name_st)) if top[0] in v)
         elif len(set(pod_st + wb + name_st)) == 1:
@@ -78,6 +99,7 @@ def main():
             g = round(sum(float(r["RateCfs"] or 0) for r in rs), 2)
             for r in sorted(rs, key=lambda r: r["Priority"]): w.writerow({"GroupCfs": g, **r, "ReviewedStation": "", "Notes": ""})
     ct = collections.Counter(r["Link"].split(" (")[0] for r in out)
+    print(f"map head nodes mapped to their measured canal: {len(HEAD)} ({', '.join(f'{h}->{c_}' for h, c_ in sorted(HEAD.items())[:12])} ...)")
     print(f"{len(out)} rights: " + ", ".join(f"{k} {v}" for k, v in ct.most_common()))
     print(f"to review: {len(review)} rights ({sum(float(r['RateCfs'] or 0) for r in review):,.0f} cfs) in {len(by)} groups")
 

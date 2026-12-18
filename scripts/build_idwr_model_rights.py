@@ -116,6 +116,8 @@ def build():
     res_stns = {str(r["StationId"]) for r in bj.get("Reservoirs", [])}
     REP = json.load(open(os.path.join(LED, "idwr_reports.json"), encoding="utf-8"))
     cands = [r for r in csv.DictReader(open(os.path.join(LED, "idwr_candidates.csv"), encoding="utf-8")) if r["Link"] != "unlinked"]
+    lp = os.path.join(LED, "diversion_links.csv")
+    LINKS = {r["WaterRight"]: r for r in csv.DictReader(open(lp, encoding="utf-8"))} if os.path.exists(lp) else {}
     rows, notes = [], []          # notes: (right, station, reason) for rights left out or adjusted
     per_right = {}                # right -> (station, priority, max cfs) of what went into the table
     for c in cands:
@@ -125,7 +127,11 @@ def build():
         wb = [s for s in c["WorkbookSites"].split(";") if s]
         # the legal POD wins; the 2012 workbook site is used only when no POD is at a model diversion
         st = pod_st[0] if pod_st else wb[0]
-        alt = sorted(set(pod_st[1:]) | (set(wb) - {st}))
+        lk = LINKS.get(wr)
+        if lk and lk["Station"]: st = lk["Station"]      # the diversion link table (scripts/link_idwr_rights.py, reviewed answers win)
+        alt = sorted((set(pod_st) | set(wb)) - {st})
+        if lk and lk["Link"] == "REVIEW":
+            notes.append((wr, st, "link not yet reviewed: left out until reviewed (candidates " + ";".join(sorted(set(pod_st) | set(wb) | set(lk["NameMatches"].split(";")) - {""})) + ")")); continue
         if st in res_stns: notes.append((wr, st, "at a reservoir: storage right, kept from the Fortran")); continue
         r = REP.get(wr)
         if r and r.get("Found") and "active" not in r.get("StatusText", "").lower():
