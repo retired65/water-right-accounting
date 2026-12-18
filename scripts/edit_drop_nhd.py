@@ -50,6 +50,6 @@ if not only:
 print(f"  (NHD Reservation Canal lines {cchain}; Sand Creek {len(schain)} lines)")
 if "--write" not in sys.argv: sys.exit(0)
 with arcpy.da.Editor(GDB):
-    with arcpy.da.UpdateCursor(E, ["EdgeId", "SHAPE@"], f"EdgeId IN {tuple(NEW)}") as c:
+    with arcpy.da.UpdateCursor(E, ["EdgeId", "SHAPE@"], "EdgeId IN (" + ",".join(f"'{k}'" for k in NEW) + ")") as c:
         for r in c: c.updateRow([r[0], NEW[r[0]]])
 print("written")
