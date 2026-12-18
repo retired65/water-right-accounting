@@ -108,6 +108,15 @@ public static class NodeFlowRouter
             reachesOutlet[n.NodeId] = n.OutgoingEdges.Any(e => reachesOutlet.GetValueOrDefault(e.ToNode.NodeId));
         }
 
+        // canal / stream exchanges: the two branch flows from the canal's head and gage records
+        var forced = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var x in basin.CanalStreamExchanges)
+        {
+            double h = x.CanalHeadStations.Sum(s => div.GetValueOrDefault(s) + flowRec.GetValueOrDefault(s));
+            double dg = flowRec.GetValueOrDefault(x.CanalGageStation);
+            forced[x.StreamToCanalEdge] = Math.Max(0.0, dg - h);
+            forced[x.CanalToStreamEdge] = Math.Max(0.0, h - dg);
+        }
         var edgeFlow = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         // branch gages anchor the flow at their node (the branch's gain or loss since the last measured point closes there)
@@ -126,6 +135,12 @@ public static class NodeFlowRouter
             var canal = outs.Where(IsCanal).ToList();
             // the node's own diversion: down its canal if it has one, else it leaves the network here
             var take = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in outs.Where(e => forced.ContainsKey(e.EdgeId)))
+            {
+                double f = Math.Min(Math.Max(0.0, pool), forced[e.EdgeId]); take[e.EdgeId] = f; pool -= f;
+            }
+            outs = outs.Where(e => !forced.ContainsKey(e.EdgeId)).ToList();
+            if (outs.Count == 0) { foreach (var (k, v) in take) edgeFlow[k] = v; continue; }
             // a headgate on the river sends its diversion down its canal; a diversion on a branch takes it out of the branch
             if (own > 0.0 && canal.Count > 0 && !OnBranch(n)) foreach (var e in canal) take[e.EdgeId] = own / canal.Count;
             pool -= own;
@@ -150,6 +165,7 @@ public static class NodeFlowRouter
             if (rest.Count == 0) rest = drawEdges.Count > 0 ? drawEdges : outs;
             foreach (var e in rest) take[e.EdgeId] = take.GetValueOrDefault(e.EdgeId) + Math.Max(0.0, pool) / rest.Count;
             foreach (var e in outs) edgeFlow[e.EdgeId] = Math.Max(0.0, take.GetValueOrDefault(e.EdgeId));
+            foreach (var (k, v) in take) if (forced.ContainsKey(k)) edgeFlow[k] = v;
         }
         return result;
     }

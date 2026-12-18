@@ -246,6 +246,10 @@ public class BasinConfiguration
     /// column (yyyy-MM-dd) and one column per station, added to the year's history as HST records of the given type (D diversion,
     /// F flow). E.g. the Lower Milner Power Plant (13087505) and the river past Milner Dam (13087995).</summary>
     public List<SupplementalStationRecord> SupplementalStationRecords { get; set; } = new();
+    /// <summary>Physical flow estimate: a canal and a stream that cross and exchange water through two unmeasured branch diversions (e.g. the
+    /// Reservation Canal and Sand Creek at the Drop). From the canal's measured flow at its head (H) and at its gage below the crossing (D):
+    /// D > H means the stream spilled D - H into the canal; D &lt; H means the canal spilled H - D into the stream (user, 2026-12-18).</summary>
+    public List<CanalStreamExchange> CanalStreamExchanges { get; set; } = new();
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
@@ -433,4 +437,17 @@ public sealed class SupplementalStationRecord
     public string Column { get; set; } = "";
     public int Station { get; set; }
     public string RecordType { get; set; } = "F";
+}
+
+public sealed class CanalStreamExchange
+{
+    /// <summary>Stations whose records give the canal's flow at its head (summed).</summary>
+    public List<int> CanalHeadStations { get; set; } = new();
+    /// <summary>The canal's gage below the crossing.</summary>
+    public int CanalGageStation { get; set; }
+    /// <summary>The branch edge from the canal into the stream.</summary>
+    public string CanalToStreamEdge { get; set; } = "";
+    /// <summary>The branch edge from the stream into the canal.</summary>
+    public string StreamToCanalEdge { get; set; } = "";
+    public string? Note { get; set; }
 }

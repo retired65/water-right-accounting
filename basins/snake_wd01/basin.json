@@ -4604,6 +4604,7 @@
     "StorageRightFillResetMonth":  9,
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13057026": 13057000, "11669": 13057950 },
+    "CanalStreamExchanges":  [ { "CanalHeadStations": [ 13060500, 13060501 ], "CanalGageStation": 13065500, "CanalToStreamEdge": "WRA_E_541", "StreamToCanalEdge": "WRA_E_561", "Note": "Reservation Canal and Sand Creek at the Drop: unmeasured branch diversions both ways; Drop > head = Sand Creek spill into the canal, Drop < head = canal spill into Sand Creek (user, 2026-12-18)" } ],
     "SupplementalStationRecords":  [ { "File": "usgs/milner_daily_cfs.csv", "Column": "PowerPlant_13087505", "Station": 13087505, "RecordType": "D", "_note": "USGS Lower Milner Power Plant: measured power diversion (1-7011) from the Twin Falls canal, returns to GAGE_13088000 (user, 2026-12-17)" } ],
     "RightStationOverrides":  [ ],
     "ReservoirAccountTiers":  { "13010500": [ 1 ], "13032450": [ 2, 3, 4 ], "13039000": [ 5 ], "13042000": [ 6 ], "13046500": [ 6 ], "13057950": [ 8 ], "13076500": [ 9, 10 ], "13081000": [ 11 ],
