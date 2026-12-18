@@ -99,6 +99,18 @@ def select(pods_csv):
     unl = [d for d in act if d not in linked]
     print(f"active but unlinked: {len(unl)} ({sum(fnum(d['RateCfs']) for d in unl):,.0f} cfs)")
 
+# power rights at the plants the model has a node for (the Fortran's power stations, typed StreamGage in the map); "" = no node yet
+POWER_PLANTS = {
+    **{w: ("13081400", "Minidoka Power (POD name Minidoka Power Spillway)") for w in ("1-217", "1-218", "1-4024", "1-4025")},
+    **{w: ("13076751", "American Falls Power") for w in ("1-10382", "1-10383", "1-2017", "1-2032", "1-10531", "1-2046", "1-10532", "1-7128")},
+    **{w: ("13042600", "Ashton Dam Hydropower") for w in ("21-12917", "21-12916", "21-12915")},
+    **{w: ("13059050", "Idaho Falls power plants (city plants above the gage)") for w in
+       ("1-40", "1-41", "1-281", "1-2014", "1-4002", "1-360", "1-361", "1-2047", "1-4003", "1-2049", "1-4001", "1-7013", "1-7014", "1-7015", "1-7023", "1-7024")},
+    "1-7018": ("", "Gem State Dam (no node)"), "1-4054": ("", "Palisades Dam powerplant (no node)"), "21-12914": ("", "St. Anthony Hydro (no node)"),
+    "1-7011": ("", "North Side Canal at Milner Dam (subordinated; in the canal's diversion)"),
+    **{w: ("", "canal hydro (subordinated; water is in the canal's measured diversion)") for w in ("1-7086", "37-7891", "1-10576", "1-7124", "1-10638", "1-7022")},
+}
+
 EXCLUDE_USES = ("POWER", "STORAGE", "MINIMUM STREAM", "RECHARGE", "AESTHETIC", "WILDLIFE", "RECREATION", "FISH PROPAGATION")
 
 def doy(mmdd):
@@ -188,8 +200,25 @@ def build():
                     notes.append((x, per_right[x][0], f"trimmed {mx:g} -> {cap:g} cfs by the combined limit of {lim:g} cfs ({', '.join(y for _, y in inn)})"))
                     per_right[x] = (per_right[x][0], per_right[x][1], cap)
                 used += min(mx, cap)
+    for r in rows: r.setdefault("RightType", "Diversion"); r.setdefault("EffectivePriority", r["Priority"]); r.setdefault("Subordinated", "")
+    # ---- power rights: non-consumptive calls at the plant (the engine treats them like instream rights: reserved at the plant's node,
+    # available to users below it). A right whose conditions subordinate it to later rights is placed behind every later right
+    # (EffectivePriority = its priority + 250 years, which keeps the subordinated rights in their own order). Plants without a node are noted.
+    for wr, (plant, why) in POWER_PLANTS.items():
+        r = REP.get(wr)
+        if not r or not r.get("Found") or "active" not in r.get("StatusText", "").lower(): notes.append((wr, plant or "", "power right: no active report")); continue
+        if not plant: notes.append((wr, "", f"power right without a model node: {why}")); continue
+        q = rate_of(r.get("Total"))
+        if not q: notes.append((wr, plant, "power right without a cfs rate")); continue
+        m_, d_, y_ = (int(v) for v in r["Priority"].split("/"))
+        sub = [c["Text"] for c in r.get("Conditions", []) if "subordinat" in c["Text"].lower()]
+        eff = f"{y_ + 250:04d}-{m_:02d}-{d_:02d}" if sub else f"{y_:04d}-{m_:02d}-{d_:02d}"
+        rows.append({"Station": plant, "Priority": f"{y_:04d}-{m_:02d}-{d_:02d}", "RateCfs": q, "SeasonStartDoy": 1, "SeasonEndDoy": 365, "WaterRight": wr,
+                     "Uses": "POWER", "Basis": "report", "Owner": r.get("Owner", "")[:80], "Link": why, "AltStations": "", "RightType": "Power",
+                     "EffectivePriority": eff, "Subordinated": (sub[0][:160] if sub else ""), "Note": ""})
+        per_right[wr] = (plant, rows[-1]["Priority"], q)
     rows = [r for r in rows if r["RateCfs"] > 0]
-    cols = ["Station", "Priority", "RateCfs", "SeasonStartDoy", "SeasonEndDoy", "WaterRight", "Uses", "Basis", "Owner", "Link", "AltStations", "Note"]
+    cols = ["Station", "Priority", "RateCfs", "SeasonStartDoy", "SeasonEndDoy", "WaterRight", "RightType", "EffectivePriority", "Subordinated", "Uses", "Basis", "Owner", "Link", "AltStations", "Note"]
     with open(os.path.join(LED, "idwr_model_rights.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(sorted(rows, key=lambda r: (r["Priority"], r["Station"], r["WaterRight"], r["SeasonStartDoy"])))
     with open(os.path.join(LED, "idwr_model_rights_notes.csv"), "w", newline="", encoding="utf-8") as f:

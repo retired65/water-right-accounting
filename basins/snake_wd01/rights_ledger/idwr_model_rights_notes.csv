@@ -106,6 +106,7 @@ WaterRight,Station,Note
 1-10561,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
 1-10562,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
 1-10563,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
+1-10576,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 1-10576,13085800,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
 1-106,13038434,also authorized at 13038431;9680 (the whole rate is placed at the first POD)
 1-10607,13038434,also authorized at 9680 (the whole rate is placed at the first POD)
@@ -115,6 +116,7 @@ WaterRight,Station,Note
 1-10626,13059525,no accounted use (GROUND WATER RECHARGE)
 1-10633,13085500,link not yet reviewed: left out until reviewed (candidates 13061625;13085500)
 1-10634,13063507,zero rate
+1-10638,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 1-10638,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
 1-10663,13038079,link not yet reviewed: left out until reviewed (candidates 13038079;13038084)
 1-10664,13038079,link not yet reviewed: left out until reviewed (candidates 13038079;13038084)
@@ -298,6 +300,7 @@ WaterRight,Station,Note
 1-4007,13062051,"no accounted use (RECREATION STORAGE,DIVERSION TO STORAGE)"
 1-4024,13080000,use not accounted: POWER
 1-4025,13080000,no accounted use (POWER)
+1-4054,,power right without a model node: Palisades Dam powerplant (no node)
 1-47M,13057123,link not yet reviewed: left out until reviewed (candidates 13057123;13057132;13057135;13057250)
 1-5,13087000,also authorized at 13085800;13086512;13086520;14336 (the whole rate is placed at the first POD)
 1-50C,13038388,also authorized at 13038025 (the whole rate is placed at the first POD)
@@ -310,17 +313,22 @@ WaterRight,Station,Note
 1-7009,13087500,link not yet reviewed: left out until reviewed (candidates 13085350;13087500;9717)
 1-7010B,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
 1-7010D,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
+1-7011,,power right without a model node: North Side Canal at Milner Dam (subordinated; in the canal's diversion)
 1-7011,13087000,link not yet reviewed: left out until reviewed (candidates 13085350;13085800;13086000;13086510;13087500;14336;9717)
+1-7018,,power right without a model node: Gem State Dam (no node)
 1-7018,13059525,use not accounted: POWER
+1-7022,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 1-7022,13086510,use not accounted: POWER
 1-7051,13059525,"use not accounted: POWER STORAGE,POWER FROM STORAGE,POWER"
 1-7084B,13087000,use not accounted: POWER
 1-7084C,13087000,use not accounted: POWER
+1-7086,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 1-7086,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
 1-7087,13038393,"trimmed 4.6 -> 1.31 cfs by the combined limit of 8.69 cfs (1-7006, 1-10011, 1-7087)"
 1-7091,13037490,"trimmed 7.21 -> 1.21 cfs by the combined limit of 7.21 cfs (1-7090, 1-7091)"
 1-7092,13062051,no accounted use (RECREATION)
 1-7100,13057046,also authorized at 13057025 (the whole rate is placed at the first POD)
+1-7124,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 1-7124,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)
 1-7128,13076400,no accounted use (POWER)
 1-7130,13038148,also authorized at 13038147 (the whole rate is placed at the first POD)
@@ -356,6 +364,7 @@ WaterRight,Station,Note
 21-12907,13049705,also authorized at 14359 (the whole rate is placed at the first POD)
 21-12908,13049725,also authorized at 13050530;14359 (the whole rate is placed at the first POD)
 21-12911,13049705,also authorized at 14359 (the whole rate is placed at the first POD)
+21-12914,,power right without a model node: St. Anthony Hydro (no node)
 21-12914,13050525,no accounted use (POWER)
 21-12915,13045960,no accounted use (POWER)
 21-12916,13045960,no accounted use (POWER)
@@ -513,4 +522,5 @@ WaterRight,Station,Note
 25-73,13058310,also authorized at 13058290 (the whole rate is placed at the first POD)
 25-7567,13058015,"trimmed 9.5 -> 0 cfs by the combined limit of 9.78 cfs (25-57A, 25-57B, 25-59, 25-136B, 25-137B, 25-7592, 25-7567)"
 25-7592,13058015,"trimmed 7.9 -> 4.26 cfs by the combined limit of 9.78 cfs (25-57A, 25-57B, 25-59, 25-136B, 25-137B, 25-7592, 25-7567)"
+37-7891,,power right without a model node: canal hydro (subordinated; water is in the canal's measured diversion)
 37-7891,13087000,link not yet reviewed: left out until reviewed (candidates 13085800;13086000;13086510;13086530;14336)

@@ -98976,5 +98976,240 @@
   "DecreedDate": "",
   "LicensedDate": "6/26/2023",
   "PermitApproved": "1/30/2019"
+ },
+ "1-217": {
+  "WaterRight": "1-217",
+  "Found": true,
+  "StatusText": "Decreed/Active",
+  "Priority": "6/15/1909",
+  "Basis": "Decreed",
+  "Status": "Active",
+  "Owner": "UNITED STATES OF AMERICA ACTING THROUGH",
+  "PodCells": [
+   "SNAKE RIVER",
+   "09S",
+   "25E",
+   "1",
+   "3",
+   "NE",
+   "NE",
+   "SW",
+   "MINIDOKA"
+  ],
+  "Uses": [],
+  "Total": "2500.00 CFS",
+  "Conditions": [
+   {
+    "Code": "C18",
+    "Text": "This partial decree is subject to such general provisions necessary for the definition of the rights or for the efficient administration of the water rights as may be ultimately determined by the Court at a point in time no later than the entry of a final unified decree.  Section 42-1412(6), Idaho Code."
+   },
+   {
+    "Code": "",
+    "Text": "While the United States has the privilege to use 2,700 cfs for the development of power under water right nos. 1-217 and 1-218, it will be the objective of the United States in the operation of the Minidoka power plant to limit the exercise of water right nos. 1-217 and 1-218 for power production at the Minidoka power plant whenever operation of the Minidoka power plant to the full extent of these water rights for power production would result in loss of water otherwise storable in the reservoir system.  Accordingly, except as it is determined by the Secretary that additional water may be passed through Minidoka Dam without the loss of water that could be stored in the reservoir system, the United States will limit the release of water through the Minidoka Dam.  To the extent that it is practicable to do so, the Watermaster and the Water District 01 Advisory Committee will be informed in advance of any plans for the release of water in excess of the foregoing limitation.  \u201cReservoir system\u201d shall mean all Federal reservoirs on the Snake River and its tributaries down to and including Lake Walcott, which store and distribute water pursuant to water right nos. 1-219, 1-2064, 1-2068, 1-4055, 1-10034, 1-10042, 1-10043, 1-10044, 1-10045, 21-2156, 21-4155, 21-10560, 25-7004."
+   },
+   {
+    "Code": "",
+    "Text": "This decree does not alter, amend, or modify the contracts entered into between various federal contractors and the United States Bureau of Reclamation, as amended, in connection with the Palisades project and the Minidoka project, which contracts remain binding among the parties hereto."
+   },
+   {
+    "Code": "",
+    "Text": "The operation, use and administration of this water right is subject to the terms and conditions of the Settlement Agreement signed on February 14, 2006, with Minidoka Irrigation District, Burley Irrigation District, Twin Falls Canal Company, North Side Canal Company and American Falls Reservoir District #2."
+   }
+  ],
+  "DecreedDate": "5/1/2012",
+  "LicensedDate": "",
+  "PermitApproved": ""
+ },
+ "1-218": {
+  "WaterRight": "1-218",
+  "Found": true,
+  "StatusText": "Decreed/Active",
+  "Priority": "7/1/1912",
+  "Basis": "Decreed",
+  "Status": "Active",
+  "Owner": "UNITED STATES OF AMERICA ACTING THROUGH",
+  "PodCells": [
+   "SNAKE RIVER",
+   "09S",
+   "25E",
+   "1",
+   "3",
+   "NE",
+   "NE",
+   "SW",
+   "MINIDOKA"
+  ],
+  "Uses": [],
+  "Total": "200.00 CFS",
+  "Conditions": [
+   {
+    "Code": "C18",
+    "Text": "This partial decree is subject to such general provisions necessary for the definition of the rights or for the efficient administration of the water rights as may be ultimately determined by the Court at a point in time no later than the entry of a final unified decree.  Section 42-1412(6), Idaho Code."
+   },
+   {
+    "Code": "",
+    "Text": "While the United States has the privilege to use 2,700 cfs for the development of power under water right nos. 1-217 and 1-218, it will be the objective of the United States in the operation of the Minidoka power plant to limit the exercise of water right nos. 1-217 and 1-218 for power production at the Minidoka power plant whenever operation of the Minidoka power plant to the full extent of these water rights for power production would result in loss of water otherwise storable in the reservoir system.  Accordingly, except as it is determined by the Secretary that additional water may be passed through Minidoka Dam without the loss of water that could be stored in the reservoir system, the United States will limit the release of water through the Minidoka Dam.  To the extent that it is practicable to do so, the Watermaster and the Water District 01 Advisory Committee will be informed in advance of any plans for the release of water in excess of the foregoing limitation.  \u201cReservoir system\u201d shall mean all Federal reservoirs on the Snake River and its tributaries down to and including Lake Walcott, which store and distribute water pursuant to water right nos. 1-219, 1-2064, 1-2068, 1-4055, 1-10034, 1-10042, 1-10043, 1-10044, 1-10045, 21-2156, 21-4155, 21-10560, 25-7004."
+   },
+   {
+    "Code": "",
+    "Text": "This decree does not alter, amend, or modify the contracts entered into between various federal contractors and the United States Bureau of Reclamation, as amended, in connection with the Palisades project and the Minidoka project, which contracts remain binding among the parties hereto."
+   },
+   {
+    "Code": "",
+    "Text": "The operation, use and administration of this water right is subject to the terms and conditions of the Settlement Agreement signed on February 14, 2006, with Minidoka Irrigation District, Burley Irrigation District, Twin Falls Canal Company, North Side Canal Company and American Falls Reservoir District #2."
+   }
+  ],
+  "DecreedDate": "5/1/2012",
+  "LicensedDate": "",
+  "PermitApproved": ""
+ },
+ "1-4054": {
+  "WaterRight": "1-4054",
+  "Found": true,
+  "StatusText": "Decreed/Active",
+  "Priority": "5/6/1958",
+  "Basis": "Decreed",
+  "Status": "Active",
+  "Owner": "UNITED STATES OF AMERICA ACTING THROUGH",
+  "PodCells": [
+   "SNAKE RIVER",
+   "01S",
+   "45E",
+   "17",
+   "2",
+   "NW",
+   "NE",
+   "BONNEVILLE"
+  ],
+  "Uses": [
+   {
+    "Use": "POWER",
+    "From": "01/01",
+    "To": "12/31",
+    "Rate": "8560.00 CFS",
+    "Volume": ""
+   }
+  ],
+  "Total": "8560.00 CFS",
+  "Conditions": [
+   {
+    "Code": "C18",
+    "Text": "This partial decree is subject to such general provisions necessary for the definition of the rights or for the efficient administration of the water rights as may be ultimately determined by the Court at a point in time no later than the entry of a final unified decree.  Section 42-1412(6), Idaho Code."
+   },
+   {
+    "Code": "",
+    "Text": "This right may be exercised if it is determined by the Secretary that additional water may be passed through Palisades Dam, in excess of that authorized under water right no. 1-2068, without the loss of water that could be stored in the reservoir system.  \u201cReservoir system\u201d shall mean all Federal reservoirs on the Snake River and its tributaries down to and including Lake Walcott."
+   },
+   {
+    "Code": "",
+    "Text": "This decree does not alter, amend, or modify the contracts entered into between various federal contractors and the United States Bureau of Reclamation, as amended, in connection with the Palisades project and the Minidoka project, which contracts remain binding among the parties hereto."
+   }
+  ],
+  "DecreedDate": "5/1/2012",
+  "LicensedDate": "",
+  "PermitApproved": ""
+ },
+ "1-10043": {
+  "WaterRight": "1-10043",
+  "Found": true,
+  "StatusText": "Decreed/Active",
+  "Priority": "7/28/1939",
+  "Basis": "Decreed",
+  "Status": "Active",
+  "Owner": "UNITED STATES OF AMERICA ACTING THROUGH",
+  "PodCells": [
+   "SNAKE RIVER",
+   "01S",
+   "45E",
+   "17",
+   "0",
+   "SE",
+   "NE",
+   "BONNEVILLE"
+  ],
+  "Uses": [
+   {
+    "Use": "IRRIGATION STORAGE",
+    "From": "01/01",
+    "To": "12/31",
+    "Rate": "259600.00 AFA",
+    "Volume": ""
+   },
+   {
+    "Use": "IRRIGATION FROM STORAGE",
+    "From": "03/15",
+    "To": "11/15",
+    "Rate": "259600.00 AFA",
+    "Volume": ""
+   },
+   {
+    "Use": "POWER STORAGE",
+    "From": "01/01",
+    "To": "12/31",
+    "Rate": "259600.00 AFA",
+    "Volume": ""
+   },
+   {
+    "Use": "POWER FROM STORAGE",
+    "From": "01/01",
+    "To": "12/31",
+    "Rate": "259600.00 AFA",
+    "Volume": ""
+   }
+  ],
+  "Total": "259600.00 AFA",
+  "Conditions": [
+   {
+    "Code": "",
+    "Text": "Total reservoir active capacity is 1,200,000 acre feet when filled to elevation 5620 and measured at the upstream face of the dam."
+   },
+   {
+    "Code": "",
+    "Text": "Water right nos. 01-2068, 01-10043, 01-10621A and 01-10621B are limited to the total combined annual diversion volume necessary to allocate a total of 1,200,000 acre-feet of irrigation storage water per year to the consumers or users of the irrigation storage water."
+   },
+   {
+    "Code": "",
+    "Text": "The United States, after consultation with the Watermaster and the Water District 1 Advisory Committee, may release stored water from Jackson Lake and Palisades reservoirs for the maintenance of power production at Palisades Dam powerplant and may store such water in American Falls Reservoir. The release of such water will be confined, however, when it appears to the Secretary that American Falls, Palisades, and Jackson Lake reservoirs will fail to fill, to not more than 1,000 cfs for minimum firm power production and that amount which can be stored in American Falls Reservoir; and no such release shall be made that will preclude the later delivery of water, by exchange or otherwise, to the upper valley entities entitled thereto. \u201cUpper valley entities\u201d shall mean those reservoir spaceholders diverting from the Snake River and its tributaries above American Falls Dam."
+   },
+   {
+    "Code": "",
+    "Text": "The storage of water under this right shall be administered with a priority date of 03/29/1921."
+   },
+   {
+    "Code": "",
+    "Text": "Place of use for storage is Palisades Reservoir, provided, however, that water under this right may be temporarily held in the unoccupied space of any of the reservoirs upstream of Milner Dam, located at township 10S, range 21E, sections 28 and 29, when determined by the Water District 01 Watermaster (as supervised by the Director of the Department of Water Resources), the Water District 01 advisory committee, and the United States Bureau of Reclamation that such temporary storage will maximize the storage of water upstream of Milner Dam."
+   },
+   {
+    "Code": "",
+    "Text": "Place of use for irrigation from storage is within the following counties: Fremont, Madison, Jefferson, Bonneville, Bingham, Bannock, Power, Minidoka, Cassia, Lincoln, Jerome, Twin Falls, Gooding, Teton and Elmore."
+   },
+   {
+    "Code": "200",
+    "Text": "The name of the United States of America acting through the Bureau of Reclamation appears in the Name and Address sections of this partial decree.  However, as a matter of Idaho Constitutional and Statutory Law, title to the use of the water is held by the consumers or users of the water.  The irrigation organizations act on behalf of the consumers or users to administer the use of the water for the landowners in the quantities and/or percentages specified in the contracts between the Bureau of Reclamation and the irrigation organizations for the benefit of the landowners entitled to receive distribution of this water from the respective irrigation organizations.  The interest of the consumers or users of the water is appurtenant to the lands within the boundaries of or served by such irrigation organizations, and that interest is derived from law and is not based exclusively on the contracts between the Bureau of Reclamation and the irrigation organizations."
+   },
+   {
+    "Code": "",
+    "Text": "The allocation of storage to federal contractors and the location of that storage, including carryover storage, in the reservoir system shall be determined by the United States Bureau of Reclamation pursuant to federal reclamation law and contracts entered into between the United States and federal contractors.  The Water District 01 Watermaster (as supervised by the Director of the Department of Water Resources) shall distribute the stored water in accordance with allocation instructions from the United States Bureau of Reclamation.  \u201cReservoir system\u201d shall mean all Federal reservoirs on the Snake River and its tributaries down to and including Lake Walcott, which store and distribute water pursuant to water right nos. 1-219, 1-2064, 1-2068, 1-4055, 1-10042, 1-10043, 1-10044, 1-10045, 1-10620, 1-10621A, 1-10621B, 1-10622, 1-10623, 21-2156, 21-4155, 21-10560, 21-13161, 21-13194, 25-7004, 25-14413A, and 25-14413B."
+   },
+   {
+    "Code": "C18",
+    "Text": "This partial decree is subject to such general provisions necessary for the definition of the rights or for the efficient administration of the water rights as may be ultimately determined by the Court at a point in time no later than the entry of a final unified decree.  Section 42-1412(6), Idaho Code."
+   },
+   {
+    "Code": "",
+    "Text": "This decree does not alter, amend, or modify the contracts entered into between various federal contractors and the United States Bureau of Reclamation, as amended, in connection with the Palisades project and the Minidoka project, which contracts remain binding among the parties."
+   },
+   {
+    "Code": "",
+    "Text": "Right no. 1-2068 has been split into water right nos. 1-2068 and 1-10043."
+   },
+   {
+    "Code": "",
+    "Text": "September 15th beginning date for this annual period is known as the \u201creset date\u201d for reservoir volumes.  The \u201creset date\u201d allows previously satisfied reservoir water right volumes to begin filling again for the next annual storage volume period.  The annual storage volume period will extend from September 15th to the following September 14th.  Consistent with Section 8.3 of the 1990 Fort Hall Indian Water Rights Agreement, nothing in this provision is intended to impact the rights described and administered pursuant to that Section."
+   }
+  ],
+  "DecreedDate": "2/28/2020",
+  "LicensedDate": "",
+  "PermitApproved": ""
  }
 }
