@@ -63,6 +63,12 @@ WaterRight,Station,Note
 1-10393,9680,also authorized at 13038431 (the whole rate is placed at the first POD)
 1-104,9680,also authorized at 13038431 (the whole rate is placed at the first POD)
 1-10418,13038110,also authorized at 13057115;13057117;13057121;13057139;13057140;13057145;13057171 (the whole rate is placed at the first POD)
+1-10419,13057123,no accounted use (IRRIGATION)
+1-10421,13057123,no accounted use (IRRIGATION)
+1-10423,13057123,no accounted use (IRRIGATION)
+1-10425,13057123,no accounted use (IRRIGATION)
+1-10427,13057123,no accounted use (IRRIGATION)
+1-10429,13057123,no accounted use (IRRIGATION)
 1-10436,13057123,"trimmed 0.18 -> 0.16 cfs by the combined limit of 0.49 cfs (1-10420, 1-10422, 1-10424, 1-10426, 1-10428, 1-10430, 1-10432, 1-10434, 1-10436)"
 1-10439,13038340,also authorized at 13038225;13057141 (the whole rate is placed at the first POD)
 1-10474,14102,also authorized at 13061521 (the whole rate is placed at the first POD)
@@ -99,14 +105,14 @@ WaterRight,Station,Note
 1-10561,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
 1-10562,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
 1-10563,13062504,also authorized at 13062505 (the whole rate is placed at the first POD)
-1-10576,14336,use not accounted: POWER
+1-10576,14336,no accounted use (POWER)
 1-106,9680,also authorized at 13038431 (the whole rate is placed at the first POD)
-1-10620,13076400,zero rate
+1-10620,13076400,"no accounted use (POWER STORAGE,IRRIGATION STORAGE)"
 1-10622,13080000,zero rate
 1-10626,13059525,use not accounted: GROUND WATER RECHARGE
 1-10633,13061625,also authorized at 13085500 (the whole rate is placed at the first POD)
 1-10634,13063507,zero rate
-1-10638,14336,use not accounted: POWER
+1-10638,14336,no accounted use (POWER)
 1-10677,13038079,"trimmed 0.88 -> 0 cfs by the combined limit of 0.03 cfs (1-10537, 1-10677)"
 1-107,9680,also authorized at 13038431 (the whole rate is placed at the first POD)
 1-10701,13037975,also authorized at 14951 (the whole rate is placed at the first POD)
@@ -203,7 +209,7 @@ WaterRight,Station,Note
 1-1S,13057123,also authorized at 13057250 (the whole rate is placed at the first POD)
 1-2009A,13057123,also authorized at 13057250 (the whole rate is placed at the first POD)
 1-2009B,13057123,also authorized at 13057250 (the whole rate is placed at the first POD)
-1-2017,13076400,use not accounted: POWER
+1-2017,13076400,no accounted use (POWER)
 1-202,14951,also authorized at 13037505 (the whole rate is placed at the first POD)
 1-2032,13076400,no accounted use (POWER)
 1-2046,13076400,no accounted use (POWER)
@@ -274,7 +280,7 @@ WaterRight,Station,Note
 1-4006,13037975,also authorized at 13037505;14951 (the whole rate is placed at the first POD)
 1-4007,13062051,"use not accounted: RECREATION STORAGE,DIVERSION TO STORAGE"
 1-4024,13080000,use not accounted: POWER
-1-4025,13080000,use not accounted: POWER
+1-4025,13080000,no accounted use (POWER)
 1-47M,13057123,also authorized at 13057250 (the whole rate is placed at the first POD)
 1-5,14336,also authorized at 13085800;13086512;13086520 (the whole rate is placed at the first POD)
 1-50C,13038025,also authorized at 13038388 (the whole rate is placed at the first POD)
@@ -287,18 +293,18 @@ WaterRight,Station,Note
 1-7009,13085350,use not accounted: POWER
 1-7010B,14336,use not accounted: POWER
 1-7010D,14336,use not accounted: POWER
-1-7011,13085350,use not accounted: POWER
+1-7011,13085350,no accounted use (POWER)
 1-7018,13059525,use not accounted: POWER
 1-7022,14335,use not accounted: POWER
 1-7051,13059525,"use not accounted: POWER STORAGE,POWER FROM STORAGE,POWER"
 1-7084B,14336,use not accounted: POWER
 1-7084C,14336,use not accounted: POWER
-1-7086,14336,use not accounted: POWER
+1-7086,14336,no accounted use (POWER)
 1-7087,13038393,"trimmed 4.6 -> 1.31 cfs by the combined limit of 8.69 cfs (1-7006, 1-10011, 1-7087)"
 1-7092,13062051,no accounted use (RECREATION)
 1-7100,13057025,also authorized at 13057046 (the whole rate is placed at the first POD)
-1-7124,14336,use not accounted: POWER
-1-7128,13076400,use not accounted: POWER
+1-7124,14336,no accounted use (POWER)
+1-7128,13076400,no accounted use (POWER)
 1-7130,13038147,also authorized at 13038148 (the whole rate is placed at the first POD)
 1-71B,13038085,also authorized at 13038084 (the whole rate is placed at the first POD)
 1-71C,13038079,also authorized at 13038081 (the whole rate is placed at the first POD)
@@ -332,10 +338,10 @@ WaterRight,Station,Note
 21-12907,14359,also authorized at 13049705 (the whole rate is placed at the first POD)
 21-12908,13050530,also authorized at 13049725;14359 (the whole rate is placed at the first POD)
 21-12911,14359,also authorized at 13049705 (the whole rate is placed at the first POD)
-21-12914,13050525,use not accounted: POWER
-21-12915,13045960,use not accounted: POWER
-21-12916,13045960,use not accounted: POWER
-21-12917,13045960,use not accounted: POWER
+21-12914,13050525,no accounted use (POWER)
+21-12915,13045960,no accounted use (POWER)
+21-12916,13045960,no accounted use (POWER)
+21-12917,13045960,no accounted use (POWER)
 21-12919,14359,also authorized at 13049705 (the whole rate is placed at the first POD)
 21-12920,14359,also authorized at 13049705 (the whole rate is placed at the first POD)
 21-12921,13050530,also authorized at 13049725;14359 (the whole rate is placed at the first POD)
@@ -466,6 +472,7 @@ WaterRight,Station,Note
 23-11489,13033010,"trimmed 1.38 -> 0 cfs by the combined limit of 1.48 cfs (23-11488, 23-11489)"
 23-11499,13033010,zero rate
 23-11501,13033010,"trimmed 0.02 -> 0 cfs by the combined limit of 0.02 cfs (23-11500, 23-11501)"
+23-11513,13038410,"trimmed 2.85 -> 2.1 cfs by the combined limit of 2.92 cfs (23-11494, 23-11513)"
 23-11539,13033010,"trimmed 0.01 -> 0 cfs by the combined limit of 0.08 cfs (23-11540, 23-11543, 23-11542, 23-11539, 23-11541)"
 23-11541,13033010,"trimmed 0.02 -> 0 cfs by the combined limit of 0.02 cfs (23-11540, 23-11541)"
 23-11552,13033010,"trimmed 0.01 -> 0 cfs by the combined limit of 0.08 cfs (23-11553, 23-11556, 23-11555, 23-11552, 23-11554)"
@@ -493,4 +500,6 @@ WaterRight,Station,Note
 25-61B,13058250,also authorized at 13058165 (the whole rate is placed at the first POD)
 25-7004,13057950,"at a reservoir: storage right, kept from the Fortran"
 25-73,13058290,also authorized at 13058310 (the whole rate is placed at the first POD)
-37-7891,14336,use not accounted: POWER
+25-7567,13058015,"trimmed 9.5 -> 0 cfs by the combined limit of 9.78 cfs (25-57A, 25-57B, 25-59, 25-136B, 25-137B, 25-7592, 25-7567)"
+25-7592,13058015,"trimmed 7.9 -> 4.26 cfs by the combined limit of 9.78 cfs (25-57A, 25-57B, 25-59, 25-136B, 25-137B, 25-7592, 25-7567)"
+37-7891,14336,no accounted use (POWER)
