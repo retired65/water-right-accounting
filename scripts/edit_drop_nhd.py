@@ -1,5 +1,5 @@
 """UpperSnake.gdb (user, 2026-12-18): at the Drop, the Reservation Canal main and the Sand Creek main follow NHD; the two exchanges are short
-stubs between them (the long upper canal WRA_E_537 is left for later). Shapes only (connections unchanged; nodes not moved: each edge runs from its node onto the NHD line and back off).
+stubs between them (name edge ids on the command line to redo only those, e.g. WRA_E_537 for the upper canal). Shapes only (connections unchanged; nodes not moved: each edge runs from its node onto the NHD line and back off).
   Reservation Canal (NHD 'Reservation Canal'): WRA_E_538 DIV_15221 -> WRA_14904, WRA_E_539 WRA_14904 -> GAGE_13065500
   Sand Creek (NHD 'Sand Creek'): WRA_E_551 DIV_14903 -> WRA_15222, WRA_E_552 WRA_15222 -> WRA_14625
   Stubs (straight): WRA_E_541 DIV_15221 -> WRA_15222 (canal into Sand Creek), WRA_E_561 DIV_14903 -> WRA_14904 (Sand Creek into the canal)
@@ -38,12 +38,15 @@ def trace(line, a, b):
     return arcpy.Polyline(arcpy.Array([P[a].firstPoint] + [v for part in s for v in part] + [P[b].firstPoint]), sr), da, db
 straight = lambda a, b: arcpy.Polyline(arcpy.Array([P[a].firstPoint, P[b].firstPoint]), sr)
 NEW = {}
-for e, (ln, a, b) in {"WRA_E_538": (canal, "DIV_15221", "WRA_14904"), "WRA_E_539": (canal, "WRA_14904", "GAGE_13065500"),
+only = [a for a in sys.argv[1:] if a.startswith("WRA_E_")]
+for e, (ln, a, b) in {"WRA_E_537": (canal, "DIV_13060500", "DIV_15221"), "WRA_E_538": (canal, "DIV_15221", "WRA_14904"), "WRA_E_539": (canal, "WRA_14904", "GAGE_13065500"),
                       "WRA_E_551": (sand, "DIV_14903", "WRA_15222"), "WRA_E_552": (sand, "WRA_15222", "WRA_14625")}.items():
+    if only and e not in only: continue
     g, da, db = trace(ln, a, b); NEW[e] = g
     print(f"  {e}: {a} -> {b} on NHD, {g.length:,.0f} m (nodes {da:.0f} / {db:.0f} m off the line)")
-NEW["WRA_E_541"] = straight("DIV_15221", "WRA_15222"); NEW["WRA_E_561"] = straight("DIV_14903", "WRA_14904")
-for e in ("WRA_E_541", "WRA_E_561"): print(f"  {e}: stub {NEW[e].length:.0f} m")
+if not only:
+    NEW["WRA_E_541"] = straight("DIV_15221", "WRA_15222"); NEW["WRA_E_561"] = straight("DIV_14903", "WRA_14904")
+    for e in ("WRA_E_541", "WRA_E_561"): print(f"  {e}: stub {NEW[e].length:.0f} m")
 print(f"  (NHD Reservation Canal lines {cchain}; Sand Creek {len(schain)} lines)")
 if "--write" not in sys.argv: sys.exit(0)
 with arcpy.da.Editor(GDB):
