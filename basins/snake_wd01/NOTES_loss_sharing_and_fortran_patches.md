@@ -162,3 +162,56 @@ Both rules are kept; they cover different water.
 - **B, branch water no user diverted.** Examples: the Dry Bed tail (gage 13038000 minus its measured users), the Eagle Rock spill 13037977 beyond Progressive's use, and the Great Western spillback 13057132. Nobody is charged for this water. It is netted out of the reach gain where it rejoins, so uncharged storage never becomes natural flow. The Eagle Rock spill keeps its natural share.
 - **Exchange wells** (node subtype 4, now labelled ExchangeWell). Their pumping is netted out of the gain, as in SNKWRAPC 18-1. The Minidoka drain credit (25% of measured returns, 2003–2007) is gone.
 - **Sinks** are appropriate only where the water is really used or lost. A canal end whose water returns above a gage should discharge to the river: as B if nobody was charged for it, or as A (reach gain) if it is a user's unused diversion.
+
+## 9. Reservation Canal, Sand Creek and the Drop: Fort Hall rights (decided 2026-12-18)
+
+**Stations.** 13060500 is the Reservation Canal head, its diversion from the Snake. 13064500 measures Sand Creek's inflow into the canal (the Fortran prints it as "SAND CREEK TO RESERVATION" but does nothing else with it). 13065500 is the Drop, the canal below the Sand Creek inflow, carrying Snake plus Sand Creek water on toward the Blackfoot River.
+
+**Map (UpperSnake.gdb).** The canal and Sand Creek each run straight through the crossing along NHD. Each has an unmeasured branch diversion to the other:
+- DIV_15221 → WRA_15222 (canal into Sand Creek);
+- DIV_14903 → GAGE_13064500 → WRA_14904 (Sand Creek into the canal).
+
+**Rights (IDWR reports).**
+
+| Right | Owner | Priority | Limits | Points of diversion and conditions |
+|---|---|---|---|---|
+| 1-10223 (Tribal) | Shoshone-Bannock Tribes | 1867-06-14 | 390 cfs, 100,000 AFA (may rise to 115,000) | Snake River at the head and Sand Creek. Volume measured at the Drop. "The available inflow to the Reservation Canal upstream from the Drop, including Sand Creek, shall be counted as part of this water right up to the demand of the North and Main Canals." |
+| 1-10248 (non-Tribal) | USA, trustee | 1891-12-14 | 260 cfs | Snake River. Combined with 27-11560 at most 260 cfs and 60,000 AFY. |
+| 27-11560 | USA | 1914-04-04 | 260 cfs | POD Sand Creek into the Reservation Canal. Combined with 1-10248 as above. |
+
+- None of the three decrees has a subordination condition; all conditions were searched.
+- The rights numbered "1-20065" and "1-2065" in some secondary descriptions do not exist in IDWR's records.
+
+**Decision: the decreed dates are used.**
+- The Fortran rights file carries the Tribal 390 cfs at 1891-12-14. The model moves it to 1867-06-14 with a documented `priority` event in `rights_ledger/documented_events.csv`.
+- The agreement's intent is met by the decrees themselves:
+  - the non-Tribal 260 cfs is decreed at 1891, so it is junior to the Snake rights of 1868–1890;
+  - the Tribal right is held to 390 cfs (`DiversionSplits` cap) and 100,000 AF counted at the Drop.
+- So the canal can never take more than 390 cfs at 1867.
+
+**How it is modelled (network mode).**
+- **Sand Creek inflow.** The inflow is a diversion at DIV_14903, set from the measured 13064500. On days without a record it falls back to Drop − head, a minimum, since non-Tribal deliveries and losses on the upper canal come out of the same difference. See `CanalStreamExchanges` in basin.json.
+- **Tribal right.** DIV_14903 is in combined group 34 with the head (13060500), so the Tribal right serves both; its storage shortfall rolls up to 13060500.
+- **Non-Tribal rights.**
+  - The non-Tribal Snake rights (1891-12-14 260 cfs, 1890-02-21 lines) are not shared with DIV_14903 (`CombinedRightsNotShared`).
+  - 27-11560 is added at DIV_14903 (documented `add` event).
+  - 1-10248 and 27-11560 share 260 cfs and 60,000 AF (`CombinedRateRights`).
+- **Fill order.** The head split fills the Tribal right first, since it is senior.
+
+**Physical estimate.**
+- The exchange is taken from the records: Sand Creek → canal = 13064500. Canal → Sand Creek = head + Sand Creek inflow − Drop, when positive.
+- WD1's manual instead treats head − (Drop − 13064500) as non-Tribal delivery and loss on the upper canal. That alternative is still open; it is small (about 4 kAF in WY2010).
+
+**Not modelled.**
+- The 1-10223 limit "up to the demand of the North and Main Canals". The model has no separate figure for that demand.
+- The WD1 "Sand Creek Exchange" credit to the North Side Canal Company. The SNKWRAPC Fortran has no calculation for it, so it was presumably done outside the program.
+
+**Effect (WY2010, AF).**
+
+| | Natural | Storage | Fortran storage |
+|---|---|---|---|
+| Tribal at the head | 79,741 | 1,423 | 37,618 |
+| Non-Tribal at the head | 24,912 | 22,004 | 731 |
+| Sand Creek inflow | 22,293 | 24,878 | — |
+
+Total storage use against the Fortran: WY2010 −96,492 AF, WY2011 −23,504 AF.

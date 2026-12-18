@@ -5,7 +5,7 @@ namespace Idwr.WaterAccounting.Core;
 /// <summary>Dated, documented right changes (rights ledger) applied to the legacy rights of a year in network mode.</summary>
 public static class RightsLedger
 {
-    public sealed record Event(DateOnly EffectiveDate, int Station, DateOnly Priority, double RateAfter, int ToStation, string Rights, string Change = "");
+    public sealed record Event(DateOnly EffectiveDate, int Station, DateOnly Priority, double RateAfter, int ToStation, string Rights, string Change = "", double RateBefore = 0.0, DateOnly? PriorityAfter = null);
 
     public static List<Event> Load(string path)
     {
@@ -15,14 +15,16 @@ public static class RightsLedger
         p.SetDelimiters(",");
         var head = p.ReadFields() ?? Array.Empty<string>();
         int Col(string n) => Array.FindIndex(head, h => h.Equals(n, StringComparison.OrdinalIgnoreCase));
-        int cD = Col("EffectiveDate"), cS = Col("Station"), cP = Col("Priority"), cR = Col("RateAfter"), cT = Col("ToStation"), cW = Col("WaterRights"), cC = Col("Change");
+        int cD = Col("EffectiveDate"), cS = Col("Station"), cP = Col("Priority"), cR = Col("RateAfter"), cT = Col("ToStation"), cW = Col("WaterRights"), cC = Col("Change"), cRB = Col("RateBefore"), cPA = Col("PriorityAfter");
         while (!p.EndOfData)
         {
             var f = p.ReadFields();
             if (f is null || cD < 0 || cS < 0 || cP < 0 || cR < 0) continue;
             if (!DateOnly.TryParse(f[cD], out var d) || !int.TryParse(f[cS], out int st) || !DateOnly.TryParse(f[cP], out var pr) || !double.TryParse(f[cR], out double rate)) continue;
             int to = cT >= 0 && cT < f.Length && int.TryParse(f[cT], out int t) ? t : st;
-            list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : "", cC >= 0 && cC < f.Length ? f[cC].Trim() : ""));
+            double rb = cRB >= 0 && cRB < f.Length && double.TryParse(f[cRB], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double rbv) ? rbv : 0.0;
+            DateOnly? pa = cPA >= 0 && cPA < f.Length && DateOnly.TryParse(f[cPA], out var pav) ? pav : null;
+            list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : "", cC >= 0 && cC < f.Length ? f[cC].Trim() : "", rb, pa));
         }
         return list;
     }
@@ -60,6 +62,15 @@ public static class RightsLedger
             }
             Console.WriteLine($"  rights ledger: {ev.Station} {ev.Priority:yyyy-MM-dd} {sum:0.###} cfs: {ev.RateAfter:0.###} cfs to {ev.ToStation} ({ev.Rights}), {sum - ev.RateAfter:0.###} stays");
         }
+        // priority events: the line(s) at Station/Priority with rate RateBefore take PriorityAfter (e.g. the Fort Hall Tribal 390 cfs at 13060500,
+        // 1891-12-14 in the legacy file, decreed 1867-06-14 as 1-10223)
+        foreach (var ev in all.Where(e => e.Change.Equals("priority", StringComparison.OrdinalIgnoreCase) && e.PriorityAfter is not null))
+        {
+            var grp = outList.Where(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.Station}" && w.PriorityDate == ev.Priority && (ev.RateBefore <= 0.0 || Math.Abs(w.MaxRateCfs - ev.RateBefore) < 0.01)).ToList();
+            foreach (var w in grp) outList[outList.IndexOf(w)] = w with { PriorityDate = ev.PriorityAfter!.Value, OfficialWaterRightNumbers = string.IsNullOrWhiteSpace(ev.Rights) ? w.OfficialWaterRightNumbers : ev.Rights };
+            Console.WriteLine($"  rights ledger: {ev.Station} {ev.Priority:yyyy-MM-dd} {ev.RateBefore:0.###} cfs ({grp.Count} line(s)) -> priority {ev.PriorityAfter:yyyy-MM-dd}, {ev.Rights}");
+        }
+        all = all.Where(e => !e.Change.Equals("priority", StringComparison.OrdinalIgnoreCase)).ToList();
         var events = all.Where(e => !e.Change.Equals("split", StringComparison.OrdinalIgnoreCase)).GroupBy(e => (e.Station, e.Priority)).Select(g => g.OrderBy(e => e.EffectiveDate).Last()).ToList();
         foreach (var ev in events)
         {
@@ -69,7 +80,9 @@ public static class RightsLedger
             {
                 // the right exists but this year's legacy file does not carry it: add it, taking the season and type from another
                 // natural-flow line at the diversion (or at any diversion if this one has none in this year's file)
+                int? lead = basin.CombinedGroups.FirstOrDefault(m => m.StationId == ev.ToStation) is { } gm ? basin.CombinedGroups.FirstOrDefault(m => m.GroupNum == gm.GroupNum && m.Member == "A")?.StationId : null;
                 var tpl = outList.FirstOrDefault(w => !w.IsStorageRight && w.OwnerName == $"STN_{ev.ToStation}")
+                          ?? (lead is int ld ? outList.FirstOrDefault(w => !w.IsStorageRight && !w.IsInstreamFlowRight && w.OwnerName == $"STN_{ld}") : null)
                           ?? outList.FirstOrDefault(w => !w.IsStorageRight && w.OwnerName.StartsWith("STN_") && w.RightTypeCode >= 0);
                 if (tpl is null || ev.RateAfter <= 0.0) { Console.WriteLine($"  rights ledger: no legacy right at {ev.Station} {ev.Priority:yyyy-MM-dd} for the {ev.EffectiveDate:yyyy-MM-dd} event"); continue; }
                 outList.Add(tpl with { RightId = $"LEDGER_{ev.ToStation}_{ev.Priority:yyyyMMdd}", OwnerName = $"STN_{ev.ToStation}", PriorityDate = ev.Priority,

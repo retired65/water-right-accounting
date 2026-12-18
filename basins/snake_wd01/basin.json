@@ -4606,6 +4606,8 @@
     "StorageRightFillResetMonth":  9,
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13057026": 13057000, "11669": 13057950 },
+    "CombinedRateRights":  [ { "Members": [ "13060500:1891-12-14:260", "14903:1914-04-04:260" ], "RateCfs": 260, "VolumeAf": 60000, "Note": "Fort Hall non-Tribal: 1-10248 (Snake, 1891) and 27-11560 (Sand Creek, 1914) combined at most 260 cfs and 60,000 AFY (IDWR reports; user 2026-12-18)" } ],
+    "CombinedRightsNotShared":  [ "13060500:1891-12-14:260", "13060500:1890-02-21" ],
     "CanalStreamExchanges":  [ { "CanalHeadStations": [ 13060500, 13060501 ], "CanalGageStation": 13065500, "CanalToStreamEdge": "WRA_E_541", "StreamToCanalEdge": "WRA_E_561", "StreamToCanalStation": 14903, "StreamToCanalGageStation": 13064500, "Note": "Reservation Canal and Sand Creek at the Drop (the canal past the Drop goes to the Blackfoot River system; the Sand Creek spill into it as a calculated diversion at DIV_14903 and counts against the Tribal right shared with the head (combined group 34; 1990 Fort Hall agreement: Sand Creek inflow is Tribal 1867 water, counted at the Drop); measured as 13064500 Sand Creek to Reservation, calculated Drop - head only without a record; user, 2026-12-18): unmeasured branch diversions both ways; Drop > head = Sand Creek spill into the canal, Drop < head = canal spill into Sand Creek (user, 2026-12-18)" } ],
     "SupplementalStationRecords":  [ { "File": "usgs/milner_daily_cfs.csv", "Column": "PowerPlant_13087505", "Station": 13087505, "RecordType": "D", "_note": "USGS Lower Milner Power Plant: measured power diversion (1-7011) from the Twin Falls canal, returns to GAGE_13088000 (user, 2026-12-17)" } ],
     "RightStationOverrides":  [ ],
@@ -4621,7 +4623,7 @@
     "CanalDeliveries":  [
         { "Mode": "CreditHead", "HeadStation": 13049560, "DeliveredAt": [ ], "Note": "Crosscut: the head is credited with the water its canal delivers into the Teton (SNKWRAPC 38-1); the delivery gage comes from the graph" }],
     "DiversionSplits":  [
-        { "HeadStation": 13060500, "SplitStation": 13060501, "CappedRights": [ "1891-12-14:390" ], "CapCfs": 390, "CappedVolumeGage": 13065500, "Note": "Reservation Canal: RESERV MITIG (Tribal 1-10223, 390 cfs, 100,000 AF counted at the Drop 13065500 less RESERVATION) and RESERVATION (1890 rights, non-Tribal 1-10248 260 cfs / 60,000 AF, and storage beyond the cap); WD01 manual 10.8, SNKWRAPC 36-1 part 4" }
+        { "HeadStation": 13060500, "SplitStation": 13060501, "CappedRights": [ "1867-06-14:390" ], "CapCfs": 390, "CappedVolumeGage": 13065500, "Note": "Reservation Canal: RESERV MITIG (Tribal 1-10223, 390 cfs, 100,000 AF counted at the Drop 13065500 less RESERVATION) and RESERVATION (1890 rights, non-Tribal 1-10248 260 cfs / 60,000 AF, and storage beyond the cap); WD01 manual 10.8, SNKWRAPC 36-1 part 4" }
     ],
     "ReachGainModels":  [
         { "Enabled": true, "DownstreamGage": 13077000, "IndexStation": 13075983, "Slope": 5.2, "InterceptCfs": 970, "DriftRate": 0.0001, "Note": "American Falls reach (Blackfoot to Neeley): modified Kjelstrom gain from Spring Creek at Sheepskin Rd (SNKWRAPC 25-2)" }

@@ -377,11 +377,14 @@ public static class WaterRightAllocator
             int r = s > 0 && stnToReach.TryGetValue(s, out int rr) ? rr : w.ReachIndex;
             return w.IsActiveOnDate(cd.AddDays(-lagByReach.GetValueOrDefault(r)));
         }
+        var rightsList = rights as IList<WaterRight> ?? rights.ToList();
+        var combinedTakenToday = new Dictionary<WaterRight, double>(ReferenceEqualityComparer.Instance);   // today's take per right, across priorities
         foreach (var grp in rights.GroupBy(r => r.PriorityDate).OrderBy(g => g.Key))
         {
             var grpList = grp.ToList();
             int rounds = grpList.Count(Active) > 1 ? 8 : 1;
             var takenToday = new Dictionary<WaterRight, double>(ReferenceEqualityComparer.Instance);
+            CombinedRateRight? CombinedOf(WaterRight w) => basin?.CombinedRateRights.FirstOrDefault(c => c.Members.Any(m => BasinConfiguration.MatchesRightSpec(w, m)));
             for (int round = 1; round <= rounds; round++)
             foreach (var wr in grpList)
             {
@@ -400,6 +403,14 @@ public static class WaterRightAllocator
                     if (sch.Steps.Where(st => st.FromDoy <= ld).OrderBy(st => st.FromDoy).LastOrDefault() is { } step) rateCfs = step.Cfs;
                 }
                 double remRightAf = Math.Min(rateCfs * LegacyFortranParser.CfsToAf * round / rounds - takenToday.GetValueOrDefault(wr), remCap);
+                if (CombinedOf(wr) is { } crr)
+                {
+                    // rights sharing one rate / volume: what the others took today and this season counts against this one
+                    var others = rightsList.Where(o => !ReferenceEquals(o, wr) && crr.Members.Any(m => BasinConfiguration.MatchesRightSpec(o, m))).ToList();
+                    if (crr.RateCfs is double cr) remRightAf = Math.Min(remRightAf, cr * LegacyFortranParser.CfsToAf - takenToday.GetValueOrDefault(wr) - others.Sum(o => combinedTakenToday.GetValueOrDefault(o)));
+                    if (crr.VolumeAf is double cv) remRightAf = Math.Min(remRightAf, cv - (cumulativeRightVolumeAf?.GetValueOrDefault(wr.RightId) ?? 0.0) - others.Sum(o => cumulativeRightVolumeAf?.GetValueOrDefault(o.RightId) ?? 0.0));
+                    if (remRightAf <= 0.0) continue;
+                }
                 if (remRightAf <= 0.0) continue;
                 // a transferred right: checked at its original point of diversion and carried down the river to the receiving canal
                 string? originId = null;
@@ -542,7 +553,8 @@ public static class WaterRightAllocator
                                 if (!IsCanalNode(n) && !below.Contains(n.NodeId)) remNat[n.NodeId] = Math.Max(0.0, remNat.GetValueOrDefault(n.NodeId) - take);
                         }
                     }
-                    var stations = CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, (IReadOnlyList<CombinedGroupMember>?)basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>());
+                    var stations = basin is not null && basin.CombinedRightsNotShared.Any(sp => BasinConfiguration.MatchesRightSpec(wr, sp)) ? new List<int> { primaryStn }
+                        : CombinedWaterRightResolver.ResolveAuthorizedStations(primaryStn, (IReadOnlyList<CombinedGroupMember>?)basin?.CombinedGroups ?? Array.Empty<CombinedGroupMember>()).ToList();
                     if (stations.Count > 1 && basin?.CombinedRightsSplit == "Proportional")
                     {
                         // one owner's right at several measured headgates (water users): offered to them in proportion to their unmet demand, each
@@ -573,7 +585,7 @@ public static class WaterRightAllocator
                     }
                 }
               }
-              finally { takenToday[wr] = takenToday.GetValueOrDefault(wr) + (TotalTaken() - takenBefore); }
+              finally { double tk = TotalTaken() - takenBefore; takenToday[wr] = takenToday.GetValueOrDefault(wr) + tk; combinedTakenToday[wr] = combinedTakenToday.GetValueOrDefault(wr) + tk; }
             }
         }
         foreach (var (nodeId, pe) in primaryOutEdge)

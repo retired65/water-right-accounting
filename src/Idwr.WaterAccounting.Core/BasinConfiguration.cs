@@ -250,6 +250,18 @@ public class BasinConfiguration
     /// Reservation Canal and Sand Creek at the Drop). From the canal's measured flow at its head (H) and at its gage below the crossing (D):
     /// D > H means the stream spilled D - H into the canal; D &lt; H means the canal spilled H - D into the stream (user, 2026-12-18).</summary>
     public List<CanalStreamExchange> CanalStreamExchanges { get; set; } = new();
+    /// <summary>Rights that share one diversion rate and/or volume limit ("station:yyyy-MM-dd[:cfs]"), e.g. 1-10248 (Snake, 1891) and 27-11560 (Sand
+    /// Creek, 1914): together at most 260 cfs and 60,000 AF a year.</summary>
+    public List<CombinedRateRight> CombinedRateRights { get; set; } = new();
+    /// <summary>Rights at a combined-group lead that are NOT shared with the group's members ("station:yyyy-MM-dd[:cfs]"), e.g. the Fort Hall
+    /// non-Tribal Snake rights, which do not cover Sand Creek water at DIV_14903 (27-11560 does).</summary>
+    public List<string> CombinedRightsNotShared { get; set; } = new();
+    public static bool MatchesRightSpec(WaterRight w, string spec)
+    {
+        var p = spec.Split(':');
+        if (p.Length < 2 || w.OwnerName != $"STN_{p[0]}" || w.PriorityDate.ToString("yyyy-MM-dd") != p[1]) return false;
+        return p.Length < 3 || (double.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double c) && Math.Abs(w.MaxRateCfs - c) < 0.01);
+    }
     /// <summary>Network-mode charging of water canals deliver into other rivers (see <see cref="CanalDeliveryRule"/>).</summary>
     public List<CanalDeliveryRule> CanalDeliveries { get; set; } = new();
     /// <summary>Network mode: canal ends whose natural water rejoins the stream as ordinary flow (see <see cref="CanalStreamReturn"/>).</summary>
@@ -458,5 +470,13 @@ public sealed class CanalStreamExchange
     /// <summary>A gage measuring the stream's spill into the canal (e.g. 13064500 "Sand Creek to Reservation"): when it has a record that day
     /// it is used instead of the calculation.</summary>
     public int? StreamToCanalGageStation { get; set; }
+    public string? Note { get; set; }
+}
+
+public sealed class CombinedRateRight
+{
+    public List<string> Members { get; set; } = new();
+    public double? RateCfs { get; set; }
+    public double? VolumeAf { get; set; }
     public string? Note { get; set; }
 }
