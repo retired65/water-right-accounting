@@ -106,9 +106,11 @@ POWER_PLANTS = {
     **{w: ("13042600", "Ashton Dam Hydropower") for w in ("21-12917", "21-12916", "21-12915")},
     **{w: ("13059050", "Idaho Falls power plants (city plants above the gage)") for w in
        ("1-40", "1-41", "1-281", "1-2014", "1-4002", "1-360", "1-361", "1-2047", "1-4003", "1-2049", "1-4001", "1-7013", "1-7014", "1-7015", "1-7023", "1-7024")},
-    "1-7018": ("", "Gem State Dam (no node)"), "1-4054": ("", "Palisades Dam powerplant (no node)"), "21-12914": ("", "St. Anthony Hydro (no node)"),
+    # plants without their own node sit at the gage just below them
+    "1-7018": ("13060000", "Gem State Dam (at the Snake near Shelley gage below it)"), "1-4054": ("13032500", "Palisades Dam powerplant (at the Snake near Irwin gage below the dam)"),
+    "21-12914": ("13050500", "St. Anthony Hydro (at the Henrys Fork at St. Anthony gage)"),
     "1-7011": ("13087995", "Milner hydro: diverted at Milner Dam into the power canal, returns about a mile below; inside the Milner total-flow gage 13088000 (subordinated)"),
-    **{w: ("", "canal hydro (subordinated; water is in the canal's measured diversion)") for w in ("1-7086", "37-7891", "1-10576", "1-7124", "1-10638", "1-7022")},
+    **{w: ("13086530", "canal hydro on the Milner-Gooding Canal (at the canal node; its water is in the canal's measured diversion)") for w in ("1-7086", "37-7891", "1-10576", "1-7124", "1-10638", "1-7022")},
 }
 
 EXCLUDE_USES = ("POWER", "STORAGE", "MINIMUM STREAM", "RECHARGE", "AESTHETIC", "WILDLIFE", "RECREATION", "FISH PROPAGATION")
