@@ -450,6 +450,9 @@ public static partial class LegacyFortranParser
             if (hasBasin && (basin!.CanalDeliveries.Count > 0 || basin.ReachGainModels.Count > 0 || basin.DiversionSplits.Count > 0 || basin.CanalStreamReturns.Count > 0) && list.Count > 0)
                 foreach (int fs in basin.CanalDeliveries.SelectMany(cr => cr.DeliveredAt.Concat(cr.BranchedAboveGage is int bg ? new[] { bg } : Array.Empty<int>())).Concat(basin.ReachGainModels.Select(gm => gm.IndexStation)).Concat(basin.DiversionSplits.Where(sp => sp.CappedVolumeGage is int).Select(sp => sp.CappedVolumeGage!.Value)).Concat(basin.CanalStreamReturns.Select(c => c.CanalEnd)).Distinct())
                     list[0].MeasuredDiversionsAf[$"FLOW_{fs}"] = df.GetValueOrDefault(fs) * CfsToAf;
+            // network mode: every flow record is carried, so the physical flow estimate can anchor branch gages (e.g. Dry Bed 13038000)
+            if (hasBasin && basin!.ReachTopology == "graph" && list.Count > 0)
+                foreach (var (fs, q) in df) list[0].MeasuredDiversionsAf.TryAdd($"FLOW_{fs}", q * CfsToAf);
             obsByDate.Add(d, list);
         }
         LastReservoirContents = res.ToDictionary(kv => kv.Key, kv => kv.Value.Where(x => x.Value > 0.0).ToDictionary(x => x.Key, x => x.Value));

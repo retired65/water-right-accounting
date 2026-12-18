@@ -11,6 +11,9 @@ namespace Idwr.WaterAccounting.Core;
 /// <item>a headgate stub or canal carries the diversions below it, and so does a branch that never reaches a reach outlet (e.g. Sand
 /// Creek, which ends in sinks: GAGE_13053510 = DIV_13058510 + DIV_13058515); true river forks split the rest evenly;</item>
 /// <item>a reservoir node passes its inflow less the reach's storage change.</item>
+/// <item>a branch (canal edges) draws its measured flow where it has a gage (e.g. Dry Bed 13038000), else the diversions on the branch
+/// itself, stopping where it rejoins a stream; the gain along a branch is zero between measured points and closes at each gage
+/// (user, 2026-12-17). Physical flows add up at every split; the allocation never changes them.</item>
 /// </list>
 /// The value reported for a node is the flow arriving at it (before its own diversion), or the measurement at an anchored gage.
 /// </summary>
@@ -31,6 +34,11 @@ public static class NodeFlowRouter
         foreach (var (k, v) in obs.SelectMany(o => o.MeasuredDiversionsAf))
             if (k.StartsWith("STN_") && int.TryParse(k.AsSpan(4), out int s)) div[s] = div.GetValueOrDefault(s) + v;
         double D(RiverNode n) => n is DiversionNode d && d.StationId > 0 ? Math.Max(0.0, div.GetValueOrDefault(d.StationId)) : 0.0;
+        var flowRec = new Dictionary<int, double>();
+        foreach (var (k, v) in obs.SelectMany(o => o.MeasuredDiversionsAf))
+            if (k.StartsWith("FLOW_") && int.TryParse(k.AsSpan(5), out int fs) && v > 0) flowRec[fs] = v;
+        // a node on a branch: every edge into it is a canal edge
+        bool OnBranch(RiverNode n) => n.IncomingEdges.Count > 0 && n.IncomingEdges.All(IsCanal);
 
         // topological order
         var nodes = net.Nodes.ToList();
@@ -87,12 +95,25 @@ public static class NodeFlowRouter
         {
             var n = order[i];
             if (endIds.Contains(n.NodeId)) { demand[n.NodeId] = 0.0; reachesOutlet[n.NodeId] = true; continue; }
-            demand[n.NodeId] = D(n) + n.OutgoingEdges.Sum(e => demand.GetValueOrDefault(e.ToNode.NodeId));
+            bool onBranch = OnBranch(n);
+            // a measured gage on a branch: the branch carries what it measures to here
+            if (onBranch && Stn(n) is int gs && n is StreamGageNode or ConfluenceNode && flowRec.TryGetValue(gs, out double gq))
+            {
+                demand[n.NodeId] = gq; reachesOutlet[n.NodeId] = n.OutgoingEdges.Any(e => reachesOutlet.GetValueOrDefault(e.ToNode.NodeId)); continue;
+            }
+            // on a branch, what it draws stops where it rejoins a stream (a non-canal edge out of a branch node)
+            // a canal edge into a river node (a branch rejoining a stream, e.g. the Dry Bed at WRA_14323) is branch outflow, not demand
+            demand[n.NodeId] = D(n) + n.OutgoingEdges.Where(e => (!onBranch || IsCanal(e)) && !(IsCanal(e) && !OnBranch(e.ToNode)))
+                                                    .Sum(e => demand.GetValueOrDefault(e.ToNode.NodeId));
             reachesOutlet[n.NodeId] = n.OutgoingEdges.Any(e => reachesOutlet.GetValueOrDefault(e.ToNode.NodeId));
         }
 
         var edgeFlow = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        // branch gages anchor the flow at their node (the branch's gain or loss since the last measured point closes there)
+        foreach (var n in nodes)
+            if (!anchor.ContainsKey(n.NodeId) && OnBranch(n) && n is StreamGageNode or ConfluenceNode && Stn(n) is int bs && flowRec.TryGetValue(bs, out double bq))
+                anchor[n.NodeId] = bq;
         foreach (var n in order)
         {
             double inflow = n.IncomingEdges.Sum(e => edgeFlow.GetValueOrDefault(e.EdgeId));
@@ -105,7 +126,8 @@ public static class NodeFlowRouter
             var canal = outs.Where(IsCanal).ToList();
             // the node's own diversion: down its canal if it has one, else it leaves the network here
             var take = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
-            if (own > 0.0 && canal.Count > 0) foreach (var e in canal) take[e.EdgeId] = own / canal.Count;
+            // a headgate on the river sends its diversion down its canal; a diversion on a branch takes it out of the branch
+            if (own > 0.0 && canal.Count > 0 && !OnBranch(n)) foreach (var e in canal) take[e.EdgeId] = own / canal.Count;
             pool -= own;
             // headgate stubs / canals not already fed, and branches that never reach an outlet: the diversions below them
             var drawEdges = outs.Where(e => !take.ContainsKey(e.EdgeId) && (IsCanal(e) || !reachesOutlet.GetValueOrDefault(e.ToNode.NodeId))).ToList();
