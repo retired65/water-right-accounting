@@ -182,12 +182,25 @@ Both rules are kept; they cover different water.
 - None of the three decrees has a subordination condition; all conditions were searched.
 - The rights numbered "1-20065" and "1-2065" in some secondary descriptions do not exist in IDWR's records.
 
-**Decision: the decreed dates are used.**
-- The Fortran rights file carries the Tribal 390 cfs at 1891-12-14. The model moves it to 1867-06-14 with a documented `priority` event in `rights_ledger/documented_events.csv`.
-- The agreement's intent is met by the decrees themselves:
-  - the non-Tribal 260 cfs is decreed at 1891, so it is junior to the Snake rights of 1868–1890;
-  - the Tribal right is held to 390 cfs (`DiversionSplits` cap) and 100,000 AF counted at the Drop.
-- So the canal can never take more than 390 cfs at 1867.
+**Decision: the Tribal right is administered at 1891-12-14, as WD1 does (user, 2026-12-18).**
+- The decree date of 1-10223 is 1867-06-14, and none of the decrees has a subordination condition.
+- WD1 runs the Tribal 390 cfs at 1891-12-14 anyway. The SNKWRAPC comment (36-1, part 4) calls it "THE TRIBAL 1867 RIGHT (390 CFS)", yet the WD1 rights file loads it at 1891-12-14. This is the working arrangement among the users under the 1990 agreement (the "handshake").
+- The 1867 decree date remains the legal fallback in a dispute (the "threat").
+- The model follows the administered priority, because its job is to reproduce how water is distributed.
+- The 1867 event is kept in `rights_ledger/documented_events.csv` as `priority-off`, not applied. Change it to `priority`, and the `DiversionSplits` capped right to `1867-06-14:390`, for an 1867 run.
+
+Effect, WY2010 (AF):
+
+| | Fortran | 1891 (administered) | 1867 (decree) |
+|---|---|---|---|
+| Tribal at the head, storage | 37,618 | 29,917 | 1,423 |
+| Non-Tribal at the head, storage | 731 | 2,969 | 22,004 |
+| Basin storage use vs Fortran | — | −99,507 | −96,492 |
+
+WY2011 basin storage use vs Fortran: −24,420 AF (1891) against −23,504 AF (1867).
+
+- The non-Tribal 260 cfs is decreed at 1891, so it is junior to the Snake rights of 1868–1890.
+- The Tribal right is held to 390 cfs (`DiversionSplits` cap) and 100,000 AF counted at the Drop.
 
 **How it is modelled (network mode).**
 - **Sand Creek inflow.** The inflow is a diversion at DIV_14903, set from the measured 13064500. On days without a record it falls back to Drop − head, a minimum, since non-Tribal deliveries and losses on the upper canal come out of the same difference. See `CanalStreamExchanges` in basin.json.
@@ -196,7 +209,7 @@ Both rules are kept; they cover different water.
   - The non-Tribal Snake rights (1891-12-14 260 cfs, 1890-02-21 lines) are not shared with DIV_14903 (`CombinedRightsNotShared`).
   - 27-11560 is added at DIV_14903 (documented `add` event).
   - 1-10248 and 27-11560 share 260 cfs and 60,000 AF (`CombinedRateRights`).
-- **Fill order.** The head split fills the Tribal right first, since it is senior.
+- **Fill order.** The Tribal and non-Tribal 260 cfs share the 1891-12-14 date; the head split takes the non-Tribal first at equal priority (as the Fortran does).
 
 **Physical estimate.**
 - The exchange is taken from the records: Sand Creek → canal = 13064500. Canal → Sand Creek = head + Sand Creek inflow − Drop, when positive.
@@ -205,13 +218,3 @@ Both rules are kept; they cover different water.
 **Not modelled.**
 - The 1-10223 limit "up to the demand of the North and Main Canals". The model has no separate figure for that demand.
 - The WD1 "Sand Creek Exchange" credit to the North Side Canal Company. The SNKWRAPC Fortran has no calculation for it, so it was presumably done outside the program.
-
-**Effect (WY2010, AF).**
-
-| | Natural | Storage | Fortran storage |
-|---|---|---|---|
-| Tribal at the head | 79,741 | 1,423 | 37,618 |
-| Non-Tribal at the head | 24,912 | 22,004 | 731 |
-| Sand Creek inflow | 22,293 | 24,878 | — |
-
-Total storage use against the Fortran: WY2010 −96,492 AF, WY2011 −23,504 AF.

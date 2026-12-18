@@ -24,6 +24,7 @@ public static class RightsLedger
             int to = cT >= 0 && cT < f.Length && int.TryParse(f[cT], out int t) ? t : st;
             double rb = cRB >= 0 && cRB < f.Length && double.TryParse(f[cRB], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double rbv) ? rbv : 0.0;
             DateOnly? pa = cPA >= 0 && cPA < f.Length && DateOnly.TryParse(f[cPA], out var pav) ? pav : null;
+            if (cC >= 0 && cC < f.Length && f[cC].Trim().EndsWith("-off", StringComparison.OrdinalIgnoreCase)) continue;   // kept on file, not applied
             list.Add(new Event(d, st, pr, rate, to, cW >= 0 && cW < f.Length ? f[cW] : "", cC >= 0 && cC < f.Length ? f[cC].Trim() : "", rb, pa));
         }
         return list;
