@@ -449,5 +449,8 @@ public sealed class CanalStreamExchange
     public string CanalToStreamEdge { get; set; } = "";
     /// <summary>The branch edge from the stream into the canal.</summary>
     public string StreamToCanalEdge { get; set; } = "";
+    /// <summary>When set: the stream's spill into the canal (gage - head, when positive) is a calculated diversion at this station (the
+    /// branch head on the stream, e.g. DIV_14903 Reservation From Sand Creek): it leaves the stream's reach and its rights are charged.</summary>
+    public int? StreamToCanalStation { get; set; }
     public string? Note { get; set; }
 }

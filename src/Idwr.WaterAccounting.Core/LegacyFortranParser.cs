@@ -376,6 +376,14 @@ public static partial class LegacyFortranParser
             fishByDate.Add(d, measuredInstream.Sum(m => dd.GetValueOrDefault(m)) * CfsToAf);
 
             var reachDivs = Enumerable.Range(1, maxReachNum).ToDictionary(r => r, _ => new Dictionary<string, double>());
+            // canal / stream exchanges: the stream's spill into the canal (canal gage below the crossing - canal head) as a calculated diversion
+            if (hasBasin)
+                foreach (var x in basin!.CanalStreamExchanges.Where(x => x.StreamToCanalStation is int))
+                {
+                    double head = x.CanalHeadStations.Sum(s => dd.GetValueOrDefault(s));
+                    double spill = Math.Max(0.0, df.GetValueOrDefault(x.CanalGageStation) - head);
+                    if (spill > 0.0) dd[x.StreamToCanalStation!.Value] = spill;
+                }
             foreach (var (stn, cfs) in dd)
             {
                 int r = stnReachMap.GetValueOrDefault(stn, hasBasin ? 1 : 8);
