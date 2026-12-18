@@ -557,3 +557,4 @@ JCT_DIV_13086000,Milner Low Lift Turnout (Milner Lake),snake_wd01,5,Confluence,1
 JCT_DIV_9717,Twin Falls Main Canal Head Turnout (Milner Lake),snake_wd01,5,Confluence,1,,0.0,0,2499209.08,1258391.53,Measured,,1.0000,,0.0000,0
 JCT_DIV_14336,North Side Main Canal Turnout (Milner Lake),snake_wd01,5,Confluence,1,,0.0,0,2499223.63,1258395.19,Measured,,1.0000,,0.0000,0
 DIV_SANDCR_UCON,Sand Creek branch to Ucon gage,snake_wd01,3,Diversion,1,,0.0,0,2670007.94,1376945.58,Measured,,1.0000,,0.0000,0
+GAGE_13064500,Sand Creek to Reservation,snake_wd01,6,StreamGage,1,13064500,0.0,0,2648091.36,1342245.33,Measured,,1.0000,0,0.0000,0

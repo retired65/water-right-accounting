@@ -113,9 +113,13 @@ public static class NodeFlowRouter
         foreach (var x in basin.CanalStreamExchanges)
         {
             double h = x.CanalHeadStations.Sum(s => div.GetValueOrDefault(s) + flowRec.GetValueOrDefault(s));
+            if (x.HeadCapacityCfs is double cap) h = Math.Min(h, cap * LegacyFortranParser.CfsToAf);
             double dg = flowRec.GetValueOrDefault(x.CanalGageStation);
-            forced[x.StreamToCanalEdge] = Math.Max(0.0, dg - h);
-            forced[x.CanalToStreamEdge] = Math.Max(0.0, h - dg);
+            bool meas = x.StreamToCanalGageStation is int sg && obs.SelectMany(o => o.MeasuredDiversionsAf).Any(kv => kv.Key == $"FLOW_{sg}");
+            double inS = meas ? flowRec.GetValueOrDefault(x.StreamToCanalGageStation!.Value) : Math.Max(0.0, dg - h);
+            forced[x.StreamToCanalEdge] = inS;
+            // the canal's spill into the stream: what the head plus the stream's inflow leaves short of the Drop
+            forced[x.CanalToStreamEdge] = Math.Max(0.0, h + inS - dg);
         }
         var edgeFlow = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var result = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);

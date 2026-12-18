@@ -452,5 +452,11 @@ public sealed class CanalStreamExchange
     /// <summary>When set: the stream's spill into the canal (gage - head, when positive) is a calculated diversion at this station (the
     /// branch head on the stream, e.g. DIV_14903 Reservation From Sand Creek): it leaves the stream's reach and its rights are charged.</summary>
     public int? StreamToCanalStation { get; set; }
+    /// <summary>Head flow above this rate (cfs) is taken as delivered along the canal above the crossing (e.g. the Reservation Canal's non-Tribal
+    /// users above the Drop: the head beyond the 390 cfs Tribal capacity) and is left out of the exchange: spill = gage - (head - that).</summary>
+    public double? HeadCapacityCfs { get; set; }
+    /// <summary>A gage measuring the stream's spill into the canal (e.g. 13064500 "Sand Creek to Reservation"): when it has a record that day
+    /// it is used instead of the calculation.</summary>
+    public int? StreamToCanalGageStation { get; set; }
     public string? Note { get; set; }
 }

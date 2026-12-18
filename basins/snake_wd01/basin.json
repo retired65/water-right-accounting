@@ -1074,7 +1074,7 @@
                            "13087000":  42,
                            "13087500":  42
                        },
-    "CanalRollups":  {
+    "CanalRollups":  { "14903": 13060500,
                          "13037975":  13037505,
                          "13037860":  13037855,
                          "13037880":  13037855,
@@ -3583,6 +3583,8 @@
                                }
                            ],
     "CombinedGroups":  [
+        { "GroupNum": 34, "Member": "A", "Tag": "34A", "StationId": 13060500, "DplReach": 0, "CanalName": "RESERVATION CANAL (head on the Snake)", "HasSpaceholder": true, "DirectRightsCnt": 0 },
+        { "GroupNum": 34, "Member": "B", "Tag": "34B", "StationId": 14903, "DplReach": 0, "CanalName": "SAND CREEK INTO RESERVATION CANAL (calculated, DIV_14903)", "HasSpaceholder": false, "DirectRightsCnt": 0 },
                            {
                                "GroupNum":  1,
                                "Member":  "A",
@@ -4604,7 +4606,7 @@
     "StorageRightFillResetMonth":  9,
     "StorageRightFillResetDay":  15,
     "GageAliases":  { "13057026": 13057000, "11669": 13057950 },
-    "CanalStreamExchanges":  [ { "CanalHeadStations": [ 13060500, 13060501 ], "CanalGageStation": 13065500, "CanalToStreamEdge": "WRA_E_541", "StreamToCanalEdge": "WRA_E_561", "StreamToCanalStation_off": 14903, "Note": "Reservation Canal and Sand Creek at the Drop (the canal past the Drop goes to the Blackfoot River system; the Sand Creek spill into it as a calculated diversion at DIV_14903 is off until its rights (Tribal 1-10223 at both PODs, 27-11560) are in the model; user, 2026-12-18): unmeasured branch diversions both ways; Drop > head = Sand Creek spill into the canal, Drop < head = canal spill into Sand Creek (user, 2026-12-18)" } ],
+    "CanalStreamExchanges":  [ { "CanalHeadStations": [ 13060500, 13060501 ], "CanalGageStation": 13065500, "CanalToStreamEdge": "WRA_E_541", "StreamToCanalEdge": "WRA_E_561", "StreamToCanalStation": 14903, "StreamToCanalGageStation": 13064500, "Note": "Reservation Canal and Sand Creek at the Drop (the canal past the Drop goes to the Blackfoot River system; the Sand Creek spill into it as a calculated diversion at DIV_14903 and counts against the Tribal right shared with the head (combined group 34; 1990 Fort Hall agreement: Sand Creek inflow is Tribal 1867 water, counted at the Drop); measured as 13064500 Sand Creek to Reservation, calculated Drop - head only without a record; user, 2026-12-18): unmeasured branch diversions both ways; Drop > head = Sand Creek spill into the canal, Drop < head = canal spill into Sand Creek (user, 2026-12-18)" } ],
     "SupplementalStationRecords":  [ { "File": "usgs/milner_daily_cfs.csv", "Column": "PowerPlant_13087505", "Station": 13087505, "RecordType": "D", "_note": "USGS Lower Milner Power Plant: measured power diversion (1-7011) from the Twin Falls canal, returns to GAGE_13088000 (user, 2026-12-17)" } ],
     "RightStationOverrides":  [ ],
     "ReservoirAccountTiers":  { "13010500": [ 1 ], "13032450": [ 2, 3, 4 ], "13039000": [ 5 ], "13042000": [ 6 ], "13046500": [ 6 ], "13057950": [ 8 ], "13076500": [ 9, 10 ], "13081000": [ 11 ],

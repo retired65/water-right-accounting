@@ -381,7 +381,9 @@ public static partial class LegacyFortranParser
                 foreach (var x in basin!.CanalStreamExchanges.Where(x => x.StreamToCanalStation is int))
                 {
                     double head = x.CanalHeadStations.Sum(s => dd.GetValueOrDefault(s));
-                    double spill = Math.Max(0.0, df.GetValueOrDefault(x.CanalGageStation) - head);
+                    if (x.HeadCapacityCfs is double cap) head = Math.Min(head, cap);   // the rest is delivered above the crossing
+                    double spill = x.StreamToCanalGageStation is int sg && df.TryGetValue(sg, out double meas) ? Math.Max(0.0, meas)
+                                 : Math.Max(0.0, df.GetValueOrDefault(x.CanalGageStation) - head);
                     if (spill > 0.0) dd[x.StreamToCanalStation!.Value] = spill;
                 }
             foreach (var (stn, cfs) in dd)
