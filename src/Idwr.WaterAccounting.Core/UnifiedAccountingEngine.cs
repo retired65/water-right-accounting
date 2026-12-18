@@ -512,6 +512,8 @@ public static class UnifiedAccountingEngine
                 double corr = Math.Abs(drift * gm.DriftRate) * drift;
                 gainModelDrift[rd.ReachIndex] = drift - corr;
                 reachGains[rd.ReachIndex] = (model + corr) * LegacyFortranParser.CfsToAf;
+                if (Environment.GetEnvironmentVariable("IDWR_DBG_GAINMODEL") == "1")
+                    Console.WriteLine($"GAINMODEL,{d:yyyy-MM-dd},{rd.ReachIndex},{idx:F1},{measured:F1},{model:F1},{(afEtph?.GetValueOrDefault(d) ?? 0.0):F1},{corr:F1},{drift - corr:F1}");
             }
             if (graphReaches && !basin.SignedReachGains && reachLossMode != ReachLossAllocationMode.Proportional)
                 foreach (var gr in reachGains.Keys.ToList()) reachGains[gr] = Math.Max(0.0, reachGains[gr]);

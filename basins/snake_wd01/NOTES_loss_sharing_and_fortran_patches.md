@@ -218,3 +218,45 @@ WY2011 basin storage use vs Fortran: −24,420 AF (1891) against −23,504 AF (1
 **Not modelled.**
 - The 1-10223 limit "up to the demand of the North and Main Canals". The model has no separate figure for that demand.
 - The WD1 "Sand Creek Exchange" credit to the North Side Canal Company. The SNKWRAPC Fortran has no calculation for it, so it was presumably done outside the program.
+
+## 10. American Falls reach gain from Spring Creek (reviewed 2026-12-18)
+
+**Method.** This is SNKWRAPC section 25-2, reproduced in network mode by `ReachGainModels` in basin.json and `UnifiedAccountingEngine.cs`.
+- The Blackfoot → Neeley gain is 5.2 × Spring Creek at Sheepskin Rd (13075983) + 970 cfs, less phreatophyte ET.
+- Each day the difference between the measured (water-budget) gain and that estimate is added to a running total, CAFGD.
+- The day's gain is corrected by 0.0001 × |CAFGD| × CAFGD, and CAFGD is reduced by the same amount: a quadratic pull-back.
+- The diagnostic `IDWR_DBG_GAINMODEL=1` prints each day's values (GAINMODEL lines).
+
+**Source: Kjelstrom, USGS WRI 87-4063 (1988)**, "Estimates of gains and losses for reservoirs on the Snake River from Blackfoot to Milner" (the user's copy is `Downloads/report (1).pdf`).
+- **Average ungaged inflow:** 2,690 cfs (1912–83), about 94% of it springs and seepage.
+- **Daily budgets are unreliable:** 0.01 ft of reservoir stage changes the estimated inflow by 250–500 cfs (wind and waves), so monthly budgets or an index are used.
+- **Regression RMSEs:**
+
+  | Predictor | Period | RMSE |
+  |---|---|---|
+  | Well 5S-31E-27ABA1 water level | 346 months, 1952–82 | 290 cfs (260 with the 1979 capacity table) |
+  | Spring Creek, monthly | Aug 1980–Sep 1982 | 332 cfs |
+  | The same well | Aug 1980–Sep 1982 | 294 cfs |
+  | Danielson Creek | 14 months | 322 cfs |
+  | Danielson Creek + Spring Creek | 14 months | 264 cfs |
+
+- **Gage records reanalyzed** for the 12 of 26 months with large residuals; shifts were changed in 6 of them (5 at Neeley, 1 at Blackfoot), by 1–3%.
+- **Equation (3), after that reanalysis:** Q = 2,140 + 6.90 × (Spring Creek − 250) = 415 + 6.90 × Spring Creek. WD01's 970 + 5.2 × Spring Creek is a later recalibration, not in this report.
+- **Spring Creek's share:** the Sheepskin Rd gage carries about 15% of the ungaged inflow; the old miscellaneous measurement site (1926–78) about 20%.
+- **Lake Walcott and Milner Lake:** average net gains of 245 and 290 cfs (1951–83).
+- **Not in this report:** the figures sometimes quoted for a 1989 WD01 recheck (SE 320 cfs, r = 0.42, R² ≈ 0.17). Those need the WD01 1988–91 memos.
+
+**Fit on our data (network mode, WY2010 / WY2011).**
+
+| | WY2010 | WY2011 |
+|---|---|---|
+| Daily RMSE, measured vs Kjelstrom | 425 cfs | 462 cfs |
+| R² (Spring Creek vs measured gain) | 0.10 | 0.31 |
+| Monthly-mean RMSE | 385 cfs | 357 cfs |
+| Bias (the equation runs high) | 268 cfs | 228 cfs |
+| Drift correction removed | 192 kAF | 162 kAF |
+| Allocated gain vs measured, annual | within 2.3 kAF | within 3.6 kAF |
+
+- The method gives a smooth daily gain with the correct seasonal total. The daily shape comes from the equation, not from Spring Creek's real variation.
+- Worst misses: June 2010 (measured about 3,000 against 2,000 cfs; runoff and returns) and early August 2011 (measured 800–1,250 against 2,000–2,400 cfs; likely stage noise).
+- The steady bias suggests refitting the slope and intercept to recent years, or trying Kjelstrom's equation (3). That is a WD01 method choice; nothing has been changed.
