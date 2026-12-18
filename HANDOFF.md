@@ -1,4 +1,4 @@
-> **Latest handoffs: [HANDOFF_2026-12-17b.md](HANDOFF_2026-12-17b.md)** (IDWR-first rights, power, Milner and Sand Creek map, physical flow estimate), [HANDOFF_2026-12-17.md](HANDOFF_2026-12-17.md) (reservoir charts, combined groups, water users) and [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md) (Snake network mode, rights ledger). The notes below are older.
+> **Latest handoffs: [HANDOFF_2026-12-18.md](HANDOFF_2026-12-18.md)** (Sand Creek branch, Reservation Canal at the Drop, Fort Hall rights), [HANDOFF_2026-12-17b.md](HANDOFF_2026-12-17b.md) (IDWR-first rights, power, Milner, physical flow estimate), [HANDOFF_2026-12-17.md](HANDOFF_2026-12-17.md) and [HANDOFF_2026-12-16.md](HANDOFF_2026-12-16.md). The notes below are older.
 
 # IDWR Water Accounting — Session Handoff (Dec 2026)
 
