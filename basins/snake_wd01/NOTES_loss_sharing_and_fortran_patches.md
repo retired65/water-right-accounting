@@ -365,7 +365,7 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 *Method.* Current settings (American Falls 10 days), trailing against centered, with station, reservoir and storage-account exports. Scripts: `scripts/lag_damage_by_season.py` and `scripts/lag_damage_accounts_windows.py`.
 
 *Caveats.*
-- In WY2005–2007 and WY2009 the Fortran input averaged only the American Falls reach; WY2008, 2010 and 2011 also averaged others over 1–7 days.
+- ~~In WY2005–2007 and WY2009 the Fortran input averaged only the American Falls reach~~. Wrong: the engine had not found those years' control file (section 11). Superseded by the rerun below.
 - WY2005–2009 network storage totals are not yet validated against the Fortran.
 - `--verify-rpt` and `--export-timeseries` cannot be combined in one run (the exports come out empty).
 
@@ -441,3 +441,30 @@ In those years the model ran with no lags and no gain averaging. It also ignored
 WY2008, 2010 and 2011 are unchanged. WY2009 (+240 kAF) is still open: it has no control file and no missing reach-end gages, so the cause is different.
 
 *Correction.* Section 10 and the report said the Fortran "averaged only American Falls" in WY2005–2007 and 2009. That was wrong: the engine had not found the control file. The lag-damage study is being rerun with this fix.
+
+**Lag-damage study rerun after the control-file fix (2026-12-19).** Current settings: American Falls 7 days. Supersedes the WY2005–2011 numbers in section 10. Storage vs Fortran, trailing: WY2005 +86, 2006 +66, 2007 +6, 2008 −7, 2009 +240 (still open), 2010 −95, 2011 −23 kAF.
+
+*Diverters, gross over seven years:*
+
+| Season | Under (lag withheld) | Over (phantom natural flow) | Gross |
+|---|---|---|---|
+| Apr–Jun | 105 kAF | 87 kAF | 193 kAF |
+| Jul–Sep | 182 kAF | 251 kAF | 432 kAF |
+
+- The irrigation season is still more than twice the spring, and phantom natural flow is the larger error there.
+- Largest monthly nets: July 2010 −26 kAF, July 2005 −15, July–August 2008 −11 to −12.
+
+*Reservoir accrual:* Oct–Mar +371 / −411 kAF; Apr–Jun +576 / −485; Jul–Sep about 0. Seven-year net: Walcott +23.4, Island Park +11.3, American Falls +5.2, Henrys Lake −3.8, Palisades −3.1 kAF.
+
+*Canals, seven-year net natural flow:*
+- Reservation 13060501 −5.7 kAF; North Side Crosscut −4.5; Great Western −4.0; Milner-Gooding −3.7; Peoples −3.4; Idaho Canal (13057145) +3.4; Porter −2.9; Butte Market Lake −2.8; North Side Main −1.6.
+- Twin Falls Southside −0.3: its earlier +14.3 kAF came mostly from the broken years.
+
+*Accounts:* 93 kAF moved over seven years (about 13 kAF a year).
+- Uncontracted system space (T99) −48.6 kAF (4 years one way, 3 the other).
+- Mitigation Inc. (T8) +31.6 kAF.
+- Twin Falls Southside T9 + T1 +19.0 kAF. Its loss comes through reservoir fill timing, not its canal's natural flow, and it is still the largest single loser.
+- Aberdeen-Springfield +5.3; North Side Minidoka +4.2; Idaho Canal T4 +3.5; Great Western T4 −2.7; South Side Minidoka −2.0 kAF.
+
+*Window sweep:* unchanged (WY2010–2011 are not affected by the fix).
+
