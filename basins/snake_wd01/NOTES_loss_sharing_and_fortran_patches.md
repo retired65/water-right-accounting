@@ -468,3 +468,35 @@ WY2008, 2010 and 2011 are unchanged. WY2009 (+240 kAF) is still open: it has no 
 
 *Window sweep:* unchanged (WY2010–2011 are not affected by the fix).
 
+
+## 12. Storage-right volumes and starting fill by year (2026-12-19)
+
+*Problem.* Snake storage-right volumes (American Falls 1,512,918 AF, Jackson 1913 409,190 AF, ...) are read from the year's `SNKRRT.IND`, which WY2005, 2006 and 2009 do not have.
+- In those years `ParseRts` fell back to six default caps written for the **Boise** basin: Jackson 1906 260,624; Lake Walcott 11,600; Jackson 1910 413,770; Jackson 1913 228,169; Henrys Lake 36,260; Palisades WWS 36,201.
+- Island Park 1921, American Falls WWS, American Falls 1921 and the later rights had **no limit**.
+
+*Effect (WY2009).* American Falls kept claiming natural flow into June, while the Fortran showed every storage right full.
+- 15 June 2009: after the seniors, Jackson 1913 (5,503 cfs), Island Park 1921 (747) and American Falls 1921 (15,173) took the last natural flow on the path to Milner.
+- That left none for Res Dist #2's 1921-03-30/04-01 rights (one day junior to American Falls) or A&B's 1939 right.
+- Res Dist #2 natural flow for the season: 10 kAF in the model against 234 kAF in the Fortran. (Found with a temporary right-by-right debug print, since removed.)
+
+*Fix (`LegacySpaceholderLoader.LoadSnakeStorageRightCaps`).* With no `SNKRRT.IND`, the volumes are read from the year's legacy report: the first daily page's "PRIORITY RESERVOIR AF RIGHT AF STORED" table (`ReadRptRightTable`).
+
+*Storage vs Fortran, before → after:*
+
+| Water year | Before | After |
+|---|---|---|
+| 2005 | +86 kAF | −1.5 kAF |
+| 2006 | +66 kAF | −97.5 kAF |
+| 2009 | +240 kAF | +2.0 kAF |
+
+WY2007, 2008, 2010 and 2011 have `SNKRRT.IND` and are unchanged.
+
+WY2006 is now about as far below the Fortran as WY2010 (−95 kAF). That looks like a shared remaining difference; the earlier near-match was hiding it.
+
+*Starting fill, open.* The storage-right fill counters start from the 1 November reset file only when its name has "11-01-yyyy" (WY2011).
+- Other years start at zero: WY2007 `SNKSYS20061101.IND` and WY2008 `SNKSYSNov07Startup.IND` are not matched, and WY2005, 2006 and 2009 have no such file. WY2010 uses its run-spec start.
+- The 2008 file agrees with the Fortran report's first-day AF STORED, so the values are right. But a trial loading them (or the report's first-day values) made WY2007 −80, WY2008 −61 and WY2009 −49 kAF.
+- How the engine counts the starting fill against each right therefore differs from the Fortran (perhaps the Sep 15 / Nov 1 reset rule, or what "stored" counts). That needs its own review before these files are used.
+
+*Also noted:* the Fortran's Minidoka North/South and North Side group report all the group's storage on Minidoka North and Northside, and show Minidoka South and NS Crosscut as all natural flow. The engine splits within the group differently. Group totals are what to compare.

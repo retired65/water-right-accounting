@@ -377,7 +377,15 @@ public static partial class LegacySpaceholderLoader
     public static double[]? LoadSnakeStorageRightCaps(string dataDir, int year)
     {
         string p = Path.Combine(dataDir, year.ToString("D4"), "SNKRRT.IND");
-        if (!File.Exists(p)) return null;
+        if (!File.Exists(p))
+        {
+            // no SNKRRT.IND (WY2005, 2006, 2009): the storage-right volumes from the legacy report's first page (AF RIGHT column).
+            // Without them the parser fell back to Boise defaults (six caps; Island Park 1921 and American Falls unlimited).
+            var rc = ReadRptRightTable(Path.Combine(dataDir, year.ToString("D4")), 16);
+            if (rc.Count == 0) return null;
+            Console.WriteLine($"  storage-right volumes from the legacy report (no SNKRRT.IND): {string.Join(", ", rc.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}:{kv.Value.Right:F0}"))}");
+            return Enumerable.Range(1, rc.Keys.Max()).Select(k => rc.TryGetValue(k, out var t) ? t.Right : 0.0).ToArray();
+        }
         var caps = File.ReadAllLines(p, System.Text.Encoding.Latin1).Where(l => l.Trim().Length > 0)
             .Select(l => l.Length > 22 && double.TryParse(l.Substring(22, Math.Min(10, l.Length - 22)).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : double.NaN)
             .Where(v => !double.IsNaN(v)).ToArray();
@@ -392,6 +400,9 @@ public static partial class LegacySpaceholderLoader
         var result = new Dictionary<int, double>();
         string yf = Path.Combine(dataDir, year.ToString("D4"));
         if (!Directory.Exists(yf)) return result;
+        // Note (2026-12-19): the Nov 1 start files of WY2007 (SNKSYS20061101.IND) and WY2008 (SNKSYSNov07Startup.IND) are not matched here,
+        // and WY2005, 2006 and 2009 have none. Loading them (or the legacy report's first-day AF STORED) made WY2007-2009 worse by 50-85 kAF,
+        // so how the engine uses the starting fill needs its own review before they are read. See notes section 12.
         var file = Directory.GetFiles(yf, "SNKSYS*.IND").FirstOrDefault(f => Regex.IsMatch(Path.GetFileName(f), @"(?<!\d)11-0?1-" + (year - 1) + @"(?!\d)"));
         if (file is null) return result;
         var lines = File.ReadAllLines(file, System.Text.Encoding.Latin1);
@@ -403,6 +414,28 @@ public static partial class LegacySpaceholderLoader
             int bar = l.IndexOf('|');
             if (bar < 0 || l.TrimStart().StartsWith("--")) break;
             if (double.TryParse(l[(bar + 1)..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double v)) result[k] = v;
+        }
+        return result;
+    }
+
+    /// <summary>The legacy report's first daily storage-right table (PRIORITY RESERVOIR AF RIGHT AF STORED), by right number. The
+    /// stored values are end-of-day 1 Nov (they include that day's accrual).</summary>
+    public static Dictionary<int, (double Right, double Stored)> ReadRptRightTable(string yearDir, int rightCount)
+    {
+        var result = new Dictionary<int, (double Right, double Stored)>();
+        var rpt = Directory.GetFiles(yearDir, "*.RPT").Where(f => !Regex.IsMatch(Path.GetFileName(f), "PRELIM|SNKSTO", RegexOptions.IgnoreCase))
+            .OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
+        if (rpt is null) return result;
+        int found = 0;
+        foreach (var l in File.ReadLines(rpt, System.Text.Encoding.Latin1))
+        {
+            if (found == 0) { if (l.Contains("AF RIGHT") && l.Contains("AF STORED")) found = 1; continue; }
+            var m = Regex.Match(l, @"(\d+)\s{2,4}([A-Z][A-Z0-9 ]+?)\s+(\d+\.\d)\s+(\d+\.\d)\s*$");
+            if (!m.Success) { if (result.Count > 0 && l.Contains("AF RIGHT")) break; continue; }
+            int k = int.Parse(m.Groups[1].Value);
+            if (k < 1 || k > rightCount || result.ContainsKey(k)) break;
+            result[k] = (double.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture), double.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture));
+            if (result.Count == rightCount) break;
         }
         return result;
     }
