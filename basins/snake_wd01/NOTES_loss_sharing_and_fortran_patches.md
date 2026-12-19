@@ -404,3 +404,8 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - Shorter is better, mainly in the irrigation season; 5–7 days does best.
 - The user wants the window as small as possible to limit the curve shift. 7 (or 5) days is supported but not yet set.
 - The report PDF has this as section 9.
+
+**American Falls window set to 7 days (user, 2026-12-19).**
+- Setting: `GainAveragingDaysByGage` { "13077000": 7 }. It was 10 on 2026-12-18; the Fortran uses 15.
+- Why: the user wants the smallest window that keeps the noise acceptable, to limit the curve shift. 5–7 days tracked the centered reference best.
+- Storage vs Fortran: WY2010 −95,334 AF, WY2011 −23,166 AF (10 days: −93,330 / −22,664).
