@@ -313,7 +313,7 @@ story.append(bullets([
 story.append(P("Year-end storage accounts", h2))
 story.append(P("Over seven years the lag moved about 86 kAF of year-end storage between accounts (about 12 kAF a year). With centered gains:", body))
 story.append(table([["Account", "Seven-year net (AF)", "Note"],
-                    ["Uncontracted system space (T99)", "−54,434", "holds the storage nobody was charged for; gains from the lag in 5 of 7 years"],
+                    ["Uncontracted system space (T99)", "−54,434", "holds the storage nobody was charged for; net gain from the lag, from two large years (small losses in the other five)"],
                     ["Mitigation Inc., Ririe space (T8)", "+31,582", "one year (fill timing)"],
                     ["Twin Falls Southside, American Falls WWS (T9) + Jackson (T1)", "+19,012", ""],
                     ["North Side Minidoka, American Falls (T10)", "+6,724", ""],

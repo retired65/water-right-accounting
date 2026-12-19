@@ -388,7 +388,7 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - Milner-Gooding −4.5; North Side Minidoka +2.8; Reservation 13060501 −2.5 and 13060500 +1.8; Peoples −2.2; Burgess −1.6; Aberdeen-Springfield −1.4.
 
 *Year-end storage accounts.* About 86 kAF moved between accounts over seven years (about 12 kAF a year). Net, centered − trailing:
-- Uncontracted system space (T99) −54.4 kAF: the lag leaves storage nobody was charged for here.
+- Uncontracted system space (T99) −54.4 kAF: the lag leaves storage nobody was charged for here. It is a net gain from two large years; it lost a little in the other five.
 - Mitigation Inc. Ririe (T8) +31.6 kAF, in one year.
 - Twin Falls Southside +19.0 (T9 + T1); North Side Minidoka +6.7; Aberdeen-Springfield +5.9; North Side Main −2.5; South Side Minidoka −1.8.
 
