@@ -183,6 +183,18 @@ public static class LegacySnkwraModel
         return a;
     }
 
+    /// <summary>Only the reach section of a WRA control file (SNKWRA.IND, or SNKAyy.WRAIND before 2007): NR, IDA, ICF and LAG by reach.</summary>
+    public static (int NR, int[] IDA, int[] ICF, int[] LAG) LoadReachControl(string indPath)
+    {
+        var ind = File.ReadAllLines(indPath, Encoding.Latin1);
+        int pos = 0;
+        var hdr = Read16I5(ind, ref pos, 19);
+        int nr = hdr[2], nrc = hdr[15];
+        Read16I5(ind, ref pos, 4); Read16I5(ind, ref pos, nr); Read16I5(ind, ref pos, nr); Read16I5(ind, ref pos, nr);
+        var ida = Read16I5(ind, ref pos, nr); var icf = Read16I5(ind, ref pos, nr); Read16I5(ind, ref pos, nrc); var lag = Read16I5(ind, ref pos, nr);
+        return (nr, ida, icf, lag);
+    }
+
     public static SnkwraInputs LoadInputs(string yearDir, SnkwraVersion? version = null, string rtsName = "SNKWRA.RTS")
     {
         string[] Lines(string name) => File.ReadAllLines(Path.Combine(yearDir, name), Encoding.Latin1);

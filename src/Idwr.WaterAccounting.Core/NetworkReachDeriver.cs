@@ -488,6 +488,23 @@ public static class NetworkReachDeriver
         var (flowSt, divSt, meanQ) = ScanHistory(hst);
         Func<int, IEnumerable<int>>? chain = null; IEnumerable<int> acct = basin.StationToReach.Keys; Dictionary<int, int>? legGages = null;
         Func<int, (int LagToOutlet, int AvgDays)?>? timing = null;
+        // The year's WRA control file, under any of its names (SNKWRA.IND; SNKAyy.WRAIND in WY2005-2006; SNKWRAasof0820.IND in WY2007):
+        // reach timing (LAG, IDA) and the not-measured flags. A reach-end gage flagged not measured (ICF = 1) is treated as unmeasured, as the
+        // Fortran does (SNKWRA14 22-1: its outflow is inflow less diversions and its gain goes to the reach below). Without this, a partial
+        // record (Menan 13057000, WY2005-2006) counts its missing days as zero flow and starves every right above it.
+        string? icfNote = null, ctlPath = File.Exists(Path.Combine(yDir, "SNKWRA.IND")) ? Path.Combine(yDir, "SNKWRA.IND") : Directory.GetFiles(yDir, "*.WRAIND").Concat(Directory.GetFiles(yDir, "SNKWRA*.IND")).FirstOrDefault();
+        if (ctlPath is not null)
+        {
+            var (cnr, cida, cicf, clag) = LegacySnkwraModel.LoadReachControl(ctlPath);
+            var dropped = new List<int>(); var cby = new Dictionary<int, (int, int)>();
+            for (int l = 1; l <= cnr && l < LegacySnkwraModel.JRN.Length; l++)
+            {
+                if (cicf[l] == 1 && flowSt.Remove(LegacySnkwraModel.JRN[l])) dropped.Add(LegacySnkwraModel.JRN[l]);
+                cby.TryAdd(LegacySnkwraModel.JRN[l], (clag[l], cida[l]));
+            }
+            timing = g => cby.TryGetValue(g, out var t) ? t : null;
+            icfNote = $"  control file {Path.GetFileName(ctlPath)}: not-measured reach gages treated as unmeasured: {(dropped.Count > 0 ? string.Join(", ", dropped) : "none with records")}";
+        }
         if (File.Exists(Path.Combine(yDir, "SNKWRA.IND")) && File.Exists(Path.Combine(yDir, "SNKWRA.DPL")))
         {
             string rts = File.Exists(Path.Combine(yDir, "SNKWRA.RTS")) ? "SNKWRA.RTS" : Directory.GetFiles(yDir, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS";
@@ -500,8 +517,23 @@ public static class NetworkReachDeriver
             for (int l = 1; l <= sx.NR && l < LegacySnkwraModel.JRN.Length; l++) byGage.TryAdd(LegacySnkwraModel.JRN[l], (sx.LAG[l], sx.IDA[l]));
             timing = g => byGage.TryGetValue(g, out var t) ? t : null;
         }
+        // test hook: a year without SNKWRA.IND/.DPL takes only the reach timing (LAG, IDA) from another year's folder (IDWR_TIMING_DIR)
+        string? timingNote = null;
+        if (timing is null && Environment.GetEnvironmentVariable("IDWR_TIMING_DIR") is string tdir
+            && File.Exists(Path.Combine(tdir, "SNKWRA.IND")) && File.Exists(Path.Combine(tdir, "SNKWRA.DPL")))
+        {
+            string trts = Directory.GetFiles(tdir, "*.RTS").Select(Path.GetFileName).FirstOrDefault() ?? "SNKWRA.RTS";
+            var tx = LegacySnkwraModel.LoadInputs(tdir, null, trts);
+            var tby = new Dictionary<int, (int, int)>();
+            for (int l = 1; l <= tx.NR && l < LegacySnkwraModel.JRN.Length; l++) tby.TryAdd(LegacySnkwraModel.JRN[l], (tx.LAG[l], tx.IDA[l]));
+            timing = g => tby.TryGetValue(g, out var t) ? t : null;
+            timingNote = $"  reach timing borrowed from {tdir} (IDWR_TIMING_DIR test setting)";
+        }
         var r = Derive(basin, network, flowSt, divSt, meanQ, acct, chain, legGages, timing, StationsWithRecordType(hst, 'E'));
-        return (r.Basin, r.Network, r.Report);
+        string rep = r.Report ?? "";
+        if (timingNote is not null) rep = timingNote + Environment.NewLine + rep;
+        if (icfNote is not null) rep = icfNote + Environment.NewLine + rep;
+        return (r.Basin, r.Network, rep);
     }
 
     /// <summary>Stations with F (flow) and D/P (diversion) records and the mean of each flow station, from history text (SNKWRA.HST style:

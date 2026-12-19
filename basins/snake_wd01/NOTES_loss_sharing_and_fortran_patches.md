@@ -409,3 +409,35 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - Setting: `GainAveragingDaysByGage` { "13077000": 7 }. It was 10 on 2026-12-18; the Fortran uses 15.
 - Why: the user wants the smallest window that keeps the noise acceptable, to limit the curve shift. 5–7 days tracked the centered reference best.
 - Storage vs Fortran: WY2010 −95,334 AF, WY2011 −23,166 AF (10 days: −93,330 / −22,664).
+
+## 11. The year's WRA control file and not-measured reaches (2026-12-19)
+
+*Problem.* Network mode read the reach timing (LAG, IDA) only from `SNKWRA.IND`. The control file has other names in earlier years:
+- WY2005–2006: `SNKAyy.WRAIND` (with `SNKAyy.DPL/.EPL/.RTS`);
+- WY2007: `SNKWRAasof0820.IND` (the full set is under `PRELIMINARY/`);
+- WY2009: there is no control file at all.
+
+In those years the model ran with no lags and no gain averaging. It also ignored the not-measured flags (ICF = 1).
+
+*Effect.*
+- In WY2005 and 2006 the control file flags reach 21, Lorenzo → Menan, as not measured, and the Menan gage 13057000 record is partial (134 and 131 days missing; in WY2006, July onward).
+- The Fortran (SNKWRA14 section 22-1) estimates a flagged reach's outflow as inflow less diversions; its gain goes to the reach below. It also uses the previous day's value for a missing reach record.
+- The engine counted the missing days as zero flow. In July–August 2006 that gave Menan a gain of about −6,500 cfs and the reach below +7,600 cfs, cutting natural flow to every right above Menan (Burgess, Farmers Friend, Harrison, Eagle Rock, St Anthony Union and others).
+
+*Fix (`NetworkReachDeriver.ForYear`).*
+- The control file is found under any of these names, read with `LegacySnkwraModel.LoadReachControl` (the reach section only).
+- Reach-end gages it flags as not measured are treated as unmeasured, so the reach merges with the one below.
+- The full legacy inputs (gage chain, accounting stations) are still read only where `SNKWRA.IND` and `SNKWRA.DPL` exist.
+- The test-only setting `IDWR_TIMING_DIR=<folder>` borrows the reach timing from another year when a year has no control file.
+
+*Storage vs Fortran, before → after:*
+
+| Water year | Before | After |
+|---|---|---|
+| 2005 | +635 kAF | +86 kAF |
+| 2006 | +775 kAF | +66 kAF |
+| 2007 | +41 kAF | +6 kAF |
+
+WY2008, 2010 and 2011 are unchanged. WY2009 (+240 kAF) is still open: it has no control file and no missing reach-end gages, so the cause is different.
+
+*Correction.* Section 10 and the report said the Fortran "averaged only American Falls" in WY2005–2007 and 2009. That was wrong: the engine had not found the control file. The lag-damage study is being rerun with this fix.
