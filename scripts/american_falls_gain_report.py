@@ -95,6 +95,30 @@ for r, v in zip(b, dv): ax.text(r.get_x() + r.get_width() / 2, v + (0.8 if v > 0
 ax.axhline(0, color="#57606A", lw=0.8); ax.set_ylabel("kAF"); ax.set_ylim(-31, 17); ax.grid(axis="x", visible=False)
 ax.set_title("Natural flow allocated, centered minus trailing averaging, WY2010 (basin total)", loc="left", fontsize=10, fontweight="bold")
 
+# ---- figure 4: American Falls window sweep, deviation from the centered reference (diversions, gross kAF)
+W = [5, 7, 10, 15]; s10 = [134.0, 132.0, 136.0, 144.7]; s11 = [32.1, 37.0, 37.8, 43.0]
+j10 = [79.7, 82.6, 85.4, 90.3]; j11 = [31.9, 36.9, 37.7, 42.8]
+f4, ax = plt.subplots(figsize=(7.5, 2.9))
+ax.plot(W, j10, color=BLUE, lw=2, marker="o", ms=4, label="WY2010, Jul–Sep")
+ax.plot(W, j11, color=ORANGE, lw=2, marker="o", ms=4, label="WY2011, Jul–Sep")
+for xs, ys, c in ((W, j10, BLUE), (W, j11, ORANGE)):
+    for a_, b_ in zip(xs, ys): ax.text(a_, b_ + 2.2, f"{b_:.0f}", ha="center", fontsize=7.5, color="#1F2328")
+ax.set_xticks(W); ax.set_xlabel("American Falls trailing window (days)"); ax.set_ylabel("kAF (gross)"); ax.set_ylim(0, 105)
+ax.legend(frameon=False, fontsize=8, loc="lower right")
+ax.set_title("Diversion natural flow off the year-end centered reference, irrigation season", loc="left", fontsize=10, fontweight="bold")
+
+# ---- figure 5: seasonal gross error, diversions vs reservoir accrual (7-yr)
+f5, ax = plt.subplots(figsize=(7.5, 2.7))
+cats = ["Oct–Mar", "Apr–Jun", "Jul–Sep"]; dvs = [0.0, 145.1, 327.2]; res = [537.3, 518.0, 6.5]
+xx = np.arange(3); wdt = 0.36
+b1 = ax.bar(xx - wdt / 2 - 0.01, dvs, wdt, color=BLUE, edgecolor="white", linewidth=1.5, label="Diversions (natural flow allocated)")
+b2 = ax.bar(xx + wdt / 2 + 0.01, res, wdt, color=ORANGE, edgecolor="white", linewidth=1.5, label="Reservoir natural-flow accrual")
+for bb in list(b1) + list(b2):
+    v = bb.get_height(); ax.text(bb.get_x() + bb.get_width() / 2, v + 8, f"{v:.0f}", ha="center", fontsize=7.5, color="#1F2328")
+ax.set_xticks(xx); ax.set_xticklabels(cats); ax.set_ylabel("kAF, 7-year gross"); ax.set_ylim(0, 620); ax.grid(axis="x", visible=False)
+ax.legend(frameon=False, fontsize=8, loc="upper right")
+ax.set_title("How much the trailing lag moves, by season (WY2005–2011)", loc="left", fontsize=10, fontweight="bold")
+
 # ================= document
 story = []
 story += [Spacer(1, 0.6 * inch), P("American Falls Reach Gain and Gain Averaging", title),
@@ -108,6 +132,7 @@ story.append(bullets([
     "<b>Raw daily reach gains are very noisy</b> (about 800–1,200 cfs at American Falls). The gain is a small difference of large measured flows, each with errors of several percent that may drift with stage; reservoir reaches add storage-change error.",
     "<b>Averaging removes daily noise but adds lag.</b> At American Falls the total error is lowest at about 10–20 days, and nothing is gained beyond about 15–20 days. A 30-day window is not justified anywhere in the basin. Most river reaches gain little from any averaging. <b>American Falls is now set to 10 days</b>, which cuts the lag from about 7 days to 4.5 at about the same total error.",
     "<b>Alternatives tested and not adopted</b>: a seasonal curve, a Kalman filter or smoother, choosing windows against a year-end reference, and a seasonal lag correction. None improves real-time allocation enough to justify the added complexity.",
+    "<b>Where the lag does its damage (WY2005–2011):</b> to diverters, mostly on the falling end in the irrigation season (Jul–Sep 327 kAF gross over seven years, against 145 kAF in Apr–Jun); to reservoirs, on the rising end, where it shifts fill timing (about 520 kAF gross in Apr–Jun and 540 kAF in Oct–Mar, nearly all cancelling). Net, about 12 kAF a year of storage ends up in the wrong accounts, mostly at the expense of storage spaceholders and in favour of the uncontracted system space. Shorter windows reduce it: at American Falls, 5–7 days beats 10 and 15.",
     "<b>A year-end centered average is a useful check</b> of what the lag did to each user. In WY2010 it shifted about 18 kAF of natural flow into May–June and out of July; Twin Falls Southside would have received 4.4 kAF (WY2010) and 10.3 kAF (WY2011) more natural flow.",
 ]))
 
@@ -269,7 +294,53 @@ story.append(bullets([
     "<b>Conclusion:</b> neither tested option is worth adopting. The current trailing windows stay, and the centered year-end run remains the way to measure what the lag did in a given year.",
 ]))
 
-story.append(P("9. Decisions and recommendations", h1))
+story.append(P("9. When and where the lag does damage (WY2005–2011)", h1))
+story.append(P("The year-end centered check was rerun for all seven years with the current settings (American Falls 10 days), keeping the reservoir accrual and the storage account balances. The difference, centered minus trailing, shows what the lag did. <b>Under-allocation</b> (the trailing gain reads low, while the gain is rising) charges diverters storage for water that was natural flow and lets reservoirs accrue too little. <b>Over-allocation</b> (the gain reads high, after it falls) hands out natural flow that is not there; the water really came from storage that no diverter is charged for.", body))
+story.append(P("Note: in WY2005–2007 and WY2009 the Fortran input averaged only the American Falls reach; WY2008, 2010 and 2011 also averaged other reaches over 1–7 days. Network-mode storage totals for WY2005–2009 are not yet validated against the Fortran (the comparisons here are of one setting against another, which is less sensitive to that).", small))
+story.append(KeepTogether([fig(f5), caption("Figure 4. Gross natural flow moved by the trailing lag, by season: the sum of daily differences regardless of sign. Diversions are hit hardest in the irrigation season; reservoir accrual on the rising end and in winter, when the reservoirs fill.")]))
+story.append(Spacer(1, 6))
+story.append(table([["Season", "Diversions: under / over (kAF)", "Reservoir accrual: under / over (kAF)"],
+                    ["Oct–Mar", "0 / 0", "+251.8 / −285.5"],
+                    ["Apr–Jun (rising)", "+78.5 / −66.6", "+281.1 / −236.9"],
+                    ["Jul–Sep (falling)", "+154.7 / −172.6", "+1.7 / −4.8"]], [1.6, 2.4, 2.5], num_cols=(1, 2)))
+story.append(caption("Seven-year sums of daily differences, centered minus trailing. Under (+): natural flow the lag withheld. Over (−): phantom natural flow it handed out."))
+story.append(Spacer(1, 6))
+story.append(bullets([
+    "<b>Diverters: the falling end does more than twice the damage.</b> 327 kAF gross over seven years in Jul–Sep against 145 kAF in Apr–Jun, about 47 kAF a year. It comes when natural flow is shortest and juniors are being cut, so each phantom or withheld cfs lands directly on the marginal rights. The monthly net was largest in July 2010 (−25 kAF), August 2008 (−15 kAF) and June 2006 and 2007 (−11 to −13 kAF).",
+    "<b>Reservoirs: the rising end and winter.</b> Accrual timing shifts by about 75 kAF a year each way, but it nearly cancels: over seven years Walcott (13081000) is +12.6 kAF, Jackson (13010500) −4.5 kAF and American Falls (13076500) −3.5 kAF. The biggest year was WY2008 (about 300 kAF gross in Apr–Jun).",
+    "<b>Canals most affected</b> (seven-year net, centered minus trailing natural flow): Twin Falls Southside +14.3 kAF (−3.6 in spring, +17.9 in the irrigation season), Milner-Gooding −4.5, North Side Minidoka +2.8, Reservation −2.5 and +1.8 (two heads), Peoples −2.2, Burgess −1.6, Aberdeen-Springfield −1.4. Most canals gain on one end and lose on the other.",
+]))
+story.append(P("Year-end storage accounts", h2))
+story.append(P("Over seven years the lag moved about 86 kAF of year-end storage between accounts (about 12 kAF a year). With centered gains:", body))
+story.append(table([["Account", "Seven-year net (AF)", "Note"],
+                    ["Uncontracted system space (T99)", "−54,434", "holds the storage nobody was charged for; gains from the lag in 5 of 7 years"],
+                    ["Mitigation Inc., Ririe space (T8)", "+31,582", "one year (fill timing)"],
+                    ["Twin Falls Southside, American Falls WWS (T9) + Jackson (T1)", "+19,012", ""],
+                    ["North Side Minidoka, American Falls (T10)", "+6,724", ""],
+                    ["Aberdeen-Springfield, American Falls (T10)", "+5,877", ""],
+                    ["North Side Main, American Falls (T10)", "−2,506", ""],
+                    ["South Side Minidoka, Walcott (T11)", "−1,798", ""]], [2.9, 1.2, 2.4], num_cols=(1,)))
+story.append(caption("Positive: the account would end the year with more storage under centered gains, i.e. the trailing lag cost it that much."))
+story.append(Spacer(1, 6))
+story.append(P("In short, the lag mostly takes storage from spaceholders and leaves it in the uncontracted system space, and Twin Falls Southside is the largest single loser (about 2.7 kAF a year).", body))
+story.append(P("Window size at American Falls", h2))
+story.append(P("WY2010 and WY2011 were rerun with the American Falls window at 5, 7, 10 and 15 days and compared with the same centered reference (diversion natural flow, gross daily differences):", body))
+story.append(KeepTogether([fig(f4), caption("Figure 5. Irrigation-season deviation from the year-end reference falls steadily as the window shortens.")]))
+story.append(Spacer(1, 6))
+story.append(table([["Window (days)", "WY2010 Apr–Jun", "WY2010 Jul–Sep", "WY2010 total", "WY2011 Jul–Sep", "WY2011 total"],
+                    ["5", "54.2", "79.7", "134.0", "31.9", "32.1"],
+                    ["7", "49.4", "82.6", "132.0", "36.9", "37.0"],
+                    ["10 (current)", "50.7", "85.4", "136.0", "37.7", "37.8"],
+                    ["15 (Fortran)", "54.5", "90.3", "144.7", "42.8", "43.0"]], [1.1, 1.08, 1.08, 1.08, 1.08, 1.08], num_cols=(1, 2, 3, 4, 5)))
+story.append(caption("kAF, gross. WY2011 Apr–Jun is 0.2 kAF at every window (natural flow was ample)."))
+story.append(Spacer(1, 6))
+story.append(bullets([
+    "Shorter is better in the irrigation season in both years: from 15 to 5 days the deviation drops 12% (WY2010) and 25% (WY2011).",
+    "In spring the window matters less; 7 days was best in WY2010.",
+    "Overall, 5–7 days does best. That supports keeping the window as small as the noise allows: the gain-error analysis (section 6) gives 396 cfs at 7 days against 345 at 10, a modest increase in daily noise for less lag, and for allocation the lag matters more than the noise.",
+]))
+
+story.append(P("10. Decisions and recommendations", h1))
 story.append(table([["Item", "Status"],
                     ["American Falls gain from Spring Creek (SNKWRAPC 25-2)", "Turned off; kept in configuration for comparison"],
                     ["American Falls gain", "Normal measured reach gain, 10-day trailing average (Fortran: 15)"],
@@ -277,6 +348,7 @@ story.append(table([["Item", "Status"],
                     ["Seasonal curve, Kalman filter, seasonal lag correction", "Tested; not adopted"],
                     ["Optional: Walcott, Milner, near-Blackfoot to 10 days", "Not made; small effect"],
                     ["Centered year-end check", "Available as a test setting; not part of the accounting"],
+                    ["American Falls window 7 (or 5) days", "Supported by the WY2005–2011 tests; awaiting decision"],
                     ["Persistent gage/reservoir error (Jackson, Alpine, Palisades, Idaho Falls)", "Needs gage-record review; no window fixes it"]], [3.6, 2.9]))
 
 story.append(Spacer(1, 8))
@@ -289,7 +361,7 @@ story.append(bullets([
     "<font face='Consolas'>IDWR_DBG_RAWGAIN=13077000</font> (or <font face='Consolas'>all</font>): prints each day's raw, unaveraged reach gain (RAWGAIN lines).",
     "<font face='Consolas'>IDWR_DBG_GAINMODEL=1</font>: prints the Spring Creek model's daily values when it is enabled.",
     "<font face='Consolas'>IDWR_GAIN_OVERRIDE=&lt;csv&gt;</font>: test-only replacement of the averaged gains (Date, Reach, GainCfs), used for the centered check; built by <font face='Consolas'>scripts/make_centered_gains.py</font>.",
-    "Analyses: <font face='Consolas'>scripts/gain_smoothing_test.py</font> (section 5), <font face='Consolas'>scripts/reach_gain_window_test.py</font> (section 6), <font face='Consolas'>scripts/realtime_gain_options_test.py</font> (section 8).",
+    "Analyses: <font face='Consolas'>scripts/gain_smoothing_test.py</font> (section 5), <font face='Consolas'>scripts/reach_gain_window_test.py</font> (section 6), <font face='Consolas'>scripts/realtime_gain_options_test.py</font> (section 8), and the runs behind section 9 (station, reservoir and storage-account exports, trailing vs centered).",
     "Settings in <font face='Consolas'>basins/snake_wd01/basin.json</font>: <font face='Consolas'>ReachGainModels</font> (Spring Creek, off) and <font face='Consolas'>GainAveragingDaysByGage</font> (per-gage window override; 13077000: 10). The other windows come from the Fortran input.",
     "Detailed notes: <font face='Consolas'>basins/snake_wd01/NOTES_loss_sharing_and_fortran_patches.md</font>, section 10. Commits 470cbe2, 941b7db, 7117a0f, c284465, e2c0736, bcfae7e.",
 ]))

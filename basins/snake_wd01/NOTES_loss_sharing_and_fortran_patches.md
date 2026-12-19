@@ -359,3 +359,48 @@ Monthly-mean error is measured against the raw monthly means, where stage noise 
 - Why: the 10-day window lags about 4.5 days instead of 7. Its total error is about the same (345 against 309 cfs in the window analysis above).
 - Storage vs Fortran: WY2010 −93,330 AF (was −91,308), WY2011 −22,664 AF (was −22,918).
 - The other reaches keep their Fortran windows.
+
+**Where the trailing lag does damage, WY2005–2011 (2026-12-19).**
+
+*Method.* Current settings (American Falls 10 days), trailing against centered, with station, reservoir and storage-account exports. Scripts: `scripts/lag_damage_by_season.py` and `scripts/lag_damage_accounts_windows.py`.
+
+*Caveats.*
+- In WY2005–2007 and WY2009 the Fortran input averaged only the American Falls reach; WY2008, 2010 and 2011 also averaged others over 1–7 days.
+- WY2005–2009 network storage totals are not yet validated against the Fortran.
+- `--verify-rpt` and `--export-timeseries` cannot be combined in one run (the exports come out empty).
+
+*Diverters: mostly the falling end.* Gross daily differences over seven years:
+
+| Season | Under-allocated (lag withheld natural flow) | Over-allocated (phantom natural flow) |
+|---|---|---|
+| Apr–Jun | 78.5 kAF | 66.6 kAF |
+| Jul–Sep | 154.7 kAF | 172.6 kAF |
+
+- The irrigation season is more than twice the spring: about 47 kAF a year.
+- Largest monthly nets: July 2010 −25 kAF, August 2008 −15, June 2006 and 2007 −11 to −13.
+
+*Reservoir accrual: the rising end and winter.*
+- Oct–Mar +252 / −286 kAF; Apr–Jun +281 / −237; Jul–Sep about 0.
+- It nearly cancels. Seven-year net: Walcott 13081000 +12.6 kAF, Jackson 13010500 −4.5, American Falls 13076500 −3.5. WY2008 was the largest year.
+
+*Canals, seven-year net natural flow (centered − trailing):*
+- Twin Falls Southside +14.3 kAF (−3.6 Apr–Jun, +17.9 Jul–Sep).
+- Milner-Gooding −4.5; North Side Minidoka +2.8; Reservation 13060501 −2.5 and 13060500 +1.8; Peoples −2.2; Burgess −1.6; Aberdeen-Springfield −1.4.
+
+*Year-end storage accounts.* About 86 kAF moved between accounts over seven years (about 12 kAF a year). Net, centered − trailing:
+- Uncontracted system space (T99) −54.4 kAF: the lag leaves storage nobody was charged for here.
+- Mitigation Inc. Ririe (T8) +31.6 kAF, in one year.
+- Twin Falls Southside +19.0 (T9 + T1); North Side Minidoka +6.7; Aberdeen-Springfield +5.9; North Side Main −2.5; South Side Minidoka −1.8.
+
+*American Falls window sweep.* WY2010–2011, against the same centered reference. Gross kAF of diversion natural flow off the reference:
+
+| Window (days) | WY2010 Jul–Sep | WY2010 total | WY2011 Jul–Sep | WY2011 total |
+|---|---|---|---|---|
+| 5 | 79.7 | 134.0 | 31.9 | 32.1 |
+| 7 | 82.6 | 132.0 | 36.9 | 37.0 |
+| 10 | 85.4 | 136.0 | 37.7 | 37.8 |
+| 15 | 90.3 | 144.7 | 42.8 | 43.0 |
+
+- Shorter is better, mainly in the irrigation season; 5–7 days does best.
+- The user wants the window as small as possible to limit the curve shift. 7 (or 5) days is supported but not yet set.
+- The report PDF has this as section 9.
